@@ -46,27 +46,9 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
       - run: npm ci
       - run: npm test
-      - name: Build
-        id: build
-        continue-on-error: ${{ startsWith(matrix.platform, 'ubuntu') }}
-        uses: tauri-apps/tauri-action@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
-          releaseName: Tactics ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
-          releaseBody: |
-            Desktop builds of Tactics. Play in the browser instead: https://nerggnet.github.io/tactics/
-
-            These builds are not code-signed. macOS: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway) the first time. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
-      # Linux packages download Tauri's GStreamer plugin while bundling, and that download
-      # sometimes fails its hash check; one automatic retry has always been enough.
-      - name: Build (retry)
-        if: steps.build.outcome == 'failure'
-        uses: tauri-apps/tauri-action@v1
+      # @tauri-apps/cli is pinned to 2.12.x: from 2.13 the Linux .deb/.rpm bundles download
+      # Tauri's GStreamer plugin (for asset:// media, unused here) and its hash check fails.
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
