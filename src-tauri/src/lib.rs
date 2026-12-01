@@ -71,10 +71,17 @@ pub fn run() {
   // Linux desktops (Cinnamon, GNOME…) ask every GTK app to load extra modules through
   // GTK_MODULES (xapp-gtk3-module, canberra-gtk-module). The AppImage's own GTK can't load
   // the system's copies and only prints warnings, and the game needs neither.
+  //
+  // WebKitGTK's DMA-BUF renderer draws parts of the canvas wrong on some Linux graphics
+  // drivers (black tiles, text that suddenly shrinks); the older path is reliable. A player
+  // can still choose for themselves by setting WEBKIT_DISABLE_DMABUF_RENDERER.
   #[cfg(target_os = "linux")]
   // SAFETY: at startup, before any other thread exists.
   unsafe {
     std::env::remove_var("GTK_MODULES");
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+      std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
   }
   tauri::Builder::default()
     .plugin(tauri_plugin_process::init())
