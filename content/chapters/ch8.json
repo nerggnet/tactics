@@ -1,0 +1,316 @@
+{
+  "id": "ch8",
+  "title": "Saltmere",
+  "map": "ch8",
+  "fog": true,
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "intro": [
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Grell's ledger names a harbour: Saltmere. The money for the raids came through a man called Quill."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we pay Quill a visit."
+    },
+    {
+      "speaker": "Tove",
+      "side": "right",
+      "text": "Saltmere at night... I can't see the end of the street. Anything could be waiting out there."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Stay together and use your eyes. Thieves see further in the dark than the rest of us."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Find Quill before his ship sails."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Quill",
+      "side": "right",
+      "text": "Too late... the letters left with the evening tide. My employer knows your name now, Aren."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Who is your employer?"
+    },
+    {
+      "speaker": "Quill",
+      "side": "right",
+      "text": "Across the sea... a crown that wants this kingdom weak..."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "A foreign crown. Veyra, the raiders, all of it paid for from abroad."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we'll need ships. And allies."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary"
+  ],
+  "enemies": [
+    {
+      "spawn": "cav1",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "cav2",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "whB"
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "whA"
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 9,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 9,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "pirate1",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "pirate2",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "pirate3",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 9,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "spawn": "edda",
+      "unit": "edda",
+      "ai": "zone",
+      "zone": "whB"
+    },
+    {
+      "spawn": "guard",
+      "classId": "knight",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "boss",
+      "name": "Quill",
+      "classId": "hero",
+      "level": 6,
+      "items": [
+        "silver_sword",
+        "hand_axe"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 8,
+        "str": 3,
+        "skl": 4,
+        "spd": 1,
+        "def": 3,
+        "res": 2
+      }
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 4,
+      "spawn": "r4a",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4b",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6a",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6b",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "iron_lance"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "door_key",
+      "lines": [
+        {
+          "speaker": "Dockhand",
+          "side": "right",
+          "text": "Quill keeps his silver in the north warehouse. This key fits the door."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "chest_key",
+      "lines": [
+        {
+          "speaker": "Innkeeper",
+          "side": "right",
+          "text": "His chest key. He drank too much and left it here. Go on, take it."
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Net-mender",
+          "side": "right",
+          "text": "The pirates are coming this way. Take this before they burn us out."
+        }
+      ]
+    },
+    {
+      "at": "village4",
+      "item": "master_seal",
+      "lines": [
+        {
+          "speaker": "Harbourmaster",
+          "side": "right",
+          "text": "Quill bought this town. Here's the one thing he didn't get."
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "silver_bow"
+    }
+  ],
+  "talks": [
+    {
+      "from": "liv",
+      "to": "edda",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Liv",
+          "side": "left",
+          "text": "Edda? You were the best healer at the academy. Why are you guarding smugglers?"
+        },
+        {
+          "speaker": "Edda",
+          "side": "right",
+          "text": "Quill holds my brother's debts. If I leave, they come for him."
+        },
+        {
+          "speaker": "Liv",
+          "side": "left",
+          "text": "Quill won't be collecting anything after tonight. Come with us."
+        },
+        {
+          "speaker": "Edda",
+          "side": "right",
+          "text": "...Then I'll make sure of it."
+        }
+      ]
+    }
+  ]
+}

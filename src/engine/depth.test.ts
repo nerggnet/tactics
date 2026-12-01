@@ -5,6 +5,7 @@ import { aid, canRescue } from "./carry";
 import { forecast } from "./combat";
 import { getUnit, terrainIdAt } from "./grid";
 import { computeMoveRange } from "./movement";
+import { canSee, visibleTiles } from "./vision";
 import { apply } from "./reducer";
 import { makeState, makeUnit, testData } from "./testUtils";
 import type { GameState, Stats, Talk } from "./types";
@@ -307,5 +308,30 @@ describe("pirates and razing", () => {
     rejects(s, { type: "visit", unitId: "s", path: [{ x: 4, y: 1 }, { x: 4, y: 0 }] });
     const razed: GameState = { ...makeState(rows, [makeUnit("p", "walker", "player", 4, 1)]), villages: [{ ...village, visited: true }] };
     rejects(razed, { type: "visit", unitId: "p", path: [{ x: 4, y: 1 }, { x: 4, y: 0 }] });
+  });
+});
+
+describe("fog of war", () => {
+  const rows = ["..........", ".........."];
+  it("sees everything without fog", () => {
+    expect(visibleTiles(testData, makeState(rows, [makeUnit("p", "walker", "player", 0, 0)]))).toBeNull();
+  });
+
+  it("sees a diamond of the vision range around player and allied units only", () => {
+    const s: GameState = {
+      ...makeState(rows, [makeUnit("p", "walker", "player", 0, 0), makeUnit("a", "walker", "ally", 9, 1), makeUnit("e", "walker", "enemy", 5, 0)]),
+      fog: true,
+    };
+    const seen = visibleTiles(testData, s)!;
+    expect(canSee(seen, { x: 3, y: 0 })).toBe(true);
+    expect(canSee(seen, { x: 3, y: 1 })).toBe(false); // distance 4
+    expect(canSee(seen, { x: 6, y: 1 })).toBe(true); // the ally's view
+    expect(canSee(seen, { x: 5, y: 0 })).toBe(false); // enemies don't light anything up
+  });
+
+  it("gives some classes longer sight", () => {
+    const data = { ...testData, classes: { ...testData.classes, thief: { ...testData.classes.thief!, vision: 6 } } };
+    const s: GameState = { ...makeState(rows, [makeUnit("t", "thief", "player", 0, 0)]), fog: true };
+    expect(canSee(visibleTiles(data, s), { x: 6, y: 0 })).toBe(true);
   });
 });

@@ -2,6 +2,7 @@
   "id": "ch7",
   "title": "The Ashen Coast",
   "map": "ch7",
+  "next": "ch8",
   "objective": {
     "type": "rout"
   },

@@ -69,6 +69,7 @@ export function createBattle(
     reinforcements: chapter.reinforcements.map((r) => ({ turn: r.turn, unit: enemyUnit(content, chapter, r) })),
     villages: chapter.villages.map((v) => ({ at: objectPos(v.at), item: v.item ?? null, lines: v.lines, visited: false })),
     chests: chapter.chests.map((c) => ({ at: objectPos(c.at), item: c.item })),
+    ...(chapter.fog ? { fog: true } : {}),
     talks: chapter.talks.map((t) => {
       const target = chapter.enemies.find((e) => e.spawn === t.to)!;
       const def = target.unit ? content.units[target.unit] : undefined;

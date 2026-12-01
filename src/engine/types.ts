@@ -80,6 +80,8 @@ export type ClassDef = {
   readonly picksLocks?: boolean;
   /** Brigands and pirates: as enemies, they raze villages they reach. */
   readonly razesVillages?: boolean;
+  /** How far units of this class see in fog of war (default 3). */
+  readonly vision?: number;
 };
 
 export type WeaponDef = {
@@ -250,4 +252,6 @@ export type GameState = {
   readonly villages: readonly Village[];
   readonly chests: readonly Chest[];
   readonly talks: readonly Talk[];
+  /** Fog of war: the player only sees what their units can see. */
+  readonly fog?: boolean;
 };

@@ -11,6 +11,7 @@ import { decideAction } from "../engine/ai";
 import { dropTiles, rescueTargets } from "../engine/carry";
 import { keySlots, openableFrom, picksLocks, talksFrom, villageAt } from "../engine/field";
 import { canPromote } from "../engine/promotion";
+import { canSee, visibleTiles } from "../engine/vision";
 import { canSeize, describeObjective } from "../engine/objectives";
 import { forecast } from "../engine/combat";
 import { areAllied, getClass, getUnit, manhattan, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
@@ -124,6 +125,10 @@ export class BattleScene implements Scene {
   /** Terrain tiles that have artwork (drawn over the procedural tiles). */
   private readonly terrainArt = new Container();
   private readonly markerLayer = new Graphics();
+  /** Darkens tiles the player can't see (fog of war). */
+  private readonly fogLayer = new Graphics();
+  /** Tiles the player can see; null = no fog. Updated whenever units are synced. */
+  private visible: ReadonlySet<string> | null = null;
   private readonly overlay = new Graphics();
   private readonly pathLayer = new Graphics();
   private readonly unitLayer = new Container();
@@ -161,7 +166,7 @@ export class BattleScene implements Scene {
   ) {
     this.data = content.data;
     this.state = initial;
-    this.world.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
+    this.world.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.fogLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
     this.hud.addChild(
       this.unitWindow,
       this.terrainWindow,
@@ -511,8 +516,10 @@ export class BattleScene implements Scene {
     if (!unit) return; // died earlier this phase; next tick continues
 
     const action = decideAction(this.data, this.state, id);
-    if (action.type === "wait" && action.path.length === 1) {
-      this.perform(action, null, resume(0)); // standing still: no need to look at it
+    const end = "path" in action ? action.path[action.path.length - 1]! : unit.pos;
+    const unseen = !canSee(this.visible, unit.pos) && !canSee(this.visible, end) && action.type !== "attack";
+    if ((action.type === "wait" && action.path.length === 1) || unseen) {
+      this.perform(action, null, resume(0)); // standing still, or moving in the dark: nothing to look at
       return;
     }
     // Pan to the unit first, then act.
@@ -522,7 +529,7 @@ export class BattleScene implements Scene {
   }
 
   private browseConfirm(mode: Extract<Mode, { kind: "browse" }>): void {
-    const unit = unitAt(this.state, this.cursor.tile);
+    const unit = this.visibleUnitAt(this.cursor.tile);
     if (!unit) {
       this.openMapMenu();
     } else if (unit.faction === "player" && this.state.phase === "player" && !unit.hasActed) {
@@ -800,7 +807,7 @@ export class BattleScene implements Scene {
 
   /** Opens the stat screen for the unit under the cursor, cycling through its faction. */
   private openStats(returnTo: Mode): void {
-    const unit = unitAt(this.state, this.cursor.tile);
+    const unit = this.visibleUnitAt(this.cursor.tile);
     if (!unit) return;
     const unitIds = this.state.units.filter((u) => u.faction === unit.faction).map((u) => u.id);
     this.enterMode({ kind: "stats", unitIds, index: unitIds.indexOf(unit.id), returnTo });
@@ -858,7 +865,7 @@ export class BattleScene implements Scene {
       switch (ev.type) {
         case "unit-moved": {
           const sprite = this.sprites.get(ev.unitId);
-          if (sprite && ev.unitId !== alreadyMoved) {
+          if (sprite && sprite.visible && ev.unitId !== alreadyMoved) {
             anims.push(new Call(() => this.cursor.setTile(ev.path[ev.path.length - 1]!)), new MoveAlong(sprite, ev.path));
           }
           break;
@@ -1042,7 +1049,26 @@ export class BattleScene implements Scene {
     }
   }
 
+  /** The unit on `p`, unless it is an enemy hidden by fog. */
+  private visibleUnitAt(p: Pos): UnitState | undefined {
+    const u = unitAt(this.state, p);
+    return u && (u.faction !== "enemy" || canSee(this.visible, p)) ? u : undefined;
+  }
+
+  private drawFog(): void {
+    const g = this.fogLayer.clear();
+    if (!this.visible) return;
+    const { width, height } = this.state.map;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!this.visible.has(`${x},${y}`)) g.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: 0x050a1a, alpha: 0.55 });
+      }
+    }
+  }
+
   private syncUnits(): void {
+    this.visible = visibleTiles(this.data, this.state);
+    this.drawFog();
     const alive = new Set(this.state.units.map((u) => u.id));
     for (const [id, sprite] of this.sprites) {
       if (!alive.has(id)) {
@@ -1065,6 +1091,7 @@ export class BattleScene implements Scene {
       }
       sprite.update(unit);
       sprite.alpha = 1;
+      sprite.visible = unit.faction !== "enemy" || canSee(this.visible, unit.pos);
       sprite.position.set(unit.pos.x * TILE, unit.pos.y * TILE);
     }
   }
@@ -1087,7 +1114,7 @@ export class BattleScene implements Scene {
 
     if (this.showThreat && (mode.kind === "browse" || mode.kind === "move-select")) {
       const danger = new Set<string>();
-      for (const enemy of this.state.units.filter((u) => u.faction === "enemy")) {
+      for (const enemy of this.state.units.filter((u) => u.faction === "enemy" && canSee(this.visible, u.pos))) {
         const t = unitThreat(this.data, this.state, enemy);
         for (const key of [...t.move, ...t.attack]) danger.add(key);
       }
@@ -1168,7 +1195,7 @@ export class BattleScene implements Scene {
     const mapHud = mode.kind === "browse" || mode.kind === "move-select";
     const onLeft = this.cursorScreenX() < SCREEN_W / 2;
 
-    const hovered = mapHud ? unitAt(this.state, this.cursor.tile) : undefined;
+    const hovered = mapHud ? this.visibleUnitAt(this.cursor.tile) : undefined;
     this.unitWindow.visible = hovered !== undefined;
     if (hovered) {
       this.unitWindow.show(hovered, getClass(this.data, hovered.classId).name);

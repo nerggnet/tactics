@@ -247,6 +247,12 @@ The forecast is computed by the same engine function as the resolution, so it ne
   with `recruit`, the enemy (a named character) joins the army and the roster for good.
 - **Reinforcements** appear at the start of enemy phase on their turn, or later if their
   tile is occupied.
+- **Fog of war** (`"fog": true` on a chapter, a night map): the player only sees tiles
+  within vision range (default 3, class `vision` overrides — thieves 6) of their own and
+  allied units; unseen tiles are darkened and enemies on them are hidden (also from the
+  info window, range inspection and danger zone), and their moves are not shown. The AI
+  sees everything. Simplification: a tile held by a hidden enemy is simply unreachable in
+  the player's movement range (the GBA games stop the unit on contact instead).
 
 ### 5.6 Permadeath
 
@@ -523,7 +529,7 @@ Proposed defaults are in **bold**; revisit before the milestone that needs them.
 | 1 | Hit RNG | ~~Open~~ **Decided: 2RN true hit** | M2 |
 | 2 | Casual mode | ~~Open~~ **Decided for now: classic only** (casual may come later) | M5 |
 | 3 | Resolution | ~~Open~~ **Decided: 240×160, 16 px tiles (GBA)** | M1 |
-| 4 | Fog of war | **Not in v1** / some chapters | M6 |
+| 4 | Fog of war | ~~Open~~ **Decided: per chapter** (`fog`), first used in chapter 8 | M6 |
 | 5 | Str/Mag | ~~Open~~ **Decided: separate stats** | M2 |
 | 6 | Dead unit's items | ~~Open~~ **Decided: lost (GBA)** | M5 |
 | 7 | Weapon durability | ~~Open~~ **Decided: yes, one use per strike attempt** | M2 |

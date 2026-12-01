@@ -53,6 +53,8 @@ export const classFileSchema = z.array(
     picksLocks: z.boolean().optional(),
     /** As enemies, units of this class raze villages they reach. */
     razesVillages: z.boolean().optional(),
+    /** Vision range in fog of war (default 3). */
+    vision: z.int().min(1).max(15).optional(),
   }),
 );
 
@@ -183,6 +185,8 @@ export const chapterFileSchema = z.strictObject({
     /** `at` names a map object; lost if an enemy ever stands there. */
     z.strictObject({ type: z.literal("defend"), at: z.string().min(1), turns: z.int().min(1) }),
   ]),
+  /** Fog of war (a night map): the player only sees what their units can see. */
+  fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */
   recruits: z.array(idSchema).default([]),
   /** Dialogue before the battle. */

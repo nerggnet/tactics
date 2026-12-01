@@ -108,6 +108,7 @@ const gameState = z.strictObject({
   outcome: z.enum(["ongoing", "victory", "defeat"]),
   rng: int,
   convoy: z.array(stack),
+  fog: z.boolean().optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
   villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), lines: z.array(dialogueLine), visited: z.boolean() })),
   chests: z.array(z.strictObject({ at: pos, item: z.string() })),
