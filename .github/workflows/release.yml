@@ -1,8 +1,11 @@
 name: Release desktop builds
 
 # Push a version tag (e.g. `git tag v0.7.0 && git push origin v0.7.0`) to build the
-# desktop app for macOS (.app/.dmg), Windows (.exe/.msi) and Linux (.deb/.rpm). The builds are attached to a *draft*
-# GitHub release for that tag; review it and press "Publish" on GitHub to share it.
+# desktop app for macOS (.app/.dmg), Windows (.exe/.msi) and Linux (.deb/.rpm). The builds
+# are attached to a draft GitHub release for that tag, which the `publish` job publishes
+# once all three builds have succeeded (scripts/publish-release.sh: checks the files,
+# writes the notes from docs/releases/<tag>.md or the commits). A failed or cancelled
+# build leaves the draft unpublished: re-run it, and the publish job runs afterwards.
 # The builds are not code-signed (see README → Desktop app).
 
 on:
@@ -61,3 +64,15 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags and history, for the notes
+      - run: scripts/publish-release.sh "${{ github.ref_name }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
