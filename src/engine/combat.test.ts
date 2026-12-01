@@ -44,11 +44,11 @@ describe("forecast", () => {
     expect(attackSpeed(u, testData.items.sword as WeaponDef)).toBe(5);
   });
 
-  it("triples might for effective weapons and gives fliers no terrain bonus", () => {
+  it("doubles might for effective weapons and gives fliers no terrain bonus", () => {
     const archer = makeUnit("a", "walker", "player", 1, 0, { items: ["bow"] });
     const flyer = makeUnit("d", "flyer", "enemy", 1, 2, { items: ["lance"] });
     const f = forecast(testData, makeState(rows, [archer, flyer]), archer, flyer);
-    expect(f.attacker).toMatchObject({ effective: true, damage: 20 }); // 5 + 5×3
+    expect(f.attacker).toMatchObject({ effective: true, damage: 15 }); // 5 + 5×2
   });
 
   it("adds terrain defence and avoid for the defender", () => {

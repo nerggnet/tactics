@@ -347,6 +347,13 @@ function playBattle(content: GameContent, start: GameState, maxTurns: number): G
     const r = apply(content.data, s, a);
     if (!r.ok) throw new Error(`${a.type}: ${r.error}`);
     s = r.state;
+    if (env("SIM_DEATHS")) {
+      for (const u of before.units) {
+        if (u.faction !== "player" || s.units.some((x) => x.id === u.id || x.carrying?.id === u.id)) continue;
+        const by = before.units.find((x) => x.id === (a as { unitId?: string }).unitId);
+        console.log(`DEATH ${u.name} by ${by?.classId ?? "?"} (${by?.name ?? "?"}) T${before.turn} hp${u.hp}/${u.stats.hp} def${u.stats.def}`);
+      }
+    }
     if (env("SIM_TRACE")) {
       const lord = before.units.find((u) => u.isLord);
       const after = lord && s.units.find((u) => u.id === lord.id);

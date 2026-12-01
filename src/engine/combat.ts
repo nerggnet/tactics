@@ -20,7 +20,11 @@ const MAGIC: ReadonlySet<WeaponType> = new Set(["anima", "light", "dark"]);
 
 export const DOUBLING_THRESHOLD = 4;
 export const CRIT_MULTIPLIER = 3;
-export const EFFECTIVE_MULTIPLIER = 3;
+/**
+ * Might multiplier for effective weapons (bows vs. fliers, the Hammer vs. armour). Lowered
+ * from 3 after the campaign simulation: one archer could one-shot a pegasus knight.
+ */
+export const EFFECTIVE_MULTIPLIER = 2;
 
 /** +1 advantage, -1 disadvantage, 0 neutral. */
 export function triangleBonus(mine: WeaponType | undefined, theirs: WeaponType | undefined): -1 | 0 | 1 {

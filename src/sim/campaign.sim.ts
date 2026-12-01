@@ -42,6 +42,10 @@ for (const resetOnDeath of [false, true]) it(`full campaign × ${RUNS}, ${resetO
   const deaths = new Map<string, number>();
   for (const r of runs) for (const c of r.chapters) for (const d of c.deaths) deaths.set(d, (deaths.get(d) ?? 0) + 1);
   lines.push(`Deaths over all runs: ${[...deaths].sort((a, b) => b[1] - a[1]).map(([n, k]) => `${n} ${k}`).join(", ")}`);
+  // Where each unit usually falls (chapter numbers, sorted).
+  const where = new Map<string, number[]>();
+  for (const r of runs) r.chapters.forEach((c, i) => c.deaths.forEach((d) => where.set(d, [...(where.get(d) ?? []), i + 1])));
+  lines.push(`Falls in chapter: ${[...where].sort((a, b) => b[1].length - a[1].length).slice(0, 6).map(([n, cs]) => `${n} ${cs.sort((x, y) => x - y).join(",")}`).join(" · ")}`);
   const unarmed = new Map<string, number>();
   for (const r of runs) for (const c of r.chapters) for (const u of c.unarmed) unarmed.set(`${u}@${c.chapterId}`, 1 + (unarmed.get(`${u}@${c.chapterId}`) ?? 0));
   if (unarmed.size) lines.push(`Unarmed when deployed: ${[...unarmed].map(([k, n]) => `${k}×${n}`).join(", ")}`);
