@@ -2,6 +2,7 @@
   "id": "ch5",
   "title": "Brenn",
   "map": "ch5",
+  "next": "ch6",
   "objective": {
     "type": "defend",
     "at": "granary",

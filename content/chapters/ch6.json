@@ -1,0 +1,312 @@
+{
+  "id": "ch6",
+  "title": "The Capital",
+  "map": "ch6",
+  "objective": {
+    "type": "seize",
+    "at": "throne"
+  },
+  "intro": [
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "The capital. Veyra holds the palace, and the king with it. Nobody has seen him in months."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we go in and find him."
+    },
+    {
+      "speaker": "Hilde",
+      "side": "right",
+      "text": "The people here are hiding behind their shutters. They know what's coming."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Through the streets, over the moat, across the courtyard, into the throne room. One step at a time."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "For Velden. For Brenn. For everyone she's burned. Forward!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Veyra",
+      "side": "right",
+      "text": "You think removing me changes anything? This kingdom was rotting long before I..."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we'll help it heal."
+    },
+    {
+      "speaker": "King Aldric",
+      "side": "right",
+      "text": "Aren of Velden... I owe you my throne. My people owe you far more."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Repay them, Your Majesty. Open the granaries, and send help to the valley."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "And then?"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we go home."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary",
+    "elixir"
+  ],
+  "enemies": [
+    {
+      "spawn": "cav1",
+      "classId": "cavalier",
+      "level": 7,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 7,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "gate1",
+      "classId": "knight",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "gate2",
+      "classId": "knight",
+      "level": 7,
+      "items": [
+        "javelin"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "sigrun",
+      "unit": "sigrun",
+      "ai": "zone",
+      "zone": "court"
+    },
+    {
+      "spawn": "shaman2",
+      "classId": "shaman",
+      "level": 7,
+      "items": [
+        "shade"
+      ],
+      "ai": "zone",
+      "zone": "court"
+    },
+    {
+      "spawn": "archer3",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "court"
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 7,
+      "items": [
+        "heal"
+      ],
+      "ai": "zone",
+      "zone": "court"
+    },
+    {
+      "spawn": "boss",
+      "name": "Veyra",
+      "classId": "druid",
+      "level": 6,
+      "items": [
+        "umbra",
+        "heal"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 8,
+        "mag": 3,
+        "skl": 3,
+        "spd": 2,
+        "def": 2,
+        "res": 2
+      }
+    },
+    {
+      "spawn": "guard1",
+      "classId": "knight",
+      "level": 8,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "guard2",
+      "classId": "knight",
+      "level": 8,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "shaman3",
+      "classId": "shaman",
+      "level": 8,
+      "items": [
+        "shade"
+      ],
+      "ai": "zone",
+      "zone": "hall"
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 8,
+      "items": [
+        "fire"
+      ],
+      "ai": "zone",
+      "zone": "hall"
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "cavalier",
+      "level": 7,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "cavalier",
+      "level": 7,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "shaman",
+      "level": 7,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "shaman",
+      "level": 7,
+      "items": [
+        "shade"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "door_key",
+      "lines": [
+        {
+          "speaker": "Locksmith",
+          "side": "right",
+          "text": "Going to the palace? The treasury doors are old work. My key still opens them."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "chest_key",
+      "lines": [
+        {
+          "speaker": "Servant",
+          "side": "right",
+          "text": "I cleaned the treasury for ten years. Take the chest key, and take back what she stole."
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "master_seal"
+    },
+    {
+      "at": "chest2",
+      "item": "silver_lance"
+    }
+  ],
+  "talks": [
+    {
+      "from": "aren",
+      "to": "sigrun",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "You guard this palace. Do you know who you're guarding it for?"
+        },
+        {
+          "speaker": "Sigrun",
+          "side": "right",
+          "text": "For the king. Or so I was told. I haven't seen him since spring."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "He's locked away while Veyra rules in his name. Help us free him."
+        },
+        {
+          "speaker": "Sigrun",
+          "side": "right",
+          "text": "...If that's true, my oath is to him, not to her. Lead on."
+        }
+      ]
+    }
+  ]
+}

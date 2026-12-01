@@ -421,5 +421,42 @@
       "lance": "C",
       "sword": "D"
     }
+  },
+  {
+    "id": "sigrun",
+    "name": "Sigrun",
+    "classId": "general",
+    "level": 3,
+    "stats": {
+      "hp": 32,
+      "str": 12,
+      "mag": 0,
+      "skl": 10,
+      "spd": 7,
+      "lck": 6,
+      "def": 15,
+      "res": 5,
+      "con": 15
+    },
+    "growths": {
+      "hp": 80,
+      "str": 40,
+      "mag": 0,
+      "skl": 35,
+      "spd": 25,
+      "lck": 25,
+      "def": 30,
+      "res": 20,
+      "con": 0
+    },
+    "items": [
+      "steel_lance",
+      "steel_axe"
+    ],
+    "ranks": {
+      "lance": "B",
+      "axe": "C",
+      "sword": "D"
+    }
   }
 ]

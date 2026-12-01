@@ -270,5 +270,50 @@
     ],
     "uses": 20,
     "rank": "A"
+  },
+  {
+    "id": "shade",
+    "name": "Shade",
+    "kind": "dark",
+    "might": 7,
+    "hit": 70,
+    "crit": 0,
+    "weight": 8,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 30,
+    "rank": "E"
+  },
+  {
+    "id": "umbra",
+    "name": "Umbra",
+    "kind": "dark",
+    "might": 10,
+    "hit": 80,
+    "crit": 5,
+    "weight": 12,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 20,
+    "rank": "B"
+  },
+  {
+    "id": "spark",
+    "name": "Spark",
+    "kind": "light",
+    "might": 4,
+    "hit": 95,
+    "crit": 5,
+    "weight": 5,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 35,
+    "rank": "E"
   }
 ]
