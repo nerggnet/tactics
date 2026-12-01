@@ -64,7 +64,7 @@ export class OptionsScene implements Scene {
   }
 
   private rowCount(): number {
-    return this.view === "main" ? 6 : BUTTONS.length + 1;
+    return this.view === "main" ? 7 : BUTTONS.length + 1;
   }
 
   update(_dt: number, buttons: readonly Button[]): void {
@@ -77,7 +77,7 @@ export class OptionsScene implements Scene {
         this.handleMain(b);
       } else if (b === "b") {
         this.view = "main";
-        this.index = 4;
+        this.index = 5;
       } else if (b === "a") {
         this.handleControls();
       }
@@ -133,12 +133,15 @@ export class OptionsScene implements Scene {
         break;
       }
       case 4:
+        if (b === "a" || step) this.change({ ...s, devConsole: !s.devConsole });
+        break;
+      case 5:
         if (b === "a") {
           this.view = "controls";
           this.index = 0;
         }
         break;
-      case 5:
+      case 6:
         if (b === "a") this.onClose();
         break;
     }
@@ -170,6 +173,7 @@ export class OptionsScene implements Scene {
         ["Music", bar(s.musicVolume)],
         ["Sound effects", bar(s.sfxVolume)],
         ["Touch controls", `◀ ${TOUCH_NAMES[s.touchControls]} ▶`],
+        ["Developer console", `◀ ${s.devConsole ? "On (press :)" : "Off"} ▶`],
         ["Controls…", ""],
         ["Back", ""],
       ];

@@ -1,4 +1,4 @@
-// The ":" developer console: a command line over the bottom of the screen with an output
+// The ":" developer console (enable it in Options): a command line over the bottom of the screen with an output
 // log. Press ":" to open it, Enter to run a command, Esc to close; ↑/↓ recall earlier
 // commands and Tab completes command names. The commands are in commands.ts.
 
@@ -26,7 +26,11 @@ export class DevConsole {
   private readonly history: string[] = [];
   private historyIndex = 0;
 
-  constructor(private readonly host: ConsoleHost) {
+  constructor(
+    private readonly host: ConsoleHost,
+    /** Whether the console may open (Options → Developer console). */
+    private readonly enabled: () => boolean,
+  ) {
     const style = document.createElement("style");
     style.textContent = STYLE;
     document.head.appendChild(style);
@@ -47,7 +51,8 @@ export class DevConsole {
     this.print(["Developer console — type 'help' for the commands, Esc to close."], "dim");
 
     window.addEventListener("keydown", (e) => {
-      if (e.key === ":" && !this.isOpen && !(e.target instanceof HTMLInputElement)) {
+      if (this.isOpen && !this.enabled()) this.close();
+      if (e.key === ":" && !this.isOpen && this.enabled() && !(e.target instanceof HTMLInputElement)) {
         e.preventDefault();
         this.open();
       }

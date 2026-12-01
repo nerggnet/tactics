@@ -28,6 +28,8 @@ export type Settings = {
   readonly keys: Readonly<Record<Button, readonly string[]>>;
   /** On-screen controls: "auto" shows them on touch screens. */
   readonly touchControls: TouchMode;
+  /** Whether ":" opens the developer console (stats, cheats, shortcuts). */
+  readonly devConsole: boolean;
 };
 
 export const DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
@@ -43,7 +45,7 @@ export const DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
   select: ["Tab"],
 };
 
-export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto" };
+export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto", devConsole: false };
 
 const volume = z.int().min(0).max(10);
 const keyList = z.array(z.string().min(1)).min(1);
@@ -54,6 +56,7 @@ const settingsSchema = z.object({
   sfxVolume: volume,
   keys: z.object(Object.fromEntries(BUTTONS.map((b) => [b, keyList])) as Record<Button, typeof keyList>),
   touchControls: z.enum(TOUCH_MODES).default("auto"),
+  devConsole: z.boolean().default(false),
 });
 
 const SETTINGS_KEY = "settings";

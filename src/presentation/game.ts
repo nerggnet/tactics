@@ -167,6 +167,11 @@ export class Game {
     );
   }
 
+  /** Whether ":" opens the developer console (Options → Developer console). */
+  get consoleEnabled(): boolean {
+    return this.settings.devConsole;
+  }
+
   /** What the ":" developer console works with (see commands.ts). */
   consoleHost(): ConsoleHost {
     return {

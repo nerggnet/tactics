@@ -61,7 +61,7 @@ export async function startApp(mount: HTMLElement): Promise<void> {
     ...(epilogue ? { epilogue } : {}),
   });
   game.start();
-  new DevConsole(game.consoleHost());
+  new DevConsole(game.consoleHost(), () => game.consoleEnabled);
 
   // Taps and drags on the game itself (touch or mouse): a short press without much
   // movement is a tap; moving further turns it into a drag (e.g. scrolling the map).

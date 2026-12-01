@@ -88,8 +88,8 @@ installable and then runs fullscreen) avoids that.
 
 ## Console
 
-Press **`:`** (on a keyboard) to open the developer console, a command line at the bottom
-of the screen. Enter runs a command, Esc closes it, ↑/↓ recall earlier commands and Tab
+Switch on *Options → Developer console* (it is off by default), then press **`:`** (on a
+keyboard) to open the developer console, a command line at the bottom of the screen. Enter runs a command, Esc closes it, ↑/↓ recall earlier commands and Tab
 completes names. `help` lists everything; units are named by name or id (prefixes work)
 and default to the unit under the cursor.
 

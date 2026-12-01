@@ -22,6 +22,12 @@ describe("settings", () => {
     expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, touchControls: "off" }).touchControls).toBe("off");
   });
 
+  it("keeps the developer console off unless it was switched on", () => {
+    const { devConsole: _, ...old } = DEFAULT_SETTINGS;
+    expect(parseSettings({ version: 1, ...old }).devConsole).toBe(false);
+    expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, devConsole: true }).devConsole).toBe(true);
+  });
+
   it("rebinds a key, taking it away from its old button", () => {
     const keys = rebind(DEFAULT_KEYS, "a", "KeyX");
     expect(keys.a).toEqual(["KeyX"]);
