@@ -16,10 +16,10 @@ describe("combatExp", () => {
 
   it("gives 1 for missing every strike", () => expect(combatExp(me, foe, false, false)).toBe(1));
   it("gives 10 for hitting a same-level enemy", () => expect(combatExp(me, foe, true, false)).toBe(10));
-  it("gives 30 for killing a same-level enemy", () => expect(combatExp(me, foe, true, true)).toBe(30));
-  it("adds 40 for a boss", () => expect(combatExp(me, { ...foe, isBoss: true }, true, true)).toBe(70));
+  it("gives 45 for killing a same-level enemy", () => expect(combatExp(me, foe, true, true)).toBe(45));
+  it("adds 40 for a boss", () => expect(combatExp(me, { ...foe, isBoss: true }, true, true)).toBe(85));
   it("scales with the level difference", () => {
-    expect(combatExp(me, { ...foe, level: 5 }, true, true)).toBe(11 + 32);
+    expect(combatExp(me, { ...foe, level: 5 }, true, true)).toBe(11 + 47);
     expect(combatExp({ ...me, level: 15 }, foe, true, true)).toBe(5);
   });
 });

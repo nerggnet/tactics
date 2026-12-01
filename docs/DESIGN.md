@@ -215,7 +215,9 @@ The forecast is computed by the same engine function as the resolution, so it ne
   `diff` = enemy level − own level, result clamped to 1–100):
   - no hit landed: 1
   - hit landed: `max(1, ⌊(31 + diff) / 3⌋)` — 10 against an equal level
-  - kill: hit EXP `+ max(0, 20 + 3·diff)` `+ 40` for a boss — 30 against an equal level
+  - kill: hit EXP `+ max(0, 35 + 3·diff)` `+ 40` for a boss — 45 against an equal level
+    (raised from 20 after the full-campaign simulation showed the army falling ever further
+    behind the enemies' levels)
 - **Staff EXP:** fixed per staff (`exp` in items.json; Heal 11, Mend 13).
 - **Level up:** each stat rolls independently against the unit's growth rate (%); growths
   over 100% give a guaranteed +1 plus a roll for the remainder. Capped by class caps

@@ -12,7 +12,7 @@
 // Deaths are permanent. Run it with `npm run sim`.
 
 import { createBattle } from "../content/battle";
-import { chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignState, type RosterUnit } from "../content/campaign";
+import { armoryFor, chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { decideAction } from "../engine/ai";
 import { manhattan, posKey, samePos } from "../engine/grid";
@@ -102,6 +102,23 @@ function prepare(content: GameContent, campaign: CampaignState): { prepared: Cam
     convoy = convoy.filter((_, k) => k !== pick.i);
     const inventory = u.inventory.length < MAX_INVENTORY ? [pick.s, ...u.inventory] : [pick.s, ...u.inventory.slice(0, MAX_INVENTORY - 1)];
     return { ...u, inventory };
+  });
+
+  // Armoury: fresh basic weapons when worn down, a Heal staff for healers, a Vulnerary each.
+  roster = roster.map((u) => {
+    if (u.status !== "alive") return u;
+    const asUnit = u as unknown as UnitState;
+    const inv = [...u.inventory];
+    const take = (id: string) => {
+      if (inv.length < MAX_INVENTORY) inv.push({ itemId: id, uses: getItem(data, id).uses });
+    };
+    const offer = armoryFor(content, u);
+    const weaponUses = inv.filter((st) => canWield(data, asUnit, st)).reduce((n, st) => n + st.uses, 0);
+    const basicWeapon = offer.find((id) => isWeapon(getItem(data, id)));
+    if (basicWeapon && weaponUses < 15) take(basicWeapon);
+    if (offer.includes("heal") && !inv.some((st) => canUseStaff(data, asUnit, st))) take("heal");
+    if (!inv.some((st) => st.itemId === "vulnerary" || st.itemId === "elixir")) take("vulnerary");
+    return { ...u, inventory: inv };
   });
 
   // Deploy the lords and then the strongest units.

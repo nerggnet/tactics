@@ -115,7 +115,7 @@
     {
       "spawn": "cav1",
       "classId": "cavalier",
-      "level": 7,
+      "level": 4,
       "items": [
         "iron_lance"
       ]
@@ -123,7 +123,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 7,
+      "level": 4,
       "items": [
         "iron_bow"
       ]
@@ -131,7 +131,7 @@
     {
       "spawn": "shaman1",
       "classId": "shaman",
-      "level": 7,
+      "level": 4,
       "items": [
         "shade"
       ]
@@ -139,7 +139,7 @@
     {
       "spawn": "gate1",
       "classId": "knight",
-      "level": 7,
+      "level": 4,
       "items": [
         "steel_lance"
       ],
@@ -148,7 +148,7 @@
     {
       "spawn": "gate2",
       "classId": "knight",
-      "level": 7,
+      "level": 4,
       "items": [
         "javelin"
       ],
@@ -163,7 +163,7 @@
     {
       "spawn": "shaman2",
       "classId": "shaman",
-      "level": 7,
+      "level": 4,
       "items": [
         "shade"
       ],
@@ -173,7 +173,7 @@
     {
       "spawn": "archer3",
       "classId": "archer",
-      "level": 7,
+      "level": 4,
       "items": [
         "iron_bow"
       ],
@@ -183,7 +183,7 @@
     {
       "spawn": "cleric1",
       "classId": "cleric",
-      "level": 7,
+      "level": 4,
       "items": [
         "heal"
       ],
@@ -194,7 +194,7 @@
       "spawn": "boss",
       "name": "Veyra",
       "classId": "druid",
-      "level": 6,
+      "level": 3,
       "items": [
         "umbra",
         "heal"
@@ -213,7 +213,7 @@
     {
       "spawn": "guard1",
       "classId": "knight",
-      "level": 8,
+      "level": 5,
       "items": [
         "steel_lance"
       ],
@@ -222,7 +222,7 @@
     {
       "spawn": "guard2",
       "classId": "knight",
-      "level": 8,
+      "level": 5,
       "items": [
         "steel_lance"
       ],
@@ -231,7 +231,7 @@
     {
       "spawn": "shaman3",
       "classId": "shaman",
-      "level": 8,
+      "level": 5,
       "items": [
         "shade"
       ],
@@ -241,7 +241,7 @@
     {
       "spawn": "mage1",
       "classId": "mage",
-      "level": 8,
+      "level": 5,
       "items": [
         "fire"
       ],
@@ -254,7 +254,7 @@
       "turn": 3,
       "spawn": "r3a",
       "classId": "cavalier",
-      "level": 7,
+      "level": 4,
       "items": [
         "iron_lance"
       ]
@@ -263,7 +263,7 @@
       "turn": 3,
       "spawn": "r3b",
       "classId": "cavalier",
-      "level": 7,
+      "level": 4,
       "items": [
         "iron_sword"
       ]
@@ -272,7 +272,7 @@
       "turn": 5,
       "spawn": "r5a",
       "classId": "shaman",
-      "level": 7,
+      "level": 4,
       "items": [
         "shade"
       ]
@@ -281,7 +281,7 @@
       "turn": 5,
       "spawn": "r5b",
       "classId": "shaman",
-      "level": 7,
+      "level": 4,
       "items": [
         "shade"
       ]

@@ -2,7 +2,7 @@
 // and the convoy. Works on the prepared campaign and hands back the adjusted one.
 
 import { Container, Graphics, type Text } from "pixi.js";
-import { chapterNumber, type CampaignState, type RosterUnit } from "../content/campaign";
+import { armoryFor, chapterNumber, takeFromArmory, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { CONVOY_SIZE } from "../engine/act";
 import { getItem, MAX_INVENTORY, partitionItems } from "../engine/items";
@@ -23,6 +23,8 @@ type View =
   | { kind: "units"; index: number }
   | { kind: "item-unit"; index: number }
   | { kind: "item-partner"; unitId: string; index: number }
+  | { kind: "armory-unit"; index: number }
+  | { kind: "armory-item"; unitId: string; index: number; message: string }
   | { kind: "transfer"; unitId: string; partnerId: string | null; session: TransferSession };
 
 export class PrepScene implements Scene {
@@ -70,7 +72,7 @@ export class PrepScene implements Scene {
   }
 
   private makeMenu(): Menu {
-    const m = new Menu(["Pick Units", "Items", "Fight!"]);
+    const m = new Menu(["Pick Units", "Items", "Armory", "Fight!"]);
     m.position.set((SCREEN_W - m.panelWidth) / 2, 56);
     return m;
   }
@@ -88,7 +90,8 @@ export class PrepScene implements Scene {
         else if (b === "a") {
           const choice = this.menu.selected;
           if (choice === "Fight!") return this.fight();
-          this.view = choice === "Pick Units" ? { kind: "units", index: 0 } : { kind: "item-unit", index: 0 };
+          this.view =
+            choice === "Pick Units" ? { kind: "units", index: 0 } : choice === "Armory" ? { kind: "armory-unit", index: 0 } : { kind: "item-unit", index: 0 };
         }
         break;
 
@@ -113,6 +116,28 @@ export class PrepScene implements Scene {
         if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + partners.length) % partners.length;
         else if (b === "a") this.openTransfer(v.unitId, partners[v.index]!.id);
         else if (b === "b") this.view = { kind: "item-unit", index: Math.max(0, this.alive().findIndex((u) => u.id === v.unitId)) };
+        break;
+      }
+
+      case "armory-unit": {
+        const units = this.alive();
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + units.length) % units.length;
+        else if (b === "a") this.view = { kind: "armory-item", unitId: units[v.index]!.id, index: 0, message: "" };
+        else if (b === "b") this.view = { kind: "menu" };
+        break;
+      }
+
+      case "armory-item": {
+        const items = armoryFor(this.content, this.unitById(v.unitId));
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + items.length) % items.length;
+        else if (b === "a" && items[v.index]) {
+          const r = takeFromArmory(this.content, this.campaign, v.unitId, items[v.index]!);
+          if (typeof r === "string") v.message = r;
+          else {
+            this.campaign = r;
+            v.message = `Took ${getItem(this.content.data, items[v.index]!).name}`;
+          }
+        } else if (b === "b") this.view = { kind: "armory-unit", index: Math.max(0, this.alive().findIndex((u) => u.id === v.unitId)) };
         break;
       }
 
@@ -147,7 +172,8 @@ export class PrepScene implements Scene {
       this.afterTransfer(v, v.session.tapRow(hit.side, hit.row));
       return this.render();
     }
-    const count = v.kind === "item-partner" ? this.partners(v.unitId).length : this.alive().length;
+    const count =
+      v.kind === "item-partner" ? this.partners(v.unitId).length : v.kind === "armory-item" ? armoryFor(this.content, this.unitById(v.unitId)).length : this.alive().length;
     const r = Math.floor((y - LIST_TOP) / ROW_H);
     const row = Math.max(0, v.index - VISIBLE + 1) + r;
     if (y < LIST_TOP || r >= VISIBLE || row >= count) return this.handle("b");
@@ -227,6 +253,18 @@ export class PrepScene implements Scene {
       lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
       index = v.index;
       hint = "Whose items?  ·  A: choose  ·  B: back";
+    } else if (v.kind === "armory-unit") {
+      lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.length}/${MAX_INVENTORY}  ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
+      index = v.index;
+      hint = "Armory: free basic gear  ·  who?  ·  B: back";
+    } else if (v.kind === "armory-item") {
+      const unit = this.unitById(v.unitId);
+      lines = armoryFor(this.content, unit).map((id) => {
+        const item = getItem(this.content.data, id);
+        return `${item.name.padEnd(12)} ${String(item.uses).padStart(2)} uses`;
+      });
+      index = v.index;
+      hint = `${unit.name} ${unit.inventory.length}/${MAX_INVENTORY}${v.message ? `  ·  ${v.message}` : ""}  ·  A: take  ·  B: back`;
     } else if (v.kind === "item-partner") {
       lines = this.partners(v.unitId).map((p) => (p.id ? `Trade with ${p.name}` : `Convoy (${this.campaign.convoy.length} items)`));
       index = v.index;

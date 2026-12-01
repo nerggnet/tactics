@@ -127,7 +127,7 @@
     {
       "spawn": "druid1",
       "classId": "druid",
-      "level": 4,
+      "level": 2,
       "items": [
         "shade",
         "sleep"
@@ -136,7 +136,7 @@
     {
       "spawn": "druid2",
       "classId": "druid",
-      "level": 4,
+      "level": 2,
       "items": [
         "shade",
         "sleep"
@@ -145,7 +145,7 @@
     {
       "spawn": "druid3",
       "classId": "druid",
-      "level": 4,
+      "level": 2,
       "items": [
         "shade",
         "heal"
@@ -154,7 +154,7 @@
     {
       "spawn": "knight1",
       "classId": "knight",
-      "level": 10,
+      "level": 8,
       "items": [
         "steel_lance"
       ]
@@ -162,7 +162,7 @@
     {
       "spawn": "knight2",
       "classId": "knight",
-      "level": 10,
+      "level": 8,
       "items": [
         "javelin"
       ]
@@ -170,7 +170,7 @@
     {
       "spawn": "cav1",
       "classId": "cavalier",
-      "level": 10,
+      "level": 8,
       "items": [
         "steel_lance"
       ]
@@ -178,7 +178,7 @@
     {
       "spawn": "cav2",
       "classId": "cavalier",
-      "level": 10,
+      "level": 8,
       "items": [
         "steel_sword"
       ]
@@ -186,7 +186,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 10,
+      "level": 8,
       "items": [
         "iron_bow"
       ]
@@ -194,7 +194,7 @@
     {
       "spawn": "archer2",
       "classId": "archer",
-      "level": 10,
+      "level": 8,
       "items": [
         "iron_bow"
       ]
@@ -202,7 +202,7 @@
     {
       "spawn": "shaman1",
       "classId": "shaman",
-      "level": 10,
+      "level": 8,
       "items": [
         "shade"
       ]
@@ -210,7 +210,7 @@
     {
       "spawn": "merc1",
       "classId": "mercenary",
-      "level": 10,
+      "level": 8,
       "items": [
         "steel_sword"
       ]
@@ -219,7 +219,7 @@
       "spawn": "boss",
       "name": "Morwen",
       "classId": "druid",
-      "level": 8,
+      "level": 6,
       "items": [
         "umbra",
         "sleep"
@@ -241,7 +241,7 @@
       "turn": 3,
       "spawn": "r3a",
       "classId": "pirate",
-      "level": 10,
+      "level": 8,
       "items": [
         "steel_axe"
       ]
@@ -250,7 +250,7 @@
       "turn": 3,
       "spawn": "r3b",
       "classId": "pirate",
-      "level": 10,
+      "level": 8,
       "items": [
         "iron_axe"
       ]
@@ -259,7 +259,7 @@
       "turn": 5,
       "spawn": "r5a",
       "classId": "cavalier",
-      "level": 10,
+      "level": 8,
       "items": [
         "iron_lance"
       ]
@@ -268,7 +268,7 @@
       "turn": 5,
       "spawn": "r5b",
       "classId": "cavalier",
-      "level": 10,
+      "level": 8,
       "items": [
         "iron_sword"
       ]

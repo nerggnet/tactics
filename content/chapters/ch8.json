@@ -105,7 +105,7 @@
     {
       "spawn": "cav1",
       "classId": "cavalier",
-      "level": 9,
+      "level": 8,
       "items": [
         "steel_lance"
       ]
@@ -113,7 +113,7 @@
     {
       "spawn": "cav2",
       "classId": "cavalier",
-      "level": 9,
+      "level": 8,
       "items": [
         "iron_sword"
       ]
@@ -121,7 +121,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 9,
+      "level": 8,
       "items": [
         "iron_bow"
       ],
@@ -131,7 +131,7 @@
     {
       "spawn": "archer2",
       "classId": "archer",
-      "level": 9,
+      "level": 8,
       "items": [
         "iron_bow"
       ],
@@ -141,7 +141,7 @@
     {
       "spawn": "mage1",
       "classId": "mage",
-      "level": 9,
+      "level": 8,
       "items": [
         "fire"
       ]
@@ -149,7 +149,7 @@
     {
       "spawn": "shaman1",
       "classId": "shaman",
-      "level": 9,
+      "level": 8,
       "items": [
         "shade"
       ]
@@ -157,7 +157,7 @@
     {
       "spawn": "pirate1",
       "classId": "pirate",
-      "level": 9,
+      "level": 8,
       "items": [
         "steel_axe"
       ]
@@ -165,7 +165,7 @@
     {
       "spawn": "pirate2",
       "classId": "pirate",
-      "level": 9,
+      "level": 8,
       "items": [
         "iron_axe"
       ]
@@ -173,7 +173,7 @@
     {
       "spawn": "pirate3",
       "classId": "pirate",
-      "level": 9,
+      "level": 8,
       "items": [
         "hand_axe"
       ]
@@ -181,7 +181,7 @@
     {
       "spawn": "fighter1",
       "classId": "fighter",
-      "level": 9,
+      "level": 8,
       "items": [
         "steel_axe"
       ]
@@ -189,7 +189,7 @@
     {
       "spawn": "soldier1",
       "classId": "soldier",
-      "level": 9,
+      "level": 8,
       "items": [
         "javelin"
       ]
@@ -203,7 +203,7 @@
     {
       "spawn": "guard",
       "classId": "knight",
-      "level": 9,
+      "level": 8,
       "items": [
         "steel_lance"
       ],
@@ -213,7 +213,7 @@
       "spawn": "boss",
       "name": "Quill",
       "classId": "hero",
-      "level": 6,
+      "level": 5,
       "items": [
         "silver_sword",
         "hand_axe"
@@ -235,7 +235,7 @@
       "turn": 4,
       "spawn": "r4a",
       "classId": "pirate",
-      "level": 9,
+      "level": 8,
       "items": [
         "iron_axe"
       ]
@@ -244,7 +244,7 @@
       "turn": 4,
       "spawn": "r4b",
       "classId": "pirate",
-      "level": 9,
+      "level": 8,
       "items": [
         "steel_axe"
       ]
@@ -253,7 +253,7 @@
       "turn": 6,
       "spawn": "r6a",
       "classId": "cavalier",
-      "level": 9,
+      "level": 8,
       "items": [
         "iron_lance"
       ]
@@ -262,7 +262,7 @@
       "turn": 6,
       "spawn": "r6b",
       "classId": "cavalier",
-      "level": 9,
+      "level": 8,
       "items": [
         "iron_lance"
       ]

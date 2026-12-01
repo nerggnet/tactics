@@ -88,7 +88,7 @@
       "spawn": "boss",
       "name": "Corvane",
       "classId": "general",
-      "level": 8,
+      "level": 7,
       "items": [
         "silver_lance",
         "javelin"
@@ -112,7 +112,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_bow"
       ],
@@ -121,7 +121,7 @@
     {
       "spawn": "knight1",
       "classId": "knight",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_lance"
       ]
@@ -129,7 +129,7 @@
     {
       "spawn": "knight2",
       "classId": "knight",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_lance"
       ]
@@ -137,7 +137,7 @@
     {
       "spawn": "merc1",
       "classId": "mercenary",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_sword"
       ]
@@ -145,7 +145,7 @@
     {
       "spawn": "merc2",
       "classId": "mercenary",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_sword"
       ]
@@ -153,7 +153,7 @@
     {
       "spawn": "druid1",
       "classId": "druid",
-      "level": 5,
+      "level": 4,
       "items": [
         "shade",
         "sleep"
@@ -162,7 +162,7 @@
     {
       "spawn": "cleric1",
       "classId": "cleric",
-      "level": 11,
+      "level": 10,
       "items": [
         "heal"
       ]
@@ -170,7 +170,7 @@
     {
       "spawn": "pirate1",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_axe"
       ]
@@ -178,7 +178,7 @@
     {
       "spawn": "pirate2",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_axe"
       ]
@@ -186,7 +186,7 @@
     {
       "spawn": "pirate3",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "hand_axe"
       ]
@@ -194,7 +194,7 @@
     {
       "spawn": "pirate4",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_axe"
       ]
@@ -205,7 +205,7 @@
       "turn": 3,
       "spawn": "r3a",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_axe"
       ]
@@ -214,7 +214,7 @@
       "turn": 3,
       "spawn": "r3b",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_axe"
       ]
@@ -223,7 +223,7 @@
       "turn": 5,
       "spawn": "r5a",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "hand_axe"
       ]
@@ -232,7 +232,7 @@
       "turn": 5,
       "spawn": "r5b",
       "classId": "pirate",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_axe"
       ]

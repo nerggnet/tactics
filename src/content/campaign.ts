@@ -9,6 +9,7 @@
 // A defeat simply retries from the unprepared `campaign` again.
 
 import type { DialogueLine, ItemStack, RankType, Stats, UnitState } from "../engine/types";
+import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/items";
 import type { GameContent } from "./load";
 
 export type RosterUnit = {
@@ -232,4 +233,30 @@ export function lastChapter(content: GameContent): string {
   let id = content.firstChapter;
   while (content.chapters[id]!.next) id = content.chapters[id]!.next!;
   return id;
+}
+
+/**
+ * The armoury in preparations: basic gear, free and unlimited, so weapon wear never leaves
+ * the army empty-handed (special weapons stay scarce).
+ */
+export const ARMORY: readonly string[] = ["iron_sword", "iron_lance", "iron_axe", "iron_bow", "fire", "shade", "spark", "heal", "vulnerary"];
+
+/** Armoury items `unit` can use (its class and weapon rank allow them; anyone can carry a vulnerary). */
+export function armoryFor(content: GameContent, unit: RosterUnit): string[] {
+  return ARMORY.filter((id) => {
+    const item = getItem(content.data, id);
+    if (isWeapon(item)) return meetsRank(content.data, unit as unknown as UnitState, item.kind, item.rank);
+    if (isStaff(item)) return meetsRank(content.data, unit as unknown as UnitState, "staff", item.rank);
+    return true;
+  });
+}
+
+/** Takes an armoury item for a unit; an error message if it can't. */
+export function takeFromArmory(content: GameContent, campaign: CampaignState, unitId: string, itemId: string): CampaignState | string {
+  const unit = campaign.roster.find((u) => u.id === unitId && u.status === "alive");
+  if (!unit) return "No such unit";
+  if (!armoryFor(content, unit).includes(itemId)) return `${unit.name} can't use that`;
+  if (unit.inventory.length >= MAX_INVENTORY) return `${unit.name} can't carry more`;
+  const roster = campaign.roster.map((u) => (u.id === unitId ? { ...u, inventory: [...u.inventory, stack(content, itemId)] } : u));
+  return { ...campaign, roster };
 }

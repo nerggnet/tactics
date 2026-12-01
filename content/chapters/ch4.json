@@ -110,7 +110,7 @@
     {
       "spawn": "soldier1",
       "classId": "soldier",
-      "level": 4,
+      "level": 2,
       "items": [
         "iron_lance"
       ],
@@ -120,7 +120,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 4,
+      "level": 2,
       "items": [
         "iron_bow"
       ],
@@ -130,7 +130,7 @@
     {
       "spawn": "knight1",
       "classId": "knight",
-      "level": 4,
+      "level": 2,
       "items": [
         "iron_lance"
       ],
@@ -140,7 +140,7 @@
     {
       "spawn": "brigand1",
       "classId": "brigand",
-      "level": 3,
+      "level": 1,
       "items": [
         "iron_axe"
       ],
@@ -150,7 +150,7 @@
     {
       "spawn": "archer2",
       "classId": "archer",
-      "level": 3,
+      "level": 1,
       "items": [
         "iron_bow"
       ],
@@ -160,7 +160,7 @@
     {
       "spawn": "fighter1",
       "classId": "fighter",
-      "level": 3,
+      "level": 1,
       "items": [
         "steel_axe"
       ],
@@ -170,7 +170,7 @@
     {
       "spawn": "mage1",
       "classId": "mage",
-      "level": 3,
+      "level": 1,
       "items": [
         "fire"
       ],
@@ -181,7 +181,7 @@
       "spawn": "boss",
       "name": "Ostrom",
       "classId": "paladin",
-      "level": 6,
+      "level": 4,
       "items": [
         "steel_lance",
         "javelin"
@@ -200,7 +200,7 @@
     {
       "spawn": "guard",
       "classId": "knight",
-      "level": 5,
+      "level": 3,
       "items": [
         "steel_lance"
       ],
@@ -209,7 +209,7 @@
     {
       "spawn": "cleric1",
       "classId": "cleric",
-      "level": 4,
+      "level": 2,
       "items": [
         "heal"
       ]
@@ -220,7 +220,7 @@
       "turn": 3,
       "spawn": "r3a",
       "classId": "brigand",
-      "level": 4,
+      "level": 2,
       "items": [
         "iron_axe"
       ]
@@ -229,7 +229,7 @@
       "turn": 3,
       "spawn": "r3b",
       "classId": "brigand",
-      "level": 4,
+      "level": 2,
       "items": [
         "hand_axe"
       ]
@@ -238,7 +238,7 @@
       "turn": 5,
       "spawn": "r5a",
       "classId": "cavalier",
-      "level": 3,
+      "level": 1,
       "items": [
         "iron_lance"
       ]
@@ -247,7 +247,7 @@
       "turn": 5,
       "spawn": "r5b",
       "classId": "cavalier",
-      "level": 3,
+      "level": 1,
       "items": [
         "iron_sword"
       ]

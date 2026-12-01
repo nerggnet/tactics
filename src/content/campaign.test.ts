@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, chapterLines, chapterOrder, finishedCampaign, lastChapter, newCampaign, prepareChapter, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, takeFromArmory, lastChapter, newCampaign, prepareChapter, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -182,5 +182,30 @@ describe("story", () => {
       ...Object.values(content.chapters).flatMap((c) => c.talks.filter((t) => t.recruit).map((t) => c.enemies.find((e) => e.spawn === t.to)!.unit!)),
     ]);
     for (const id of playable) expect(content.units[id]?.ending, id).toBeTruthy();
+  });
+});
+
+describe("armory", () => {
+  const p = prepareChapter(content, newCampaign(content));
+  const unit = (c: CampaignState, id: string) => c.roster.find((u) => u.id === id)!;
+
+  it("offers only gear the unit can use", () => {
+    for (const id of ARMORY) expect(content.data.items[id], id).toBeDefined();
+    expect(armoryFor(content, unit(p, "tove"))).toEqual(expect.arrayContaining(["iron_bow", "vulnerary"]));
+    expect(armoryFor(content, unit(p, "tove"))).not.toContain("iron_sword");
+    expect(armoryFor(content, unit(p, "sela"))).toContain("heal");
+  });
+
+  it("hands out items until the inventory is full", () => {
+    let c: CampaignState = p;
+    const before = unit(c, "aren").inventory.length;
+    for (let i = before; i < 5; i++) {
+      const r = takeFromArmory(content, c, "aren", "iron_sword");
+      if (typeof r === "string") throw new Error(r);
+      c = r;
+    }
+    expect(unit(c, "aren").inventory.at(-1)).toEqual({ itemId: "iron_sword", uses: content.data.items.iron_sword!.uses });
+    expect(takeFromArmory(content, c, "aren", "iron_sword")).toBe("Aren can't carry more");
+    expect(takeFromArmory(content, p, "tove", "iron_sword")).toBe("Tove can't use that");
   });
 });

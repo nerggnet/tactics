@@ -149,7 +149,7 @@
       "spawn": "boss",
       "name": "Malachar",
       "classId": "druid",
-      "level": 15,
+      "level": 13,
       "items": [
         "serpent_coil",
         "sleep"
@@ -169,7 +169,7 @@
     {
       "spawn": "hero1",
       "classId": "hero",
-      "level": 8,
+      "level": 6,
       "items": [
         "silver_sword"
       ],
@@ -178,7 +178,7 @@
     {
       "spawn": "general1",
       "classId": "general",
-      "level": 8,
+      "level": 6,
       "items": [
         "silver_lance"
       ],
@@ -187,7 +187,7 @@
     {
       "spawn": "sage1",
       "classId": "sage",
-      "level": 7,
+      "level": 5,
       "items": [
         "fire",
         "heal"
@@ -196,7 +196,7 @@
     {
       "spawn": "sage2",
       "classId": "sage",
-      "level": 7,
+      "level": 5,
       "items": [
         "fire",
         "heal"
@@ -205,7 +205,7 @@
     {
       "spawn": "druid1",
       "classId": "druid",
-      "level": 7,
+      "level": 5,
       "items": [
         "umbra"
       ]
@@ -213,7 +213,7 @@
     {
       "spawn": "general2",
       "classId": "general",
-      "level": 7,
+      "level": 5,
       "items": [
         "steel_lance",
         "javelin"
@@ -223,7 +223,7 @@
     {
       "spawn": "bishop1",
       "classId": "bishop",
-      "level": 7,
+      "level": 5,
       "items": [
         "spark",
         "heal"
@@ -232,7 +232,7 @@
     {
       "spawn": "druid2",
       "classId": "druid",
-      "level": 7,
+      "level": 5,
       "items": [
         "shade",
         "sleep"
@@ -241,7 +241,7 @@
     {
       "spawn": "sniper1",
       "classId": "sniper",
-      "level": 7,
+      "level": 5,
       "items": [
         "silver_bow"
       ]
@@ -249,7 +249,7 @@
     {
       "spawn": "sniper2",
       "classId": "sniper",
-      "level": 7,
+      "level": 5,
       "items": [
         "silver_bow"
       ]
@@ -257,7 +257,7 @@
     {
       "spawn": "paladin1",
       "classId": "paladin",
-      "level": 7,
+      "level": 5,
       "items": [
         "steel_lance"
       ]
@@ -265,7 +265,7 @@
     {
       "spawn": "paladin2",
       "classId": "paladin",
-      "level": 7,
+      "level": 5,
       "items": [
         "steel_sword"
       ]
@@ -273,7 +273,7 @@
     {
       "spawn": "hero2",
       "classId": "hero",
-      "level": 7,
+      "level": 5,
       "items": [
         "steel_sword"
       ]
@@ -281,7 +281,7 @@
     {
       "spawn": "warrior1",
       "classId": "warrior",
-      "level": 7,
+      "level": 5,
       "items": [
         "steel_axe"
       ]
@@ -292,7 +292,7 @@
       "turn": 3,
       "spawn": "s3a",
       "classId": "shaman",
-      "level": 15,
+      "level": 13,
       "items": [
         "shade"
       ]
@@ -301,7 +301,7 @@
       "turn": 3,
       "spawn": "s3b",
       "classId": "fighter",
-      "level": 15,
+      "level": 13,
       "items": [
         "steel_axe"
       ]
@@ -310,7 +310,7 @@
       "turn": 5,
       "spawn": "s5a",
       "classId": "shaman",
-      "level": 15,
+      "level": 13,
       "items": [
         "shade"
       ]
@@ -319,7 +319,7 @@
       "turn": 5,
       "spawn": "s5b",
       "classId": "fighter",
-      "level": 15,
+      "level": 13,
       "items": [
         "steel_axe"
       ]
@@ -328,7 +328,7 @@
       "turn": 7,
       "spawn": "s7a",
       "classId": "shaman",
-      "level": 15,
+      "level": 13,
       "items": [
         "shade"
       ]
@@ -337,7 +337,7 @@
       "turn": 7,
       "spawn": "s7b",
       "classId": "fighter",
-      "level": 15,
+      "level": 13,
       "items": [
         "steel_axe"
       ]

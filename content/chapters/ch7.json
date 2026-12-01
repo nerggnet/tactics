@@ -84,7 +84,7 @@
     {
       "spawn": "pirate1",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "iron_axe"
       ]
@@ -92,7 +92,7 @@
     {
       "spawn": "pirate2",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "steel_axe"
       ]
@@ -100,7 +100,7 @@
     {
       "spawn": "pirate3",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "iron_axe"
       ]
@@ -108,7 +108,7 @@
     {
       "spawn": "pirate4",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "hand_axe"
       ]
@@ -116,7 +116,7 @@
     {
       "spawn": "brigand1",
       "classId": "brigand",
-      "level": 7,
+      "level": 6,
       "items": [
         "iron_axe"
       ]
@@ -124,7 +124,7 @@
     {
       "spawn": "brigand2",
       "classId": "brigand",
-      "level": 7,
+      "level": 6,
       "items": [
         "steel_axe"
       ]
@@ -132,7 +132,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 7,
+      "level": 6,
       "items": [
         "iron_bow"
       ]
@@ -140,7 +140,7 @@
     {
       "spawn": "archer2",
       "classId": "archer",
-      "level": 7,
+      "level": 6,
       "items": [
         "iron_bow"
       ]
@@ -153,7 +153,7 @@
       "spawn": "boss",
       "name": "Grell",
       "classId": "corsair",
-      "level": 6,
+      "level": 5,
       "items": [
         "steel_axe",
         "hand_axe"
@@ -175,7 +175,7 @@
       "turn": 3,
       "spawn": "r3a",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "iron_axe"
       ]
@@ -184,7 +184,7 @@
       "turn": 3,
       "spawn": "r3b",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "iron_axe"
       ]
@@ -193,7 +193,7 @@
       "turn": 5,
       "spawn": "r5a",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "steel_axe"
       ]
@@ -202,7 +202,7 @@
       "turn": 5,
       "spawn": "r5b",
       "classId": "pirate",
-      "level": 7,
+      "level": 6,
       "items": [
         "hand_axe"
       ]

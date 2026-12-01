@@ -6,6 +6,11 @@ import { rollPercent } from "./rng";
 import { RANK_THRESHOLDS, type GameData, type RankType, type Stats, type UnitState } from "./types";
 
 export const EXP_PER_LEVEL = 100;
+/**
+ * Base EXP for a kill. Tuned with the full-campaign simulation (`npm run sim`) so a unit
+ * gains about a level per chapter, enough to keep up with the enemies.
+ */
+export const KILL_EXP = 35;
 export const MAX_LEVEL = 20;
 const MAX_WEAPON_EXP = RANK_THRESHOLDS.S;
 export const STAT_KEYS = ["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"] as const;
@@ -19,14 +24,14 @@ const clampExp = (n: number) => Math.max(1, Math.min(EXP_PER_LEVEL, n));
  * Experience for one combat against `opponent`:
  * - no hit landed: 1
  * - hit landed: (31 + level difference) / 3, at least 1
- * - kill: hit experience + 20 + 3 × level difference (+40 for a boss)
+ * - kill: hit experience + 35 + 3 × level difference (+40 for a boss)
  */
 export function combatExp(unit: UnitState, opponent: UnitState, landedHit: boolean, killed: boolean): number {
   if (!landedHit) return 1;
   const diff = opponent.level - unit.level;
   const hitExp = Math.max(1, Math.floor((31 + diff) / 3));
   if (!killed) return clampExp(hitExp);
-  return clampExp(hitExp + Math.max(0, 20 + diff * 3) + (opponent.isBoss ? 40 : 0));
+  return clampExp(hitExp + Math.max(0, KILL_EXP + diff * 3) + (opponent.isBoss ? 40 : 0));
 }
 
 const zeroStats = (): Record<keyof Stats, number> => ({ hp: 0, str: 0, mag: 0, skl: 0, spd: 0, lck: 0, def: 0, res: 0, con: 0 });
