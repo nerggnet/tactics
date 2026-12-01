@@ -74,7 +74,11 @@ const FACTION_COLORS: Readonly<Record<Faction, number>> = {
 /** Placeholder unit: a coloured box with the class letter and a tiny HP bar. */
 export class UnitSprite extends Container {
   private readonly box = new Graphics();
+  private readonly flashOverlay = new Graphics();
   private readonly letter: Text;
+  private fill: number = PALETTE.player;
+  private hp = 1;
+  private maxHp = 1;
 
   constructor(letter: string) {
     super();
@@ -84,22 +88,42 @@ export class UnitSprite extends Container {
     });
     this.letter.anchor.set(0.5);
     this.letter.position.set(TILE / 2, 7);
-    this.addChild(this.box, this.letter);
+    this.flashOverlay.rect(1, 1, 14, 14).fill(0xffffff);
+    this.flashOverlay.alpha = 0;
+    this.addChild(this.box, this.letter, this.flashOverlay);
   }
 
   update(unit: UnitState): void {
-    const fill = unit.hasActed ? PALETTE.acted : FACTION_COLORS[unit.faction];
-    const ratio = unit.stats.hp > 0 ? Math.max(0, unit.hp / unit.stats.hp) : 0;
+    this.fill = unit.hasActed ? PALETTE.acted : FACTION_COLORS[unit.faction];
+    this.letter.alpha = unit.hasActed ? 0.7 : 1;
+    this.setHp(unit.hp, unit.stats.hp);
+  }
+
+  /** Shows an HP value without touching the rest of the unit's state (used during combat playback). */
+  setHp(hp: number, maxHp: number): void {
+    this.hp = hp;
+    this.maxHp = maxHp;
+    this.redraw();
+  }
+
+  /** 0 = normal, 1 = fully white (hit flash). */
+  set flash(amount: number) {
+    this.flashOverlay.alpha = amount;
+  }
+
+  private redraw(): void {
+    const ratio = this.maxHp > 0 ? Math.max(0, this.hp / this.maxHp) : 0;
     this.box
       .clear()
       .rect(1, 1, 14, 14)
       .fill(PALETTE.unitBorder)
       .rect(2, 2, 12, 12)
-      .fill(fill)
+      .fill(this.fill)
       .rect(2, 12, 12, 2)
       .fill(PALETTE.hpBack)
       .rect(2, 12, Math.round(12 * ratio), 2)
       .fill(PALETTE.hpFill);
-    this.letter.alpha = unit.hasActed ? 0.7 : 1;
   }
 }
+
+export const factionColor = (f: Faction): number => FACTION_COLORS[f];

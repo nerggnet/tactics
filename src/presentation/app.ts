@@ -25,7 +25,10 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   fit();
   window.addEventListener("resize", fit);
 
-  const scene = new BattleScene(sampleData, createSampleBattle(), new Input(window));
+  // `?seed=123` makes a battle's random rolls reproducible (handy for bug reports).
+  const seedParam = new URLSearchParams(window.location.search).get("seed");
+  const seed = seedParam !== null && /^\d+$/.test(seedParam) ? Number(seedParam) : undefined;
+  const scene = new BattleScene(sampleData, () => createSampleBattle(seed), new Input(window));
   app.stage.addChild(scene.root);
   app.ticker.add((ticker) => scene.update(Math.min(ticker.deltaMS, MAX_FRAME_MS)));
 }

@@ -83,12 +83,14 @@ The single most important rule: **the engine is pure and knows nothing about ren
                     and the GameEvent union produced by the reducer
     grid.ts         positions, neighbours, terrain/unit lookups
     reducer.ts      apply(state, action)
-    movement.ts     reachable tiles (Dijkstra over terrain costs), paths, ZOC rules
+    movement.ts     reachable tiles (Dijkstra over terrain costs), paths
+    items.ts        inventory, equipped weapon, weapon ranges
     combat.ts       forecast + resolution
+    threat.ts       move + attack ranges for overlays and the AI
     rng.ts          seeded PRNG, 1RN/2RN rolls
     leveling.ts     EXP, growth rolls
     objectives.ts   win/lose evaluation
-    ai/             enemy behaviors
+    ai.ts           enemy behaviors (aggressive, stationary)
   /content        loaders + Zod schemas
   /presentation   Pixi app, scenes, cursor, menus, windows, sprite registry
   /platform       SaveStore implementations, settings
@@ -387,7 +389,7 @@ Each milestone ends with something runnable.
 - Units grey out after acting; End Turn returns them to ready.
 - Engine: `GameState`, `apply`, movement (Dijkstra with terrain costs), tests.
 
-### M2 — Combat
+### M2 — Combat ✅
 - Attack ranges, target selection, combat forecast window.
 - Hit/crit/damage/doubling/weapon triangle, 2RN, seeded RNG.
 - Unit death and removal; enemy phase with aggressive AI.
@@ -425,12 +427,12 @@ Proposed defaults are in **bold**; revisit before the milestone that needs them.
 
 | # | Question | Options | Needed by |
 |---|---|---|---|
-| 1 | Hit RNG | **2RN true hit** / 1RN honest | M2 |
+| 1 | Hit RNG | ~~Open~~ **Decided: 2RN true hit** | M2 |
 | 2 | Casual mode | **Classic only at first, casual as an option later** / both from start | M5 |
 | 3 | Resolution | ~~Open~~ **Decided: 240×160, 16 px tiles (GBA)** | M1 |
 | 4 | Fog of war | **Not in v1** / some chapters | M6 |
-| 5 | Str/Mag | **Separate stats** / merged "Pow" (GBA) | M2 |
+| 5 | Str/Mag | ~~Open~~ **Decided: separate stats** | M2 |
 | 6 | Dead unit's items | **Lost (GBA)** / sent to convoy | M5 |
-| 7 | Weapon durability | **Yes (GBA)** / unbreakable | M2 |
+| 7 | Weapon durability | ~~Open~~ **Decided: yes, one use per strike attempt** | M2 |
 | 8 | Working title / app id | `tactics` placeholder | M5 (Tauri app id, save folder) |
 | 9 | Story & setting | TBD — tone, cast, number of chapters for a first campaign | M5 |

@@ -1,0 +1,148 @@
+// Small, sequential animations used to play back engine events on the map.
+// Each Anim is updated every frame until it reports that it's finished.
+
+import type { Container, Text } from "pixi.js";
+import type { Strike } from "../engine/combat";
+import type { Pos } from "../engine/types";
+import type { UnitSprite } from "./sprites";
+import { PALETTE, TILE } from "./theme";
+import { label } from "./ui";
+
+export interface Anim {
+  /** Advances the animation; returns true once it has finished. */
+  update(dtMs: number): boolean;
+}
+
+export const MOVE_MS_PER_TILE = 70;
+
+export class Delay implements Anim {
+  constructor(private remaining: number) {}
+  update(dtMs: number): boolean {
+    this.remaining -= dtMs;
+    return this.remaining <= 0;
+  }
+}
+
+/** Runs a side effect once (e.g. show/hide a panel) and finishes immediately. */
+export class Call implements Anim {
+  constructor(private readonly fn: () => void) {}
+  update(): boolean {
+    this.fn();
+    return true;
+  }
+}
+
+/** Slides a sprite along a tile path. */
+export class MoveAlong implements Anim {
+  private elapsed = 0;
+  constructor(
+    private readonly sprite: Container,
+    private readonly path: readonly Pos[],
+  ) {}
+
+  update(dtMs: number): boolean {
+    this.elapsed += dtMs;
+    const steps = this.path.length - 1;
+    const t = Math.min(this.elapsed / MOVE_MS_PER_TILE, steps);
+    const i = Math.floor(t);
+    const from = this.path[i]!;
+    const to = this.path[Math.min(i + 1, steps)]!;
+    const f = t - i;
+    this.sprite.position.set(
+      Math.round((from.x + (to.x - from.x) * f) * TILE),
+      Math.round((from.y + (to.y - from.y) * f) * TILE),
+    );
+    return t >= steps;
+  }
+}
+
+const LUNGE_MS = 90;
+const RETURN_MS = 180;
+const STRIKE_MS = 520;
+const FLASH_MS = 160;
+const SHAKE_MS = 140;
+
+/** One strike: the striker lunges, the target flashes/shakes, a damage popup floats up. */
+export class StrikeAnim implements Anim {
+  private elapsed = 0;
+  private impacted = false;
+  private home: { a: Pos; d: Pos } | null = null;
+  private popups: Array<{ text: Text; at: Pos }> = [];
+
+  constructor(
+    private readonly striker: UnitSprite,
+    private readonly target: UnitSprite,
+    private readonly strike: Strike,
+    private readonly fxLayer: Container,
+    private readonly onImpact: () => void,
+  ) {}
+
+  update(dtMs: number): boolean {
+    this.home ??= { a: { x: this.striker.x, y: this.striker.y }, d: { x: this.target.x, y: this.target.y } };
+    const { a, d } = this.home;
+    this.elapsed += dtMs;
+    const t = this.elapsed;
+
+    // Striker lunge toward the target and back.
+    const reach = this.strike.crit ? 8 : 5;
+    const dx = Math.sign(d.x - a.x);
+    const dy = Math.sign(d.y - a.y);
+    const lunge = t < LUNGE_MS ? t / LUNGE_MS : t < RETURN_MS ? 1 - (t - LUNGE_MS) / (RETURN_MS - LUNGE_MS) : 0;
+    this.striker.position.set(Math.round(a.x + dx * reach * lunge), Math.round(a.y + dy * reach * lunge));
+
+    if (!this.impacted && t >= LUNGE_MS) {
+      this.impacted = true;
+      this.onImpact();
+      const s = this.strike;
+      const text = !s.hit ? "MISS" : s.crit ? `CRIT ${s.damage}` : String(s.damage);
+      const color = !s.hit ? PALETTE.textDim : s.crit ? PALETTE.crit : PALETTE.text;
+      this.addPopup(text, color, s.crit ? 12 : 11, d);
+      if (s.weaponBroke) this.addPopup("Broke!", PALETTE.disadvantage, 9, a);
+    }
+
+    if (this.impacted) {
+      const since = t - LUNGE_MS;
+      if (this.strike.hit) {
+        this.target.flash = Math.max(0, 1 - since / FLASH_MS) * 0.8;
+        const shake = since < SHAKE_MS ? (Math.floor(since / 35) % 2 === 0 ? 1 : -1) * (this.strike.crit ? 2 : 1) : 0;
+        this.target.position.set(d.x + shake, d.y);
+      }
+      for (const p of this.popups) {
+        p.text.y = p.at.y - 2 - Math.min(8, since / 30);
+        p.text.alpha = since > 300 ? Math.max(0, 1 - (since - 300) / 150) : 1;
+      }
+    }
+
+    if (t >= STRIKE_MS) {
+      this.striker.position.set(a.x, a.y);
+      this.target.position.set(d.x, d.y);
+      this.target.flash = 0;
+      for (const p of this.popups) p.text.destroy();
+      return true;
+    }
+    return false;
+  }
+
+  private addPopup(text: string, color: number, size: number, at: Pos): void {
+    const popup = label(text, { size, bold: true, color });
+    popup.style.stroke = { color: 0x000000, width: 3 };
+    popup.anchor.set(0.5, 1);
+    popup.position.set(at.x + TILE / 2, at.y - 2);
+    this.fxLayer.addChild(popup);
+    this.popups.push({ text: popup, at });
+  }
+}
+
+/** Fades a defeated unit out. */
+export class FadeOut implements Anim {
+  private elapsed = 0;
+  constructor(
+    private readonly sprite: Container,
+    private readonly ms = 450,
+  ) {}
+  update(dtMs: number): boolean {
+    this.elapsed += dtMs;
+    this.sprite.alpha = Math.max(0, 1 - this.elapsed / this.ms);
+    return this.elapsed >= this.ms;
+  }
+}

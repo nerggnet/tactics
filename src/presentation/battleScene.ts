@@ -1,34 +1,48 @@
 // The map screen: renders the battle and turns player input into engine actions.
 //
-// Moves are tentative until an action is chosen from the action menu: the sprite
-// moves on screen, but the engine only sees a single `wait` action (path included),
-// so cancelling never needs to undo engine state.
+// Moves are tentative until an action is chosen: the sprite moves on screen, but
+// the engine only sees one action (wait/attack, path included), so cancelling
+// never needs to undo engine state. Engine events are then played back as
+// animations before the scene syncs to the new state.
 
 import { Container, Graphics } from "pixi.js";
 import type { Action, GameEvent } from "../engine/actions";
-import { getClass, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
+import { decideAction } from "../engine/ai";
+import { forecast } from "../engine/combat";
+import { areAllied, getClass, getUnit, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
+import { equip, getItem, tilesInRange, usableWeaponSlots, weaponReaches } from "../engine/items";
 import { computeMoveRange, extendPath, shortestPath, type MoveRange } from "../engine/movement";
 import { apply, isPhaseComplete } from "../engine/reducer";
+import { unitThreat, type Threat } from "../engine/threat";
 import type { Faction, GameData, GameState, Pos, UnitState } from "../engine/types";
+import { Call, Delay, FadeOut, MoveAlong, StrikeAnim, type Anim } from "./animations";
 import { Cursor } from "./cursor";
-import { PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
+import { CombatPanel, EndScreen, ForecastWindow, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
 import type { Button, Input } from "./input";
 import { drawTerrainTile, UnitSprite } from "./sprites";
 import { PALETTE, SCREEN_H, SCREEN_W, TILE } from "./theme";
 import { Menu } from "./ui";
 
+/** A unit's tentative move, carried through the action, weapon and target menus. */
+type PendingMove = { readonly unit: UnitState; readonly range: MoveRange; readonly threat: Threat; path: Pos[] };
+
+type AttackOption = { readonly slot: number; readonly targets: readonly UnitState[] };
+
 type Mode =
   | { kind: "banner"; remaining: number; phase: Faction }
-  | { kind: "browse"; inspect: MoveRange | null }
-  | { kind: "move-select"; unit: UnitState; range: MoveRange; path: Pos[] }
-  | { kind: "moving"; unit: UnitState; range: MoveRange; path: Pos[]; elapsed: number }
-  | { kind: "action-menu"; unit: UnitState; range: MoveRange; path: Pos[]; menu: Menu }
+  | { kind: "browse"; inspect: Threat | null; inspectId: string | null }
+  | { kind: "move-select"; move: PendingMove }
+  | { kind: "action-menu"; move: PendingMove; menu: Menu }
+  | { kind: "weapon-menu"; move: PendingMove; menu: Menu; options: readonly AttackOption[] }
+  | { kind: "target-select"; move: PendingMove; option: AttackOption; index: number; viaWeaponMenu: boolean }
   | { kind: "map-menu"; menu: Menu }
-  | { kind: "ai"; remaining: number };
+  | { kind: "playback"; anims: Anim[]; then: () => void }
+  | { kind: "ai"; pending: string[]; delay: number; queued: Action | null }
+  | { kind: "ended"; outcome: "victory" | "defeat" };
 
 const BANNER_MS = 1100;
-const AI_THINK_MS = 400;
-const MOVE_MS_PER_TILE = 70;
+const AI_FOCUS_MS = 300;
+const AI_GAP_MS = 150;
 const CAMERA_MARGIN_TILES = 2;
 const CAMERA_PX_PER_MS = 0.4;
 const SIDE_MARGIN = 3;
@@ -40,6 +54,8 @@ const DIRS: Partial<Record<Button, Pos>> = {
   right: { x: 1, y: 0 },
 };
 
+const BROWSE: Mode = { kind: "browse", inspect: null, inspectId: null };
+
 export class BattleScene {
   readonly root = new Container();
 
@@ -48,35 +64,34 @@ export class BattleScene {
   private readonly overlay = new Graphics();
   private readonly pathLayer = new Graphics();
   private readonly unitLayer = new Container();
+  private readonly fxLayer = new Container();
   private readonly cursor = new Cursor();
 
   private readonly hud = new Container();
   private readonly unitWindow = new UnitInfoWindow();
   private readonly terrainWindow = new TerrainInfoWindow();
+  private readonly forecastWindow = new ForecastWindow();
+  private readonly combatPanel = new CombatPanel();
   private readonly banner = new PhaseBanner();
+  private readonly endScreen = new EndScreen();
 
   private readonly sprites = new Map<string, UnitSprite>();
   private state: GameState;
-  private mode: Mode;
+  private mode: Mode = BROWSE;
   private showThreat = false;
   private camera = { x: 0, y: 0 };
   private cameraTarget = { x: 0, y: 0 };
 
   constructor(
     private readonly data: GameData,
-    initial: GameState,
+    private readonly createState: () => GameState,
     private readonly input: Input,
   ) {
-    this.state = initial;
-    this.world.addChild(this.terrainLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor);
-    this.hud.addChild(this.unitWindow, this.terrainWindow, this.banner);
+    this.state = createState();
+    this.world.addChild(this.terrainLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
+    this.hud.addChild(this.unitWindow, this.terrainWindow, this.forecastWindow, this.combatPanel, this.banner, this.endScreen);
     this.root.addChild(this.world, this.hud);
-
-    this.drawTerrain();
-    this.syncUnits();
-    this.focusFirstReadyUnit(true);
-    this.mode = { kind: "banner", remaining: BANNER_MS, phase: this.state.phase };
-    this.enterMode(this.mode);
+    this.startBattle();
   }
 
   update(dtMs: number): void {
@@ -89,20 +104,32 @@ export class BattleScene {
     this.updateHud();
   }
 
+  private startBattle(): void {
+    for (const sprite of this.sprites.values()) sprite.destroy({ children: true });
+    this.sprites.clear();
+    this.showThreat = false;
+    this.drawTerrain();
+    this.syncUnits();
+    this.focusFirstReadyUnit(true);
+    this.enterMode({ kind: "banner", remaining: BANNER_MS, phase: this.state.phase });
+  }
+
   // -------------------------------------------------------------------------
   // Mode handling
   // -------------------------------------------------------------------------
 
   private enterMode(mode: Mode): void {
-    const previous = this.mode;
-    if ((previous.kind === "action-menu" || previous.kind === "map-menu") && previous.menu !== this.menuOf(mode)) {
-      previous.menu.destroy({ children: true });
-    }
+    const previousMenu = this.menuOf(this.mode);
+    if (previousMenu && previousMenu !== this.menuOf(mode)) previousMenu.destroy({ children: true });
     this.mode = mode;
 
-    this.cursor.visible = mode.kind === "browse" || mode.kind === "move-select";
+    this.cursor.visible = mode.kind === "browse" || mode.kind === "move-select" || mode.kind === "target-select";
     this.banner.hide();
     if (mode.kind === "banner") this.banner.show(mode.phase, this.state.turn);
+    this.endScreen.visible = mode.kind === "ended";
+    if (mode.kind === "ended") this.endScreen.show(mode.outcome);
+    this.forecastWindow.visible = mode.kind === "target-select";
+    if (mode.kind === "target-select") this.showForecast(mode);
 
     const menu = this.menuOf(mode);
     if (menu) {
@@ -115,7 +142,7 @@ export class BattleScene {
   }
 
   private menuOf(mode: Mode): Menu | null {
-    return mode.kind === "action-menu" || mode.kind === "map-menu" ? mode.menu : null;
+    return mode.kind === "action-menu" || mode.kind === "weapon-menu" || mode.kind === "map-menu" ? mode.menu : null;
   }
 
   private handleButton(button: Button): void {
@@ -132,7 +159,7 @@ export class BattleScene {
       case "browse":
         if (dir) this.moveCursor(dir);
         else if (button === "a") this.browseConfirm(mode);
-        else if (button === "b" && mode.inspect) this.enterMode({ kind: "browse", inspect: null });
+        else if (button === "b" && mode.inspect) this.enterMode(BROWSE);
         else if (button === "start") this.openMapMenu();
         else if (button === "l") this.cycleReadyUnit();
         return;
@@ -140,35 +167,70 @@ export class BattleScene {
       case "move-select":
         if (dir) {
           this.moveCursor(dir);
-          mode.path = extendPath(this.data, this.state, mode.unit, mode.range, mode.path, this.cursor.tile);
+          const { unit, range, path } = mode.move;
+          mode.move.path = extendPath(this.data, this.state, unit, range, path, this.cursor.tile);
           this.redrawOverlay();
-        } else if (button === "a") this.confirmDestination(mode);
+        } else if (button === "a") this.confirmDestination(mode.move);
         else if (button === "b") {
-          this.cursor.setTile(mode.unit.pos);
-          this.enterMode({ kind: "browse", inspect: null });
+          this.cursor.setTile(mode.move.unit.pos);
+          this.enterMode(BROWSE);
         }
         return;
 
       case "action-menu":
-        if (button === "up") mode.menu.move(-1);
-        else if (button === "down") mode.menu.move(1);
-        else if (button === "a") this.chooseUnitAction(mode);
+        if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
+        else if (button === "a") this.chooseUnitAction(mode.move, mode.menu.selected);
         else if (button === "b") {
           // Undo the tentative move.
-          this.placeSprite(mode.unit.id, mode.unit.pos);
-          this.enterMode({ kind: "move-select", unit: mode.unit, range: mode.range, path: mode.path });
+          this.placeSprite(mode.move.unit.id, mode.move.unit.pos);
+          this.cursor.setTile(this.destination(mode.move));
+          this.enterMode({ kind: "move-select", move: mode.move });
+        }
+        return;
+
+      case "weapon-menu":
+        if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
+        else if (button === "a") this.selectTarget(mode.move, mode.options[mode.menu.selectedIndex]!, true);
+        else if (button === "b") this.openActionMenu(mode.move);
+        return;
+
+      case "target-select":
+        if (dir) {
+          const n = mode.option.targets.length;
+          mode.index = (mode.index + (dir.x + dir.y > 0 ? 1 : -1) + n) % n;
+          this.cursor.setTile(mode.option.targets[mode.index]!.pos);
+          this.showForecast(mode);
+        } else if (button === "a") {
+          const target = mode.option.targets[mode.index]!;
+          const { unit, path } = mode.move;
+          this.cursor.setTile(this.destination(mode.move));
+          this.perform(
+            { type: "attack", unitId: unit.id, path, weaponSlot: mode.option.slot, targetId: target.id },
+            unit.id,
+            () => this.afterPlayerAction(),
+          );
+        } else if (button === "b") {
+          this.cursor.setTile(this.destination(mode.move));
+          if (mode.viaWeaponMenu) this.openWeaponMenu(mode.move);
+          else this.openActionMenu(mode.move);
         }
         return;
 
       case "map-menu":
-        if (button === "up") mode.menu.move(-1);
-        else if (button === "down") mode.menu.move(1);
-        else if (button === "b") this.enterMode({ kind: "browse", inspect: null });
-        else if (button === "a" && mode.menu.selected === "End Turn") this.dispatch({ type: "end-phase" });
+        if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
+        else if (button === "b") this.enterMode(BROWSE);
+        else if (button === "a" && mode.menu.selected === "End Turn") this.perform({ type: "end-phase" }, null, () => {});
+        return;
+
+      case "ended":
+        if (button === "a") {
+          this.state = this.createState();
+          this.startBattle();
+        }
         return;
 
       case "banner":
-      case "moving":
+      case "playback":
       case "ai":
         return; // input is blocked
     }
@@ -180,36 +242,63 @@ export class BattleScene {
       case "banner":
         mode.remaining -= dtMs;
         if (mode.remaining <= 0) {
-          if (mode.phase === "player") this.enterMode({ kind: "browse", inspect: null });
-          else this.enterMode({ kind: "ai", remaining: AI_THINK_MS });
+          if (mode.phase === "player") this.enterMode(BROWSE);
+          else {
+            const pending = this.state.units.filter((u) => u.faction === mode.phase).map((u) => u.id);
+            this.enterMode({ kind: "ai", pending, delay: 0, queued: null });
+          }
         }
         return;
 
-      case "moving": {
-        mode.elapsed += dtMs;
-        const steps = mode.path.length - 1;
-        const t = Math.min(mode.elapsed / MOVE_MS_PER_TILE, steps);
-        const i = Math.floor(t);
-        const from = mode.path[i]!;
-        const to = mode.path[Math.min(i + 1, steps)]!;
-        const f = t - i;
-        this.sprites.get(mode.unit.id)?.position.set(
-          Math.round((from.x + (to.x - from.x) * f) * TILE),
-          Math.round((from.y + (to.y - from.y) * f) * TILE),
-        );
-        if (t >= steps) this.openActionMenu(mode.unit, mode.range, mode.path);
+      case "playback": {
+        let dt = dtMs;
+        while (mode.anims.length > 0 && this.mode === mode) {
+          if (!mode.anims[0]!.update(dt)) return;
+          mode.anims.shift();
+          dt = 0; // zero-time steps (Calls) run in the same frame
+        }
+        if (this.mode === mode) mode.then();
         return;
       }
 
       case "ai":
-        // No enemy AI until Milestone 2: enemies simply pass.
-        mode.remaining -= dtMs;
-        if (mode.remaining <= 0) this.dispatch({ type: "end-phase" });
+        this.tickAi(mode, dtMs);
         return;
 
       default:
         return;
     }
+  }
+
+  private tickAi(mode: Extract<Mode, { kind: "ai" }>, dtMs: number): void {
+    mode.delay -= dtMs;
+    if (mode.delay > 0) return;
+    const resume = (delay: number) => () => this.enterMode({ kind: "ai", pending: mode.pending, delay, queued: null });
+
+    if (mode.queued) {
+      const action = mode.queued;
+      mode.queued = null;
+      this.perform(action, null, resume(AI_GAP_MS));
+      return;
+    }
+
+    const id = mode.pending.shift();
+    if (id === undefined) {
+      this.perform({ type: "end-phase" }, null, () => {});
+      return;
+    }
+    const unit = getUnit(this.state, id);
+    if (!unit) return; // died earlier this phase; next tick continues
+
+    const action = decideAction(this.data, this.state, id);
+    if (action.type === "wait" && action.path.length === 1) {
+      this.perform(action, null, resume(0)); // standing still: no need to look at it
+      return;
+    }
+    // Pan to the unit first, then act.
+    this.cursor.setTile(unit.pos);
+    mode.queued = action;
+    mode.delay = AI_FOCUS_MS;
   }
 
   private browseConfirm(mode: Extract<Mode, { kind: "browse" }>): void {
@@ -218,60 +307,174 @@ export class BattleScene {
       this.openMapMenu();
     } else if (unit.faction === "player" && this.state.phase === "player" && !unit.hasActed) {
       const range = computeMoveRange(this.data, this.state, unit);
-      this.enterMode({ kind: "move-select", unit, range, path: [unit.pos] });
+      const threat = unitThreat(this.data, this.state, unit, range);
+      this.enterMode({ kind: "move-select", move: { unit, range, threat, path: [unit.pos] } });
+    } else if (mode.inspectId === unit.id) {
+      this.enterMode(BROWSE);
     } else {
-      // Inspect any other unit's movement range; pressing A again on it hides it.
-      const same = mode.inspect?.unitId === unit.id;
-      this.enterMode({ kind: "browse", inspect: same ? null : computeMoveRange(this.data, this.state, unit) });
+      // Show any other unit's movement and attack range.
+      this.enterMode({ kind: "browse", inspect: unitThreat(this.data, this.state, unit), inspectId: unit.id });
     }
   }
 
-  private confirmDestination(mode: Extract<Mode, { kind: "move-select" }>): void {
+  private confirmDestination(move: PendingMove): void {
     const target = this.cursor.tile;
-    if (!mode.range.stoppable.has(posKey(target))) return;
+    if (!move.range.stoppable.has(posKey(target))) return;
 
-    const last = mode.path[mode.path.length - 1];
-    const path = last && samePos(last, target) ? mode.path : shortestPath(mode.range, target);
+    const last = move.path[move.path.length - 1];
+    const path = last && samePos(last, target) ? move.path : shortestPath(move.range, target);
     if (!path) return;
+    move.path = path;
 
-    if (path.length === 1) this.openActionMenu(mode.unit, mode.range, path);
-    else this.enterMode({ kind: "moving", unit: mode.unit, range: mode.range, path, elapsed: 0 });
+    const sprite = this.sprites.get(move.unit.id);
+    if (path.length === 1 || !sprite) this.openActionMenu(move);
+    else this.enterMode({ kind: "playback", anims: [new MoveAlong(sprite, path)], then: () => this.openActionMenu(move) });
   }
 
-  private openActionMenu(unit: UnitState, range: MoveRange, path: Pos[]): void {
-    this.placeSprite(unit.id, path[path.length - 1]!);
-    this.enterMode({ kind: "action-menu", unit, range, path, menu: new Menu(["Wait"]) });
+  private destination(move: PendingMove): Pos {
+    return move.path[move.path.length - 1]!;
+  }
+
+  /** Weapons that can hit at least one hostile from the move's destination, with their targets. */
+  private attackOptions(move: PendingMove): AttackOption[] {
+    const from = this.destination(move);
+    const hostiles = this.state.units.filter((u) => !areAllied(u.faction, move.unit.faction));
+    return usableWeaponSlots(this.data, move.unit).flatMap((slot) => {
+      const item = getItem(this.data, move.unit.inventory[slot]!.itemId);
+      const targets = hostiles.filter((h) => weaponReaches(item, from, h.pos));
+      return targets.length > 0 ? [{ slot, targets }] : [];
+    });
+  }
+
+  private openActionMenu(move: PendingMove): void {
+    this.placeSprite(move.unit.id, this.destination(move));
+    const options = this.attackOptions(move).length > 0 ? ["Attack", "Wait"] : ["Wait"];
+    this.enterMode({ kind: "action-menu", move, menu: new Menu(options) });
+  }
+
+  private openWeaponMenu(move: PendingMove): void {
+    const options = this.attackOptions(move);
+    const labels = options.map(({ slot }) => {
+      const stack = move.unit.inventory[slot]!;
+      return `${getItem(this.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
+    });
+    this.enterMode({ kind: "weapon-menu", move, menu: new Menu(labels), options });
+  }
+
+  private selectTarget(move: PendingMove, option: AttackOption, viaWeaponMenu: boolean): void {
+    this.cursor.setTile(option.targets[0]!.pos);
+    this.enterMode({ kind: "target-select", move, option, index: 0, viaWeaponMenu });
   }
 
   private openMapMenu(): void {
     this.enterMode({ kind: "map-menu", menu: new Menu(["End Turn"]) });
   }
 
-  private chooseUnitAction(mode: Extract<Mode, { kind: "action-menu" }>): void {
-    if (mode.menu.selected !== "Wait") return;
-    this.dispatch({ type: "wait", unitId: mode.unit.id, path: mode.path });
-    if (isPhaseComplete(this.state)) this.dispatch({ type: "end-phase" });
-    else this.enterMode({ kind: "browse", inspect: null });
+  private chooseUnitAction(move: PendingMove, choice: string): void {
+    if (choice === "Attack") {
+      const options = this.attackOptions(move);
+      if (options.length === 1) this.selectTarget(move, options[0]!, false);
+      else this.openWeaponMenu(move);
+    } else if (choice === "Wait") {
+      this.perform({ type: "wait", unitId: move.unit.id, path: move.path }, move.unit.id, () => this.afterPlayerAction());
+    }
+  }
+
+  private afterPlayerAction(): void {
+    if (isPhaseComplete(this.state)) this.perform({ type: "end-phase" }, null, () => {});
+    else this.enterMode(BROWSE);
   }
 
   // -------------------------------------------------------------------------
   // Engine bridge
   // -------------------------------------------------------------------------
 
-  private dispatch(action: Action): void {
-    const result = apply(this.data, this.state, action);
+  /**
+   * Applies an action, plays back its events, then syncs sprites and continues
+   * with `then` — unless the action ended the battle or started a new phase.
+   * `alreadyMoved` names a unit whose move was already animated tentatively.
+   */
+  private perform(action: Action, alreadyMoved: string | null, then: () => void): void {
+    const before = this.state;
+    const result = apply(this.data, before, action);
     if (!result.ok) throw new Error(`Illegal action ${action.type}: ${result.error}`);
     this.state = result.state;
-    this.syncUnits();
-    for (const event of result.events) this.onEvent(event);
+
+    const finish = () => {
+      this.syncUnits();
+      const ended = result.events.find((e) => e.type === "battle-ended");
+      const phase = result.events.find((e) => e.type === "phase-started");
+      if (ended) this.enterMode({ kind: "ended", outcome: ended.outcome });
+      else if (phase) this.startPhase(phase.phase);
+      else then();
+    };
+
+    const anims = this.animationsFor(result.events, before, alreadyMoved);
+    if (anims.length === 0) finish();
+    else this.enterMode({ kind: "playback", anims, then: finish });
   }
 
-  private onEvent(event: GameEvent): void {
-    if (event.type === "phase-started") {
-      this.showThreat = false;
-      if (event.phase === "player") this.focusFirstReadyUnit(false);
-      this.enterMode({ kind: "banner", remaining: BANNER_MS, phase: event.phase });
+  private startPhase(phase: Faction): void {
+    this.showThreat = false;
+    if (phase === "player") this.focusFirstReadyUnit(false);
+    this.enterMode({ kind: "banner", remaining: BANNER_MS, phase });
+  }
+
+  private animationsFor(events: readonly GameEvent[], before: GameState, alreadyMoved: string | null): Anim[] {
+    const anims: Anim[] = [];
+    for (const ev of events) {
+      switch (ev.type) {
+        case "unit-moved": {
+          const sprite = this.sprites.get(ev.unitId);
+          if (sprite && ev.unitId !== alreadyMoved) {
+            anims.push(new Call(() => this.cursor.setTile(ev.path[ev.path.length - 1]!)), new MoveAlong(sprite, ev.path));
+          }
+          break;
+        }
+        case "combat":
+          anims.push(...this.combatAnimations(ev, before));
+          break;
+        case "unit-died": {
+          const sprite = this.sprites.get(ev.unitId);
+          if (sprite) anims.push(new FadeOut(sprite));
+          break;
+        }
+        default:
+          break;
+      }
     }
+    return anims;
+  }
+
+  private combatAnimations(ev: Extract<GameEvent, { type: "combat" }>, before: GameState): Anim[] {
+    const attacker = getUnit(before, ev.attackerId);
+    const defender = getUnit(before, ev.defenderId);
+    const aSprite = this.sprites.get(ev.attackerId);
+    const dSprite = this.sprites.get(ev.defenderId);
+    if (!attacker || !defender || !aSprite || !dSprite) return [];
+
+    const anims: Anim[] = [
+      new Call(() => {
+        // Keep the panel away from the fight.
+        const fightY = (defender.pos.y * TILE - this.camera.y + TILE / 2) / SCREEN_H;
+        this.combatPanel.show(attacker, defender, ev.attackerHp, ev.defenderHp, fightY > 0.5);
+      }),
+      new Delay(180),
+    ];
+    for (const strike of ev.strikes) {
+      const attackerStrikes = strike.strikerId === attacker.id;
+      const [striker, target] = attackerStrikes ? [aSprite, dSprite] : [dSprite, aSprite];
+      const targetUnit = attackerStrikes ? defender : attacker;
+      anims.push(
+        new StrikeAnim(striker, target, strike, this.fxLayer, () => {
+          this.combatPanel.setHp(attackerStrikes ? 1 : 0, strike.targetHpAfter);
+          target.setHp(strike.targetHpAfter, targetUnit.stats.hp);
+        }),
+        new Delay(60),
+      );
+    }
+    anims.push(new Delay(250), new Call(() => this.combatPanel.hide()));
+    return anims;
   }
 
   // -------------------------------------------------------------------------
@@ -307,6 +510,7 @@ export class BattleScene {
         this.unitLayer.addChild(sprite);
       }
       sprite.update(unit);
+      sprite.alpha = 1;
       sprite.position.set(unit.pos.x * TILE, unit.pos.y * TILE);
     }
   }
@@ -318,26 +522,34 @@ export class BattleScene {
   private redrawOverlay(): void {
     const g = this.overlay.clear();
     const mode = this.mode;
+    const tile = (key: string, color: number, alpha: number) => {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      g.rect(x * TILE, y * TILE, TILE - 1, TILE - 1).fill({ color, alpha });
+    };
+    const drawThreat = (t: Threat) => {
+      for (const key of t.move) tile(key, PALETTE.moveRange, 0.5);
+      for (const key of t.attack) tile(key, PALETTE.attackRange, 0.45);
+    };
 
     if (this.showThreat && (mode.kind === "browse" || mode.kind === "move-select")) {
-      const threatened = new Set<string>();
+      const danger = new Set<string>();
       for (const enemy of this.state.units.filter((u) => u.faction === "enemy")) {
-        for (const key of computeMoveRange(this.data, this.state, enemy).nodes.keys()) threatened.add(key);
+        const t = unitThreat(this.data, this.state, enemy);
+        for (const key of [...t.move, ...t.attack]) danger.add(key);
       }
-      for (const key of threatened) {
-        const [x, y] = key.split(",").map(Number) as [number, number];
-        g.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: PALETTE.threat, alpha: 0.25 });
+      for (const key of danger) tile(key, PALETTE.threat, 0.22);
+    }
+
+    if (mode.kind === "browse" && mode.inspect) drawThreat(mode.inspect);
+    if (mode.kind === "move-select") drawThreat(mode.move.threat);
+    if (mode.kind === "target-select") {
+      const item = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId);
+      for (const p of tilesInRange(this.state.map, this.destination(mode.move), item.range)) {
+        tile(posKey(p), PALETTE.attackRange, 0.45);
       }
     }
 
-    const range = mode.kind === "move-select" ? mode.range : mode.kind === "browse" ? mode.inspect : null;
-    if (range) {
-      for (const node of range.nodes.values()) {
-        g.rect(node.pos.x * TILE, node.pos.y * TILE, TILE - 1, TILE - 1).fill({ color: PALETTE.moveRange, alpha: 0.5 });
-      }
-    }
-
-    this.drawPath(mode.kind === "move-select" ? mode.path : []);
+    this.drawPath(mode.kind === "move-select" ? mode.move.path : []);
   }
 
   private drawPath(path: readonly Pos[]): void {
@@ -368,6 +580,15 @@ export class BattleScene {
     const l = { x: end.x - dy * 6, y: end.y + dx * 6 };
     const r = { x: end.x + dy * 6, y: end.y - dx * 6 };
     g.poly([tip.x, tip.y, l.x, l.y, r.x, r.y]).fill(PALETTE.path).stroke({ width: 1, color: PALETTE.pathEdge });
+  }
+
+  private showForecast(mode: Extract<Mode, { kind: "target-select" }>): void {
+    const target = mode.option.targets[mode.index]!;
+    const attacker = equip({ ...mode.move.unit, pos: this.destination(mode.move) }, mode.option.slot);
+    this.forecastWindow.show(forecast(this.data, this.state, attacker, target), attacker, target);
+    const targetOnLeft = target.pos.x * TILE - this.cameraTarget.x < SCREEN_W / 2;
+    const w = this.forecastWindow.panelWidth;
+    this.forecastWindow.position.set(targetOnLeft ? SCREEN_W - w - SIDE_MARGIN : SIDE_MARGIN, SIDE_MARGIN);
   }
 
   private updateHud(): void {
@@ -403,7 +624,8 @@ export class BattleScene {
   }
 
   private focusFirstReadyUnit(instant: boolean): void {
-    const unit = this.state.units.find((u) => u.faction === "player" && !u.hasActed);
+    const ready = this.state.units.filter((u) => u.faction === "player" && !u.hasActed);
+    const unit = ready.find((u) => u.isLord) ?? ready[0];
     if (unit) this.cursor.setTile(unit.pos, instant);
     if (instant) {
       this.cameraTarget = this.computeCameraTarget(this.cameraTarget);

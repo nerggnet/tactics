@@ -27,6 +27,10 @@ export const PALETTE = {
   highlight: 0x3c64c8,
   text: 0xffffff,
   textDim: 0xa8b4d8,
+  attackRange: 0xff4040,
+  advantage: 0x80ff80,
+  disadvantage: 0xff8080,
+  crit: 0xffe040,
 } as const;
 
 /** Placeholder terrain colours: [base, detail]. */

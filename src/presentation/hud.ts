@@ -1,7 +1,9 @@
 // Map-screen HUD: unit info, terrain info, phase banner.
 
 import { Container, Graphics, type Text } from "pixi.js";
+import type { CombatantStats, Forecast } from "../engine/combat";
 import type { Faction, TerrainDef, UnitState } from "../engine/types";
+import { factionColor } from "./sprites";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { label, Panel } from "./ui";
 
@@ -53,12 +55,6 @@ export class TerrainInfoWindow extends Panel {
   }
 }
 
-const BANNER_COLORS: Readonly<Record<Faction, number>> = {
-  player: PALETTE.player,
-  enemy: PALETTE.enemy,
-  ally: PALETTE.ally,
-};
-
 /** Full-width strip announcing a new phase. */
 export class PhaseBanner extends Container {
   private readonly strip = new Graphics();
@@ -82,11 +78,178 @@ export class PhaseBanner extends Container {
     this.strip
       .clear()
       .rect(0, SCREEN_H / 2 - 18, SCREEN_W, 36)
-      .fill({ color: BANNER_COLORS[phase], alpha: 0.85 })
+      .fill({ color: factionColor(phase), alpha: 0.85 })
       .rect(0, SCREEN_H / 2 - 18, SCREEN_W, 1)
       .fill(PALETTE.panelBorder)
       .rect(0, SCREEN_H / 2 + 17, SCREEN_W, 1)
       .fill(PALETTE.panelBorder);
+    this.visible = true;
+  }
+
+  hide(): void {
+    this.visible = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Combat
+// ---------------------------------------------------------------------------
+
+const FC_W = 104;
+const FC_ROW = 9;
+
+/**
+ * Combat forecast: attacker values on the left, target values on the right,
+ * stat labels in the middle.
+ */
+export class ForecastWindow extends Panel {
+  private readonly header = new Graphics();
+  private readonly leftName = label("", { bold: true });
+  private readonly rightName = label("", { bold: true });
+  private readonly leftWeapon = label("", { size: 7, color: PALETTE.textDim });
+  private readonly rightWeapon = label("", { size: 7, color: PALETTE.textDim });
+  private readonly rows: Array<{ left: Text; mid: Text; right: Text }> = [];
+
+  constructor() {
+    super(FC_W, 30 + 4 * FC_ROW);
+    this.leftName.position.set(4, 2);
+    this.rightName.anchor.set(1, 0);
+    this.rightName.position.set(FC_W - 4, 2);
+    this.leftWeapon.position.set(4, 12);
+    this.rightWeapon.anchor.set(1, 0);
+    this.rightWeapon.position.set(FC_W - 4, 12);
+    this.addChild(this.header, this.leftName, this.rightName, this.leftWeapon, this.rightWeapon);
+
+    for (const [i, name] of ["HP", "Mt", "Hit", "Crt"].entries()) {
+      const y = 23 + i * FC_ROW;
+      const left = label("");
+      const mid = label(name, { color: PALETTE.textDim });
+      const right = label("");
+      left.anchor.set(1, 0);
+      left.position.set(38, y);
+      mid.anchor.set(0.5, 0);
+      mid.position.set(FC_W / 2, y);
+      right.anchor.set(0, 0);
+      right.position.set(FC_W - 38, y);
+      this.rows.push({ left, mid, right });
+      this.addChild(left, mid, right);
+    }
+  }
+
+  show(f: Forecast, attacker: UnitState, defender: UnitState): void {
+    this.header
+      .clear()
+      .rect(1, 1, FC_W / 2 - 1, 20)
+      .fill({ color: factionColor(attacker.faction), alpha: 0.8 })
+      .rect(FC_W / 2, 1, FC_W / 2 - 1, 20)
+      .fill({ color: factionColor(defender.faction), alpha: 0.8 });
+    this.leftName.text = attacker.name;
+    this.rightName.text = defender.name;
+    this.leftWeapon.text = f.attacker.weapon?.name ?? "";
+    this.rightWeapon.text = f.defender.weapon?.name ?? "—";
+    this.fillColumn(f.attacker, "left");
+    this.fillColumn(f.defender, "right");
+  }
+
+  private fillColumn(c: CombatantStats, side: "left" | "right"): void {
+    const cells = this.rows.map((r) => r[side]);
+    const [hp, mt, hit, crt] = cells as [Text, Text, Text, Text];
+    hp.text = String(c.hp);
+    if (!c.canStrike) {
+      mt.text = hit.text = crt.text = "--";
+      mt.style.fill = PALETTE.text;
+      return;
+    }
+    const x2 = c.strikes === 2 ? "×2" : "";
+    mt.text = side === "left" ? `${x2}${c.damage}` : `${c.damage}${x2}`;
+    mt.style.fill = c.effective || c.triangle > 0 ? PALETTE.advantage : c.triangle < 0 ? PALETTE.disadvantage : PALETTE.text;
+    hit.text = String(c.hit);
+    crt.text = String(c.crit);
+  }
+}
+
+/** HP readout for both combatants while a fight plays out. */
+export class CombatPanel extends Container {
+  private readonly bg = new Graphics();
+  private readonly sides: Array<{ name: Text; hp: Text; bar: Graphics; maxHp: number }> = [];
+
+  constructor() {
+    super();
+    this.addChild(this.bg);
+    for (const i of [0, 1]) {
+      const x = i * (SCREEN_W / 2);
+      const name = label("", { bold: true });
+      const hp = label("", { size: 10, bold: true });
+      const bar = new Graphics();
+      name.position.set(x + 6, 3);
+      hp.anchor.set(1, 0);
+      hp.position.set(x + SCREEN_W / 2 - 6, 2);
+      bar.position.set(x + 6, 16);
+      this.sides.push({ name, hp, bar, maxHp: 1 });
+      this.addChild(name, hp, bar);
+    }
+    this.visible = false;
+  }
+
+  show(left: UnitState, right: UnitState, leftHp: number, rightHp: number, atTop: boolean): void {
+    const h = 24;
+    this.position.set(0, atTop ? 0 : SCREEN_H - h);
+    this.bg
+      .clear()
+      .rect(0, 0, SCREEN_W / 2, h)
+      .fill({ color: factionColor(left.faction), alpha: 0.9 })
+      .rect(SCREEN_W / 2, 0, SCREEN_W / 2, h)
+      .fill({ color: factionColor(right.faction), alpha: 0.9 })
+      .rect(0, atTop ? h - 1 : 0, SCREEN_W, 1)
+      .fill(PALETTE.panelBorder)
+      .rect(SCREEN_W / 2, 0, 1, h)
+      .fill(PALETTE.panelBorder);
+    [left, right].forEach((u, i) => {
+      this.sides[i]!.name.text = u.name;
+      this.sides[i]!.maxHp = u.stats.hp;
+    });
+    this.setHp(0, leftHp);
+    this.setHp(1, rightHp);
+    this.visible = true;
+  }
+
+  setHp(side: 0 | 1, hp: number): void {
+    const s = this.sides[side]!;
+    s.hp.text = String(hp);
+    const w = SCREEN_W / 2 - 12;
+    s.bar
+      .clear()
+      .rect(0, 0, w, 4)
+      .fill(PALETTE.hpBack)
+      .rect(0, 0, Math.round((w * Math.max(0, hp)) / s.maxHp), 4)
+      .fill(PALETTE.hpFill);
+  }
+
+  hide(): void {
+    this.visible = false;
+  }
+}
+
+/** Victory / Game Over overlay. */
+export class EndScreen extends Container {
+  private readonly dim = new Graphics();
+  private readonly title = label("", { size: 18, bold: true });
+  private readonly hint = label("Press A to play again", { color: PALETTE.textDim });
+
+  constructor() {
+    super();
+    this.dim.rect(0, 0, SCREEN_W, SCREEN_H).fill({ color: 0x000000, alpha: 0.6 });
+    this.title.anchor.set(0.5);
+    this.title.position.set(SCREEN_W / 2, SCREEN_H / 2 - 8);
+    this.hint.anchor.set(0.5);
+    this.hint.position.set(SCREEN_W / 2, SCREEN_H / 2 + 14);
+    this.addChild(this.dim, this.title, this.hint);
+    this.visible = false;
+  }
+
+  show(outcome: "victory" | "defeat"): void {
+    this.title.text = outcome === "victory" ? "Victory!" : "Game Over";
+    this.title.style.fill = outcome === "victory" ? PALETTE.crit : PALETTE.disadvantage;
     this.visible = true;
   }
 

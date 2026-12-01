@@ -1,0 +1,206 @@
+// Combat forecast and resolution (GBA Fire Emblem formulas, see docs/DESIGN.md §5.4).
+// The forecast and the resolution use the same numbers, so the forecast never lies.
+
+import { getClass, manhattan, terrainAt } from "./grid";
+import { equippedWeapon, inWeaponRange } from "./items";
+import { rollPercent, rollTrueHit } from "./rng";
+import type { GameData, GameState, ItemDef, ItemStack, UnitState, WeaponType } from "./types";
+
+/** Key beats value. */
+const TRIANGLE: Partial<Record<WeaponType, WeaponType>> = {
+  sword: "axe",
+  axe: "lance",
+  lance: "sword",
+  anima: "light",
+  light: "dark",
+  dark: "anima",
+};
+
+const MAGIC: ReadonlySet<WeaponType> = new Set(["anima", "light", "dark"]);
+
+export const DOUBLING_THRESHOLD = 4;
+export const CRIT_MULTIPLIER = 3;
+export const EFFECTIVE_MULTIPLIER = 3;
+
+/** +1 advantage, -1 disadvantage, 0 neutral. */
+export function triangleBonus(mine: WeaponType | undefined, theirs: WeaponType | undefined): -1 | 0 | 1 {
+  if (!mine || !theirs) return 0;
+  if (TRIANGLE[mine] === theirs) return 1;
+  if (TRIANGLE[theirs] === mine) return -1;
+  return 0;
+}
+
+export function attackSpeed(unit: UnitState, weapon: ItemDef | null): number {
+  return unit.stats.spd - Math.max(0, (weapon?.weight ?? 0) - unit.stats.con);
+}
+
+/** Terrain bonuses for the tile a unit stands on. Fliers get none (GBA rule). */
+function terrainBonus(data: GameData, state: GameState, unit: UnitState): { def: number; avoid: number } {
+  if (getClass(data, unit.classId).moveType === "flier") return { def: 0, avoid: 0 };
+  const t = terrainAt(data, state.map, unit.pos);
+  return { def: t.def, avoid: t.avoid };
+}
+
+const clampRate = (n: number) => Math.max(0, Math.min(100, n));
+
+export type CombatantStats = {
+  readonly unitId: string;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly weapon: ItemDef | null;
+  /** Whether this side can attack at all at this distance. */
+  readonly canStrike: boolean;
+  readonly damage: number;
+  /** Displayed hit rate, 0–100. */
+  readonly hit: number;
+  /** Displayed crit rate, 0–100. */
+  readonly crit: number;
+  /** Number of strikes this side gets: 0, 1 or 2. */
+  readonly strikes: number;
+  readonly triangle: -1 | 0 | 1;
+  readonly effective: boolean;
+};
+
+export type Forecast = { readonly attacker: CombatantStats; readonly defender: CombatantStats };
+
+/**
+ * Combat numbers for `attacker` (at its current pos, with its equipped weapon)
+ * initiating against `defender`. To forecast a hypothetical move, pass an
+ * attacker with the new pos / equipped weapon already applied.
+ */
+export function forecast(data: GameData, state: GameState, attacker: UnitState, defender: UnitState): Forecast {
+  const distance = manhattan(attacker.pos, defender.pos);
+  const aw = equippedWeapon(data, attacker)?.item ?? null;
+  const dw = equippedWeapon(data, defender)?.item ?? null;
+  const aCan = aw !== null && inWeaponRange(aw, distance);
+  const dCan = dw !== null && inWeaponRange(dw, distance);
+  const aAS = attackSpeed(attacker, aw);
+  const dAS = attackSpeed(defender, dw);
+
+  const side = (
+    me: UnitState,
+    weapon: ItemDef | null,
+    can: boolean,
+    myAS: number,
+    opp: UnitState,
+    oppWeapon: ItemDef | null,
+    oppAS: number,
+  ): CombatantStats => {
+    const tri = triangleBonus(weapon?.kind, oppWeapon?.kind);
+    const oppTerrain = terrainBonus(data, state, opp);
+    const oppMoveType = getClass(data, opp.classId).moveType;
+    const effective = weapon?.effective?.includes(oppMoveType) ?? false;
+    const magic = weapon !== null && MAGIC.has(weapon.kind);
+
+    const might = (weapon?.might ?? 0) * (effective ? EFFECTIVE_MULTIPLIER : 1);
+    const atk = (magic ? me.stats.mag : me.stats.str) + might + tri;
+    const defense = (magic ? opp.stats.res : opp.stats.def) + oppTerrain.def;
+    const hitRate = (weapon?.hit ?? 0) + me.stats.skl * 2 + Math.floor(me.stats.lck / 2) + tri * 15;
+    const avoid = oppAS * 2 + opp.stats.lck + oppTerrain.avoid;
+    const critRate = (weapon?.crit ?? 0) + Math.floor(me.stats.skl / 2);
+
+    return {
+      unitId: me.id,
+      hp: me.hp,
+      maxHp: me.stats.hp,
+      weapon,
+      canStrike: can,
+      damage: can ? Math.max(0, atk - defense) : 0,
+      hit: can ? clampRate(hitRate - avoid) : 0,
+      crit: can ? clampRate(critRate - opp.stats.lck) : 0,
+      strikes: can ? (myAS - oppAS >= DOUBLING_THRESHOLD ? 2 : 1) : 0,
+      triangle: tri,
+      effective,
+    };
+  };
+
+  return {
+    attacker: side(attacker, aw, aCan, aAS, defender, dw, dAS),
+    defender: side(defender, dw, dCan, dAS, attacker, aw, aAS),
+  };
+}
+
+export type Strike = {
+  readonly strikerId: string;
+  readonly targetId: string;
+  readonly hit: boolean;
+  readonly crit: boolean;
+  readonly damage: number;
+  readonly targetHpAfter: number;
+  readonly weaponBroke: boolean;
+};
+
+export type CombatResult = {
+  readonly strikes: readonly Strike[];
+  readonly attacker: UnitState;
+  readonly defender: UnitState;
+  readonly rng: number;
+};
+
+/** Strike order: attacker, defender, then whoever doubles. */
+export function strikeOrder(f: Forecast): Array<"attacker" | "defender"> {
+  const order: Array<"attacker" | "defender"> = ["attacker"];
+  if (f.defender.canStrike) order.push("defender");
+  if (f.attacker.strikes === 2) order.push("attacker");
+  else if (f.defender.strikes === 2) order.push("defender");
+  return order;
+}
+
+/** Resolves a full exchange. Each strike attempt costs one weapon use; a weapon at 0 uses breaks. */
+export function resolveCombat(
+  data: GameData,
+  state: GameState,
+  attacker: UnitState,
+  defender: UnitState,
+  rngState: number,
+): CombatResult {
+  const f = forecast(data, state, attacker, defender);
+  let rng = rngState;
+  const units = { attacker, defender };
+  const broken = { attacker: false, defender: false };
+  const strikes: Strike[] = [];
+
+  for (const who of strikeOrder(f)) {
+    const target = who === "attacker" ? "defender" : "attacker";
+    if (units.attacker.hp <= 0 || units.defender.hp <= 0) break;
+    if (broken[who]) continue;
+
+    const stats = f[who];
+    let hit: boolean;
+    let crit = false;
+    [hit, rng] = rollTrueHit(rng, stats.hit);
+    if (hit) [crit, rng] = rollPercent(rng, stats.crit);
+    const damage = hit ? stats.damage * (crit ? CRIT_MULTIPLIER : 1) : 0;
+
+    const targetHpAfter = Math.max(0, units[target].hp - damage);
+    units[target] = { ...units[target], hp: targetHpAfter };
+
+    const used = useWeapon(data, units[who]);
+    units[who] = used.unit;
+    broken[who] = used.broke;
+
+    strikes.push({
+      strikerId: units[who].id,
+      targetId: units[target].id,
+      hit,
+      crit,
+      damage,
+      targetHpAfter,
+      weaponBroke: used.broke,
+    });
+  }
+
+  return { strikes, attacker: units.attacker, defender: units.defender, rng };
+}
+
+/** Spends one use of the equipped weapon; removes it from the inventory when it breaks. */
+function useWeapon(data: GameData, unit: UnitState): { unit: UnitState; broke: boolean } {
+  const eq = equippedWeapon(data, unit);
+  if (!eq) return { unit, broke: false };
+  const uses = eq.stack.uses - 1;
+  const inventory: ItemStack[] =
+    uses > 0
+      ? unit.inventory.map((s, i) => (i === eq.slot ? { ...s, uses } : s))
+      : unit.inventory.filter((_, i) => i !== eq.slot);
+  return { unit: { ...unit, inventory }, broke: uses <= 0 };
+}

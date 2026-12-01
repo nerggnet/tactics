@@ -71,6 +71,10 @@ export class Menu extends Panel {
     return this.options[this.index]!;
   }
 
+  get selectedIndex(): number {
+    return this.index;
+  }
+
   move(delta: number): void {
     const n = this.options.length;
     this.index = (this.index + delta + n) % n;

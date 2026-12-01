@@ -35,9 +35,17 @@ export function enterCost(data: GameData, state: GameState, unit: UnitState, p: 
   return terrainAt(data, state.map, p).moveCost[moveType];
 }
 
-/** Dijkstra over terrain costs, bounded by the unit's Mov. */
-export function computeMoveRange(data: GameData, state: GameState, unit: UnitState): MoveRange {
-  const mov = unitMov(data, unit);
+/**
+ * Dijkstra over terrain costs, bounded by the unit's Mov (or by `maxCost`,
+ * e.g. Infinity to find paths to distant targets).
+ */
+export function computeMoveRange(
+  data: GameData,
+  state: GameState,
+  unit: UnitState,
+  maxCost: number = unitMov(data, unit),
+): MoveRange {
+  const mov = maxCost;
   const nodes = new Map<string, ReachNode>();
   const done = new Set<string>();
   const origin: ReachNode = { pos: unit.pos, cost: 0, prev: null };

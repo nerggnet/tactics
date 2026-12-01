@@ -1,7 +1,7 @@
 // Shared fixtures for engine tests.
 
 import { parseAsciiMap } from "../content/ascii";
-import type { Faction, GameData, GameState, UnitState } from "./types";
+import type { Faction, GameData, GameState, ItemStack, Stats, UnitState } from "./types";
 
 export const testData: GameData = {
   terrain: {
@@ -11,19 +11,46 @@ export const testData: GameData = {
     wall: { id: "wall", name: "Wall", avoid: 0, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: null } },
   },
   classes: {
-    walker: { id: "walker", name: "Walker", letter: "W", moveType: "foot", mov: 3 },
-    rider: { id: "rider", name: "Rider", letter: "R", moveType: "horse", mov: 3 },
-    flyer: { id: "flyer", name: "Flyer", letter: "F", moveType: "flier", mov: 3 },
+    walker: { id: "walker", name: "Walker", letter: "W", moveType: "foot", mov: 3, weaponTypes: ["sword", "lance", "axe", "bow"] },
+    rider: { id: "rider", name: "Rider", letter: "R", moveType: "horse", mov: 3, weaponTypes: ["lance"] },
+    flyer: { id: "flyer", name: "Flyer", letter: "F", moveType: "flier", mov: 3, weaponTypes: ["lance"] },
+  },
+  items: {
+    sword: { id: "sword", name: "Sword", kind: "sword", might: 5, hit: 100, crit: 0, weight: 5, range: [1, 1], uses: 40 },
+    lance: { id: "lance", name: "Lance", kind: "lance", might: 5, hit: 100, crit: 0, weight: 5, range: [1, 1], uses: 40 },
+    axe: { id: "axe", name: "Axe", kind: "axe", might: 5, hit: 100, crit: 0, weight: 5, range: [1, 1], uses: 40 },
+    javelin: { id: "javelin", name: "Javelin", kind: "lance", might: 5, hit: 100, crit: 0, weight: 5, range: [1, 2], uses: 20 },
+    bow: {
+      id: "bow", name: "Bow", kind: "bow", might: 5, hit: 100, crit: 0, weight: 5, range: [2, 2], uses: 40,
+      effective: ["flier"],
+    },
   },
 };
 
 const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall" };
 
-export function makeUnit(id: string, classId: string, faction: Faction, x: number, y: number): UnitState {
-  const stats = { hp: 10, str: 1, mag: 0, skl: 1, spd: 1, lck: 1, def: 1, res: 1, con: 5 };
-  return { id, name: id, classId, faction, pos: { x, y }, hp: 10, stats, hasActed: false };
+export const baseStats: Stats = { hp: 20, str: 5, mag: 0, skl: 0, spd: 5, lck: 0, def: 0, res: 0, con: 10 };
+
+export type UnitOptions = Partial<Omit<UnitState, "stats" | "inventory">> & {
+  stats?: Partial<Stats>;
+  items?: Array<string | ItemStack>;
+};
+
+export function makeUnit(id: string, classId: string, faction: Faction, x: number, y: number, opts: UnitOptions = {}): UnitState {
+  const { stats, items, ...rest } = opts;
+  const full = { ...baseStats, ...stats };
+  const inventory = (items ?? []).map((i) => (typeof i === "string" ? { itemId: i, uses: testData.items[i]!.uses } : i));
+  return { id, name: id, classId, faction, pos: { x, y }, hp: full.hp, stats: full, inventory, hasActed: false, ...rest };
 }
 
-export function makeState(rows: string[], units: UnitState[]): GameState {
-  return { map: parseAsciiMap(rows, legend), units, turn: 1, phase: "player" };
+export function makeState(rows: string[], units: UnitState[], rng = 1): GameState {
+  return {
+    map: parseAsciiMap(rows, legend),
+    units,
+    turn: 1,
+    phase: "player",
+    objective: { type: "rout" },
+    outcome: "ongoing",
+    rng,
+  };
 }

@@ -7,6 +7,9 @@ export type Faction = "player" | "enemy" | "ally";
 export const MOVE_TYPES = ["foot", "armor", "horse", "flier"] as const;
 export type MoveType = (typeof MOVE_TYPES)[number];
 
+export const WEAPON_TYPES = ["sword", "lance", "axe", "bow", "anima", "light", "dark"] as const;
+export type WeaponType = (typeof WEAPON_TYPES)[number];
+
 export type Stats = {
   readonly hp: number; // max HP
   readonly str: number;
@@ -39,17 +42,40 @@ export type ClassDef = {
   readonly letter: string;
   readonly moveType: MoveType;
   readonly mov: number;
+  readonly weaponTypes: readonly WeaponType[];
+};
+
+/** Items are weapons only for now; consumables arrive in Milestone 4. */
+export type ItemDef = {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: WeaponType;
+  readonly might: number;
+  readonly hit: number;
+  readonly crit: number;
+  readonly weight: number;
+  /** Inclusive [min, max] attack range in tiles. */
+  readonly range: readonly [number, number];
+  readonly uses: number;
+  /** Move types this weapon is effective against (triple might). */
+  readonly effective?: readonly MoveType[];
 };
 
 /** All static content the engine needs to evaluate rules. */
 export type GameData = {
   readonly terrain: Readonly<Record<string, TerrainDef>>;
   readonly classes: Readonly<Record<string, ClassDef>>;
+  readonly items: Readonly<Record<string, ItemDef>>;
 };
 
 // ---------------------------------------------------------------------------
 // Dynamic state
 // ---------------------------------------------------------------------------
+
+export type ItemStack = { readonly itemId: string; readonly uses: number };
+
+/** How a computer-controlled unit behaves. */
+export type AiProfile = "aggressive" | "stationary";
 
 export type UnitState = {
   readonly id: string;
@@ -59,7 +85,13 @@ export type UnitState = {
   readonly pos: Pos;
   readonly hp: number;
   readonly stats: Stats;
+  /** Up to 5 items; the first usable weapon is the equipped one. */
+  readonly inventory: readonly ItemStack[];
   readonly hasActed: boolean;
+  /** Losing a lord means Game Over. */
+  readonly isLord?: boolean;
+  /** Defaults to "aggressive" for computer-controlled units. */
+  readonly ai?: AiProfile;
 };
 
 export type MapState = {
@@ -69,10 +101,18 @@ export type MapState = {
   readonly terrain: readonly string[];
 };
 
+export type Objective = { readonly type: "rout" };
+
+export type Outcome = "ongoing" | "victory" | "defeat";
+
 export type GameState = {
   readonly map: MapState;
   /** Living units, in a stable order (used for deterministic tie-breaking). */
   readonly units: readonly UnitState[];
   readonly turn: number;
   readonly phase: Faction;
+  readonly objective: Objective;
+  readonly outcome: Outcome;
+  /** Seeded PRNG state; every random roll advances it. */
+  readonly rng: number;
 };
