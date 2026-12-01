@@ -1,8 +1,8 @@
 name: Retry release builds
 
-# GitHub's macOS runners are often busy, and a release build is then cancelled before it
-# starts ("not acquired by Runner"). Re-run the failed jobs of a release workflow run,
-# at most twice; the publish job runs again afterwards and adds the missing builds.
+# A release build sometimes fails for reasons outside our control (a runner not acquired,
+# a download hiccup). Re-run the failed jobs of a release workflow run, at most twice; the
+# publish job runs again afterwards and adds the missing builds.
 
 on:
   workflow_run:

@@ -3,10 +3,8 @@
 # Used by .github/workflows/release.yml (needs GH_TOKEN); can also be run by hand:
 #   scripts/publish-release.sh v0.31.0
 #
-# - Checks the files: Windows (.exe, .msi) and Linux (.deb, .rpm) are required; if the
-#   macOS build (.app.tar.gz, .dmg) is still missing — GitHub's macOS runners are often
-#   busy — it publishes anyway with a note, and running it again once macOS has arrived
-#   (the workflow does) removes the note.
+# - Checks the files: Windows (.exe, .msi), Linux (.deb, .rpm) and the update manifest
+#   (latest.json) are required. (No macOS builds for now: see release.yml.)
 # - Notes: docs/releases/<tag>.md if it exists, otherwise the commit subjects since the
 #   previous tag; plus the standard download/signing footer.
 # - Marks it "latest" only if no newer version has been released already.
@@ -14,7 +12,7 @@ set -euo pipefail
 tag="${1:?usage: publish-release.sh vX.Y.Z}"
 version="${tag#v}"
 
-# A build that finishes after the release was published (macOS, or a re-run) can't find it
+# A build that finishes after the release was published (e.g. a re-run) can't find it
 # as a draft, so it makes a second, draft release for the same tag. Move that draft's files
 # into the published release (merging the update manifests, latest.json) and delete it.
 slug="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
@@ -49,10 +47,6 @@ required=(
   "Tactics-${version}-1.x86_64.rpm"
   "latest.json" # what installed apps check for updates
 )
-mac=(
-  "Tactics_${version}_universal.app.tar.gz"
-  "Tactics_${version}_universal.dmg"
-)
 assets="$(gh release view "$tag" --json assets -q '.assets[].name')"
 missing=()
 for name in "${required[@]}"; do grep -qxF "$name" <<<"$assets" || missing+=("$name"); done
@@ -60,8 +54,6 @@ if ((${#missing[@]})); then
   echo "Not publishing $tag; missing: ${missing[*]}" >&2
   exit 1
 fi
-mac_missing=false
-for name in "${mac[@]}"; do grep -qxF "$name" <<<"$assets" || mac_missing=true; done
 
 notes="$(mktemp)"
 if [[ -f "docs/releases/$tag.md" ]]; then
@@ -72,14 +64,11 @@ else
   echo >>"$notes"
   git log --format='- %s' ${previous:+"$previous..$tag"} | grep -v '^- Release ' >>"$notes" || true
 fi
-if $mac_missing; then
-  printf '\n> **macOS:** the macOS build is still on its way (GitHub'"'"'s macOS build machines are busy); it will be added to this release shortly.\n' >>"$notes"
-fi
 cat >>"$notes" <<'FOOTER'
 
 Desktop builds of Tactics. Play in the browser (also on phones) instead: https://nerggnet.github.io/tactics/
 
-Already installed? The app offers new versions itself on its title screen. These builds are not code-signed. macOS: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway) the first time. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
+Already installed? The app offers new versions itself on its title screen. These builds are not code-signed. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
 FOOTER
 
 # Only the newest version is "latest" (an older build may finish after a newer one).
@@ -88,4 +77,4 @@ newest="$(printf '%s\n%s\n' "$latest" "$tag" | sort -V | tail -1)"
 mark=$([[ "$newest" == "$tag" ]] && echo true || echo false)
 
 gh release edit "$tag" --draft=false --latest="$mark" --title "Tactics $tag" --notes-file "$notes"
-echo "Published $tag (latest: $mark, macOS $($mac_missing && echo pending || echo included))"
+echo "Published $tag (latest: $mark)"

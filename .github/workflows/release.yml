@@ -1,11 +1,13 @@
 name: Release desktop builds
 
 # Push a version tag (e.g. `git tag v0.7.0 && git push origin v0.7.0`) to build the
-# desktop app for macOS (.app/.dmg), Windows (.exe/.msi) and Linux (.deb/.rpm). The builds
+# desktop app for Windows (.exe/.msi) and Linux (.deb/.rpm). The builds
 # are attached to a draft GitHub release for that tag, which the `publish` job publishes
 # (scripts/publish-release.sh: checks the files, writes the notes from
-# docs/releases/<tag>.md or the commits). Windows and Linux are required; a missing macOS
-# build (GitHub's macOS runners are often busy) is noted and added when it arrives.
+# docs/releases/<tag>.md or the commits).
+# macOS is not built for now: an unsigned app doesn't run on current macOS without a paid
+# Apple Developer ID. To bring it back, restore the macos-latest matrix entry (universal
+# target, with the Rust targets aarch64-apple-darwin,x86_64-apple-darwin) from git history.
 # Failed jobs are re-run automatically (release-retry.yml); the publish job runs again
 # after a re-run and updates the release.
 # The builds are not code-signed (see README → Desktop app), but the update files are
@@ -26,9 +28,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # One universal app for Apple Silicon and Intel Macs (a single macOS runner).
-          - platform: macos-latest
-            args: --target universal-apple-darwin
           - platform: windows-latest
             args: ""
           - platform: ubuntu-24.04
@@ -41,8 +40,6 @@ jobs:
           node-version: 24
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
@@ -66,7 +63,7 @@ jobs:
           releaseBody: |
             Desktop builds of Tactics. Play in the browser instead: https://nerggnet.github.io/tactics/
 
-            These builds are not code-signed. macOS: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway) the first time. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
+            These builds are not code-signed. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

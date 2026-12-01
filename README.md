@@ -21,12 +21,15 @@ npm run build
 ## Desktop app
 
 The same game runs as a native desktop app via [Tauri](https://tauri.app/), with saves
-stored as JSON files in `~/Library/Application Support/io.github.nerggnet.tactics/saves/`
-(macOS).
+stored as JSON files in the app's data folder (on macOS:
+`~/Library/Application Support/io.github.nerggnet.tactics/saves/`).
 
 **Downloads:** pushing a version tag (`git tag v0.7.0 && git push origin v0.7.0`) builds
-a universal macOS app (Apple Silicon and Intel), Windows and Linux versions on GitHub Actions and attaches
-them to a **draft** release under *Releases* — publish it there to share it.
+the Windows and Linux versions on GitHub Actions and publishes them as a release
+(`scripts/publish-release.sh`). **No macOS downloads for now:** current macOS won't run an
+app without a paid Apple Developer ID signature. Mac players can use the web version (it
+also works offline), or build the app themselves (below). The macOS build can be restored
+in `.github/workflows/release.yml` once the app is signed.
 
 **Updates:** the app checks the latest GitHub release when it starts and, if there's a
 newer version, offers *Update to x.y.z* on the title screen (download, install, restart).
@@ -34,10 +37,9 @@ The update files are signed with the updater key: the private half is the reposi
 `TAURI_SIGNING_PRIVATE_KEY` (kept outside the repo, in `~/.tauri/tactics-updater.key`; without
 it no installed app can be updated again), the public half is in `src-tauri/tauri.conf.json`.
 
-The builds are **not code-signed** (that needs a paid Apple Developer account, and a
-certificate for Windows). They work, but the first launch needs one extra step:
-macOS — right-click the app → *Open* (or *System Settings → Privacy & Security → Open
-Anyway*); Windows — *More info → Run anyway* in the SmartScreen dialog.
+The builds are **not code-signed** (that needs a paid certificate). They work, but on
+Windows the first launch needs one extra step: *More info → Run anyway* in the
+SmartScreen dialog.
 
 Building it yourself needs a Rust toolchain:
 
