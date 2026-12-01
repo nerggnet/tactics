@@ -1,0 +1,257 @@
+{
+  "id": "ch3",
+  "title": "Hold the Pass",
+  "map": "ch3",
+  "objective": {
+    "type": "survive",
+    "turns": 8
+  },
+  "recruits": [
+    "liv"
+  ],
+  "intro": [
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Aren of Velden? I left the capital three days ago. The royal army is right behind me."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The royal army? Coming here?"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Commander Ostrom has orders to empty this valley. The same seal you found at the fort."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "These are the king's own people!"
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The villagers need time to get over the southern ridge. If we hold the old keep at the pass, nobody gets through."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we hold it, until the last cart is over the ridge. Liv, will you stand with us?"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "That's why I came."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Ilse",
+      "side": "right",
+      "text": "The last carts are over the ridge! The villagers are safe."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we pull back too, before Ostrom brings more."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "He answers to someone in the capital. If we want this to end, that's where we have to go."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then that's where we go."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary",
+    "elixir"
+  ],
+  "enemies": [
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 2,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 2,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 2,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 2,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 2,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "aldo",
+      "unit": "aldo"
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r2a",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 2,
+      "spawn": "r2b",
+      "classId": "soldier",
+      "level": 3,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "archer",
+      "level": 3,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "fighter",
+      "level": 3,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "boss",
+      "name": "Ostrom",
+      "classId": "paladin",
+      "level": 5,
+      "items": [
+        "silver_lance"
+      ],
+      "boss": true,
+      "bonus": {
+        "hp": 5,
+        "str": 3,
+        "skl": 3,
+        "spd": 2,
+        "def": 3,
+        "res": 1
+      }
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6a",
+      "classId": "mage",
+      "level": 4,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6b",
+      "classId": "soldier",
+      "level": 4,
+      "items": [
+        "javelin"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "master_seal",
+      "lines": [
+        {
+          "speaker": "Farmer",
+          "side": "right",
+          "text": "Royal soldiers took everything but this. They didn't know what it was. Maybe you do."
+        }
+      ]
+    }
+  ],
+  "talks": [
+    {
+      "from": "sela",
+      "to": "aldo",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Sela",
+          "side": "left",
+          "text": "Brother Aldo? You taught me my first prayer. What are you doing with these soldiers?"
+        },
+        {
+          "speaker": "Aldo",
+          "side": "right",
+          "text": "Sela... They told us we were marching against bandits. These are farmers."
+        },
+        {
+          "speaker": "Sela",
+          "side": "left",
+          "text": "Then come with us. Help us protect them."
+        },
+        {
+          "speaker": "Aldo",
+          "side": "right",
+          "text": "...Yes. I'll mend your wounds instead of theirs."
+        }
+      ]
+    }
+  ]
+}

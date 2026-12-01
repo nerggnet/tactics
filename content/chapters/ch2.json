@@ -2,6 +2,7 @@
   "id": "ch2",
   "title": "The Old Fort",
   "map": "ch2",
+  "next": "ch3",
   "objective": {
     "type": "seize",
     "at": "throne"

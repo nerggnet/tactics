@@ -245,5 +245,75 @@
     "ranks": {
       "sword": "C"
     }
+  },
+  {
+    "id": "liv",
+    "name": "Liv",
+    "classId": "mage",
+    "level": 3,
+    "stats": {
+      "hp": 17,
+      "str": 1,
+      "mag": 6,
+      "skl": 6,
+      "spd": 7,
+      "lck": 5,
+      "def": 2,
+      "res": 6,
+      "con": 5
+    },
+    "growths": {
+      "hp": 55,
+      "str": 10,
+      "mag": 60,
+      "skl": 45,
+      "spd": 55,
+      "lck": 40,
+      "def": 15,
+      "res": 45,
+      "con": 0
+    },
+    "items": [
+      "fire",
+      "vulnerary"
+    ],
+    "ranks": {
+      "anima": "D"
+    }
+  },
+  {
+    "id": "aldo",
+    "name": "Aldo",
+    "classId": "cleric",
+    "level": 5,
+    "stats": {
+      "hp": 20,
+      "str": 1,
+      "mag": 6,
+      "skl": 4,
+      "spd": 5,
+      "lck": 8,
+      "def": 3,
+      "res": 9,
+      "con": 5
+    },
+    "growths": {
+      "hp": 55,
+      "str": 5,
+      "mag": 50,
+      "skl": 35,
+      "spd": 40,
+      "lck": 50,
+      "def": 15,
+      "res": 55,
+      "con": 0
+    },
+    "items": [
+      "heal",
+      "mend"
+    ],
+    "ranks": {
+      "staff": "C"
+    }
   }
 ]

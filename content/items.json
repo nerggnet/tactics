@@ -240,5 +240,35 @@
     "kind": "consumable",
     "promotes": true,
     "uses": 1
+  },
+  {
+    "id": "silver_sword",
+    "name": "Silver Sword",
+    "kind": "sword",
+    "might": 13,
+    "hit": 80,
+    "crit": 0,
+    "weight": 8,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 20,
+    "rank": "A"
+  },
+  {
+    "id": "silver_lance",
+    "name": "Silver Lance",
+    "kind": "lance",
+    "might": 14,
+    "hit": 75,
+    "crit": 0,
+    "weight": 10,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 20,
+    "rank": "A"
   }
 ]

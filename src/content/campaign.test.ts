@@ -59,10 +59,11 @@ describe("campaign", () => {
   });
 
   it("ends after the last chapter", () => {
-    let c = campaignAt(content, second);
+    let last = first;
+    while (content.chapters[last]!.next) last = content.chapters[last]!.next!;
+    let c = campaignAt(content, last);
     const prepared = prepareChapter(content, c);
     c = finishChapter(content, prepared, createBattle(content, prepared, 1));
-    expect(content.chapters[second]!.next).toBeUndefined();
     expect(c.chapterId).toBeNull();
     expect(() => prepareChapter(content, c)).toThrow();
   });
