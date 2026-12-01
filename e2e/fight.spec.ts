@@ -27,11 +27,14 @@ async function attack(page: Page) {
 }
 
 test("a fight plays on the battle screen, then the map shows the result", async ({ page }) => {
+  // CI machines draw slowly, and the game advances at most 100 ms per frame, so a fight can
+  // take far longer there than its few seconds.
+  test.setTimeout(180_000);
   const errors = await openGame(page);
   const hp = await brigandNextToAren(page);
   await attack(page);
-  await expect.poll(async () => (await info(page)).battle?.battleScreen, { timeout: 5000 }).toBe(true);
-  const after = await waitFor(page, "battle", "browse");
+  await expect.poll(async () => (await info(page)).battle?.battleScreen, { timeout: 20_000 }).toBe(true);
+  const after = await waitFor(page, "battle", "browse", 150_000);
   expect(after.battle!.battleScreen).toBe(false);
   const brigand = after.battle!.units.find((u) => u.id === "enemy_brigand1");
   expect(brigand === undefined || brigand.hp < hp).toBe(true); // hurt or defeated

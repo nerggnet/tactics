@@ -119,7 +119,8 @@ export class Game {
     onUpdateAvailable(() => {
       if (this.scene instanceof TitleScene) void this.showTitle();
     });
-    startUpdates();
+    // Idle: not in (or under) a battle, and not mid-dialogue of a chapter.
+    startUpdates(() => this.battle === null && (this.scene === null || this.scene instanceof TitleScene || this.scene instanceof SlotScene || this.scene instanceof MessageScene));
     if (this.options.epilogue) {
       this.slot = null;
       this.showFinale(finishedCampaign(this.content, this.options.epilogue));

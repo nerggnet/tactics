@@ -28,11 +28,11 @@ export const info = (page: Page): Promise<Info> =>
   page.evaluate(() => (window as unknown as { __tactics?: { info(): Info } }).__tactics?.info() ?? { scene: "loading", chapterId: null });
 
 /** Waits until the game shows `scene` (and optionally a battle mode). */
-export async function waitFor(page: Page, scene: string, mode?: string): Promise<Info> {
+export async function waitFor(page: Page, scene: string, mode?: string, timeout = 20_000): Promise<Info> {
   await expect.poll(async () => {
     const i = await info(page);
     return i.scene === scene && (!mode || i.battle?.mode === mode);
-  }, { timeout: 20_000 }).toBe(true);
+  }, { timeout }).toBe(true);
   return info(page);
 }
 

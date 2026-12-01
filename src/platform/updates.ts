@@ -3,8 +3,9 @@
 // - Desktop: the Tauri updater checks the latest GitHub release (latest.json, signed by the
 //   release workflow), then downloads, installs and restarts.
 // - Web: a service worker keeps the game and its files for offline play. A new version is
-//   downloaded in the background and switched to when the player chooses to (a reload),
-//   never in the middle of a battle.
+//   downloaded in the background. If the player isn't in a battle (e.g. just opened the
+//   game), it switches over at once (a reload); otherwise the title screen offers it later,
+//   so a battle is never interrupted.
 
 import { isDesktop } from "./saves";
 
@@ -16,6 +17,7 @@ export type AppUpdate = {
 };
 
 let available: AppUpdate | null = null;
+let isIdle: () => boolean = () => false;
 const listeners = new Set<() => void>();
 
 export const availableUpdate = (): AppUpdate | null => available;
@@ -32,8 +34,12 @@ function offer(update: AppUpdate): void {
 
 const HOUR = 60 * 60 * 1000;
 
-/** Starts looking for updates (once, at startup). */
-export function startUpdates(): void {
+/**
+ * Starts looking for updates (once, at startup). `idle` tells whether the game can reload
+ * right now without interrupting anything (no battle in progress).
+ */
+export function startUpdates(idle: () => boolean = () => false): void {
+  isIdle = idle;
   if (isDesktop()) void checkDesktop();
   else if (import.meta.env.PROD && "serviceWorker" in navigator) void registerWeb();
 }
@@ -70,6 +76,10 @@ async function registerWeb(): Promise<void> {
   const { registerSW } = await import("virtual:pwa-register");
   const updateSW = registerSW({
     onNeedRefresh() {
+      if (isIdle()) {
+        void updateSW(true); // nothing to interrupt: switch to the new version now
+        return;
+      }
       offer({
         label: "Update the game",
         async install(progress) {
