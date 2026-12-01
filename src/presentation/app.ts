@@ -1,6 +1,7 @@
 import { Application, TextureStyle } from "pixi.js";
 import { content } from "../content";
 import { defaultStore, Saves } from "../platform/saves";
+import { art } from "./art";
 import { Game } from "./game";
 import { Input } from "./input";
 import { SCREEN_H, SCREEN_W } from "./theme";
@@ -34,7 +35,9 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   const chapterParam = params.get("chapter");
   const startChapter = chapterParam !== null && content.chapters[chapterParam] ? chapterParam : undefined;
 
-  const game = new Game(app.stage, new Input(window), content, new Saves(defaultStore(), content), {
+  await art.load(); // optional artwork from assets/; placeholders otherwise
+  const store = defaultStore();
+  const game = new Game(app.stage, new Input(window), content, new Saves(store, content), store, {
     ...(seed !== undefined ? { seed } : {}),
     ...(startChapter ? { startChapter } : {}),
   });

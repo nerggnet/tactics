@@ -1,6 +1,7 @@
 // Full-screen unit stat page (R on a unit). Up/Down cycles units of the same faction.
 
-import { Container, Graphics, type Text } from "pixi.js";
+import { Container, Graphics, Sprite, type Text } from "pixi.js";
+import { art } from "./art";
 import { battleStats } from "../engine/combat";
 import { getClass } from "../engine/grid";
 import { equippedWeapon, getItem, rankFor } from "../engine/items";
@@ -36,6 +37,7 @@ export class StatScreen extends Container {
   private readonly bg = new Graphics();
   private readonly portrait = new Graphics();
   private readonly initials = label("", { size: 14, bold: true });
+  private readonly picture = new Sprite();
   private readonly unitName = label("", { size: 11, bold: true });
   private readonly className = label("", { color: PALETTE.textDim });
   private readonly level = label("");
@@ -63,7 +65,8 @@ export class StatScreen extends Container {
     this.combat.position.set(126, 112);
     this.hint.anchor.set(1, 1);
     this.hint.position.set(SCREEN_W - 4, SCREEN_H - 2);
-    this.addChild(this.bg, this.portrait, this.initials, this.unitName, this.className, this.level, this.hp, this.bars);
+    this.picture.position.set(6, 6);
+    this.addChild(this.bg, this.portrait, this.picture, this.initials, this.unitName, this.className, this.level, this.hp, this.bars);
 
     STAT_ROWS.forEach((_, i) => {
       const t = label("");
@@ -97,6 +100,13 @@ export class StatScreen extends Container {
       .fill({ color: PALETTE.panelBorder, alpha: 0.4 });
     this.portrait.clear().rect(5, 5, 34, 34).fill(PALETTE.panelBorder).rect(6, 6, 32, 32).fill(PALETTE.panelFill);
     this.initials.text = unit.name.slice(0, 2);
+    const portrait = art.portrait(unit.id) ?? art.portrait(unit.name);
+    this.picture.visible = portrait !== null;
+    this.initials.visible = portrait === null;
+    if (portrait) {
+      this.picture.texture = portrait;
+      this.picture.scale.set(Math.min(32 / portrait.width, 32 / portrait.height));
+    }
 
     this.unitName.text = unit.name;
     this.className.text = cls.name;

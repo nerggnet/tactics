@@ -1,0 +1,99 @@
+// Player settings: animation speed, volumes and key bindings. Stored next to the
+// saves (key "settings"); anything unreadable falls back to the defaults.
+
+import { z } from "zod";
+import type { SaveStore } from "../platform/saves";
+import type { Button } from "./input";
+
+export const BUTTONS: readonly Button[] = ["up", "down", "left", "right", "a", "b", "l", "r", "start", "select"];
+
+export const ANIMATION_SPEEDS = ["normal", "fast", "instant"] as const;
+export type AnimationSpeed = (typeof ANIMATION_SPEEDS)[number];
+
+/** How much faster than normal animations and enemy turns run. */
+export const SPEED_FACTOR: Readonly<Record<AnimationSpeed, number>> = { normal: 1, fast: 2.5, instant: 25 };
+/** Extra factor while B is held during animations. */
+export const HOLD_B_FACTOR = 4;
+
+export type Settings = {
+  readonly animationSpeed: AnimationSpeed;
+  /** 0–10. */
+  readonly musicVolume: number;
+  /** 0–10. */
+  readonly sfxVolume: number;
+  /** KeyboardEvent.code values per button. */
+  readonly keys: Readonly<Record<Button, readonly string[]>>;
+};
+
+export const DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
+  up: ["ArrowUp"],
+  down: ["ArrowDown"],
+  left: ["ArrowLeft"],
+  right: ["ArrowRight"],
+  a: ["KeyZ", "Enter"],
+  b: ["KeyX", "Escape"],
+  l: ["KeyA"],
+  r: ["KeyS"],
+  start: ["Space"],
+  select: ["Tab"],
+};
+
+export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS };
+
+const volume = z.int().min(0).max(10);
+const keyList = z.array(z.string().min(1)).min(1);
+const settingsSchema = z.object({
+  version: z.literal(1),
+  animationSpeed: z.enum(ANIMATION_SPEEDS),
+  musicVolume: volume,
+  sfxVolume: volume,
+  keys: z.object(Object.fromEntries(BUTTONS.map((b) => [b, keyList])) as Record<Button, typeof keyList>),
+});
+
+const SETTINGS_KEY = "settings";
+
+/** Settings from raw stored data; missing or invalid data gives the defaults. */
+export function parseSettings(raw: unknown): Settings {
+  const r = settingsSchema.safeParse(raw);
+  if (!r.success) return DEFAULT_SETTINGS;
+  const { version: _, ...settings } = r.data;
+  return settings;
+}
+
+export async function loadSettings(store: SaveStore): Promise<Settings> {
+  try {
+    return parseSettings(await store.load(SETTINGS_KEY));
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+export async function saveSettings(store: SaveStore, settings: Settings): Promise<void> {
+  await store.save(SETTINGS_KEY, { version: 1, ...settings });
+}
+
+/**
+ * Assigns `code` to `button`. If another button used that key, it gets `button`'s
+ * previous key instead (a swap), so no button is ever left without a key.
+ */
+export function rebind(keys: Settings["keys"], button: Button, code: string): Settings["keys"] {
+  const previous = keys[button][0];
+  const next = {} as Record<Button, readonly string[]>;
+  for (const b of BUTTONS) {
+    if (b === button) next[b] = [code];
+    else if (keys[b].includes(code)) {
+      const rest = keys[b].filter((c) => c !== code);
+      next[b] = rest.length > 0 ? rest : previous !== undefined ? [previous] : DEFAULT_KEYS[b];
+    } else next[b] = keys[b];
+  }
+  return next;
+}
+
+/** Readable key name, e.g. "KeyZ" → "Z", "ArrowUp" → "↑". */
+export function keyName(code: string): string {
+  const arrows: Record<string, string> = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
+  if (arrows[code]) return arrows[code];
+  if (code.startsWith("Key")) return code.slice(3);
+  if (code.startsWith("Digit")) return code.slice(5);
+  return code;
+}

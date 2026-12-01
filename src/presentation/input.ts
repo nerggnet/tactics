@@ -1,21 +1,8 @@
 // Keyboard + gamepad input mapped onto GBA-style buttons, with key repeat for directions.
 
-export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "l" | "r" | "start" | "select";
+import { DEFAULT_KEYS } from "./settings";
 
-const KEYMAP: Readonly<Record<string, Button>> = {
-  ArrowUp: "up",
-  ArrowDown: "down",
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  KeyZ: "a",
-  Enter: "a",
-  KeyX: "b",
-  Escape: "b",
-  KeyA: "l",
-  KeyS: "r",
-  Space: "start",
-  Tab: "select",
-};
+export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "l" | "r" | "start" | "select";
 
 // Standard gamepad mapping (https://w3c.github.io/gamepad/#remapping).
 const PAD_BUTTONS: ReadonlyArray<[number, Button]> = [
@@ -37,6 +24,10 @@ const REPEAT_INTERVAL_MS = 60;
 const STICK_THRESHOLD = 0.5;
 
 export class Input {
+  private keymap = new Map<string, Button>();
+  private capture: ((code: string) => void) | null = null;
+  /** Called on every key press (e.g. to unlock audio, which browsers allow only after a gesture). */
+  onAnyKey: (() => void) | null = null;
   private readonly keysDown = new Set<Button>();
   /** Keys pressed since the last update — catches taps shorter than a frame. */
   private readonly keysTapped = new Set<Button>();
@@ -45,8 +36,17 @@ export class Input {
   private queue: Button[] = [];
 
   constructor(target: Window) {
+    this.setBindings(DEFAULT_KEYS);
     target.addEventListener("keydown", (e) => {
-      const b = KEYMAP[e.code];
+      this.onAnyKey?.();
+      if (this.capture && !e.repeat) {
+        e.preventDefault();
+        const cb = this.capture;
+        this.capture = null;
+        cb(e.code);
+        return;
+      }
+      const b = this.keymap.get(e.code);
       if (!b) return;
       e.preventDefault();
       if (e.repeat) return; // we do our own repeat
@@ -54,10 +54,20 @@ export class Input {
       this.keysTapped.add(b);
     });
     target.addEventListener("keyup", (e) => {
-      const b = KEYMAP[e.code];
+      const b = this.keymap.get(e.code);
       if (b) this.keysDown.delete(b);
     });
     target.addEventListener("blur", () => this.keysDown.clear());
+  }
+
+  setBindings(keys: Readonly<Record<Button, readonly string[]>>): void {
+    this.keymap = new Map(Object.entries(keys).flatMap(([button, codes]) => codes.map((c) => [c, button as Button] as const)));
+    this.keysDown.clear();
+  }
+
+  /** The next key press goes to `cb` (as a KeyboardEvent.code) instead of the game. */
+  captureNextKey(cb: (code: string) => void): void {
+    this.capture = cb;
   }
 
   /** Call once per frame before draining. */

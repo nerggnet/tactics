@@ -17,7 +17,7 @@ function backdrop(): Graphics {
   return g;
 }
 
-export type TitleChoice = "resume" | "continue" | "new";
+export type TitleChoice = "resume" | "continue" | "new" | "options";
 
 export class TitleScene implements Scene {
   readonly root = new Container();
@@ -28,8 +28,13 @@ export class TitleScene implements Scene {
     opts: { canResume: boolean; canContinue: boolean; notice?: string },
     private readonly onChoice: (c: TitleChoice) => void,
   ) {
-    this.choices = [...(opts.canResume ? (["resume"] as const) : []), ...(opts.canContinue ? (["continue"] as const) : []), "new"];
-    const names: Record<TitleChoice, string> = { resume: "Resume Chapter", continue: "Continue", new: "New Game" };
+    this.choices = [
+      ...(opts.canResume ? (["resume"] as const) : []),
+      ...(opts.canContinue ? (["continue"] as const) : []),
+      "new",
+      "options",
+    ];
+    const names: Record<TitleChoice, string> = { resume: "Resume Chapter", continue: "Continue", new: "New Game", options: "Options" };
     this.menu = new Menu(this.choices.map((c) => names[c]));
 
     const title = label("TACTICS", { size: 28, bold: true, color: PALETTE.crit });

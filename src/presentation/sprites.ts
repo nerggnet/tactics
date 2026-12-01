@@ -1,7 +1,7 @@
 // Sprite registry: the only place that knows what things look like.
 // Milestone 1 draws everything procedurally as placeholders; real art replaces this module.
 
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import type { Faction, UnitState } from "../engine/types";
 import { FONT, PALETTE, TERRAIN_COLORS, TILE } from "./theme";
 
@@ -102,16 +102,30 @@ const FACTION_COLORS: Readonly<Record<Faction, number>> = {
 };
 
 /** Placeholder unit: a coloured box with the class letter and a tiny HP bar. */
+const FRAME_MS = 400;
+
 export class UnitSprite extends Container {
   private readonly box = new Graphics();
   private readonly flashOverlay = new Graphics();
   private readonly letter: Text;
+  /** Artwork, when assets/units/ has a sprite for this class. */
+  private readonly art: Sprite | null;
+  private frameTime = 0;
   private fill: number = PALETTE.player;
+  private faction: Faction = "player";
   private hp = 1;
   private maxHp = 1;
   private carrying = false;
 
-  constructor(letter: string) {
+  /**
+   * @param key identifies what the sprite depicts (class and faction); the scene
+   *   recreates the sprite when a unit's key changes (promotion, recruitment).
+   */
+  constructor(
+    letter: string,
+    private readonly frames: Texture[] | null,
+    readonly key: string,
+  ) {
     super();
     this.letter = new Text({
       text: letter,
@@ -121,14 +135,25 @@ export class UnitSprite extends Container {
     this.letter.position.set(TILE / 2, 7);
     this.flashOverlay.rect(1, 1, 14, 14).fill(0xffffff);
     this.flashOverlay.alpha = 0;
-    this.addChild(this.box, this.letter, this.flashOverlay);
+    this.art = frames ? new Sprite(frames[0]) : null;
+    if (this.art) this.letter.visible = false;
+    this.addChild(this.box, ...(this.art ? [this.art] : []), this.letter, this.flashOverlay);
   }
 
   update(unit: UnitState): void {
     this.carrying = unit.carrying !== undefined;
+    this.faction = unit.faction;
     this.fill = unit.hasActed ? PALETTE.acted : FACTION_COLORS[unit.faction];
     this.letter.alpha = unit.hasActed ? 0.7 : 1;
+    if (this.art) this.art.tint = unit.hasActed ? 0x808080 : 0xffffff;
     this.setHp(unit.hp, unit.stats.hp);
+  }
+
+  /** Advances the idle animation of artwork with several frames. */
+  animate(dtMs: number): void {
+    if (!this.art || !this.frames || this.frames.length < 2) return;
+    this.frameTime += dtMs;
+    this.art.texture = this.frames[Math.floor(this.frameTime / FRAME_MS) % this.frames.length]!;
   }
 
   /** Shows an HP value without touching the rest of the unit's state (used during combat playback). */
@@ -145,12 +170,11 @@ export class UnitSprite extends Container {
 
   private redraw(): void {
     const ratio = this.maxHp > 0 ? Math.max(0, this.hp / this.maxHp) : 0;
+    this.box.clear();
+    // With artwork: a faction-coloured base line instead of the coloured box.
+    if (this.art) this.box.rect(2, 14, 12, 2).fill(FACTION_COLORS[this.faction]);
+    else this.box.rect(1, 1, 14, 14).fill(PALETTE.unitBorder).rect(2, 2, 12, 12).fill(this.fill);
     this.box
-      .clear()
-      .rect(1, 1, 14, 14)
-      .fill(PALETTE.unitBorder)
-      .rect(2, 2, 12, 12)
-      .fill(this.fill)
       .rect(2, 12, 12, 2)
       .fill(PALETTE.hpBack)
       .rect(2, 12, Math.round(12 * ratio), 2)

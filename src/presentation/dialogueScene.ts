@@ -1,7 +1,8 @@
 // Story dialogue: two portrait slots and a text box with a typewriter effect.
 // A finishes the current line or advances; Start skips the whole scene.
 
-import { Container, Graphics, type Text } from "pixi.js";
+import { Container, Graphics, Sprite, type Text } from "pixi.js";
+import { art } from "./art";
 import type { Container as PixiContainer } from "pixi.js";
 import type { DialogueLine } from "../engine/types";
 import type { Anim } from "./animations";
@@ -14,7 +15,7 @@ const CHARS_PER_MS = 0.05;
 const BOX_Y = 100;
 const PORTRAIT = { w: 52, h: 60, y: 30 };
 
-type Portrait = { box: Graphics; initials: Text; speaker: string | null };
+type Portrait = { box: Graphics; initials: Text; picture: Sprite; speaker: string | null };
 
 export class DialogueScene implements Scene {
   readonly root = new Container();
@@ -45,8 +46,10 @@ export class DialogueScene implements Scene {
       const initials = label("", { size: 18, bold: true });
       initials.anchor.set(0.5);
       initials.position.set(x + PORTRAIT.w / 2, PORTRAIT.y + PORTRAIT.h / 2);
-      this.root.addChild(box, initials);
-      return { box, initials, speaker: null };
+      const picture = new Sprite();
+      picture.position.set(x + 1, PORTRAIT.y + 1);
+      this.root.addChild(box, picture, initials);
+      return { box, initials, picture, speaker: null };
     };
 
     const textBox = new Graphics()
@@ -91,6 +94,15 @@ export class DialogueScene implements Scene {
         .fill(color);
       p.box.alpha = active ? 1 : 0.45;
       p.initials.alpha = active ? 1 : 0.45;
+      // Artwork, if any, replaces the initials (scaled to fit the frame).
+      const portrait = art.portrait(p.speaker);
+      p.picture.visible = portrait !== null;
+      p.initials.visible = portrait === null;
+      if (portrait) {
+        p.picture.texture = portrait;
+        p.picture.scale.set(Math.min((PORTRAIT.w - 2) / portrait.width, (PORTRAIT.h - 2) / portrait.height));
+        p.picture.alpha = active ? 1 : 0.45;
+      }
     }
 
     this.name.text = line.speaker;

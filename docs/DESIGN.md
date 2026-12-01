@@ -1,6 +1,6 @@
 # Tactics — Design Document
 
-*Working title. Status: in development — milestones 1–6 done. Last updated 2026-12-01.*
+*Working title. Status: in development — milestones 1–7 done; next: real art, more chapters. Last updated 2026-12-01.*
 
 ## 1. Vision
 
@@ -120,8 +120,8 @@ The single most important rule: **the engine is pure and knows nothing about ren
 - **Windows:** unit info (on hover), terrain info, combat forecast, action menu,
   full stat screen, dialogue box with portrait and name plate.
 - **Animations:** map-sprite movement along the path, map-level attack bumps and damage numbers.
-  Full battle-screen animations are a late, optional milestone. All animations obey a
-  speed setting (normal / fast / off).
+  Full battle-screen animations are a late, optional addition. All animations obey the
+  speed setting (normal / fast / instant), and holding B speeds them up further.
 
 ### Controls
 
@@ -493,10 +493,17 @@ Each milestone ends with something runnable.
 - Reinforcements, scripted events (talk, visit, villages, doors, chests).
 - Preparations screen (pick units, items with convoy and between units); rescue/drop; promotion.
 
-### M7 — Polish
-- Real art (map sprites, tiles, portraits, UI skin), sound and music.
-- Options (animation speed, volume, key rebinding), battle animations (optional).
-- Packaging and distribution.
+### M7 — Polish ✅ (tooling; the art itself is still to be drawn)
+- Art pipeline: PNGs in `assets/` replace placeholder tiles, map sprites (with idle
+  animation frames) and portraits — see [ART.md](ART.md).
+- Sound: synthesized effects and three chiptune loops (`src/presentation/audio.ts`,
+  `songs.ts`), each replaceable by files in `assets/sfx` and `assets/music`.
+- Options: animation speed (Normal/Fast/Instant), music and sound volume, key rebinding
+  (swaps on conflict); saved next to the saves. Hold B to fast-forward animations and
+  enemy turns.
+- Packaging: GitHub Actions builds macOS (arm64 + x64), Windows and Linux desktop apps on
+  version tags into a draft release; unsigned for now.
+- Not done: full battle animation screens (optional), code signing/notarization.
 
 ## 11. Open decisions
 

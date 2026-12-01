@@ -5,7 +5,7 @@
 // never needs to undo engine state. Engine events are then played back as
 // animations before the scene syncs to the new state.
 
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, Sprite } from "pixi.js";
 import type { Action, GameEvent } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { dropTiles, rescueTargets } from "../engine/carry";
@@ -34,6 +34,9 @@ import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState 
 import { chapterNumber } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } from "./animations";
+import { art } from "./art";
+import { audio, type Sfx } from "./audio";
+import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed } from "./settings";
 import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
 import type { Button } from "./input";
@@ -97,6 +100,10 @@ const DIRS: Partial<Record<Button, Pos>> = {
 const BROWSE: Mode = { kind: "browse", inspect: null, inspectId: null };
 
 export type BattleCallbacks = {
+  /** Current animation speed setting. */
+  readonly speed: () => AnimationSpeed;
+  /** Open the Options screen (on top of the battle). */
+  readonly onOptions: () => void;
   /** The battle was won; `final` is the state at the end. */
   readonly onVictory: (final: GameState) => void;
   /** The battle was lost (after the Game Over screen). */
@@ -105,11 +112,17 @@ export type BattleCallbacks = {
   readonly onSuspend: ((state: GameState) => void) | null;
 };
 
+/** Modes in which the player only watches (animations, enemy turns, banners). */
+const WATCHING: ReadonlySet<Mode["kind"]> = new Set(["title", "banner", "playback", "ai"]);
+
 export class BattleScene implements Scene {
   readonly root = new Container();
+  readonly ownsSounds = true;
 
   private readonly world = new Container();
   private readonly terrainLayer = new Graphics();
+  /** Terrain tiles that have artwork (drawn over the procedural tiles). */
+  private readonly terrainArt = new Container();
   private readonly markerLayer = new Graphics();
   private readonly overlay = new Graphics();
   private readonly pathLayer = new Graphics();
@@ -148,7 +161,7 @@ export class BattleScene implements Scene {
   ) {
     this.data = content.data;
     this.state = initial;
-    this.world.addChild(this.terrainLayer, this.markerLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
+    this.world.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
     this.hud.addChild(
       this.unitWindow,
       this.terrainWindow,
@@ -172,11 +185,18 @@ export class BattleScene implements Scene {
     return this.content.chapters[this.chapterId]!;
   }
 
-  update(dtMs: number, buttons: readonly Button[]): void {
-    for (const button of buttons) this.handleButton(button);
-    this.tick(dtMs);
+  update(dtMs: number, buttons: readonly Button[], held: (b: Button) => boolean): void {
+    for (const button of buttons) {
+      if (!WATCHING.has(this.mode.kind) && this.mode.kind !== "ended") audio.play(inputSound(button));
+      this.handleButton(button);
+    }
+    // Animations and enemy turns run faster with the speed setting, and while B is held.
+    const watching = WATCHING.has(this.mode.kind);
+    const speed = watching ? SPEED_FACTOR[this.callbacks.speed()] * (held("b") ? HOLD_B_FACTOR : 1) : 1;
+    this.tick(dtMs * speed);
 
     this.cursor.update(dtMs);
+    for (const sprite of this.sprites.values()) sprite.animate(dtMs);
     this.updateCamera(dtMs);
     this.updateHud();
   }
@@ -190,6 +210,7 @@ export class BattleScene implements Scene {
     this.syncUnits();
     this.focusFirstReadyUnit(true);
     this.enterMode({ kind: "title", remaining: TITLE_MS });
+    audio.music(this.state.phase === "player" ? "player" : "enemy");
   }
 
   // -------------------------------------------------------------------------
@@ -207,7 +228,11 @@ export class BattleScene implements Scene {
     if (mode.kind === "banner") this.banner.show(mode.phase, this.state.turn);
     if (mode.kind === "title") this.banner.showText(this.chapter.title, `Chapter ${chapterNumber(this.content, this.chapterId)}`, PALETTE.panelFill);
     this.endScreen.visible = mode.kind === "ended";
-    if (mode.kind === "ended") this.endScreen.show(mode.outcome, this.endHint(mode.outcome));
+    if (mode.kind === "ended") {
+      this.endScreen.show(mode.outcome, this.endHint(mode.outcome));
+      audio.music(null);
+      audio.play(mode.outcome === "victory" ? "victory" : "defeat");
+    }
     this.objectivePanel.visible = mode.kind === "objective";
     if (mode.kind === "objective") {
       this.objectivePanel.show(this.chapter.title, describeObjective(this.state.objective, this.state.turn), this.state.turn);
@@ -394,6 +419,7 @@ export class BattleScene implements Scene {
         else if (button === "a" && mode.menu.selected === "End Turn") this.perform({ type: "end-phase" }, null, () => {});
         else if (button === "a" && mode.menu.selected === "Objective") this.enterMode({ kind: "objective" });
         else if (button === "a" && mode.menu.selected === "Suspend") this.callbacks.onSuspend?.(this.state);
+        else if (button === "a" && mode.menu.selected === "Options") this.callbacks.onOptions();
         return;
 
       case "objective":
@@ -705,7 +731,7 @@ export class BattleScene implements Scene {
   }
 
   private openMapMenu(): void {
-    const options = ["Objective", ...(this.callbacks.onSuspend ? ["Suspend"] : []), "End Turn"];
+    const options = ["Objective", ...(this.callbacks.onSuspend ? ["Suspend"] : []), "Options", "End Turn"];
     this.enterMode({ kind: "map-menu", menu: new Menu(options) });
   }
 
@@ -818,6 +844,8 @@ export class BattleScene implements Scene {
   }
 
   private startPhase(phase: Faction): void {
+    audio.music(phase === "player" ? "player" : "enemy");
+    audio.play("phase");
     this.showThreat = false;
     if (phase === "player") this.focusFirstReadyUnit(false);
     this.enterMode({ kind: "banner", remaining: BANNER_MS, phase });
@@ -839,7 +867,7 @@ export class BattleScene implements Scene {
           break;
         case "unit-died": {
           const sprite = this.sprites.get(ev.unitId);
-          if (sprite) anims.push(new FadeOut(sprite));
+          if (sprite) anims.push(this.sound("death"), new FadeOut(sprite));
           break;
         }
         case "healed": {
@@ -848,7 +876,10 @@ export class BattleScene implements Scene {
           if (!sprite || !unit) break;
           anims.push(
             new Delay(150),
-            new Call(() => sprite.setHp(ev.hpAfter, unit.stats.hp)),
+            new Call(() => {
+              sprite.setHp(ev.hpAfter, unit.stats.hp);
+              audio.play("heal");
+            }),
             new Popup(this.fxLayer, `+${ev.amount}`, PALETTE.hpFill, unit.pos),
           );
           break;
@@ -876,6 +907,7 @@ export class BattleScene implements Scene {
           const unit = getUnit(this.state, ev.unitId) ?? getUnit(before, ev.unitId);
           if (!unit) break;
           anims.push(
+            this.sound("levelup"),
             new Call(() => this.levelUpWindow.show(unit, ev.level, ev.stats, ev.gains)),
             new Delay(2200),
             new Call(() => this.levelUpWindow.hide()),
@@ -887,6 +919,7 @@ export class BattleScene implements Scene {
           if (!unit) break;
           const header = `Promotion!  ${unit.name}: ${getClass(this.data, ev.classTo).name}`;
           anims.push(
+            this.sound("levelup"),
             new Call(() => this.levelUpWindow.show(unit, 1, ev.stats, ev.gains, header)),
             new Delay(2600),
             new Call(() => this.levelUpWindow.hide()),
@@ -922,7 +955,11 @@ export class BattleScene implements Scene {
   }
 
   private toastAnims(message: string): Anim[] {
-    return [new Call(() => this.toast.show(message)), new Delay(1300), new Call(() => this.toast.hide())];
+    return [new Call(() => this.toast.show(message)), this.sound("item"), new Delay(1300), new Call(() => this.toast.hide())];
+  }
+
+  private sound(sfx: Sfx): Anim {
+    return new Call(() => audio.play(sfx));
   }
 
   private combatAnimations(ev: Extract<GameEvent, { type: "combat" }>, before: GameState): Anim[] {
@@ -946,6 +983,7 @@ export class BattleScene implements Scene {
       const targetUnit = attackerStrikes ? defender : attacker;
       anims.push(
         new StrikeAnim(striker, target, strike, this.fxLayer, () => {
+          audio.play(!strike.hit ? "miss" : strike.crit ? "crit" : "hit");
           this.combatPanel.setHp(attackerStrikes ? 1 : 0, strike.targetHpAfter);
           target.setHp(strike.targetHpAfter, targetUnit.stats.hp);
         }),
@@ -963,9 +1001,18 @@ export class BattleScene implements Scene {
   private drawTerrain(): void {
     const { map } = this.state;
     const g = this.terrainLayer.clear();
+    for (const child of this.terrainArt.removeChildren()) child.destroy();
     for (let y = 0; y < map.height; y++) {
       for (let x = 0; x < map.width; x++) {
-        drawTerrainTile(g, terrainAt(this.data, map, { x, y }).id, x * TILE, y * TILE);
+        const id = terrainAt(this.data, map, { x, y }).id;
+        const texture = art.tile(id);
+        if (texture) {
+          const tile = new Sprite(texture);
+          tile.position.set(x * TILE, y * TILE);
+          this.terrainArt.addChild(tile);
+        } else {
+          drawTerrainTile(g, id, x * TILE, y * TILE);
+        }
       }
     }
     // Faint grid lines make tile counting easier.
@@ -999,9 +1046,15 @@ export class BattleScene implements Scene {
       }
     }
     for (const unit of this.state.units) {
+      const key = `${unit.classId}:${unit.faction}`;
       let sprite = this.sprites.get(unit.id);
+      if (sprite && sprite.key !== key) {
+        // Promoted or changed sides: draw it anew.
+        sprite.destroy({ children: true });
+        sprite = undefined;
+      }
       if (!sprite) {
-        sprite = new UnitSprite(getClass(this.data, unit.classId).letter);
+        sprite = new UnitSprite(getClass(this.data, unit.classId).letter, art.unit(unit.classId, unit.faction), key);
         this.sprites.set(unit.id, sprite);
         this.unitLayer.addChild(sprite);
       }
@@ -1182,4 +1235,10 @@ export class BattleScene implements Scene {
     this.camera = { x: approach(this.camera.x, this.cameraTarget.x), y: approach(this.camera.y, this.cameraTarget.y) };
     this.world.position.set(-Math.round(this.camera.x), -Math.round(this.camera.y));
   }
+}
+
+function inputSound(b: Button): Sfx {
+  if (b === "a" || b === "start") return "select";
+  if (b === "b") return "cancel";
+  return "cursor";
 }

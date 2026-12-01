@@ -18,7 +18,18 @@ npm run build
 
 The same game runs as a native desktop app via [Tauri](https://tauri.app/), with saves
 stored as JSON files in `~/Library/Application Support/io.github.nerggnet.tactics/saves/`
-(macOS). It needs a Rust toolchain:
+(macOS).
+
+**Downloads:** pushing a version tag (`git tag v0.7.0 && git push origin v0.7.0`) builds
+macOS (Apple Silicon and Intel), Windows and Linux versions on GitHub Actions and attaches
+them to a **draft** release under *Releases* — publish it there to share it.
+
+The builds are **not code-signed** (that needs a paid Apple Developer account, and a
+certificate for Windows). They work, but the first launch needs one extra step:
+macOS — right-click the app → *Open* (or *System Settings → Privacy & Security → Open
+Anyway*); Windows — *More info → Run anyway* in the SmartScreen dialog.
+
+Building it yourself needs a Rust toolchain:
 
 ```sh
 brew install rustup && rustup default stable   # Homebrew's rustup is keg-only:
@@ -58,7 +69,17 @@ Unit commands appear when they apply: Attack, Staff, Talk (recruit some enemies)
 (villages), Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use,
 equip, discard; a Master Seal promotes at level 10+), Trade, Supply (convoy), Seize, Wait.
 
-In dialogue, A advances and Start skips the scene.
+In dialogue, A advances and Start skips the scene. **Hold B** to fast-forward animations
+and enemy turns.
+
+**Options** (title screen or map menu): animation speed (Normal / Fast / Instant), music
+and sound volume, and key bindings. Settings are saved with your games.
+
+## Art and audio
+
+The game uses placeholder graphics and synthesized chiptune sound. To use your own, drop
+PNGs (tiles, map sprites, portraits) and sound/music files into [`assets/`](assets/) —
+see [docs/ART.md](docs/ART.md) for names and sizes.
 
 URL parameters for development: `?chapter=ch2` jumps straight into a chapter (nothing is
 saved); `?seed=123` makes every battle's random rolls reproducible.

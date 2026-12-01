@@ -16,13 +16,16 @@ import {
 import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
-import type { Saves } from "../platform/saves";
+import type { SaveStore, Saves } from "../platform/saves";
+import { audio, type Sfx } from "./audio";
 import { BattleScene } from "./battleScene";
 import { DialogueScene } from "./dialogueScene";
-import type { Input } from "./input";
+import type { Button, Input } from "./input";
+import { OptionsScene } from "./optionsScene";
 import { MessageScene, SlotScene, TitleScene } from "./menuScenes";
 import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
 
 export type GameOptions = {
   /** Fixed RNG seed for every battle (reproducible runs); random when undefined. */
@@ -37,16 +40,57 @@ export class Game {
   private campaign: CampaignState | null = null;
   /** Where progress is saved; null for unsaved (development) runs. */
   private slot: SlotId | null = null;
+  private settings: Settings = DEFAULT_SETTINGS;
 
   constructor(
     private readonly stage: Container,
     private readonly input: Input,
     private readonly content: GameContent,
     private readonly saves: Saves,
+    /** Raw storage, for settings. */
+    private readonly store: SaveStore,
     private readonly options: GameOptions = {},
-  ) {}
+  ) {
+    input.onAnyKey = () => audio.unlock();
+  }
 
   start(): void {
+    this.run(async () => {
+      this.applySettings(await loadSettings(this.store));
+      this.begin();
+    });
+  }
+
+  private applySettings(s: Settings): void {
+    this.settings = s;
+    this.input.setBindings(s.keys);
+    audio.setVolumes(s.musicVolume, s.sfxVolume);
+  }
+
+  /** Shows Options on top of the current scene and returns to it afterwards. */
+  private openOptions(): void {
+    const previous = this.scene;
+    if (!previous) return;
+    this.stage.removeChild(previous.root);
+    const options: Scene = new OptionsScene(
+      this.settings,
+      this.input,
+      (s) => {
+        this.applySettings(s);
+        void saveSettings(this.store, s).catch((e: unknown) => console.warn("Could not save settings", e));
+      },
+      () => {
+        this.stage.removeChild(options.root);
+        options.root.destroy({ children: true });
+        this.scene = previous;
+        this.stage.addChild(previous.root);
+      },
+    );
+    this.scene = options;
+    this.stage.addChild(options.root);
+  }
+
+  private begin(): void {
     if (this.options.startChapter) {
       this.slot = null;
       this.playChapter(campaignAt(this.content, this.options.startChapter));
@@ -58,7 +102,10 @@ export class Game {
   update(dtMs: number): void {
     this.input.update(dtMs);
     const buttons = this.input.drain();
-    this.scene?.update(dtMs, buttons);
+    const scene = this.scene;
+    if (!scene) return;
+    if (!scene.ownsSounds) for (const b of buttons) audio.play(menuSound(b));
+    scene.update(dtMs, buttons, (b) => this.input.isHeld(b));
   }
 
   private show(scene: Scene): void {
@@ -68,6 +115,7 @@ export class Game {
     }
     this.scene = scene;
     this.stage.addChild(scene.root);
+    if (!(scene instanceof BattleScene)) audio.music("title");
   }
 
   /** Runs an async step; any error ends on a message screen instead of a frozen game. */
@@ -96,6 +144,7 @@ export class Game {
     this.show(
       new TitleScene({ canResume, canContinue, ...(notice ? { notice } : {}) }, (choice) => {
         if (choice === "resume") this.run(() => this.resume());
+        else if (choice === "options") this.openOptions();
         else this.run(() => this.pickSlot(choice === "new" ? "new" : "continue"));
       }),
     );
@@ -167,6 +216,8 @@ export class Game {
     const chapterId = prepared.chapterId!;
     this.show(
       new BattleScene(this.content, chapterId, battle, {
+        speed: () => this.settings.animationSpeed,
+        onOptions: () => this.openOptions(),
         onVictory: (final) => this.run(() => this.chapterWon(prepared, final)),
         onDefeat: () => this.playChapter(this.campaign!, false),
         onSuspend: this.slot
@@ -205,4 +256,11 @@ export class Game {
       showSummary();
     }
   }
+}
+
+/** Generic menu blips for scenes that don't make their own sounds. */
+function menuSound(b: Button): Sfx {
+  if (b === "a" || b === "start") return "select";
+  if (b === "b") return "cancel";
+  return "cursor";
 }

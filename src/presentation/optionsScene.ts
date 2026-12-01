@@ -1,0 +1,162 @@
+// Options: animation speed, volumes, key bindings. Changes apply immediately.
+
+import { Container, Graphics, type Text } from "pixi.js";
+import type { Button, Input } from "./input";
+import type { Scene } from "./scene";
+import { ANIMATION_SPEEDS, BUTTONS, DEFAULT_KEYS, keyName, rebind, type Settings } from "./settings";
+import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
+import { label } from "./ui";
+
+const ROW_H = 11;
+const TOP = 24;
+
+const BUTTON_LABELS: Readonly<Record<Button, string>> = {
+  up: "Up",
+  down: "Down",
+  left: "Left",
+  right: "Right",
+  a: "A  confirm",
+  b: "B  cancel / hold: fast",
+  l: "L  next unit",
+  r: "R  unit info",
+  start: "Start  map menu",
+  select: "Select  danger zone",
+};
+
+const SPEED_NAMES = { normal: "Normal", fast: "Fast", instant: "Instant" } as const;
+
+export class OptionsScene implements Scene {
+  readonly root = new Container();
+  private readonly bg = new Graphics();
+  private readonly title = label("Options", { bold: true });
+  private readonly hint = label("", { size: 7, color: PALETTE.textDim });
+  private readonly rows: Array<{ left: Text; right: Text }> = [];
+  private view: "main" | "controls" = "main";
+  private index = 0;
+  private waitingFor: Button | null = null;
+
+  constructor(
+    private settings: Settings,
+    private readonly input: Input,
+    private readonly onChange: (s: Settings) => void,
+    private readonly onClose: () => void,
+  ) {
+    this.title.position.set(8, 6);
+    this.hint.anchor.set(0.5, 1);
+    this.hint.position.set(SCREEN_W / 2, SCREEN_H - 3);
+    this.root.addChild(this.bg, this.title, this.hint);
+    for (let i = 0; i < 11; i++) {
+      const left = label("");
+      const right = label("");
+      left.position.set(16, TOP + i * ROW_H + 1);
+      right.anchor.set(1, 0);
+      right.position.set(SCREEN_W - 12, TOP + i * ROW_H + 1);
+      this.rows.push({ left, right });
+      this.root.addChild(left, right);
+    }
+    this.render();
+  }
+
+  private change(s: Settings): void {
+    this.settings = s;
+    this.onChange(s);
+  }
+
+  private rowCount(): number {
+    return this.view === "main" ? 5 : BUTTONS.length + 1;
+  }
+
+  update(_dt: number, buttons: readonly Button[]): void {
+    for (const b of buttons) {
+      if (this.waitingFor) return; // the key capture is in progress
+      if (b === "up" || b === "down") {
+        this.index = (this.index + (b === "up" ? -1 : 1) + this.rowCount()) % this.rowCount();
+      } else if (this.view === "main") {
+        if (b === "b") return this.onClose();
+        this.handleMain(b);
+      } else if (b === "b") {
+        this.view = "main";
+        this.index = 3;
+      } else if (b === "a") {
+        this.handleControls();
+      }
+      this.render();
+    }
+  }
+
+  private handleMain(b: Button): void {
+    const step = b === "left" ? -1 : b === "right" ? 1 : 0;
+    const s = this.settings;
+    switch (this.index) {
+      case 0: {
+        const i = ANIMATION_SPEEDS.indexOf(s.animationSpeed);
+        const next = ANIMATION_SPEEDS[(i + (step || (b === "a" ? 1 : 0)) + ANIMATION_SPEEDS.length) % ANIMATION_SPEEDS.length]!;
+        if (next !== s.animationSpeed) this.change({ ...s, animationSpeed: next });
+        break;
+      }
+      case 1:
+        if (step) this.change({ ...s, musicVolume: Math.max(0, Math.min(10, s.musicVolume + step)) });
+        break;
+      case 2:
+        if (step) this.change({ ...s, sfxVolume: Math.max(0, Math.min(10, s.sfxVolume + step)) });
+        break;
+      case 3:
+        if (b === "a") {
+          this.view = "controls";
+          this.index = 0;
+        }
+        break;
+      case 4:
+        if (b === "a") this.onClose();
+        break;
+    }
+  }
+
+  private handleControls(): void {
+    if (this.index === BUTTONS.length) {
+      this.change({ ...this.settings, keys: DEFAULT_KEYS });
+      return;
+    }
+    const button = BUTTONS[this.index]!;
+    this.waitingFor = button;
+    this.input.captureNextKey((code) => {
+      this.waitingFor = null;
+      this.change({ ...this.settings, keys: rebind(this.settings.keys, button, code) });
+      this.render();
+    });
+  }
+
+  private render(): void {
+    const s = this.settings;
+    const g = this.bg.clear().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430).rect(0, 20, SCREEN_W, 1).fill(PALETTE.panelBorder);
+    const bar = (v: number) => "■".repeat(v) + "□".repeat(10 - v);
+    let lines: Array<[string, string]>;
+    if (this.view === "main") {
+      this.title.text = "Options";
+      lines = [
+        ["Animation speed", `◀ ${SPEED_NAMES[s.animationSpeed]} ▶`],
+        ["Music", bar(s.musicVolume)],
+        ["Sound effects", bar(s.sfxVolume)],
+        ["Controls…", ""],
+        ["Back", ""],
+      ];
+      this.hint.text = "←→ change   B back";
+    } else {
+      this.title.text = "Options · Controls";
+      lines = [
+        ...BUTTONS.map((b): [string, string] => [BUTTON_LABELS[b], this.waitingFor === b ? "press a key…" : s.keys[b].map(keyName).join(", ")]),
+        ["Reset to defaults", ""],
+      ];
+      this.hint.text = this.waitingFor ? "Press the new key" : "A rebind   B back   (gamepads always work)";
+    }
+    this.rows.forEach((row, i) => {
+      const line = lines[i];
+      row.left.text = line?.[0] ?? "";
+      row.right.text = line?.[1] ?? "";
+      if (i === this.index && line) {
+        const y = TOP + i * ROW_H;
+        g.rect(6, y, SCREEN_W - 12, ROW_H).fill(PALETTE.highlight).poly([8, y + 3, 12, y + 5.5, 8, y + 8]).fill(PALETTE.cursor);
+      }
+    });
+  }
+}
