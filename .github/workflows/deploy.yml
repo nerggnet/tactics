@@ -48,7 +48,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Ubuntu's package mirrors occasionally refuse connections: try the install up to 3 times.
+      - run: for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "retrying in 20 s"; sleep 20; done; exit 1
       - run: npx tsc --noEmit -p e2e
       - run: npm run e2e
         env:
