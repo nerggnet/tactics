@@ -6,6 +6,10 @@
     "type": "defeat",
     "target": "boss"
   },
+  "music": {
+    "player": "finale",
+    "enemy": "boss"
+  },
   "intro": [
     {
       "speaker": "Caius",

@@ -4,7 +4,7 @@
 //
 // Browsers only allow audio after a user gesture, so nothing plays until unlock().
 
-import { noteFrequency, SONGS, type Song, type Track } from "./songs";
+import { noteFrequency, SONGS, SYNTH_FOR, type Song, type Track } from "./songs";
 
 export type Sfx =
   | "cursor"
@@ -29,6 +29,12 @@ const SFX_FILES = byName(
 );
 const MUSIC_FILES = byName(
   import.meta.glob("../../assets/music/*.{ogg,mp3,wav}", { eager: true, query: "?url", import: "default" }) as Record<string, string>,
+);
+/** Loop lengths (seconds) rendered next to the music files: assets/music/<track>.json. */
+const MUSIC_LOOPS = new Map(
+  Object.entries(import.meta.glob("../../assets/music/*.json", { eager: true, import: "default" }) as Record<string, { loop?: number }>).map(
+    ([path, meta]) => [path.split("/").pop()!.replace(/\.json$/, ""), meta.loop],
+  ),
 );
 
 type Tone = { wave: OscillatorType | "noise"; from: number; to?: number; at?: number; dur: number; gain?: number };
@@ -62,8 +68,11 @@ const SYNTH: Record<Sfx, Tone[]> = {
   defeat: [392, 349, 311, 262].map((f, i) => ({ wave: "triangle" as const, from: f, at: i * 0.25, dur: 0.3 })),
 };
 
-const MUSIC_LEVEL = 0.09;
-const SFX_LEVEL = 0.35;
+const MUSIC_LEVEL = 0.09; // synthesized chiptune
+const FILE_MUSIC_LEVEL = 0.5; // rendered music files (mastered to about -14 LUFS)
+const SFX_LEVEL = 0.35; // synthesized effects
+const FILE_SFX_LEVEL = 1.6; // effect files (already levelled per effect; the sfx bus is at SFX_LEVEL)
+const CROSSFADE_S = 0.6;
 const LOOKAHEAD_S = 0.15;
 
 class AudioEngine {
@@ -78,7 +87,9 @@ class AudioEngine {
   private wanted: Track | null = null;
   private playing: Track | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
-  private fileMusic: HTMLAudioElement | null = null;
+  /** The music file currently playing, with its own gain for crossfades. */
+  private fileMusic: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private readonly musicBuffers = new Map<string, Promise<AudioBuffer | null>>();
 
   /** Starts audio; call from a user gesture (any key press). Safe to call repeatedly. */
   unlock(): void {
@@ -106,7 +117,6 @@ class AudioEngine {
   private applyVolumes(): void {
     if (this.musicGain) this.musicGain.gain.value = (this.musicVolume / 10) * MUSIC_LEVEL;
     if (this.sfxGain) this.sfxGain.gain.value = (this.sfxVolume / 10) * SFX_LEVEL;
-    if (this.fileMusic) this.fileMusic.volume = this.musicVolume / 10;
   }
 
   play(sfx: Sfx): void {
@@ -115,8 +125,10 @@ class AudioEngine {
     const buffer = this.buffers.get(sfx);
     if (buffer) {
       const src = ctx.createBufferSource();
+      const level = ctx.createGain();
+      level.gain.value = FILE_SFX_LEVEL;
       src.buffer = buffer;
-      src.connect(this.sfxGain);
+      src.connect(level).connect(this.sfxGain);
       src.start();
       return;
     }
@@ -135,7 +147,15 @@ class AudioEngine {
   private stopMusic(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    this.fileMusic?.pause();
+    const old = this.fileMusic;
+    if (old && this.ctx) {
+      // Fade out rather than cut.
+      const now = this.ctx.currentTime;
+      old.gain.gain.cancelScheduledValues(now);
+      old.gain.gain.setValueAtTime(old.gain.gain.value, now);
+      old.gain.gain.linearRampToValueAtTime(0, now + CROSSFADE_S);
+      old.source.stop(now + CROSSFADE_S + 0.05);
+    }
     this.fileMusic = null;
     this.playing = null;
   }
@@ -145,13 +165,48 @@ class AudioEngine {
     this.playing = track;
     const file = MUSIC_FILES.get(track);
     if (file) {
-      this.fileMusic = new Audio(file);
-      this.fileMusic.loop = true;
-      this.applyVolumes();
-      void this.fileMusic.play().catch(() => {});
+      void this.playFile(track, file);
       return;
     }
-    this.sequence(SONGS[track]);
+    this.sequence(SONGS[SYNTH_FOR[track]]);
+  }
+
+  /** Decodes a music file once (cached) and loops it gaplessly, fading in. */
+  private async playFile(track: Track, url: string): Promise<void> {
+    const ctx = this.ctx!;
+    if (!this.musicBuffers.has(url)) {
+      this.musicBuffers.set(
+        url,
+        fetch(url)
+          .then((r) => r.arrayBuffer())
+          .then((data) => ctx.decodeAudioData(data))
+          .catch((e: unknown) => {
+            console.warn(`Could not load music '${track}'`, e);
+            return null;
+          }),
+      );
+    }
+    const buffer = await this.musicBuffers.get(url)!;
+    if (this.playing !== track || this.fileMusic) return; // switched away while loading
+    if (!buffer) {
+      this.sequence(SONGS[SYNTH_FOR[track]]);
+      return;
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const loop = MUSIC_LOOPS.get(track);
+    if (loop && loop <= buffer.duration + 0.01) {
+      source.loopStart = 0;
+      source.loopEnd = Math.min(loop, buffer.duration);
+    }
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(FILE_MUSIC_LEVEL / MUSIC_LEVEL, now + CROSSFADE_S);
+    source.connect(gain).connect(this.musicGain!);
+    source.start();
+    this.fileMusic = { source, gain };
   }
 
   /** A tiny look-ahead step sequencer for the synthesized songs. */

@@ -30,6 +30,7 @@ import { MessageScene, SlotScene, TitleScene } from "./menuScenes";
 import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
+import type { Track } from "./songs";
 
 export type GameOptions = {
   /** Fixed RNG seed for every battle (reproducible runs); random when undefined. */
@@ -117,14 +118,20 @@ export class Game {
     scene.update(dtMs, buttons, (b) => this.input.isHeld(b));
   }
 
-  private show(scene: Scene): void {
+  /**
+   * Switches scenes. Music: battles choose their own; otherwise `music` picks the track,
+   * "keep" leaves the current one playing, and by default dialogue gets the story theme,
+   * preparations the march and everything else the title theme.
+   */
+  private show(scene: Scene, music?: Track | "keep"): void {
     if (this.scene) {
       this.stage.removeChild(this.scene.root);
       this.scene.root.destroy({ children: true });
     }
     this.scene = scene;
     this.stage.addChild(scene.root);
-    if (!(scene instanceof BattleScene)) audio.music("title");
+    if (scene instanceof BattleScene || music === "keep") return;
+    audio.music(music ?? (scene instanceof DialogueScene ? "story" : scene instanceof PrepScene ? "prep" : "title"));
   }
 
   /** Runs an async step; any error ends on a message screen instead of a frozen game. */
@@ -256,11 +263,12 @@ export class Game {
       if (next.chapterId) this.playChapter(next);
       else this.showEnding(next);
     };
-    const showSummary = () => this.show(new MessageScene(`${chapter.title}: complete`, summary, afterSummary));
+    const showSummary = () => this.show(new MessageScene(`${chapter.title}: complete`, summary, afterSummary), "keep");
 
     if (chapter.outro.length > 0) {
       const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-      this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", next), this.allies(next), showSummary));
+      // The last chapter's outro already belongs to the ending.
+      this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", next), this.allies(next), showSummary), next.chapterId ? "story" : "ending");
     } else {
       showSummary();
     }
@@ -270,7 +278,7 @@ export class Game {
   private showFinale(campaign: CampaignState): void {
     const chapter = this.content.chapters[lastChapter(this.content)]!;
     const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-    this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign)));
+    this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign)), "ending");
   }
 
   /** After the final chapter: one page per surviving character, then the end. */
@@ -283,11 +291,12 @@ export class Game {
           ["Thank you for playing!", fallen.length > 0 ? `In memory of ${fallen.join(", ")}.` : "Everyone came home."].join("\n\n"),
           () => void this.showTitle(),
         ),
+        "ending",
       );
     const page = (i: number): void => {
       const e = endings[i];
       if (!e) return end();
-      this.show(new MessageScene(e.name, e.text, () => page(i + 1)));
+      this.show(new MessageScene(e.name, e.text, () => page(i + 1)), "ending");
     };
     page(0);
   }

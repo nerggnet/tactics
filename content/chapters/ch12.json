@@ -7,6 +7,9 @@
     "type": "seize",
     "at": "throne"
   },
+  "music": {
+    "enemy": "boss"
+  },
   "intro": [
     {
       "speaker": "Liv",

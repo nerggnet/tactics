@@ -210,6 +210,8 @@ export const chapterFileSchema = z.strictObject({
     /** `at` names a map object; won when a lord reaches it. */
     z.strictObject({ type: z.literal("arrive"), at: z.string().min(1) }),
   ]),
+  /** Music for the phases (track names from assets/music, e.g. "boss"); defaults to "player" / "enemy". */
+  music: z.strictObject({ player: z.string().min(1).optional(), enemy: z.string().min(1).optional() }).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */
   fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */

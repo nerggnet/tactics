@@ -38,6 +38,7 @@ import type { GameContent } from "../content/load";
 import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } from "./animations";
 import { art } from "./art";
 import { audio, type Sfx } from "./audio";
+import { isTrack, type Track } from "./songs";
 import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed } from "./settings";
 import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
@@ -216,7 +217,7 @@ export class BattleScene implements Scene {
     this.syncUnits();
     this.focusFirstReadyUnit(true);
     this.enterMode({ kind: "title", remaining: TITLE_MS });
-    audio.music(this.state.phase === "player" ? "player" : "enemy");
+    audio.music(this.phaseMusic(this.state.phase));
   }
 
   // -------------------------------------------------------------------------
@@ -869,8 +870,15 @@ export class BattleScene implements Scene {
     else this.enterMode({ kind: "playback", anims, then: finish });
   }
 
+  /** The chapter's music for a phase: enemy phases get the enemy track, the others the player's. */
+  private phaseMusic(phase: Faction): Track {
+    const side = phase === "enemy" ? "enemy" : "player";
+    const chosen = this.chapter.music?.[side];
+    return chosen && isTrack(chosen) ? chosen : side;
+  }
+
   private startPhase(phase: Faction): void {
-    audio.music(phase === "player" ? "player" : "enemy");
+    audio.music(this.phaseMusic(phase));
     audio.play("phase");
     this.showThreat = false;
     if (phase === "player") this.focusFirstReadyUnit(false);
