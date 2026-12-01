@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import classes from "../../content/classes.json";
+import items from "../../content/items.json";
+import terrain from "../../content/terrain.json";
+import units from "../../content/units.json";
+import ch1 from "../../content/chapters/ch1.json";
+import map1 from "../../maps/ch1.json";
+import tileset from "../../maps/terrain-tileset.json";
+import { ContentError, loadContent, type ContentFiles } from "./load";
+
+const clone = <T>(v: T): T => structuredClone(v);
+
+function files(overrides: Partial<ContentFiles> = {}): ContentFiles {
+  const { next: _next, ...lonely } = ch1; // a one-chapter campaign
+  return {
+    terrain: clone(terrain),
+    classes: clone(classes),
+    items: clone(items),
+    units: clone(units),
+    chapters: { "ch1.json": clone(lonely) },
+    maps: { "ch1.json": clone(map1), "terrain-tileset.json": clone(tileset) },
+    ...overrides,
+  };
+}
+
+function problems(f: ContentFiles): readonly string[] {
+  try {
+    loadContent(f);
+  } catch (e) {
+    if (e instanceof ContentError) return e.problems;
+    throw e;
+  }
+  return [];
+}
+
+describe("loadContent", () => {
+  it("accepts valid content", () => {
+    const c = loadContent(files());
+    expect(c.firstChapter).toBe("ch1");
+    expect(c.maps.ch1!.deploySlots).toHaveLength(4);
+  });
+
+  it("reports schema errors with file and path", () => {
+    const bad = clone(classes);
+    (bad[0] as { mov: unknown }).mov = "fast";
+    expect(problems(files({ classes: bad }))).toContainEqual(expect.stringMatching(/^content\/classes\.json: 0\.mov: /));
+  });
+
+  it("reports unknown references", () => {
+    const ch = { ...clone(ch1), next: undefined, party: ["aren", "nobody"] };
+    ch.enemies[0]!.items = ["banana"];
+    ch.enemies[1]!.spawn = "nowhere";
+    const p = problems(files({ chapters: { "ch1.json": ch } }));
+    expect(p).toContainEqual(expect.stringContaining("party: unknown unit 'nobody'"));
+    expect(p).toContainEqual(expect.stringContaining("unknown item 'banana'"));
+    expect(p).toContainEqual(expect.stringContaining("no object named 'nowhere'"));
+  });
+
+  it("reports map problems", () => {
+    const m = clone(map1);
+    m.layers[0]!.data![0] = 999;
+    const p = problems(files({ maps: { "ch1.json": m, "terrain-tileset.json": clone(tileset) } }));
+    expect(p).toContainEqual(expect.stringContaining("no 'terrain' property"));
+  });
+
+  it("requires a single first chapter", () => {
+    const a = { ...clone(ch1), next: "ch1" };
+    expect(problems(files({ chapters: { "ch1.json": a } }))).toContainEqual(expect.stringContaining("first chapter"));
+  });
+});

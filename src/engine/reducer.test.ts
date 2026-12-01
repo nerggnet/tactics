@@ -126,3 +126,49 @@ describe("attack", () => {
     expect(apply(testData, adjacent, { type: "attack", unitId: "a", path: stay, weaponSlot: 1, targetId: "e" }).ok).toBe(true);
   });
 });
+
+describe("seize", () => {
+  const map = ["....", "....", "...."];
+  const seizeAt = { x: 3, y: 0 };
+
+  it("wins when a lord seizes the objective tile", () => {
+    const lord = makeUnit("lord", "walker", "player", 1, 0, { isLord: true });
+    const e = makeUnit("e", "walker", "enemy", 0, 2, { items: ["axe"] });
+    const s = { ...makeState(map, [lord, e]), objective: { type: "seize" as const, at: seizeAt } };
+    const r = ok(apply(testData, s, { type: "seize", unitId: "lord", path: [{ x: 1, y: 0 }, { x: 2, y: 0 }, seizeAt] }));
+    expect(r.state.outcome).toBe("victory");
+    expect(r.events.map((e) => e.type)).toEqual(["unit-moved", "battle-ended"]);
+  });
+
+  it("rejects non-lords, wrong tiles and other objectives", () => {
+    const lord = makeUnit("lord", "walker", "player", 3, 1, { isLord: true });
+    const other = makeUnit("other", "walker", "player", 2, 0);
+    const s = { ...makeState(map, [lord, other]), objective: { type: "seize" as const, at: seizeAt } };
+    expect(apply(testData, s, { type: "seize", unitId: "other", path: [{ x: 2, y: 0 }, seizeAt] }).ok).toBe(false);
+    expect(apply(testData, s, { type: "seize", unitId: "lord", path: [{ x: 3, y: 1 }] }).ok).toBe(false);
+    expect(apply(testData, { ...s, objective: { type: "rout" } }, { type: "seize", unitId: "lord", path: [{ x: 3, y: 1 }, seizeAt] }).ok).toBe(false);
+  });
+
+  it("is not won by killing every enemy", () => {
+    const lord = makeUnit("lord", "walker", "player", 0, 0, { isLord: true, items: ["sword"], stats: { skl: 20 } });
+    const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], hp: 1 });
+    const s = { ...makeState(map, [lord, e]), objective: { type: "seize" as const, at: seizeAt } };
+    const r = ok(apply(testData, s, { type: "attack", unitId: "lord", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "e" }));
+    expect(r.state.outcome).toBe("ongoing");
+  });
+});
+
+describe("survive", () => {
+  it("wins when the last required turn has passed", () => {
+    const a = makeUnit("a", "walker", "player", 0, 0);
+    const e = makeUnit("e", "walker", "enemy", 3, 2);
+    let s: GameState = { ...makeState(rows, [a, e]), objective: { type: "survive", turns: 2 } };
+    s = ok(apply(testData, s, { type: "end-phase" })).state; // T1 enemy
+    s = ok(apply(testData, s, { type: "end-phase" })).state; // T2 player
+    expect(s).toMatchObject({ turn: 2, outcome: "ongoing" });
+    s = ok(apply(testData, s, { type: "end-phase" })).state; // T2 enemy
+    const r = ok(apply(testData, s, { type: "end-phase" })); // would be T3
+    expect(r.state.outcome).toBe("victory");
+    expect(r.events).toEqual([{ type: "battle-ended", outcome: "victory" }]);
+  });
+});

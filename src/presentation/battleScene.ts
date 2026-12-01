@@ -8,6 +8,7 @@
 import { Container, Graphics } from "pixi.js";
 import type { Action, GameEvent } from "../engine/actions";
 import { decideAction } from "../engine/ai";
+import { canSeize, describeObjective } from "../engine/objectives";
 import { forecast } from "../engine/combat";
 import { areAllied, getClass, getUnit, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
 import { equip, getItem, tilesInRange, usableWeaponSlots, weaponReaches } from "../engine/items";
@@ -15,11 +16,14 @@ import { computeMoveRange, extendPath, shortestPath, type MoveRange } from "../e
 import { apply, isPhaseComplete } from "../engine/reducer";
 import { unitThreat, type Threat } from "../engine/threat";
 import type { Faction, GameData, GameState, Pos, UnitState } from "../engine/types";
+import { createBattle } from "../content/battle";
+import type { GameContent } from "../content/load";
 import { Call, Delay, FadeOut, MoveAlong, StrikeAnim, type Anim } from "./animations";
 import { Cursor } from "./cursor";
-import { CombatPanel, EndScreen, ForecastWindow, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
+import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
 import type { Button, Input } from "./input";
 import { drawTerrainTile, UnitSprite } from "./sprites";
+import { StatScreen } from "./statScreen";
 import { PALETTE, SCREEN_H, SCREEN_W, TILE } from "./theme";
 import { Menu } from "./ui";
 
@@ -29,6 +33,7 @@ type PendingMove = { readonly unit: UnitState; readonly range: MoveRange; readon
 type AttackOption = { readonly slot: number; readonly targets: readonly UnitState[] };
 
 type Mode =
+  | { kind: "title"; remaining: number }
   | { kind: "banner"; remaining: number; phase: Faction }
   | { kind: "browse"; inspect: Threat | null; inspectId: string | null }
   | { kind: "move-select"; move: PendingMove }
@@ -36,11 +41,14 @@ type Mode =
   | { kind: "weapon-menu"; move: PendingMove; menu: Menu; options: readonly AttackOption[] }
   | { kind: "target-select"; move: PendingMove; option: AttackOption; index: number; viaWeaponMenu: boolean }
   | { kind: "map-menu"; menu: Menu }
+  | { kind: "objective" }
+  | { kind: "stats"; unitIds: readonly string[]; index: number; returnTo: Mode }
   | { kind: "playback"; anims: Anim[]; then: () => void }
   | { kind: "ai"; pending: string[]; delay: number; queued: Action | null }
   | { kind: "ended"; outcome: "victory" | "defeat" };
 
 const BANNER_MS = 1100;
+const TITLE_MS = 1800;
 const AI_FOCUS_MS = 300;
 const AI_GAP_MS = 150;
 const CAMERA_MARGIN_TILES = 2;
@@ -61,6 +69,7 @@ export class BattleScene {
 
   private readonly world = new Container();
   private readonly terrainLayer = new Graphics();
+  private readonly markerLayer = new Graphics();
   private readonly overlay = new Graphics();
   private readonly pathLayer = new Graphics();
   private readonly unitLayer = new Container();
@@ -74,8 +83,12 @@ export class BattleScene {
   private readonly combatPanel = new CombatPanel();
   private readonly banner = new PhaseBanner();
   private readonly endScreen = new EndScreen();
+  private readonly objectivePanel = new ObjectivePanel();
+  private readonly statScreen = new StatScreen();
 
   private readonly sprites = new Map<string, UnitSprite>();
+  private readonly data: GameData;
+  private chapterId: string;
   private state: GameState;
   private mode: Mode = BROWSE;
   private showThreat = false;
@@ -83,14 +96,46 @@ export class BattleScene {
   private cameraTarget = { x: 0, y: 0 };
 
   constructor(
-    private readonly data: GameData,
-    private readonly createState: () => GameState,
+    private readonly content: GameContent,
+    chapterId: string,
+    /** Fixed RNG seed for reproducible battles; random when undefined. */
+    private readonly seed: number | undefined,
     private readonly input: Input,
   ) {
-    this.state = createState();
-    this.world.addChild(this.terrainLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
-    this.hud.addChild(this.unitWindow, this.terrainWindow, this.forecastWindow, this.combatPanel, this.banner, this.endScreen);
+    this.data = content.data;
+    this.chapterId = chapterId;
+    this.state = createBattle(content, chapterId, seed);
+    this.world.addChild(this.terrainLayer, this.markerLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
+    this.hud.addChild(
+      this.unitWindow,
+      this.terrainWindow,
+      this.forecastWindow,
+      this.combatPanel,
+      this.banner,
+      this.objectivePanel,
+      this.statScreen,
+      this.endScreen,
+    );
     this.root.addChild(this.world, this.hud);
+    this.startBattle();
+  }
+
+  private get chapter() {
+    return this.content.chapters[this.chapterId]!;
+  }
+
+  /** 1-based position of the current chapter in the campaign chain. */
+  private chapterNumber(): number {
+    let n = 1;
+    for (let id: string | undefined = this.content.firstChapter; id && id !== this.chapterId; n++) {
+      id = this.content.chapters[id]?.next;
+    }
+    return n;
+  }
+
+  private loadChapter(chapterId: string): void {
+    this.chapterId = chapterId;
+    this.state = createBattle(this.content, chapterId, this.seed);
     this.startBattle();
   }
 
@@ -109,9 +154,10 @@ export class BattleScene {
     this.sprites.clear();
     this.showThreat = false;
     this.drawTerrain();
+    this.drawMarkers();
     this.syncUnits();
     this.focusFirstReadyUnit(true);
-    this.enterMode({ kind: "banner", remaining: BANNER_MS, phase: this.state.phase });
+    this.enterMode({ kind: "title", remaining: TITLE_MS });
   }
 
   // -------------------------------------------------------------------------
@@ -126,8 +172,15 @@ export class BattleScene {
     this.cursor.visible = mode.kind === "browse" || mode.kind === "move-select" || mode.kind === "target-select";
     this.banner.hide();
     if (mode.kind === "banner") this.banner.show(mode.phase, this.state.turn);
+    if (mode.kind === "title") this.banner.showText(this.chapter.title, `Chapter ${this.chapterNumber()}`, PALETTE.panelFill);
     this.endScreen.visible = mode.kind === "ended";
-    if (mode.kind === "ended") this.endScreen.show(mode.outcome);
+    if (mode.kind === "ended") this.endScreen.show(mode.outcome, this.endHint(mode.outcome));
+    this.objectivePanel.visible = mode.kind === "objective";
+    if (mode.kind === "objective") {
+      this.objectivePanel.show(this.chapter.title, describeObjective(this.state.objective, this.state.turn), this.state.turn);
+    }
+    this.statScreen.visible = mode.kind === "stats";
+    if (mode.kind === "stats") this.statScreen.show(this.data, getUnit(this.state, mode.unitIds[mode.index]!)!);
     this.forecastWindow.visible = mode.kind === "target-select";
     if (mode.kind === "target-select") this.showForecast(mode);
 
@@ -162,6 +215,7 @@ export class BattleScene {
         else if (button === "b" && mode.inspect) this.enterMode(BROWSE);
         else if (button === "start") this.openMapMenu();
         else if (button === "l") this.cycleReadyUnit();
+        else if (button === "r") this.openStats(mode);
         return;
 
       case "move-select":
@@ -171,6 +225,7 @@ export class BattleScene {
           mode.move.path = extendPath(this.data, this.state, unit, range, path, this.cursor.tile);
           this.redrawOverlay();
         } else if (button === "a") this.confirmDestination(mode.move);
+        else if (button === "r") this.openStats(mode);
         else if (button === "b") {
           this.cursor.setTile(mode.move.unit.pos);
           this.enterMode(BROWSE);
@@ -220,15 +275,28 @@ export class BattleScene {
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
         else if (button === "b") this.enterMode(BROWSE);
         else if (button === "a" && mode.menu.selected === "End Turn") this.perform({ type: "end-phase" }, null, () => {});
+        else if (button === "a" && mode.menu.selected === "Objective") this.enterMode({ kind: "objective" });
+        return;
+
+      case "objective":
+        if (button === "a" || button === "b") this.openMapMenu();
+        return;
+
+      case "stats":
+        if (button === "up" || button === "down") {
+          const n = mode.unitIds.length;
+          this.enterMode({ ...mode, index: (mode.index + (button === "up" ? -1 : 1) + n) % n });
+        } else if (button === "b" || button === "r") this.enterMode(mode.returnTo);
         return;
 
       case "ended":
         if (button === "a") {
-          this.state = this.createState();
-          this.startBattle();
+          const next = mode.outcome === "victory" ? (this.chapter.next ?? this.content.firstChapter) : this.chapterId;
+          this.loadChapter(next);
         }
         return;
 
+      case "title":
       case "banner":
       case "playback":
       case "ai":
@@ -239,6 +307,11 @@ export class BattleScene {
   private tick(dtMs: number): void {
     const mode = this.mode;
     switch (mode.kind) {
+      case "title":
+        mode.remaining -= dtMs;
+        if (mode.remaining <= 0) this.enterMode({ kind: "banner", remaining: BANNER_MS, phase: this.state.phase });
+        return;
+
       case "banner":
         mode.remaining -= dtMs;
         if (mode.remaining <= 0) {
@@ -348,7 +421,11 @@ export class BattleScene {
 
   private openActionMenu(move: PendingMove): void {
     this.placeSprite(move.unit.id, this.destination(move));
-    const options = this.attackOptions(move).length > 0 ? ["Attack", "Wait"] : ["Wait"];
+    const options = [
+      ...(canSeize(this.state.objective, move.unit, this.destination(move)) ? ["Seize"] : []),
+      ...(this.attackOptions(move).length > 0 ? ["Attack"] : []),
+      "Wait",
+    ];
     this.enterMode({ kind: "action-menu", move, menu: new Menu(options) });
   }
 
@@ -367,7 +444,7 @@ export class BattleScene {
   }
 
   private openMapMenu(): void {
-    this.enterMode({ kind: "map-menu", menu: new Menu(["End Turn"]) });
+    this.enterMode({ kind: "map-menu", menu: new Menu(["Objective", "End Turn"]) });
   }
 
   private chooseUnitAction(move: PendingMove, choice: string): void {
@@ -375,9 +452,24 @@ export class BattleScene {
       const options = this.attackOptions(move);
       if (options.length === 1) this.selectTarget(move, options[0]!, false);
       else this.openWeaponMenu(move);
+    } else if (choice === "Seize") {
+      this.perform({ type: "seize", unitId: move.unit.id, path: move.path }, move.unit.id, () => this.afterPlayerAction());
     } else if (choice === "Wait") {
       this.perform({ type: "wait", unitId: move.unit.id, path: move.path }, move.unit.id, () => this.afterPlayerAction());
     }
+  }
+
+  /** Opens the stat screen for the unit under the cursor, cycling through its faction. */
+  private openStats(returnTo: Mode): void {
+    const unit = unitAt(this.state, this.cursor.tile);
+    if (!unit) return;
+    const unitIds = this.state.units.filter((u) => u.faction === unit.faction).map((u) => u.id);
+    this.enterMode({ kind: "stats", unitIds, index: unitIds.indexOf(unit.id), returnTo });
+  }
+
+  private endHint(outcome: "victory" | "defeat"): string {
+    if (outcome === "defeat") return "Press A to retry the chapter";
+    return this.chapter.next ? "Press A to continue" : "The end! Press A to play again";
   }
 
   private afterPlayerAction(): void {
@@ -492,6 +584,23 @@ export class BattleScene {
     // Faint grid lines make tile counting easier.
     for (let x = 1; x < map.width; x++) g.rect(x * TILE, 0, 1, map.height * TILE).fill({ color: 0x000000, alpha: 0.1 });
     for (let y = 1; y < map.height; y++) g.rect(0, y * TILE, map.width * TILE, 1).fill({ color: 0x000000, alpha: 0.1 });
+  }
+
+  /** Static map markers, e.g. the seize point. */
+  private drawMarkers(): void {
+    const g = this.markerLayer.clear();
+    const o = this.state.objective;
+    if (o.type !== "seize") return;
+    const x = o.at.x * TILE;
+    const y = o.at.y * TILE;
+    for (const [dx, dy, w, h] of [
+      [0, 0, TILE, 2],
+      [0, TILE - 2, TILE, 2],
+      [0, 0, 2, TILE],
+      [TILE - 2, 0, 2, TILE],
+    ] as const) {
+      g.rect(x + dx, y + dy, w, h).fill(PALETTE.crit);
+    }
   }
 
   private syncUnits(): void {

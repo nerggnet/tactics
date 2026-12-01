@@ -1,0 +1,64 @@
+{
+  "id": "ch1",
+  "title": "Border Bridge",
+  "map": "ch1",
+  "next": "ch2",
+  "objective": {
+    "type": "rout"
+  },
+  "party": [
+    "aren",
+    "bryn",
+    "ilse",
+    "tove"
+  ],
+  "enemies": [
+    {
+      "spawn": "brigand1",
+      "classId": "brigand",
+      "level": 1,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "brigand2",
+      "classId": "brigand",
+      "level": 1,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 1,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 1,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "boss",
+      "name": "Varg",
+      "classId": "knight",
+      "level": 5,
+      "items": [
+        "javelin"
+      ],
+      "ai": "stationary",
+      "bonus": {
+        "hp": 4,
+        "str": 1,
+        "def": 1
+      }
+    }
+  ]
+}

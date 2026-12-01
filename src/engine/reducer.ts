@@ -3,7 +3,7 @@ import { resolveCombat } from "./combat";
 import { areAllied, getUnit } from "./grid";
 import { canWield, equip, getItem, weaponReaches } from "./items";
 import { validatePath } from "./movement";
-import { evaluateOutcome } from "./objectives";
+import { canSeize, evaluateOutcome } from "./objectives";
 import type { Faction, GameData, GameState, Pos, UnitState } from "./types";
 
 export type ApplyResult =
@@ -22,6 +22,8 @@ export function apply(data: GameData, state: GameState, action: Action): ApplyRe
       return applyWait(data, state, action);
     case "attack":
       return applyAttack(data, state, action);
+    case "seize":
+      return applySeize(data, state, action);
     case "end-phase":
       return applyEndPhase(state);
   }
@@ -103,6 +105,19 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   return { ok: true, state: next, events };
 }
 
+function applySeize(data: GameData, state: GameState, action: Extract<Action, { type: "seize" }>): ApplyResult {
+  const acting = actingUnit(data, state, action.unitId, action.path);
+  if ("error" in acting) return fail(acting.error);
+  const { unit, end } = acting;
+  if (!canSeize(state.objective, unit, end)) return fail(`${unit.name} cannot seize here`);
+
+  const units = state.units.map((u) => (u.id === unit.id ? { ...u, pos: end, hasActed: true } : u));
+  const events: GameEvent[] = [];
+  if (action.path.length > 1) events.push({ type: "unit-moved", unitId: unit.id, path: action.path });
+  events.push({ type: "battle-ended", outcome: "victory" });
+  return { ok: true, state: { ...state, units, outcome: "victory" }, events };
+}
+
 /** Next faction (in phase order) that has living units, wrapping around to a new turn. */
 export function nextPhase(state: GameState): { phase: Faction; turn: number } {
   const start = PHASE_ORDER.indexOf(state.phase);
@@ -122,6 +137,15 @@ function applyEndPhase(state: GameState): ApplyResult {
   // At every phase change all units return to their ready state (GBA behaviour:
   // player units un-grey when the enemy phase begins).
   const units = state.units.map((u) => (u.hasActed ? { ...u, hasActed: false } : u));
+
+  // Survive: the chapter is won once the last required turn is over.
+  if (state.objective.type === "survive" && turn > state.objective.turns) {
+    return {
+      ok: true,
+      state: { ...state, units, outcome: "victory" },
+      events: [{ type: "battle-ended", outcome: "victory" }],
+    };
+  }
   return {
     ok: true,
     state: { ...state, units, phase, turn },

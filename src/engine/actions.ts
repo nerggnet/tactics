@@ -13,6 +13,8 @@ export type Action =
       readonly weaponSlot: number;
       readonly targetId: string;
     }
+  /** Move along `path` onto the seize point and seize it (lords only). */
+  | { readonly type: "seize"; readonly unitId: string; readonly path: readonly Pos[] }
   /** End the current faction's phase. */
   | { readonly type: "end-phase" };
 

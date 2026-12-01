@@ -1,0 +1,131 @@
+[
+  {
+    "id": "iron_sword",
+    "name": "Iron Sword",
+    "kind": "sword",
+    "might": 5,
+    "hit": 90,
+    "crit": 0,
+    "weight": 5,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 46
+  },
+  {
+    "id": "slim_sword",
+    "name": "Slim Sword",
+    "kind": "sword",
+    "might": 3,
+    "hit": 100,
+    "crit": 5,
+    "weight": 2,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30
+  },
+  {
+    "id": "iron_lance",
+    "name": "Iron Lance",
+    "kind": "lance",
+    "might": 7,
+    "hit": 80,
+    "crit": 0,
+    "weight": 8,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 45
+  },
+  {
+    "id": "slim_lance",
+    "name": "Slim Lance",
+    "kind": "lance",
+    "might": 4,
+    "hit": 85,
+    "crit": 5,
+    "weight": 4,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30
+  },
+  {
+    "id": "javelin",
+    "name": "Javelin",
+    "kind": "lance",
+    "might": 6,
+    "hit": 65,
+    "crit": 0,
+    "weight": 11,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 20
+  },
+  {
+    "id": "iron_axe",
+    "name": "Iron Axe",
+    "kind": "axe",
+    "might": 8,
+    "hit": 75,
+    "crit": 0,
+    "weight": 10,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 45
+  },
+  {
+    "id": "hand_axe",
+    "name": "Hand Axe",
+    "kind": "axe",
+    "might": 7,
+    "hit": 60,
+    "crit": 0,
+    "weight": 12,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 20
+  },
+  {
+    "id": "iron_bow",
+    "name": "Iron Bow",
+    "kind": "bow",
+    "might": 6,
+    "hit": 85,
+    "crit": 0,
+    "weight": 5,
+    "range": [
+      2,
+      2
+    ],
+    "uses": 45,
+    "effective": [
+      "flier"
+    ]
+  },
+  {
+    "id": "fire",
+    "name": "Fire",
+    "kind": "anima",
+    "might": 5,
+    "hit": 90,
+    "crit": 0,
+    "weight": 4,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 40
+  }
+]

@@ -45,4 +45,7 @@ export const TERRAIN_COLORS: Readonly<Record<string, readonly [number, number]>>
   fort: [0x9a9aa4, 0x5c5c68],
   village: [0x8cc46c, 0xd09858],
   throne: [0x8a6aa8, 0xe0c040],
+  floor: [0xb8a07a, 0xa48c66],
+  pillar: [0xb8a07a, 0x6e6a60],
+  gate: [0x7a5a3a, 0x3c2c1c],
 };

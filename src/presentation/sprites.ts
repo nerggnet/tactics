@@ -62,6 +62,22 @@ export function drawTerrainTile(g: Graphics, terrainId: string, px: number, py: 
       r(4, 2, 8, 12);
       r(6, 4, 4, 6, base);
       break;
+    case "floor":
+      r(0, 0, TILE, 1);
+      r(0, 0, 1, TILE);
+      r(8, 8, TILE / 2, 1);
+      r(8, 8, 1, TILE / 2);
+      break;
+    case "pillar":
+      r(4, 1, 8, 14);
+      r(3, 1, 10, 2);
+      r(3, 13, 10, 2);
+      break;
+    case "gate":
+      r(1, 1, 14, 14);
+      r(3, 3, 4, 12, base);
+      r(9, 3, 4, 12, base);
+      break;
   }
 }
 

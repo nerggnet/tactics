@@ -120,6 +120,33 @@ export function forecast(data: GameData, state: GameState, attacker: UnitState, 
   };
 }
 
+export type BattleStats = {
+  readonly weapon: ItemDef | null;
+  /** Null when the unit has no usable weapon. */
+  readonly atk: number | null;
+  readonly hit: number | null;
+  readonly crit: number | null;
+  readonly avoid: number;
+  readonly attackSpeed: number;
+};
+
+/** Combat numbers before any opponent or terrain is considered (for the stat screen). */
+export function battleStats(data: GameData, unit: UnitState): BattleStats {
+  const weapon = equippedWeapon(data, unit)?.item ?? null;
+  const as = attackSpeed(unit, weapon);
+  const avoid = as * 2 + unit.stats.lck;
+  if (!weapon) return { weapon, atk: null, hit: null, crit: null, avoid, attackSpeed: as };
+  const magic = MAGIC.has(weapon.kind);
+  return {
+    weapon,
+    atk: (magic ? unit.stats.mag : unit.stats.str) + weapon.might,
+    hit: weapon.hit + unit.stats.skl * 2 + Math.floor(unit.stats.lck / 2),
+    crit: weapon.crit + Math.floor(unit.stats.skl / 2),
+    avoid,
+    attackSpeed: as,
+  };
+}
+
 export type Strike = {
   readonly strikerId: string;
   readonly targetId: string;

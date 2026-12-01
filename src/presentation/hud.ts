@@ -23,7 +23,7 @@ export class UnitInfoWindow extends Panel {
 
   show(unit: UnitState, className: string): void {
     this.title.text = unit.name;
-    this.className.text = className;
+    this.className.text = `${className}  Lv${unit.level}`;
     this.hp.text = `HP ${unit.hp}/${unit.stats.hp}`;
     const ratio = unit.stats.hp > 0 ? unit.hp / unit.stats.hp : 0;
     this.bar
@@ -73,12 +73,17 @@ export class PhaseBanner extends Container {
 
   show(phase: Faction, turn: number): void {
     const name = { player: "Player Phase", enemy: "Enemy Phase", ally: "Other Phase" }[phase];
-    this.title.text = name;
-    this.subtitle.text = `Turn ${turn}`;
+    this.showText(name, `Turn ${turn}`, factionColor(phase));
+  }
+
+  /** Any title card, e.g. a chapter name. */
+  showText(title: string, subtitle: string, color: number): void {
+    this.title.text = title;
+    this.subtitle.text = subtitle;
     this.strip
       .clear()
       .rect(0, SCREEN_H / 2 - 18, SCREEN_W, 36)
-      .fill({ color: factionColor(phase), alpha: 0.85 })
+      .fill({ color, alpha: 0.85 })
       .rect(0, SCREEN_H / 2 - 18, SCREEN_W, 1)
       .fill(PALETTE.panelBorder)
       .rect(0, SCREEN_H / 2 + 17, SCREEN_W, 1)
@@ -234,7 +239,7 @@ export class CombatPanel extends Container {
 export class EndScreen extends Container {
   private readonly dim = new Graphics();
   private readonly title = label("", { size: 18, bold: true });
-  private readonly hint = label("Press A to play again", { color: PALETTE.textDim });
+  private readonly hint = label("", { color: PALETTE.textDim });
 
   constructor() {
     super();
@@ -247,9 +252,38 @@ export class EndScreen extends Container {
     this.visible = false;
   }
 
-  show(outcome: "victory" | "defeat"): void {
+  show(outcome: "victory" | "defeat", hint: string): void {
+    this.hint.text = hint;
     this.title.text = outcome === "victory" ? "Victory!" : "Game Over";
     this.title.style.fill = outcome === "victory" ? PALETTE.crit : PALETTE.disadvantage;
+    this.visible = true;
+  }
+
+  hide(): void {
+    this.visible = false;
+  }
+}
+
+/** Chapter goal, shown from the map menu. */
+export class ObjectivePanel extends Panel {
+  private readonly title = label("", { bold: true });
+  private readonly goal = label("");
+  private readonly turn = label("", { color: PALETTE.textDim });
+
+  constructor() {
+    super(170, 44);
+    this.title.position.set(6, 4);
+    this.goal.position.set(6, 17);
+    this.turn.position.set(6, 29);
+    this.addChild(this.title, this.goal, this.turn);
+    this.position.set((SCREEN_W - 170) / 2, (SCREEN_H - 44) / 2);
+    this.visible = false;
+  }
+
+  show(chapterTitle: string, goal: string, turn: number): void {
+    this.title.text = chapterTitle;
+    this.goal.text = goal;
+    this.turn.text = `Turn ${turn}`;
     this.visible = true;
   }
 

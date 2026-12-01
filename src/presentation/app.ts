@@ -1,5 +1,5 @@
 import { Application, TextureStyle } from "pixi.js";
-import { createSampleBattle, sampleData } from "../content/sample";
+import { content } from "../content";
 import { BattleScene } from "./battleScene";
 import { Input } from "./input";
 import { SCREEN_H, SCREEN_W } from "./theme";
@@ -28,7 +28,10 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   // `?seed=123` makes a battle's random rolls reproducible (handy for bug reports).
   const seedParam = new URLSearchParams(window.location.search).get("seed");
   const seed = seedParam !== null && /^\d+$/.test(seedParam) ? Number(seedParam) : undefined;
-  const scene = new BattleScene(sampleData, () => createSampleBattle(seed), new Input(window));
+  // `?chapter=ch2` starts at a specific chapter.
+  const chapterParam = new URLSearchParams(window.location.search).get("chapter");
+  const chapter = chapterParam !== null && content.chapters[chapterParam] ? chapterParam : content.firstChapter;
+  const scene = new BattleScene(content, chapter, seed, new Input(window));
   app.stage.addChild(scene.root);
   app.ticker.add((ticker) => scene.update(Math.min(ticker.deltaMS, MAX_FRAME_MS)));
 }

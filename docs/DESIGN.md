@@ -1,6 +1,6 @@
 # Tactics — Design Document
 
-*Working title. Status: draft, planning phase. Last updated 2026-12-01.*
+*Working title. Status: in development — milestones 1–3 done. Last updated 2026-12-01.*
 
 ## 1. Vision
 
@@ -91,7 +91,7 @@ The single most important rule: **the engine is pure and knows nothing about ren
     leveling.ts     EXP, growth rolls
     objectives.ts   win/lose evaluation
     ai.ts           enemy behaviors (aggressive, stationary)
-  /content        loaders + Zod schemas
+  /content        Zod schemas, content loader, Tiled map reader, battle setup
   /presentation   Pixi app, scenes, cursor, menus, windows, sprite registry
   /platform       SaveStore implementations, settings
 /content          JSON: classes, units, items, terrain, chapters, dialogue
@@ -258,60 +258,55 @@ AI is deterministic given state (ties broken by unit order), so its turns are re
 All game content is data, not code, stored as JSON in `/content` and validated with Zod at
 load time (unknown ids, missing fields and out-of-range values fail fast with a clear error).
 
-### 6.1 Data model (sketch)
+### 6.1 Content files
 
-```ts
-type ClassDef = {
-  id: string; name: string; letter: string;          // letter = placeholder glyph
-  tier: 1 | 2; moveType: MoveType; mov: number;
-  weaponTypes: WeaponType[]; baseStats: Stats; caps: Stats;
-  promotesTo?: string[];
-};
+Schemas live in `src/content/schema.ts`; cross-references are checked in `src/content/load.ts`.
+All problems are collected and reported together, each prefixed with file and path, e.g.
+`content/chapters/ch2.json: enemies[3]: unknown item 'banana'`.
 
-type UnitDef = {                                      // static template
-  id: string; name: string; classId: string; level: number;
-  baseStats: Stats; growths: Stats;                   // growths in %
-  weaponRanks: Partial<Record<WeaponType, Rank>>;
-  inventory: string[]; isLord?: boolean; portraitId?: string;
-};
+| File | Contents |
+|---|---|
+| `content/terrain.json` | `id, name, avoid, def, moveCost{foot, armor, horse, flier}` (`null` = impassable) |
+| `content/classes.json` | `id, name, letter` (placeholder glyph)`, moveType, mov, weaponTypes, baseStats, growths` |
+| `content/items.json` | Weapons: `id, name, kind, might, hit, crit, weight, range[min,max], uses, effective?` |
+| `content/units.json` | Playable characters: `id, name, classId, level, stats, growths, items, isLord?` |
+| `content/chapters/*.json` | One file per chapter (below) |
 
-type UnitInstance = {                                 // live, in the save file
-  defId: string; classId: string; level: number; exp: number;
-  stats: Stats; hp: number; weaponRanks: Partial<Record<WeaponType, number>>;
-  inventory: { itemId: string; uses: number }[];
-  status: "alive" | "dead" | "retreated";
-};
-
-type ItemDef = {
-  id: string; name: string; kind: WeaponType | "consumable" | "key" | "booster";
-  might?: number; hit?: number; crit?: number; weight?: number;
-  range?: [min: number, max: number]; uses: number; rank?: Rank;
-  effective?: MoveType[];                             // e.g. bows vs fliers
-};
-
-type TerrainDef = {
-  id: string; name: string; avoid: number; def: number; heal?: number;
-  moveCost: Record<MoveType, number | null>;          // null = impassable
-};
-
-type ChapterDef = {
-  id: string; title: string; mapFile: string;
-  objective: Objective; turnLimit?: number;
-  playerSlots: { x: number; y: number }[];            // deployment tiles
-  forcedUnits: string[];
-  enemies: EnemyPlacement[]; reinforcements: Reinforcement[];
-  events: ChapterEvent[];                             // talk, visit, turn-start, area triggers
-  preDialogue?: string; postDialogue?: string;        // dialogue script ids
-};
+```jsonc
+// content/chapters/ch2.json
+{
+  "id": "ch2", "title": "The Old Fort",
+  "map": "ch2",                                   // maps/ch2.json
+  "next": "ch3",                                  // optional; omitted on the last chapter
+  "objective": { "type": "seize", "at": "throne" }, // or {"type":"rout"} / {"type":"survive","turns":8}
+  "party": ["aren", "bryn", "ilse", "tove"],      // placed on deploy slots in order
+  "enemies": [
+    { "spawn": "boss", "name": "Hald", "classId": "knight", "level": 6,
+      "items": ["javelin"], "ai": "stationary", "bonus": { "hp": 5, "str": 2 } }
+  ]
+}
 ```
 
-### 6.2 Maps
+- **Generic enemies** get the class's base stats plus *average* growth per level above 1
+  (rounded), plus an optional `bonus` for bosses. Named player units use their own stats.
+- **Campaign order** follows `next`; the first chapter is the one no other chapter points to.
+- **Later additions** (as their milestones arrive): consumable items, weapon ranks, class
+  caps and promotion, reinforcements, events, dialogue ids.
 
-- Authored in Tiled, 16×16 tile grid, exported as JSON.
-- **Terrain layer:** tile ids map to `TerrainDef` ids via a tileset property.
-- **Object layer:** player deployment slots, enemy spawns, event regions (named rectangles).
-  Enemy stats/AI live in the chapter JSON and reference spawn names, keeping the map file
-  about geometry only.
+### 6.2 Maps (Tiled)
+
+- Authored in [Tiled](https://www.mapeditor.org/) as JSON (`maps/<name>.json`), 16×16
+  orthogonal, finite, CSV tile data. Open the map file in Tiled and edit away.
+- **Tileset:** `maps/terrain-tileset.json` + `maps/terrain.png` (placeholder image). Each
+  tile has a string property `terrain` naming a terrain id. To add a terrain type: add it to
+  `content/terrain.json`, add a tile to the tileset with that property, extend the image.
+- **Exactly one tile layer** holds the terrain.
+- **Object layers** hold named markers (point or rectangle objects; the tile under the
+  object's top-left corner counts):
+  - type `deploy` — player start slots, filled in name order (`deploy1`, `deploy2`, …);
+  - type `spawn` — enemy positions, referenced by name from the chapter;
+  - anything else a chapter refers to by name, e.g. a seize point.
+- Enemy stats and AI live in the chapter JSON, keeping maps about geometry only.
 
 ### 6.3 Dialogue
 
@@ -395,7 +390,7 @@ Each milestone ends with something runnable.
 - Unit death and removal; enemy phase with aggressive AI.
 - Rout objective → victory / game-over screen.
 
-### M3 — Content pipeline
+### M3 — Content pipeline ✅
 - Zod schemas; classes, units, items, terrain from JSON.
 - Maps from Tiled; chapter definitions; seize and survive objectives.
 - Unit info, terrain info, and full stat screens.

@@ -1,0 +1,291 @@
+[
+  {
+    "id": "lord",
+    "name": "Lord",
+    "letter": "L",
+    "moveType": "foot",
+    "mov": 5,
+    "weaponTypes": [
+      "sword"
+    ],
+    "baseStats": {
+      "hp": 16,
+      "str": 4,
+      "mag": 0,
+      "skl": 7,
+      "spd": 7,
+      "lck": 0,
+      "def": 4,
+      "res": 0,
+      "con": 6
+    },
+    "growths": {
+      "hp": 70,
+      "str": 40,
+      "mag": 5,
+      "skl": 50,
+      "spd": 50,
+      "lck": 40,
+      "def": 25,
+      "res": 20,
+      "con": 0
+    }
+  },
+  {
+    "id": "cavalier",
+    "name": "Cavalier",
+    "letter": "C",
+    "moveType": "horse",
+    "mov": 7,
+    "weaponTypes": [
+      "sword",
+      "lance"
+    ],
+    "baseStats": {
+      "hp": 20,
+      "str": 5,
+      "mag": 0,
+      "skl": 3,
+      "spd": 4,
+      "lck": 0,
+      "def": 5,
+      "res": 0,
+      "con": 9
+    },
+    "growths": {
+      "hp": 75,
+      "str": 40,
+      "mag": 0,
+      "skl": 30,
+      "spd": 30,
+      "lck": 20,
+      "def": 20,
+      "res": 10,
+      "con": 0
+    }
+  },
+  {
+    "id": "pegasus",
+    "name": "Peg. Knight",
+    "letter": "P",
+    "moveType": "flier",
+    "mov": 7,
+    "weaponTypes": [
+      "lance"
+    ],
+    "baseStats": {
+      "hp": 14,
+      "str": 3,
+      "mag": 0,
+      "skl": 5,
+      "spd": 8,
+      "lck": 0,
+      "def": 2,
+      "res": 5,
+      "con": 5
+    },
+    "growths": {
+      "hp": 55,
+      "str": 30,
+      "mag": 5,
+      "skl": 45,
+      "spd": 55,
+      "lck": 40,
+      "def": 10,
+      "res": 35,
+      "con": 0
+    }
+  },
+  {
+    "id": "archer",
+    "name": "Archer",
+    "letter": "A",
+    "moveType": "foot",
+    "mov": 5,
+    "weaponTypes": [
+      "bow"
+    ],
+    "baseStats": {
+      "hp": 17,
+      "str": 4,
+      "mag": 0,
+      "skl": 4,
+      "spd": 3,
+      "lck": 0,
+      "def": 3,
+      "res": 0,
+      "con": 7
+    },
+    "growths": {
+      "hp": 70,
+      "str": 40,
+      "mag": 0,
+      "skl": 45,
+      "spd": 35,
+      "lck": 20,
+      "def": 15,
+      "res": 10,
+      "con": 0
+    }
+  },
+  {
+    "id": "fighter",
+    "name": "Fighter",
+    "letter": "F",
+    "moveType": "foot",
+    "mov": 5,
+    "weaponTypes": [
+      "axe"
+    ],
+    "baseStats": {
+      "hp": 20,
+      "str": 5,
+      "mag": 0,
+      "skl": 2,
+      "spd": 4,
+      "lck": 0,
+      "def": 2,
+      "res": 0,
+      "con": 11
+    },
+    "growths": {
+      "hp": 85,
+      "str": 55,
+      "mag": 0,
+      "skl": 30,
+      "spd": 30,
+      "lck": 15,
+      "def": 15,
+      "res": 5,
+      "con": 0
+    }
+  },
+  {
+    "id": "brigand",
+    "name": "Brigand",
+    "letter": "B",
+    "moveType": "foot",
+    "mov": 5,
+    "weaponTypes": [
+      "axe"
+    ],
+    "baseStats": {
+      "hp": 20,
+      "str": 5,
+      "mag": 0,
+      "skl": 1,
+      "spd": 3,
+      "lck": 0,
+      "def": 2,
+      "res": 0,
+      "con": 10
+    },
+    "growths": {
+      "hp": 82,
+      "str": 50,
+      "mag": 0,
+      "skl": 30,
+      "spd": 20,
+      "lck": 15,
+      "def": 10,
+      "res": 5,
+      "con": 0
+    }
+  },
+  {
+    "id": "soldier",
+    "name": "Soldier",
+    "letter": "S",
+    "moveType": "foot",
+    "mov": 5,
+    "weaponTypes": [
+      "lance"
+    ],
+    "baseStats": {
+      "hp": 18,
+      "str": 4,
+      "mag": 0,
+      "skl": 2,
+      "spd": 2,
+      "lck": 0,
+      "def": 4,
+      "res": 0,
+      "con": 6
+    },
+    "growths": {
+      "hp": 80,
+      "str": 50,
+      "mag": 0,
+      "skl": 30,
+      "spd": 30,
+      "lck": 15,
+      "def": 15,
+      "res": 5,
+      "con": 0
+    }
+  },
+  {
+    "id": "knight",
+    "name": "Knight",
+    "letter": "K",
+    "moveType": "armor",
+    "mov": 4,
+    "weaponTypes": [
+      "lance"
+    ],
+    "baseStats": {
+      "hp": 17,
+      "str": 5,
+      "mag": 0,
+      "skl": 2,
+      "spd": 0,
+      "lck": 0,
+      "def": 9,
+      "res": 0,
+      "con": 13
+    },
+    "growths": {
+      "hp": 80,
+      "str": 40,
+      "mag": 0,
+      "skl": 30,
+      "spd": 15,
+      "lck": 20,
+      "def": 28,
+      "res": 5,
+      "con": 0
+    }
+  },
+  {
+    "id": "mage",
+    "name": "Mage",
+    "letter": "M",
+    "moveType": "foot",
+    "mov": 5,
+    "weaponTypes": [
+      "anima"
+    ],
+    "baseStats": {
+      "hp": 16,
+      "str": 0,
+      "mag": 1,
+      "skl": 2,
+      "spd": 3,
+      "lck": 0,
+      "def": 1,
+      "res": 3,
+      "con": 5
+    },
+    "growths": {
+      "hp": 55,
+      "str": 0,
+      "mag": 50,
+      "skl": 40,
+      "spd": 40,
+      "lck": 20,
+      "def": 10,
+      "res": 30,
+      "con": 0
+    }
+  }
+]

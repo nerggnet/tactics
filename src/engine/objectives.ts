@@ -1,4 +1,5 @@
-import type { GameState, Outcome, UnitState } from "./types";
+import { samePos } from "./grid";
+import type { GameState, Objective, Outcome, Pos, UnitState } from "./types";
 
 /**
  * Win/loss after an action. `died` are the units that died during that action
@@ -12,5 +13,27 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
   switch (state.objective.type) {
     case "rout":
       return state.units.some((u) => u.faction === "enemy") ? "ongoing" : "victory";
+    case "seize":
+    case "survive":
+      return "ongoing"; // won by the Seize action / by the turn count, not by kills
+  }
+}
+
+/** Whether `unit` may seize when standing on `at`. */
+export function canSeize(objective: Objective, unit: UnitState, at: Pos): boolean {
+  return objective.type === "seize" && unit.faction === "player" && unit.isLord === true && samePos(objective.at, at);
+}
+
+/** Human-readable objective, e.g. for the map menu. */
+export function describeObjective(objective: Objective, turn: number): string {
+  switch (objective.type) {
+    case "rout":
+      return "Defeat all enemies";
+    case "seize":
+      return "Seize the marked tile with your lord";
+    case "survive": {
+      const left = Math.max(0, objective.turns - turn + 1);
+      return `Survive ${objective.turns} turns (${left} left)`;
+    }
   }
 }

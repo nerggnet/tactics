@@ -1,0 +1,158 @@
+[
+  {
+    "id": "plains",
+    "name": "Plains",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    }
+  },
+  {
+    "id": "forest",
+    "name": "Forest",
+    "avoid": 20,
+    "def": 1,
+    "moveCost": {
+      "foot": 2,
+      "armor": 2,
+      "horse": 3,
+      "flier": 1
+    }
+  },
+  {
+    "id": "mountain",
+    "name": "Mountain",
+    "avoid": 30,
+    "def": 1,
+    "moveCost": {
+      "foot": 4,
+      "armor": null,
+      "horse": null,
+      "flier": 1
+    }
+  },
+  {
+    "id": "peak",
+    "name": "Peak",
+    "avoid": 40,
+    "def": 2,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": 1
+    }
+  },
+  {
+    "id": "water",
+    "name": "River",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": 1
+    }
+  },
+  {
+    "id": "bridge",
+    "name": "Bridge",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    }
+  },
+  {
+    "id": "wall",
+    "name": "Wall",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": null
+    }
+  },
+  {
+    "id": "fort",
+    "name": "Fort",
+    "avoid": 20,
+    "def": 2,
+    "moveCost": {
+      "foot": 2,
+      "armor": 2,
+      "horse": 2,
+      "flier": 2
+    }
+  },
+  {
+    "id": "village",
+    "name": "Village",
+    "avoid": 10,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    }
+  },
+  {
+    "id": "throne",
+    "name": "Throne",
+    "avoid": 30,
+    "def": 3,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    }
+  },
+  {
+    "id": "floor",
+    "name": "Floor",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    }
+  },
+  {
+    "id": "pillar",
+    "name": "Pillar",
+    "avoid": 20,
+    "def": 1,
+    "moveCost": {
+      "foot": 2,
+      "armor": 2,
+      "horse": 3,
+      "flier": null
+    }
+  },
+  {
+    "id": "gate",
+    "name": "Gate",
+    "avoid": 20,
+    "def": 3,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    }
+  }
+]

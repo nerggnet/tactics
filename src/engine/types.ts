@@ -43,6 +43,10 @@ export type ClassDef = {
   readonly moveType: MoveType;
   readonly mov: number;
   readonly weaponTypes: readonly WeaponType[];
+  /** Level-1 stats for generic (enemy) units of this class. */
+  readonly baseStats: Stats;
+  /** Growth rates in % used to level up generic units. */
+  readonly growths: Stats;
 };
 
 /** Items are weapons only for now; consumables arrive in Milestone 4. */
@@ -82,6 +86,7 @@ export type UnitState = {
   readonly name: string;
   readonly classId: string;
   readonly faction: Faction;
+  readonly level: number;
   readonly pos: Pos;
   readonly hp: number;
   readonly stats: Stats;
@@ -101,7 +106,13 @@ export type MapState = {
   readonly terrain: readonly string[];
 };
 
-export type Objective = { readonly type: "rout" };
+export type Objective =
+  /** Defeat every enemy. */
+  | { readonly type: "rout" }
+  /** A lord ends their move on `at` and chooses Seize. */
+  | { readonly type: "seize"; readonly at: Pos }
+  /** Win when enemy phase of turn `turns` ends with the lord alive. */
+  | { readonly type: "survive"; readonly turns: number };
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 

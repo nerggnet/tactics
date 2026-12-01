@@ -18,6 +18,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "pixi.js": "^8.23.0"
+    "pixi.js": "^8.23.0",
+    "zod": "^4.6.7"
   }
 }

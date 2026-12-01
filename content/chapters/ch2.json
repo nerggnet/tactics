@@ -1,0 +1,81 @@
+{
+  "id": "ch2",
+  "title": "The Old Fort",
+  "map": "ch2",
+  "objective": {
+    "type": "seize",
+    "at": "throne"
+  },
+  "party": [
+    "aren",
+    "bryn",
+    "ilse",
+    "tove"
+  ],
+  "enemies": [
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 2,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 2,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 2,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 2,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 2,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "mage2",
+      "classId": "mage",
+      "level": 3,
+      "items": [
+        "fire"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "boss",
+      "name": "Hald",
+      "classId": "knight",
+      "level": 6,
+      "items": [
+        "javelin"
+      ],
+      "ai": "stationary",
+      "bonus": {
+        "hp": 5,
+        "str": 2,
+        "def": 1
+      }
+    }
+  ]
+}

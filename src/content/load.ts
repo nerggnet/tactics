@@ -1,0 +1,183 @@
+// Validates all content files and resolves them into engine data.
+// Every problem is collected so a single run reports everything that is wrong.
+
+import type { z } from "zod";
+import type { ClassDef, GameData, ItemDef, Stats, TerrainDef } from "../engine/types";
+import {
+  chapterFileSchema,
+  classFileSchema,
+  itemFileSchema,
+  terrainFileSchema,
+  unitFileSchema,
+  type ChapterFile,
+} from "./schema";
+import { basename, parseTiledMap, tiledMapSchema, tiledTilesetSchema, type ParsedMap, type TiledTileset } from "./tiled";
+
+/** A playable character as defined in units.json. */
+export type UnitDef = {
+  readonly id: string;
+  readonly name: string;
+  readonly classId: string;
+  readonly level: number;
+  readonly stats: Stats;
+  readonly growths: Stats;
+  readonly items: readonly string[];
+  readonly isLord: boolean;
+};
+
+export type ChapterDef = ChapterFile;
+
+export type GameContent = {
+  readonly data: GameData;
+  readonly units: Readonly<Record<string, UnitDef>>;
+  readonly chapters: Readonly<Record<string, ChapterDef>>;
+  /** Parsed maps keyed by file name without extension. */
+  readonly maps: Readonly<Record<string, ParsedMap>>;
+  /** The chapter no other chapter leads to. */
+  readonly firstChapter: string;
+};
+
+/** Raw file contents keyed by path; chapter and map paths only need the right file name. */
+export type ContentFiles = {
+  readonly terrain: unknown;
+  readonly classes: unknown;
+  readonly items: unknown;
+  readonly units: unknown;
+  readonly chapters: Readonly<Record<string, unknown>>;
+  readonly maps: Readonly<Record<string, unknown>>;
+};
+
+export class ContentError extends Error {
+  constructor(readonly problems: readonly string[]) {
+    super(`Invalid game content (${problems.length} problem${problems.length === 1 ? "" : "s"}):\n- ${problems.join("\n- ")}`);
+    this.name = "ContentError";
+  }
+}
+
+export function loadContent(files: ContentFiles): GameContent {
+  const problems: string[] = [];
+  const report = (file: string, message: string) => problems.push(`${file}: ${message}`);
+
+  const parse = <T>(schema: z.ZodType<T>, value: unknown, file: string): T | null => {
+    const r = schema.safeParse(value);
+    if (r.success) return r.data;
+    for (const issue of r.error.issues) report(file, `${issue.path.join(".") || "(root)"}: ${issue.message}`);
+    return null;
+  };
+
+  const byId = <T extends { id: string }>(list: readonly T[], file: string): Record<string, T> => {
+    const out: Record<string, T> = {};
+    for (const item of list) {
+      if (out[item.id]) report(file, `duplicate id '${item.id}'`);
+      out[item.id] = item;
+    }
+    return out;
+  };
+
+  // --- Definitions ---------------------------------------------------------
+
+  const terrain = byId<TerrainDef>(parse(terrainFileSchema, files.terrain, "content/terrain.json") ?? [], "content/terrain.json");
+  const classes = byId<ClassDef>(parse(classFileSchema, files.classes, "content/classes.json") ?? [], "content/classes.json");
+  const items = byId<ItemDef>(
+    (parse(itemFileSchema, files.items, "content/items.json") ?? []).map(({ effective, ...rest }) =>
+      effective ? { ...rest, effective } : rest,
+    ),
+    "content/items.json",
+  );
+  const data: GameData = { terrain, classes, items };
+
+  const checkItems = (file: string, where: string, ids: readonly string[]) => {
+    for (const id of ids) if (!items[id]) report(file, `${where}: unknown item '${id}'`);
+  };
+  const checkClass = (file: string, where: string, id: string) => {
+    if (!classes[id]) report(file, `${where}: unknown class '${id}'`);
+  };
+
+  const unitList = (parse(unitFileSchema, files.units, "content/units.json") ?? []).map(
+    (u): UnitDef => ({ ...u, isLord: u.isLord ?? false }),
+  );
+  const units = byId(unitList, "content/units.json");
+  for (const u of unitList) {
+    checkClass("content/units.json", u.id, u.classId);
+    checkItems("content/units.json", u.id, u.items);
+  }
+
+  // --- Maps ----------------------------------------------------------------
+
+  const tilesets = new Map<string, TiledTileset>();
+  const rawMaps: Array<[string, unknown]> = [];
+  for (const [path, json] of Object.entries(files.maps)) {
+    const name = basename(path);
+    if ((json as { type?: unknown } | null)?.type === "tileset") {
+      const ts = parse(tiledTilesetSchema, json, `maps/${name}`);
+      if (ts) tilesets.set(name, ts);
+    } else {
+      rawMaps.push([name, json]);
+    }
+  }
+
+  const maps: Record<string, ParsedMap> = {};
+  for (const [name, json] of rawMaps) {
+    const file = `maps/${name}`;
+    const tiled = parse(tiledMapSchema, json, file);
+    if (!tiled) continue;
+    const { parsed, errors } = parseTiledMap(tiled, tilesets);
+    for (const e of errors) report(file, e);
+    if (!parsed) continue;
+    for (const t of new Set(parsed.map.terrain)) if (!terrain[t]) report(file, `unknown terrain '${t}'`);
+    maps[name.replace(/\.json$/, "")] = parsed;
+  }
+
+  // --- Chapters ------------------------------------------------------------
+
+  const chapters: Record<string, ChapterDef> = {};
+  for (const [path, json] of Object.entries(files.chapters)) {
+    const file = `content/chapters/${basename(path)}`;
+    const ch = parse(chapterFileSchema, json, file);
+    if (!ch) continue;
+    if (chapters[ch.id]) report(file, `duplicate chapter id '${ch.id}'`);
+    chapters[ch.id] = ch;
+
+    const map = maps[ch.map];
+    if (!map) report(file, `map '${ch.map}' not found (expected maps/${ch.map}.json)`);
+
+    const seen = new Set<string>();
+    for (const id of ch.party) {
+      if (!units[id]) report(file, `party: unknown unit '${id}'`);
+      if (seen.has(id)) report(file, `party: '${id}' listed twice`);
+      seen.add(id);
+    }
+    if (!ch.party.some((id) => units[id]?.isLord)) report(file, "party: needs at least one lord");
+    if (map && ch.party.length > map.deploySlots.length) {
+      report(file, `party has ${ch.party.length} units but map '${ch.map}' has only ${map.deploySlots.length} deploy slots`);
+    }
+
+    const spawns = new Set<string>();
+    ch.enemies.forEach((e, i) => {
+      const where = `enemies[${i}]`;
+      checkClass(file, where, e.classId);
+      checkItems(file, where, e.items);
+      if (spawns.has(e.spawn)) report(file, `${where}: spawn '${e.spawn}' used twice`);
+      spawns.add(e.spawn);
+      const obj = map?.objects.get(e.spawn);
+      if (map && !obj) report(file, `${where}: map '${ch.map}' has no object named '${e.spawn}'`);
+      else if (obj && obj.type !== "spawn") report(file, `${where}: object '${e.spawn}' has type '${obj.type}', expected 'spawn'`);
+    });
+
+    if (ch.objective.type === "seize" && map && !map.objects.has(ch.objective.at)) {
+      report(file, `objective: map '${ch.map}' has no object named '${ch.objective.at}'`);
+    }
+  }
+
+  // Chapters form a chain through `next`; the first is the one nothing leads to.
+  for (const ch of Object.values(chapters)) {
+    if (ch.next && !chapters[ch.next]) report(`content/chapters`, `chapter '${ch.id}' leads to unknown chapter '${ch.next}'`);
+  }
+  const targets = new Set(Object.values(chapters).flatMap((c) => (c.next ? [c.next] : [])));
+  const starts = Object.keys(chapters).filter((id) => !targets.has(id));
+  if (Object.keys(chapters).length === 0) report("content/chapters", "no chapters found");
+  else if (starts.length !== 1) report("content/chapters", `expected exactly one first chapter, found: ${starts.join(", ") || "none (cycle)"}`);
+
+  if (problems.length > 0) throw new ContentError(problems);
+  return { data, units, chapters, maps, firstChapter: starts[0]! };
+}
