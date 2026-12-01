@@ -14,6 +14,20 @@ npm run typecheck
 npm run build
 ```
 
+## Desktop app
+
+The same game runs as a native desktop app via [Tauri](https://tauri.app/), with saves
+stored as JSON files in `~/Library/Application Support/io.github.nerggnet.tactics/saves/`
+(macOS). It needs a Rust toolchain:
+
+```sh
+brew install rustup && rustup default stable   # Homebrew's rustup is keg-only:
+export PATH="$(brew --prefix rustup)/bin:$PATH" # add this line to your shell profile
+
+npm run desktop         # run in a window with hot reload
+npm run desktop:build   # build Tactics.app and a .dmg in src-tauri/target/release/bundle/
+```
+
 ## Controls
 
 | Key | GBA | Action |

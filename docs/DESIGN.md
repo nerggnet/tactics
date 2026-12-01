@@ -1,6 +1,6 @@
 # Tactics — Design Document
 
-*Working title. Status: in development — milestones 1–4 done. Last updated 2026-12-01.*
+*Working title. Status: in development — milestones 1–5 done. Last updated 2026-12-01.*
 
 ## 1. Vision
 
@@ -35,7 +35,7 @@ pixel-perfect scaling, tile-based maps, chunky menu windows, short skippable ani
 | Content validation | Zod | Added in Milestone 3. Schemas validate all JSON content at load. |
 | Map editor | [Tiled](https://www.mapeditor.org/) | Maps exported as JSON into `/maps`. |
 | Pixel art (later) | Aseprite | |
-| Desktop shell | Tauri v2 | Added when save files are implemented. Requires a Rust toolchain (`rustup`), not yet installed. |
+| Desktop shell | Tauri v2 | `src-tauri/`. Needs a Rust toolchain (`rustup`). `npm run desktop` / `npm run desktop:build`. |
 | Target platform | Desktop (macOS first; Windows/Linux via Tauri) | |
 
 ## 3. Architecture
@@ -97,7 +97,7 @@ The single most important rule: **the engine is pure and knows nothing about ren
 /content          JSON: classes, units, items, terrain, chapters, dialogue
 /maps             Tiled maps (JSON export)
 /docs             this document and others
-/src-tauri        desktop shell (later)
+/src-tauri        desktop shell (Tauri): config, icons, save-file commands
 ```
 
 ## 4. Presentation
@@ -379,7 +379,11 @@ interface SaveStore {            // raw key → JSON value storage
 
 - `IndexedDbStore` (via `idb-keyval`) in the browser — saves live in that browser's
   storage for the site; `MemoryStore` in tests.
-- `TauriFileStore` (planned) — JSON files in the OS app-data directory for the desktop build.
+- `TauriFileStore` in the desktop build — one pretty-printed JSON file per key in the app
+  data folder (macOS: `~/Library/Application Support/io.github.nerggnet.tactics/saves/`),
+  via three small Rust commands in `src-tauri/src/lib.rs` (`load_save`, `write_save`,
+  `delete_save`). Writes go to a temp file and are renamed, so a crash never leaves a
+  half-written save; keys are restricted to `[a-z0-9_]`.
 - `Saves` (`src/platform/saves.ts`) sits on top: slot summaries, campaign saves, the suspend
   save — always validated against the current content.
 
@@ -437,11 +441,11 @@ Each milestone ends with something runnable.
 - Inventory management, Items menu, Trade, convoy.
 - Staffs and healing.
 
-### M5 — Campaign & persistence (✅ except the desktop build)
-- ✅ Chapter sequence, dialogue scenes, title screen.
-- ✅ Campaign saves and suspend saves (IndexedDB first).
-- ✅ Permadeath carried across chapters.
-- ⏳ Add Tauri; `TauriFileStore`; first desktop build (needs a Rust toolchain).
+### M5 — Campaign & persistence ✅
+- Chapter sequence, dialogue scenes, title screen.
+- Campaign saves and suspend saves (IndexedDB in the browser).
+- Permadeath carried across chapters.
+- Tauri desktop shell; `TauriFileStore`; first desktop build (macOS `.app` + `.dmg`).
 
 ### M6 — Depth
 - AI profiles (stationary, zone-triggered, target scoring, healers).

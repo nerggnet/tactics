@@ -1,6 +1,7 @@
 // Where saves live. The game talks to `Saves`; the storage behind it is swappable:
-// IndexedDB in the browser, files on disk in the desktop build (later), memory in tests.
+// IndexedDB in the browser, JSON files on disk in the desktop build, memory in tests.
 
+import { invoke } from "@tauri-apps/api/core";
 import { createStore, del, get, set } from "idb-keyval";
 import type { CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
@@ -53,8 +54,26 @@ export class IndexedDbStore implements SaveStore {
   }
 }
 
+/** One pretty-printed JSON file per key, written by the desktop shell (src-tauri/src/lib.rs). */
+export class TauriFileStore implements SaveStore {
+  async load(key: string): Promise<unknown> {
+    const text = await invoke<string | null>("load_save", { key });
+    return text === null ? undefined : JSON.parse(text);
+  }
+  async save(key: string, value: unknown): Promise<void> {
+    await invoke("write_save", { key, json: JSON.stringify(value, null, 2) });
+  }
+  async remove(key: string): Promise<void> {
+    await invoke("delete_save", { key });
+  }
+}
+
+/** True when running inside the Tauri desktop shell. */
+export const isDesktop = (): boolean => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
 /** The best available storage for this environment. */
 export function defaultStore(): SaveStore {
+  if (isDesktop()) return new TauriFileStore();
   if (typeof indexedDB !== "undefined") return new IndexedDbStore();
   console.warn("IndexedDB unavailable; saves will not persist");
   return new MemoryStore();
