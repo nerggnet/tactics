@@ -20,6 +20,7 @@ function setup(chapter = "ch1") {
     battle,
     restart: () => (calls.push("restart"), true),
     jumpTo: (id) => void calls.push(`jump ${id}`),
+    crash: () => void calls.push("crash"),
     epilogue: (f) => void calls.push(`epilogue ${f.join(",")}`),
     setSpeed: (s) => void calls.push(`speed ${s}`),
   };

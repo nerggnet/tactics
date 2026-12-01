@@ -32,6 +32,8 @@ export type ConsoleHost = {
   /** Plays the final outro and the epilogue (like ?epilogue=). */
   epilogue(fallen: readonly string[]): void;
   setSpeed(speed: AnimationSpeed): void;
+  /** Makes the next frame throw (tests the error screen). */
+  crash(): void;
 };
 
 type Command = {
@@ -302,6 +304,14 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       if (!s) return [`Usage: speed <${ANIMATION_SPEEDS.join("|")}>`];
       h.setSpeed(s);
       return [`Animation speed: ${s}`];
+    },
+  },
+  crash: {
+    usage: "crash",
+    help: "Cause an error on purpose (tests the error screen; a battle is saved first)",
+    run: (h) => {
+      h.crash();
+      return ["Crashing…"];
     },
   },
 };

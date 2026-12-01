@@ -16,7 +16,9 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   TextureStyle.defaultOptions.scaleMode = "nearest";
 
   const app = new Application();
-  await app.init({ width: SCREEN_W, height: SCREEN_H, background: 0x000000, antialias: false });
+  // autoStart: false — the frame loop at the end of this function drives updates and
+  // rendering itself, so that an error can't stop it.
+  await app.init({ width: SCREEN_W, height: SCREEN_H, background: 0x000000, antialias: false, autoStart: false });
   mount.appendChild(app.canvas);
 
   // The game is laid out at 240×160 and drawn at the window's full resolution
@@ -125,5 +127,20 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   };
   app.canvas.addEventListener("pointerup", (e) => end(e, false));
   app.canvas.addEventListener("pointercancel", (e) => end(e, true));
-  app.ticker.add((ticker) => game.update(Math.min(ticker.deltaMS, MAX_FRAME_MS)));
+  // The frame loop. Pixi's own ticker stops for good when a frame throws, which froze the
+  // game; here the next frame is always scheduled first, and an error goes to the game,
+  // which saves the battle and shows what happened.
+  let last = performance.now();
+  const frame = (now: number) => {
+    requestAnimationFrame(frame);
+    const dt = Math.min(Math.max(0, now - last), MAX_FRAME_MS);
+    last = now;
+    try {
+      game.update(dt);
+      app.renderer.render(app.stage);
+    } catch (e) {
+      game.fail(e);
+    }
+  };
+  requestAnimationFrame(frame);
 }

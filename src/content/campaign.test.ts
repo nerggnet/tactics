@@ -237,7 +237,7 @@ describe("hard mode", () => {
     return [...b.units.filter((u) => u.faction === "enemy"), ...b.reinforcements.map((r) => r.unit)];
   };
 
-  it("makes enemies stronger: +1 level early on, +2 later; recruitable ones stay as they are", () => {
+  it("makes enemies stronger: +1 level early on and for promoted enemies, +2 otherwise; recruitable ones stay as they are", () => {
     const ch1 = chapterOrder(content)[0]!;
     const ch10 = chapterOrder(content)[9]!;
     for (const [id, extra] of [[ch1, 1], [ch10, 2]] as const) {
@@ -247,7 +247,8 @@ describe("hard mode", () => {
       hard.forEach((u, i) => {
         const c = classic[i]!;
         if (u.name === "Ysolde") return expect(u.stats).toEqual(c.stats); // recruited by talking
-        expect(u.level - c.level === extra || u.stats.hp > c.stats.hp).toBe(true);
+        const promoted = content.data.classes[u.classId]!.tier === 2;
+        expect(u.level - c.level === (promoted ? 1 : extra) || u.stats.hp > c.stats.hp).toBe(true);
         expect(u.stats.hp).toBeGreaterThanOrEqual(c.stats.hp);
       });
     }

@@ -59,6 +59,9 @@ export class Game {
   private settings: Settings = DEFAULT_SETTINGS;
   /** The battle on screen (or under the Options screen), for automatic suspend saves. */
   private battle: { scene: BattleScene; prepared: CampaignState } | null = null;
+  /** When recent errors happened (fail() gives up after several in quick succession). */
+  private failures: number[] = [];
+  private crashNext = false;
 
   constructor(
     private readonly stage: Container,
@@ -129,6 +132,10 @@ export class Game {
   }
 
   update(dtMs: number): void {
+    if (this.crashNext) {
+      this.crashNext = false;
+      throw new Error("A test error from the console (crash)");
+    }
     this.input.update(dtMs);
     const buttons = this.input.drain();
     const scene = this.scene;
@@ -232,11 +239,59 @@ export class Game {
         this.applySettings({ ...this.settings, animationSpeed: speed });
         void saveSettings(this.store, this.settings);
       },
+      crash: () => {
+        this.crashNext = true;
+      },
     };
   }
 
   /** A tap or click in screen pixels: the scene's own handling, or A in dialogue and messages. */
+  /**
+   * Something threw (in a frame, a tap or a drag). Saves the battle in progress, clears the
+   * screen and explains, instead of leaving a frozen game. If even that fails repeatedly,
+   * it gives up quietly (the console has the details).
+   */
+  fail(e: unknown): void {
+    console.error(e);
+    const now = performance.now();
+    this.failures = this.failures.filter((t) => now - t < 2000);
+    this.failures.push(now);
+    if (this.failures.length > 3) return;
+    const saved = this.battle !== null && this.slot !== null && this.battle.scene.currentState.outcome === "ongoing";
+    try {
+      this.autoSuspend();
+    } catch (e2) {
+      console.error(e2);
+    }
+    this.battle = null;
+    this.scene = null;
+    for (const child of this.stage.removeChildren()) {
+      try {
+        child.destroy({ children: true });
+      } catch {
+        // already broken; dropping it is enough
+      }
+    }
+    const message = e instanceof Error ? e.message : String(e);
+    const where = e instanceof Error ? (e.stack?.split("\n").find((l) => l.includes("at ")) ?? "").trim() : "";
+    this.show(
+      new MessageScene(
+        "Something went wrong",
+        `${saved ? "The battle was saved: choose Resume Chapter to continue it.\n\n" : ""}${message}${where ? `\n${where.slice(0, 80)}` : ""}`,
+        () => void this.showTitle(),
+      ),
+    );
+  }
+
   tap(x: number, y: number): void {
+    try {
+      this.tapScene(x, y);
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  private tapScene(x: number, y: number): void {
     const scene = this.scene;
     if (!scene) return;
     if (scene.tap) scene.tap(x, y);
@@ -247,7 +302,11 @@ export class Game {
   }
 
   drag(dx: number, dy: number): void {
-    this.scene?.drag?.(dx, dy);
+    try {
+      this.scene?.drag?.(dx, dy);
+    } catch (e) {
+      this.fail(e);
+    }
   }
 
   /**

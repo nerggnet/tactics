@@ -30,3 +30,24 @@ test("the console is off by default; once on, a cheated win marks the save", asy
   expect(summary.body).toContain("Cheats were used");
   expect((await readSave(page, "slot1"))?.campaign).toMatchObject({ chapterId: "ch2", cheated: true });
 });
+
+test("an error mid-battle saves the battle and shows a message instead of freezing", async ({ page }) => {
+  const errors = await openGame(page);
+  await press(page, "ArrowUp", "x"); // Options
+  await waitFor(page, "options");
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z"); // console on
+  await waitFor(page, "title");
+  await press(page, "ArrowDown");
+  await startFirstBattle(page);
+  await page.keyboard.type(":");
+  await page.keyboard.type("crash");
+  await press(page, "Enter", "Escape");
+  const shown = await waitFor(page, "message");
+  expect(shown.title).toBe("Something went wrong");
+  expect(shown.body).toContain("Resume Chapter");
+  await press(page, "x");
+  await waitFor(page, "title");
+  await press(page, "x"); // Resume Chapter is the first option
+  await waitFor(page, "battle", "browse");
+  expect(errors.filter((e) => !e.includes("test error"))).toEqual([]);
+});

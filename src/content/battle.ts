@@ -100,7 +100,8 @@ function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec, hard
   const def = e.unit ? content.units[e.unit]! : undefined;
   const classId = def?.classId ?? e.classId!;
   const cls = content.data.classes[classId]!;
-  const extra = chapterNumber(content, chapter.id) <= HARD_EASY_CHAPTERS ? 1 : HARD_LEVELS;
+  // Promoted enemies are already the elite: one level more is plenty for them.
+  const extra = chapterNumber(content, chapter.id) <= HARD_EASY_CHAPTERS || cls.tier === 2 ? 1 : HARD_LEVELS;
   const level = (def?.level ?? e.level!) + (hard && !def ? extra : 0);
   const stats = def ? (hard ? addStats(def.stats, HARD_BONUS) : def.stats) : genericStats(cls, level, e.bonus);
   const items = e.items ?? def?.items ?? [];

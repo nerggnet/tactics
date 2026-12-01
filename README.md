@@ -128,9 +128,10 @@ good: the save slot shows "· cheats used", and so do the chapter summary and th
 A new game starts with a choice of mode: **Classic** (fallen units are lost for good),
 **Casual** (fallen units leave the battle but rejoin after the chapter, with the stats and
 items they had before it; if Aren falls, the battle is still lost) or **Hard** (Classic
-against tougher enemies: one level higher in chapters 1–3, two levels higher after that, and
-stronger named commanders). The save slot shows "Casual" or "Hard"; the mode can't be changed
-later. `SIM_MODE=hard npm run sim` simulates Hard mode.
+against tougher enemies: one level higher in chapters 1–3 and for promoted enemies, two levels
+higher otherwise, and stronger named commanders). The save slot shows "Casual" or "Hard"; the
+mode can't be changed later. `SIM_MODE=hard npm run sim` simulates Hard mode; the CI balance
+check also plays four Hard campaigns and fails if any chapter becomes a dead end.
 
 
 **Options → Text size: Large** enlarges dialogue, messages, tips and the help pages

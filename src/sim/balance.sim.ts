@@ -42,3 +42,23 @@ it("the campaign stays winnable and the army keeps up", () => {
   );
   expect(problems).toEqual([]);
 }, 600_000);
+
+// Hard mode: four campaigns (restarting a chapter when someone dies). Every chapter they
+// reach must be won in at least one of them, and at least half must get past chapter 4:
+// a content change must not make a Hard chapter a dead end.
+const HARD_SEEDS = [1, 2, 3, 4];
+const HARD_MIN_CHAPTERS = 5;
+
+it("Hard mode has no dead ends", () => {
+  const runs = HARD_SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, mode: "hard" }));
+  const problems: string[] = [];
+  for (const id of chapterOrder(content)) {
+    const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
+    if (played.length > 0 && !played.some((c) => c.won)) problems.push(`Hard: ${id} was never won (${played.length} runs reached it)`);
+  }
+  const wins = runs.map((r) => r.chapters.filter((c) => c.won).length);
+  const far = wins.filter((n) => n >= HARD_MIN_CHAPTERS).length;
+  if (far < HARD_SEEDS.length / 2) problems.push(`Hard: only ${far}/${HARD_SEEDS.length} campaigns won ${HARD_MIN_CHAPTERS}+ chapters`);
+  console.log(`Hard: chapters won per campaign ${wins.join(", ")}; finished ${runs.filter((r) => r.finished).length}/${HARD_SEEDS.length}`);
+  expect(problems).toEqual([]);
+}, 600_000);
