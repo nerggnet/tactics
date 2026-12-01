@@ -59,3 +59,31 @@ test("Options from the map menu returns to the battle when Back is chosen", asyn
   expect((await info(page)).battle!.cursor).toEqual({ x: before.x + 1, y: before.y });
   expect(errors).toEqual([]);
 });
+
+test("the Item menu: discarding an item removes it, and B backs out step by step", async ({ page }) => {
+  const errors = await openGame(page);
+  const start = await startFirstBattle(page);
+  const before = start.battle!.units.find((u) => u.id === "aren")!.items;
+  await press(page, "x", "x"); // select Aren, stay where he is
+  const menu = (await waitFor(page, "battle", "action-menu")).battle!.menu!;
+  // Walk down to "Item".
+  for (let i = 0; i < menu.indexOf("Item"); i++) await press(page, "ArrowDown");
+  await press(page, "x");
+  const items = await waitFor(page, "battle", "item-menu");
+  expect(items.battle!.menu!.length).toBe(before.length);
+  await press(page, "ArrowUp", "x"); // the last item
+  const actions = (await waitFor(page, "battle", "item-action")).battle!.menu!;
+  expect(actions).toContain("Discard");
+  await press(page, "z"); // B: back to the item list
+  await waitFor(page, "battle", "item-menu");
+  await press(page, "ArrowUp", "x");
+  await waitFor(page, "battle", "item-action");
+  for (let i = 0; i < actions.indexOf("Discard"); i++) await press(page, "ArrowDown");
+  await press(page, "x");
+  await waitFor(page, "battle", "item-menu"); // back to the (shorter) list
+  const after = (await info(page)).battle!.units.find((u) => u.id === "aren")!.items;
+  expect(after).toEqual(before.slice(0, -1));
+  await press(page, "z"); // B: back to the action menu
+  await waitFor(page, "battle", "action-menu");
+  expect(errors).toEqual([]);
+});

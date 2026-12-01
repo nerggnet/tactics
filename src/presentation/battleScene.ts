@@ -10,24 +10,16 @@ import type { Action } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { dropTiles, rescueTargets } from "../engine/carry";
 import { keySlots, openableFrom, picksLocks, talksFrom } from "../engine/field";
-import { canPromote } from "../engine/promotion";
 import { canSee } from "../engine/vision";
 import { armedAt, SIEGE_SLOT } from "../engine/siege";
 import { describeObjective } from "../engine/objectives";
 import { forecast, statusHitRate } from "../engine/combat";
 import { getClass, getUnit, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
-import {
-  canWield,
-  equippedWeapon,
-  getItem,
-  isConsumable,
-  MAX_INVENTORY,
-  tilesInRange,
-} from "../engine/items";
+import { getItem, tilesInRange } from "../engine/items";
 import { computeMoveRange, extendPath, shortestPath } from "../engine/movement";
-import { apply, CONVOY_SIZE, isPhaseComplete } from "../engine/reducer";
+import { apply, isPhaseComplete } from "../engine/reducer";
 import { unitThreat } from "../engine/threat";
-import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState } from "../engine/types";
+import type { Faction, GameData, GameState, Pos, StaffDef, UnitState } from "../engine/types";
 import { chapterNumber } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { MoveAlong } from "./animations";
@@ -42,7 +34,6 @@ import type { Scene } from "./scene";
 import { ExpPanel, HealPreview, LevelUpWindow, Toast } from "./progressUi";
 import { StatScreen } from "./statScreen";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
-import { TransferSession } from "./transfer";
 import { TransferScreen } from "./transferScreen";
 import { Menu } from "./ui";
 import { Camera } from "./battle/camera";
@@ -65,6 +56,7 @@ import {
 import { eventAnimations } from "./battle/playback";
 import { actionMenu, attackOptions, staffOptions, tradePartners, weaponFor } from "./battle/options";
 import { HintPanel } from "./battle/hint";
+import { ItemMenus, itemLabel } from "./battle/itemMenus";
 
 export type BattleCallbacks = {
   /** Current animation speed setting. */
@@ -106,6 +98,8 @@ export class BattleScene implements Scene {
   private readonly shownHints = new Set<string>();
 
   private readonly data: GameData;
+  /** The Item, Trade and Supply menus (battle/itemMenus.ts). */
+  private readonly items: ItemMenus;
   private state: GameState;
   private mode: Mode = BROWSE;
   private showThreat = false;
@@ -137,6 +131,16 @@ export class BattleScene implements Scene {
       this.endScreen,
     );
     this.root.addChild(this.map, this.hud);
+    const state = () => this.state;
+    this.items = new ItemMenus({
+      data: this.data,
+      state,
+      transferScreen: this.transferScreen,
+      enterMode: (m) => this.enterMode(m),
+      perform: (action, moved, then) => this.perform(action, moved, then),
+      openActionMenu: (m) => this.openActionMenu(m),
+      afterPlayerAction: () => this.afterPlayerAction(),
+    });
     this.startBattle();
   }
 
@@ -214,7 +218,7 @@ export class BattleScene implements Scene {
     if (mode.kind === "target-select") this.showForecast(mode);
     this.healPreview.visible = mode.kind === "staff-select";
     if (mode.kind === "staff-select") this.showHealPreview(mode);
-    if (mode.kind === "transfer") this.renderTransfer(mode);
+    if (mode.kind === "transfer") this.items.renderTransfer(mode);
     else this.transferScreen.hide();
 
     const menu = this.menuOf(mode);
@@ -343,14 +347,14 @@ export class BattleScene implements Scene {
 
       case "item-menu":
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
-        else if (button === "a") this.openItemActions(mode.move, mode.menu.selectedIndex);
+        else if (button === "a") this.items.openItemActions(mode.move, mode.menu.selectedIndex);
         else if (button === "b") this.openActionMenu(mode.move);
         return;
 
       case "item-action":
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
-        else if (button === "a" && mode.enabled[mode.menu.selectedIndex]) this.chooseItemAction(mode);
-        else if (button === "b") this.openItemMenu(mode.move);
+        else if (button === "a" && mode.enabled[mode.menu.selectedIndex]) this.items.chooseItemAction(mode);
+        else if (button === "b") this.items.openItemMenu(mode.move);
         return;
 
       case "trade-select":
@@ -358,7 +362,7 @@ export class BattleScene implements Scene {
           const n = mode.partners.length;
           mode.index = (mode.index + (dir.x + dir.y > 0 ? 1 : -1) + n) % n;
           this.cursor.setTile(mode.partners[mode.index]!.pos);
-        } else if (button === "a") this.openTrade(mode.move, mode.partners[mode.index]!);
+        } else if (button === "a") this.items.openTrade(mode.move, mode.partners[mode.index]!);
         else if (button === "b") {
           this.cursor.setTile(this.destination(mode.move));
           this.openActionMenu(mode.move);
@@ -366,7 +370,7 @@ export class BattleScene implements Scene {
         return;
 
       case "transfer":
-        this.handleTransfer(mode, button);
+        this.items.handleTransfer(mode, button);
         return;
 
       case "pick":
@@ -529,9 +533,6 @@ export class BattleScene implements Scene {
     return move.path[move.path.length - 1]!;
   }
 
-  private itemLabel = (stack: ItemStack, equipped = false): string =>
-    `${equipped ? "E" : " "} ${getItem(this.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
-
   private openActionMenu(move: PendingMove): void {
     this.map.placeSprite(move.unit.id, this.destination(move));
     const dest = this.destination(move);
@@ -552,111 +553,13 @@ export class BattleScene implements Scene {
 
   private openStaffMenu(move: PendingMove): void {
     const options = staffOptions(this.data, this.state, this.map.seen, move.unit, this.destination(move));
-    const labels = options.map(({ slot }) => this.itemLabel(move.unit.inventory[slot]!).trimStart());
+    const labels = options.map(({ slot }) => itemLabel(this.data, move.unit.inventory[slot]!).trimStart());
     this.enterMode({ kind: "staff-menu", move, menu: new Menu(labels), options });
   }
 
   private selectStaffTarget(move: PendingMove, option: TargetOption, viaStaffMenu: boolean): void {
     this.cursor.setTile(option.targets[0]!.pos);
     this.enterMode({ kind: "staff-select", move, option, index: 0, viaStaffMenu });
-  }
-
-  private openItemMenu(move: PendingMove): void {
-    if (move.unit.inventory.length === 0) {
-      this.openActionMenu(move);
-      return;
-    }
-    const equippedSlot = equippedWeapon(this.data, move.unit)?.slot;
-    const labels = move.unit.inventory.map((stack, i) => this.itemLabel(stack, i === equippedSlot));
-    this.enterMode({ kind: "item-menu", move, menu: new Menu(labels) });
-  }
-
-  private openItemActions(move: PendingMove, slot: number): void {
-    const stack = move.unit.inventory[slot]!;
-    const item = getItem(this.data, stack.itemId);
-    const options: string[] = [];
-    const enabled: boolean[] = [];
-    if (isConsumable(item)) {
-      options.push("Use");
-      enabled.push(
-        item.heal !== undefined
-          ? move.unit.hp < move.unit.stats.hp
-          : item.boost !== undefined
-            ? move.unit.stats[item.boost.stat] < getClass(this.data, move.unit.classId).caps[item.boost.stat]
-            : item.promotes === true && canPromote(this.data, move.unit),
-      );
-    } else if (item.kind !== "staff") {
-      options.push("Equip");
-      enabled.push(canWield(this.data, move.unit, stack) && equippedWeapon(this.data, move.unit)?.slot !== slot);
-    }
-    options.push("Discard");
-    enabled.push(true);
-    const menu = new Menu(options, enabled.map((e) => !e));
-    this.enterMode({ kind: "item-action", move, slot, menu, enabled });
-  }
-
-  private chooseItemAction(mode: Extract<Mode, { kind: "item-action" }>): void {
-    const { move, slot } = mode;
-    const refresh = () => {
-      move.unit = getUnit(this.state, move.unit.id)!;
-      this.openItemMenu(move);
-    };
-    switch (mode.menu.selected) {
-      case "Use":
-        this.perform({ type: "use-item", unitId: move.unit.id, path: move.path, slot }, move.unit.id, () => this.afterPlayerAction());
-        return;
-      case "Equip":
-        this.perform({ type: "equip", unitId: move.unit.id, slot }, null, refresh);
-        return;
-      case "Discard":
-        this.perform({ type: "discard", unitId: move.unit.id, slot }, null, refresh);
-        return;
-    }
-  }
-
-  private openTrade(move: PendingMove, partner: UnitState): void {
-    const unit = getUnit(this.state, move.unit.id)!;
-    const session = new TransferSession(unit.inventory, partner.inventory, { mode: "swap", capacity: [MAX_INVENTORY, MAX_INVENTORY] });
-    this.enterMode({ kind: "transfer", move, session, partnerId: partner.id });
-  }
-
-  private openSupply(move: PendingMove): void {
-    const unit = getUnit(this.state, move.unit.id)!;
-    const session = new TransferSession(unit.inventory, this.state.convoy, { mode: "move", capacity: [MAX_INVENTORY, CONVOY_SIZE] });
-    this.enterMode({ kind: "transfer", move, session, partnerId: null });
-  }
-
-  private renderTransfer(mode: Extract<Mode, { kind: "transfer" }>): void {
-    const partner = mode.partnerId ? getUnit(this.state, mode.partnerId) : undefined;
-    const titles = [mode.move.unit.name, partner ? partner.name : "Convoy"] as const;
-    const hint = partner ? "A pick / place   B done" : "A send / take   ←→ switch   B done";
-    this.transferScreen.show(mode.session, titles, (st) => this.itemLabel(st).trimStart(), mode.session.options.capacity, hint);
-  }
-
-  private handleTransfer(mode: Extract<Mode, { kind: "transfer" }>, button: Button, tapped?: { side: 0 | 1; row: number }): void {
-    const result = tapped ? mode.session.tapRow(tapped.side, tapped.row) : mode.session.handle(button);
-    if (result === "continue") {
-      this.renderTransfer(mode);
-      return;
-    }
-    if (result === "cancel") {
-      this.openActionMenu(mode.move);
-      return;
-    }
-    const { move, session, partnerId } = mode;
-    const action: Action = partnerId
-      ? { type: "trade", unitId: move.unit.id, path: move.path, targetId: partnerId, keep: session.keep }
-      : { type: "supply", unitId: move.unit.id, path: move.path, keep: session.keep };
-    this.perform(action, move.unit.id, () => {
-      // The move is now committed: the unit can still act, but not move again.
-      const unit = getUnit(this.state, move.unit.id)!;
-      move.unit = unit;
-      move.path = [unit.pos];
-      move.range = computeMoveRange(this.data, this.state, unit, 0);
-      move.threat = unitThreat(this.data, this.state, unit, move.range);
-      move.locked = true;
-      this.openActionMenu(move);
-    });
   }
 
   private selectTarget(move: PendingMove, option: TargetOption, viaWeaponMenu: boolean): void {
@@ -690,7 +593,7 @@ export class BattleScene implements Scene {
       if (options.length === 1) this.selectStaffTarget(move, options[0]!, false);
       else this.openStaffMenu(move);
     } else if (choice === "Item") {
-      this.openItemMenu(move);
+      this.items.openItemMenu(move);
     } else if (choice === "Talk") {
       const targets = talksFrom(this.state, move.unit, dest).map((t) => getUnit(this.state, t.toId)!);
       this.pickTile(move, targets.map((t) => t.pos), (p) => {
@@ -718,13 +621,13 @@ export class BattleScene implements Scene {
       );
     } else if (choice === "Trade") {
       const partners = tradePartners(this.state, move.unit, this.destination(move));
-      if (partners.length === 1) this.openTrade(move, partners[0]!);
+      if (partners.length === 1) this.items.openTrade(move, partners[0]!);
       else {
         this.cursor.setTile(partners[0]!.pos);
         this.enterMode({ kind: "trade-select", move, partners, index: 0 });
       }
     } else if (choice === "Supply") {
-      this.openSupply(move);
+      this.items.openSupply(move);
     } else if (choice === "Seize") {
       this.perform({ type: "seize", unitId: move.unit.id, path: move.path }, move.unit.id, () => this.afterPlayerAction());
     } else if (choice === "Wait") {
@@ -905,13 +808,14 @@ export class BattleScene implements Scene {
   debugInfo(): Record<string, unknown> {
     return {
       mode: this.mode.kind,
+      menu: this.menuOf(this.mode)?.options ?? null,
       phase: this.state.phase,
       turn: this.state.turn,
       outcome: this.state.outcome,
       hint: this.hint.current,
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },
-      units: this.state.units.map((u) => ({ id: u.id, name: u.name, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed })),
+      units: this.state.units.map((u) => ({ id: u.id, name: u.name, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed, items: u.inventory.map((s) => s.itemId) })),
     };
   }
 
@@ -990,7 +894,7 @@ export class BattleScene implements Scene {
       case "transfer": {
         const hit = this.transferScreen.rowAt(x, y);
         audio.play(inputSound(hit ? "a" : "b"));
-        return hit ? this.handleTransfer(mode, "a", hit) : this.handleTransfer(mode, "b");
+        return hit ? this.items.handleTransfer(mode, "a", hit) : this.items.handleTransfer(mode, "b");
       }
       case "objective":
       case "ended":

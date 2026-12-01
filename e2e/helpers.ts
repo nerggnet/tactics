@@ -1,13 +1,13 @@
 // Shared helpers: the game's ?e2e hook (window.__tactics) and input shortcuts.
 import { expect, type Page } from "@playwright/test";
 
-export type Unit = { id: string; name: string; faction: string; pos: { x: number; y: number }; hp: number; hasActed: boolean };
+export type Unit = { id: string; name: string; faction: string; pos: { x: number; y: number }; hp: number; hasActed: boolean; items: string[] };
 export type Info = {
   scene: string;
   title?: string;
   body?: string;
   chapterId: string | null;
-  battle?: { mode: string; phase: string; turn: number; outcome: string; hint: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
+  battle?: { mode: string; menu: string[] | null; phase: string; turn: number; outcome: string; hint: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
 };
 
 /** Opens the game with the test hook, failing the test on any page error. */

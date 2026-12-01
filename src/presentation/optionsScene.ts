@@ -1,4 +1,4 @@
-// Options: animation speed, volumes, key bindings. Changes apply immediately.
+// Options: animation speed, volumes, display and key bindings. Changes apply immediately.
 
 import { Container, Graphics, type Text } from "pixi.js";
 import type { Button, Input } from "./input";
@@ -26,6 +26,63 @@ const BUTTON_LABELS: Readonly<Record<Button, string>> = {
 const SPEED_NAMES = { normal: "Normal", fast: "Fast", instant: "Instant" } as const;
 const TOUCH_NAMES = { auto: "Auto", on: "On", off: "Off" } as const;
 
+/** One row of the main Options list. */
+type Row = {
+  readonly name: string;
+  /** The value shown on the right. */
+  readonly value: (s: Settings) => string;
+  /** The settings after A (`a`) or ←/→ (`step`); null when nothing changes. */
+  readonly change?: (s: Settings, step: number, a: boolean) => Settings | null;
+  /** Volume rows: the level (0–10) a tap on the bar sets. */
+  readonly setLevel?: (s: Settings, level: number) => Settings;
+  /** A row that does something else when chosen. */
+  readonly action?: "controls" | "back";
+};
+
+const VOLUME_BAR = (v: number) => "■".repeat(v) + "□".repeat(10 - v);
+
+/** A value picked from a list: ←/→ step through it, A moves to the next one. */
+function choice<K extends "animationSpeed" | "touchControls">(
+  name: string,
+  key: K,
+  values: readonly Settings[K][],
+  names: Readonly<Record<Settings[K], string>>,
+): Row {
+  return {
+    name,
+    value: (s) => `◀ ${names[s[key]]} ▶`,
+    change: (s, step, a) => {
+      const by = step || (a ? 1 : 0);
+      return by ? { ...s, [key]: values[(values.indexOf(s[key]) + by + values.length) % values.length]! } : null;
+    },
+  };
+}
+
+/** On/off: A or ←/→ switch it. */
+function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels", on: string, off: string): Row {
+  return { name, value: (s) => `◀ ${s[key] ? on : off} ▶`, change: (s, step, a) => (step || a ? { ...s, [key]: !s[key] } : null) };
+}
+
+/** A volume bar: ←/→ change it by one, a tap on the bar sets it. */
+function volume(name: string, key: "musicVolume" | "sfxVolume"): Row {
+  const set = (s: Settings, level: number): Settings => ({ ...s, [key]: Math.max(0, Math.min(10, level)) });
+  return { name, value: (s) => VOLUME_BAR(s[key]), change: (s, step) => (step ? set(s, s[key] + step) : null), setLevel: set };
+}
+
+/** The main list, top to bottom: add a setting by adding a row here. */
+const MAIN_ROWS: readonly Row[] = [
+  choice("Animation speed", "animationSpeed", ANIMATION_SPEEDS, SPEED_NAMES),
+  volume("Music", "musicVolume"),
+  volume("Sound effects", "sfxVolume"),
+  choice("Touch controls", "touchControls", TOUCH_MODES, TOUCH_NAMES),
+  toggle("Developer console", "devConsole", "On (press :)", "Off"),
+  toggle("Text size", "largeText", "Large", "Normal"),
+  toggle("Screen size", "wholePixels", "Whole pixels", "Fill window"),
+  { name: "Controls…", value: () => "", action: "controls" },
+  { name: "Back", value: () => "", action: "back" },
+];
+const CONTROLS_ROW = MAIN_ROWS.findIndex((r) => r.action === "controls");
+
 export class OptionsScene implements Scene {
   readonly root = new Container();
   private readonly bg = new Graphics();
@@ -47,7 +104,7 @@ export class OptionsScene implements Scene {
     this.hint.anchor.set(0.5, 1);
     this.hint.position.set(SCREEN_W / 2, SCREEN_H - 3);
     this.root.addChild(this.bg, this.title, this.hint);
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < Math.max(MAIN_ROWS.length, BUTTONS.length + 1); i++) {
       const left = label("");
       const right = label("");
       left.position.set(16, TOP + i * ROW_H + 1);
@@ -65,7 +122,7 @@ export class OptionsScene implements Scene {
   }
 
   private rowCount(): number {
-    return this.view === "main" ? 9 : BUTTONS.length + 1;
+    return this.view === "main" ? MAIN_ROWS.length : BUTTONS.length + 1;
   }
 
   /** Closes the screen; the game destroys it, so nothing may touch it afterwards. */
@@ -86,7 +143,7 @@ export class OptionsScene implements Scene {
         if (this.closed) return; // Back was chosen
       } else if (b === "b") {
         this.view = "main";
-        this.index = 7;
+        this.index = CONTROLS_ROW;
       } else if (b === "a") {
         this.handleControls();
       }
@@ -106,13 +163,11 @@ export class OptionsScene implements Scene {
       return;
     }
     this.index = i;
-    if (this.view === "main" && (i === 1 || i === 2)) {
+    const setLevel = this.view === "main" ? MAIN_ROWS[i]!.setLevel : undefined;
+    if (setLevel) {
       const bar = this.rows[i]!.right;
       const left = bar.x - bar.width;
-      if (x >= left - 4) {
-        const level = Math.max(0, Math.min(10, Math.ceil(((x - left) / bar.width) * 10)));
-        this.change(i === 1 ? { ...this.settings, musicVolume: level } : { ...this.settings, sfxVolume: level });
-      }
+      if (x >= left - 4) this.change(setLevel(this.settings, Math.ceil(((x - left) / bar.width) * 10)));
       this.render();
       return;
     }
@@ -120,45 +175,14 @@ export class OptionsScene implements Scene {
   }
 
   private handleMain(b: Button): void {
-    const step = b === "left" ? -1 : b === "right" ? 1 : 0;
-    const s = this.settings;
-    switch (this.index) {
-      case 0: {
-        const i = ANIMATION_SPEEDS.indexOf(s.animationSpeed);
-        const next = ANIMATION_SPEEDS[(i + (step || (b === "a" ? 1 : 0)) + ANIMATION_SPEEDS.length) % ANIMATION_SPEEDS.length]!;
-        if (next !== s.animationSpeed) this.change({ ...s, animationSpeed: next });
-        break;
-      }
-      case 1:
-        if (step) this.change({ ...s, musicVolume: Math.max(0, Math.min(10, s.musicVolume + step)) });
-        break;
-      case 2:
-        if (step) this.change({ ...s, sfxVolume: Math.max(0, Math.min(10, s.sfxVolume + step)) });
-        break;
-      case 3: {
-        const i = TOUCH_MODES.indexOf(s.touchControls);
-        const next = TOUCH_MODES[(i + (step || (b === "a" ? 1 : 0)) + TOUCH_MODES.length) % TOUCH_MODES.length]!;
-        if (next !== s.touchControls) this.change({ ...s, touchControls: next });
-        break;
-      }
-      case 4:
-        if (b === "a" || step) this.change({ ...s, devConsole: !s.devConsole });
-        break;
-      case 5:
-        if (b === "a" || step) this.change({ ...s, largeText: !s.largeText });
-        break;
-      case 6:
-        if (b === "a" || step) this.change({ ...s, wholePixels: !s.wholePixels });
-        break;
-      case 7:
-        if (b === "a") {
-          this.view = "controls";
-          this.index = 0;
-        }
-        break;
-      case 8:
-        if (b === "a") this.close();
-        break;
+    const row = MAIN_ROWS[this.index]!;
+    if (b === "a" && row.action === "controls") {
+      this.view = "controls";
+      this.index = 0;
+    } else if (b === "a" && row.action === "back") this.close();
+    else {
+      const next = row.change?.(this.settings, b === "left" ? -1 : b === "right" ? 1 : 0, b === "a");
+      if (next) this.change(next);
     }
   }
 
@@ -179,21 +203,10 @@ export class OptionsScene implements Scene {
   private render(): void {
     const s = this.settings;
     const g = this.bg.clear().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430).rect(0, 20, SCREEN_W, 1).fill(PALETTE.panelBorder);
-    const bar = (v: number) => "■".repeat(v) + "□".repeat(10 - v);
     let lines: Array<[string, string]>;
     if (this.view === "main") {
       this.title.text = "Options";
-      lines = [
-        ["Animation speed", `◀ ${SPEED_NAMES[s.animationSpeed]} ▶`],
-        ["Music", bar(s.musicVolume)],
-        ["Sound effects", bar(s.sfxVolume)],
-        ["Touch controls", `◀ ${TOUCH_NAMES[s.touchControls]} ▶`],
-        ["Developer console", `◀ ${s.devConsole ? "On (press :)" : "Off"} ▶`],
-        ["Text size", `◀ ${s.largeText ? "Large" : "Normal"} ▶`],
-        ["Screen size", `◀ ${s.wholePixels ? "Whole pixels" : "Fill window"} ▶`],
-        ["Controls…", ""],
-        ["Back", ""],
-      ];
+      lines = MAIN_ROWS.map((r) => [r.name, r.value(s)]);
       this.hint.text = "←→ change   B back";
     } else {
       this.title.text = "Options · Controls";
