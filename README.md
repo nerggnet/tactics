@@ -82,7 +82,9 @@ PNGs (tiles, map sprites, portraits) and sound/music files into [`assets/`](asse
 see [docs/ART.md](docs/ART.md) for names and sizes.
 
 URL parameters for development: `?chapter=ch2` jumps straight into a chapter (nothing is
-saved); `?seed=123` makes every battle's random rolls reproducible.
+saved); `?seed=123` makes every battle's random rolls reproducible; `?epilogue` plays the
+final outro and the epilogue with every character recruited (`?epilogue=bryn,caius` has
+those characters fall, to see the alternative lines).
 
 ## Editing content
 

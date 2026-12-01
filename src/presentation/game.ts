@@ -10,6 +10,8 @@ import {
   deploySlotCount,
   epilogue,
   finishChapter,
+  finishedCampaign,
+  lastChapter,
   linesFor,
   newCampaign,
   prepareChapter,
@@ -34,6 +36,8 @@ export type GameOptions = {
   readonly seed?: number;
   /** Jump straight into this chapter without saving (development). */
   readonly startChapter?: string;
+  /** Jump to the final outro and epilogue with these characters fallen (development). */
+  readonly epilogue?: readonly string[];
 };
 
 export class Game {
@@ -93,7 +97,10 @@ export class Game {
   }
 
   private begin(): void {
-    if (this.options.startChapter) {
+    if (this.options.epilogue) {
+      this.slot = null;
+      this.showFinale(finishedCampaign(this.content, this.options.epilogue));
+    } else if (this.options.startChapter) {
       this.slot = null;
       this.playChapter(campaignAt(this.content, this.options.startChapter));
     } else {
@@ -257,6 +264,13 @@ export class Game {
     } else {
       showSummary();
     }
+  }
+
+  /** The final chapter's outro, then the epilogue. */
+  private showFinale(campaign: CampaignState): void {
+    const chapter = this.content.chapters[lastChapter(this.content)]!;
+    const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
+    this.show(new DialogueScene(heading, linesFor(chapter.outro, campaign), this.allies(campaign), () => this.showEnding(campaign)));
   }
 
   /** After the final chapter: one page per surviving character, then the end. */

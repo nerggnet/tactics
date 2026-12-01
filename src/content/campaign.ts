@@ -166,3 +166,29 @@ export function epilogue(content: GameContent, campaign: CampaignState): { endin
   });
   return { endings, fallen: campaign.roster.filter((u) => u.status === "dead").map((u) => u.name) };
 }
+
+/**
+ * A finished campaign for testing the ending (development): every playable character
+ * recruited, those in `fallen` (unit ids) dead, every chapter completed.
+ */
+export function finishedCampaign(content: GameContent, fallen: readonly string[] = []): CampaignState {
+  const chapters: string[] = [];
+  for (let id: string | undefined = content.firstChapter; id; id = content.chapters[id]?.next) chapters.push(id);
+  const ids = chapters.flatMap((id) => {
+    const ch = content.chapters[id]!;
+    const talked = ch.talks.flatMap((t) => (t.recruit ? [ch.enemies.find((e) => e.spawn === t.to)?.unit ?? ""] : []));
+    return [...ch.recruits, ...talked].filter(Boolean);
+  });
+  const roster = [...new Set(ids)].map((id): RosterUnit => {
+    const u = recruit(content, id);
+    return fallen.includes(id) && !u.isLord ? { ...u, status: "dead", diedIn: chapters.at(-1)! } : u;
+  });
+  return { chapterId: null, roster, convoy: [], completed: chapters };
+}
+
+/** The last chapter of the campaign. */
+export function lastChapter(content: GameContent): string {
+  let id = content.firstChapter;
+  while (content.chapters[id]!.next) id = content.chapters[id]!.next!;
+  return id;
+}

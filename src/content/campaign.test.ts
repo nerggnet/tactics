@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, linesFor, newCampaign, prepareChapter, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, finishedCampaign, lastChapter, linesFor, newCampaign, prepareChapter, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -129,6 +129,15 @@ describe("story", () => {
     expect(e.fallen).toEqual(["Bryn"]);
     expect(e.endings.map((x) => x.name)).not.toContain("Bryn");
     expect(e.endings.map((x) => x.name)).toContain("Aren");
+  });
+
+  it("builds a finished campaign with everyone recruited for testing the ending", () => {
+    const c = finishedCampaign(content, ["bryn", "caius", "aren"]);
+    expect(c.chapterId).toBeNull();
+    expect(c.completed.at(-1)).toBe(lastChapter(content));
+    expect(c.roster.map((u) => u.id)).toEqual(expect.arrayContaining(["aren", "rook", "rashid", "caius"]));
+    expect(epilogue(content, c).fallen).toEqual(["Bryn", "Caius"]); // the lord cannot fall
+    expect(linesFor(content.chapters[lastChapter(content)]!.outro, c).some((l) => l.unless === "caius")).toBe(true);
   });
 
   it("has an ending for every playable character", () => {
