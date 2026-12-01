@@ -1,7 +1,7 @@
 name: Release desktop builds
 
 # Push a version tag (e.g. `git tag v0.7.0 && git push origin v0.7.0`) to build the
-# desktop app for macOS, Windows and Linux. The builds are attached to a *draft*
+# desktop app for macOS (.app/.dmg), Windows (.exe/.msi) and Linux (.deb/.rpm). The builds are attached to a *draft*
 # GitHub release for that tag; review it and press "Publish" on GitHub to share it.
 # The builds are not code-signed (see README → Desktop app).
 
@@ -46,7 +46,27 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
       - run: npm ci
       - run: npm test
-      - uses: tauri-apps/tauri-action@v1
+      - name: Build
+        id: build
+        continue-on-error: ${{ startsWith(matrix.platform, 'ubuntu') }}
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: Tactics ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseBody: |
+            Desktop builds of Tactics. Play in the browser instead: https://nerggnet.github.io/tactics/
+
+            These builds are not code-signed. macOS: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway) the first time. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+      # Linux packages download Tauri's GStreamer plugin while bundling, and that download
+      # sometimes fails its hash check; one automatic retry has always been enough.
+      - name: Build (retry)
+        if: steps.build.outcome == 'failure'
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
