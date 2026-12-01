@@ -954,6 +954,11 @@ export class BattleScene implements Scene {
   // Developer console
   // -------------------------------------------------------------------------
 
+  /** The battle as it stands (for saving: tentative moves are not part of it yet). */
+  get currentState(): GameState {
+    return this.state;
+  }
+
   /** A snapshot for end-to-end tests (?e2e): mode, phase, cursor, camera and units. */
   debugInfo(): Record<string, unknown> {
     return {

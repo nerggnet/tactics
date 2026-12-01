@@ -81,6 +81,10 @@ so a damaged or foreign file changes nothing. On phones the export opens the sha
 (Save to Files, AirDrop, mail …); desktop browsers download it; the desktop app writes it
 to your Downloads folder. Use it to keep your progress safe or to move it to another device.
 
+A battle in progress is also saved automatically whenever the game goes into the
+background (switching apps, locking the phone, closing the tab), so a phone closing the
+tab doesn't lose it: **Resume Chapter** on the title screen picks it up again.
+
 In the browser the game asks to keep its storage after the first save (persistent
 storage); the Backup screen shows whether the browser agreed. Safari may otherwise clear a
 site's data after a week without a visit — adding the game to the Home Screen (it is

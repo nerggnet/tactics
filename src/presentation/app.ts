@@ -70,6 +70,11 @@ export async function startApp(mount: HTMLElement): Promise<void> {
     ...(epilogue ? { epilogue } : {}),
   });
   game.start();
+  // Phones close background tabs: save the battle whenever the page is hidden or closed.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") game.autoSuspend();
+  });
+  window.addEventListener("pagehide", () => game.autoSuspend());
   document.querySelector("#loading")?.remove();
   // `?e2e`: a read-only hook for the end-to-end tests (e2e/).
   if (params.has("e2e")) (window as unknown as { __tactics: unknown }).__tactics = { info: () => game.debugInfo() };

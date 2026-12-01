@@ -52,6 +52,8 @@ export class Game {
   /** Where progress is saved; null for unsaved (development) runs. */
   private slot: SlotId | null = null;
   private settings: Settings = DEFAULT_SETTINGS;
+  /** The battle on screen (or under the Options screen), for automatic suspend saves. */
+  private battle: { scene: BattleScene; prepared: CampaignState } | null = null;
 
   constructor(
     private readonly stage: Container,
@@ -201,7 +203,8 @@ export class Game {
       battle: () => (this.scene instanceof BattleScene ? this.scene.consoleHandle() : null),
       restart: () => {
         if (!(this.scene instanceof BattleScene) || !this.campaign?.chapterId) return false;
-        this.playChapter(this.campaign, false);
+        const campaign = this.campaign;
+        this.run(() => this.leaveBattle().then(() => this.playChapter(campaign, false)));
         return true;
       },
       jumpTo: (chapterId) => {
@@ -349,21 +352,40 @@ export class Game {
 
   private showBattle(prepared: CampaignState, battle: GameState): void {
     const chapterId = prepared.chapterId!;
-    this.show(
-      new BattleScene(this.content, chapterId, battle, {
+    const scene = new BattleScene(this.content, chapterId, battle, {
         speed: () => this.settings.animationSpeed,
         onOptions: () => this.openOptions(),
-        onVictory: (final) => this.run(() => this.chapterWon(prepared, final)),
-        onDefeat: () => this.playChapter(this.campaign!, false),
+        onVictory: (final) => this.run(() => this.leaveBattle().then(() => this.chapterWon(prepared, final))),
+        onDefeat: () => this.run(() => this.leaveBattle().then(() => this.playChapter(this.campaign!, false))),
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {
+                this.battle = null;
                 await this.saves.suspend(this.slot, this.campaign!, prepared, state);
                 await this.showTitle();
               })
           : null,
-      }),
-    );
+      });
+    this.battle = { scene, prepared };
+    this.show(scene);
+  }
+
+  /**
+   * Saves the battle in progress as a suspend save (Resume Chapter on the title screen).
+   * Called when the page is hidden — phones often close background tabs, and a battle that
+   * isn't saved would otherwise be lost. Only for real save slots.
+   */
+  autoSuspend(): void {
+    const b = this.battle;
+    if (!b || !this.slot || !this.campaign || b.scene.currentState.outcome !== "ongoing") return;
+    void this.saves.suspend(this.slot, this.campaign, b.prepared, b.scene.currentState).catch((e: unknown) => console.warn("Auto-suspend failed", e));
+  }
+
+  /** The battle is over (won, lost, restarted): drop any automatic suspend save of it. */
+  private async leaveBattle(): Promise<void> {
+    const had = this.battle !== null;
+    this.battle = null;
+    if (had && this.slot) await this.saves.clearSuspend();
   }
 
   private async chapterWon(prepared: CampaignState, final: GameState): Promise<void> {
