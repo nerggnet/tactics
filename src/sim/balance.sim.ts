@@ -1,0 +1,44 @@
+// `npm run balance` (and CI): a balance check on the full-campaign simulation. Four
+// campaigns with fixed seeds (restarting a chapter when someone dies) must stay within the
+// limits below; the simulation is deterministic, so this only changes when content or
+// rules do. If a deliberate change trips it, look at `npm run sim` and adjust the limits.
+import { expect, it } from "vitest";
+import { content } from "../content";
+import { chapterOrder } from "../content/campaign";
+import { simulateCampaign } from "./campaignSim";
+
+const SEEDS = [1, 2, 3, 4];
+/** At least this many of the four campaigns reach the ending. */
+const MIN_FINISHED = 1;
+/** The army's average (effective) level may trail the enemies' by at most this much (finale excepted). */
+const MAX_LEVEL_GAP = 5;
+
+it("the campaign stays winnable and the army keeps up", () => {
+  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true }));
+  const order = chapterOrder(content);
+  const problems: string[] = [];
+
+  const finished = runs.filter((r) => r.finished).length;
+  if (finished < MIN_FINISHED) problems.push(`only ${finished}/${SEEDS.length} campaigns finished (need ${MIN_FINISHED})`);
+
+  order.forEach((id, i) => {
+    const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
+    if (played.length === 0) return;
+    if (!played.some((c) => c.won)) problems.push(`${id} was never won (${played.length} runs reached it)`);
+    const gap = Math.max(...played.map((c) => c.enemyLevel - c.playerLevel));
+    if (i < order.length - 1 && gap > MAX_LEVEL_GAP) problems.push(`${id}: the army trails the enemies by ${gap.toFixed(1)} levels`);
+    const unarmed = played.flatMap((c) => c.unarmed);
+    if (unarmed.length > 0) problems.push(`${id}: deployed without a usable weapon: ${[...new Set(unarmed)].join(", ")}`);
+  });
+
+  console.log(
+    `Balance: ${finished}/${SEEDS.length} finished; ` +
+      order.map((id) => {
+        const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
+        if (!played.length) return `${id} –`;
+        const gap = Math.max(...played.map((c) => c.enemyLevel - c.playerLevel));
+        return `${id} ${played.filter((c) => c.won).length}/${played.length} gap ${gap.toFixed(1)}`;
+      }).join(", "),
+  );
+  expect(problems).toEqual([]);
+}, 600_000);

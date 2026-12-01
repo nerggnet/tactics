@@ -172,6 +172,12 @@ line, optional recruits are talked over, Master Seals are used and unarmed units
 from the convoy. It is a heuristic player — weaker than a good human — so read it for
 trends (level curve, attrition, weapon supply), not exact difficulty.
 
+`npm run balance` is a quick, deterministic version (four campaigns, about ten seconds)
+that CI runs before every deploy: it fails if a chapter is never won, no campaign reaches
+the ending, the army trails the enemies by more than five levels, or a unit is deployed
+without a usable weapon. If a deliberate change trips it, check `npm run sim` and adjust
+the limits in src/sim/balance.sim.ts.
+
 ## Editing content
 
 Game data is JSON in `content/` (terrain, classes, items, units, chapters) and maps are
