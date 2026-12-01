@@ -76,3 +76,35 @@ describe("save format", () => {
     expect(() => parseCampaignSave(content, makeCampaignSave(odd))).toThrow(/item 'banana'/);
   });
 });
+
+describe("backups", () => {
+  const campaign = prepareChapter(content, newCampaign(content));
+
+  it("exports every save and restores it into another store", async () => {
+    const a = new Saves(new MemoryStore(), content);
+    await a.saveCampaign("slot1", campaign);
+    await a.saveCampaign("slot3", campaign);
+    const backup = await a.exportBackup(new Date("2026-12-01T12:00:00Z"));
+    expect(backup).toMatchObject({ app: "tactics", kind: "backup", version: 1, exportedAt: "2026-12-01T12:00:00.000Z" });
+
+    const store = new MemoryStore();
+    const b = new Saves(store, content);
+    await b.saveCampaign("slot2", campaign); // replaced: the backup has no slot 2
+    // The backup survives a trip through a JSON file.
+    const fromFile = JSON.parse(JSON.stringify(backup));
+    expect(b.checkBackup(fromFile)).toEqual({ slots: ["slot1", "slot3"], suspend: false, settings: false });
+    await b.importBackup(fromFile);
+    const slots = await b.slots();
+    expect(slots.map((s) => s.state)).toEqual(["ok", "empty", "ok"]);
+  });
+
+  it("rejects files that aren't backups, and backups with saves this game can't load", async () => {
+    const saves = new Saves(new MemoryStore(), content);
+    expect(() => saves.checkBackup({ hello: "world" })).toThrow(SaveError);
+    expect(() => saves.checkBackup({ app: "tactics", kind: "backup", version: 9, entries: {} })).toThrow(/newer version/);
+    expect(() => saves.checkBackup({ app: "tactics", kind: "backup", version: 1, entries: {} })).toThrow(/no saves/);
+    const broken = { app: "tactics", kind: "backup", version: 1, entries: { slot1: { version: 2, kind: "campaign", nonsense: true } } };
+    expect(() => saves.checkBackup(broken)).toThrow(/Slot 1/);
+    await expect(saves.importBackup(broken)).rejects.toThrow(SaveError);
+  });
+});

@@ -131,4 +131,61 @@ export class Saves {
   async clearSuspend(): Promise<void> {
     await this.store.remove(SUSPEND_KEY);
   }
+
+  /** Every save (the slots, the suspend save and the settings) as one backup object. */
+  async exportBackup(now = new Date()): Promise<Backup> {
+    const entries: Record<string, unknown> = {};
+    for (const key of BACKUP_KEYS) {
+      const value = await this.store.load(key);
+      if (value !== undefined) entries[key] = value;
+    }
+    return { app: "tactics", kind: "backup", version: 1, exportedAt: now.toISOString(), entries };
+  }
+
+  /**
+   * Checks a backup before restoring it: every save in it must load with this version of
+   * the game. Returns what it contains, or throws SaveError.
+   */
+  checkBackup(raw: unknown): { slots: SlotId[]; suspend: boolean; settings: boolean } {
+    const b = raw as Partial<Backup> | null;
+    if (!b || typeof b !== "object" || b.app !== "tactics" || b.kind !== "backup" || typeof b.entries !== "object" || b.entries === null) {
+      throw new SaveError("This file is not a Tactics backup");
+    }
+    if (typeof b.version !== "number" || b.version > 1) throw new SaveError("This backup is from a newer version of the game");
+    const entries = b.entries as Record<string, unknown>;
+    const slots = SLOTS.filter((slot) => entries[slot] !== undefined);
+    for (const slot of slots) {
+      try {
+        parseCampaignSave(this.content, entries[slot]);
+      } catch (e) {
+        throw new SaveError(`Slot ${slot.slice(-1)} in the backup can't be loaded: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    const suspend = entries[SUSPEND_KEY] !== undefined;
+    if (suspend) parseSuspendSave(this.content, entries[SUSPEND_KEY]);
+    if (slots.length === 0 && !suspend) throw new SaveError("The backup contains no saves");
+    return { slots, suspend, settings: entries.settings !== undefined };
+  }
+
+  /** Replaces all saves with the backup's (slots missing from it become empty). */
+  async importBackup(raw: unknown): Promise<void> {
+    this.checkBackup(raw);
+    const entries = (raw as Backup).entries;
+    for (const key of BACKUP_KEYS) {
+      if (entries[key] !== undefined) await this.store.save(key, entries[key]);
+      else if (key !== "settings") await this.store.remove(key);
+    }
+  }
 }
+
+/** The keys a backup carries. */
+const BACKUP_KEYS = [...SLOTS, SUSPEND_KEY, "settings"] as const;
+
+/** A backup file: every save, as stored, plus the settings. */
+export type Backup = {
+  readonly app: "tactics";
+  readonly kind: "backup";
+  readonly version: 1;
+  readonly exportedAt: string;
+  readonly entries: Readonly<Record<string, unknown>>;
+};

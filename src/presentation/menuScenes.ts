@@ -17,7 +17,7 @@ function backdrop(): Graphics {
   return g;
 }
 
-export type TitleChoice = "resume" | "continue" | "new" | "options";
+export type TitleChoice = "resume" | "continue" | "new" | "backup" | "options";
 
 export class TitleScene implements Scene {
   readonly root = new Container();
@@ -32,9 +32,16 @@ export class TitleScene implements Scene {
       ...(opts.canResume ? (["resume"] as const) : []),
       ...(opts.canContinue ? (["continue"] as const) : []),
       "new",
+      "backup",
       "options",
     ];
-    const names: Record<TitleChoice, string> = { resume: "Resume Chapter", continue: "Continue", new: "New Game", options: "Options" };
+    const names: Record<TitleChoice, string> = {
+      resume: "Resume Chapter",
+      continue: "Continue",
+      new: "New Game",
+      backup: "Backup & Restore",
+      options: "Options",
+    };
     this.menu = new Menu(this.choices.map((c) => names[c]));
 
     const title = label("TACTICS", { size: 28, bold: true, color: PALETTE.crit });
@@ -215,5 +222,115 @@ export class MessageScene implements Scene {
 
   update(_dt: number, buttons: readonly Button[]): void {
     if (buttons.includes("a") || buttons.includes("start")) this.onDone();
+  }
+}
+
+/** What the backup screen needs from the game. */
+export type BackupActions = {
+  /** Where saves live and how safe they are, in a sentence. */
+  status(): Promise<string>;
+  /** Exports every save; resolves with a message saying where the file went. */
+  exportSaves(): Promise<string>;
+  /** Lets the player pick a backup; resolves with a description to confirm, or null if cancelled. Throws on a bad file. */
+  pickBackup(): Promise<string | null>;
+  /** Restores the picked backup. */
+  restore(): Promise<string>;
+};
+
+/** Backup & Restore: export all saves to a file, or replace them with one. */
+export class BackupScene implements Scene {
+  readonly root = new Container();
+  private readonly menu = new Menu(["Export saves", "Import saves", "Back"]);
+  private readonly confirmMenu = new Menu(["Replace my saves", "Cancel"]);
+  private readonly info = label("", { size: 7, color: PALETTE.text });
+  private readonly message = label("", { size: 7, color: PALETTE.crit });
+  private busy = false;
+  private confirming: string | null = null;
+
+  constructor(
+    private readonly actions: BackupActions,
+    private readonly onBack: () => void,
+  ) {
+    const title = label("Backup & Restore", { bold: true });
+    title.position.set(8, 6);
+    this.menu.position.set(8, 24);
+    this.confirmMenu.position.set(8, 24);
+    this.confirmMenu.visible = false;
+    for (const t of [this.info, this.message]) {
+      t.style.wordWrap = true;
+      t.style.wordWrapWidth = SCREEN_W - 16;
+    }
+    this.info.position.set(8, 70);
+    this.message.position.set(8, 118);
+    this.root.addChild(backdrop(), title, this.menu, this.confirmMenu, this.info, this.message);
+    this.info.text = "Checking storage…";
+    void actions.status().then((s) => (this.info.text = s));
+  }
+
+  private run(step: () => Promise<string | null>): void {
+    this.busy = true;
+    this.message.text = "Working…";
+    step()
+      .then((msg) => {
+        if (msg !== null) this.message.text = msg;
+      })
+      .catch((e: unknown) => (this.message.text = e instanceof Error ? e.message : String(e)))
+      .finally(() => {
+        this.busy = false;
+        void this.actions.status().then((s) => (this.info.text = s));
+      });
+  }
+
+  private choose(): void {
+    const choice = this.menu.selected;
+    if (choice === "Back") return this.onBack();
+    if (choice === "Export saves") return this.run(() => this.actions.exportSaves());
+    this.run(async () => {
+      const summary = await this.actions.pickBackup();
+      if (summary === null) return "No file chosen";
+      this.confirm(summary);
+      return `${summary} Replace your saves with it?`;
+    });
+  }
+
+  private confirm(summary: string | null): void {
+    this.confirming = summary;
+    this.confirmMenu.select(1); // default: Cancel
+    this.confirmMenu.visible = summary !== null;
+    this.menu.visible = summary === null;
+  }
+
+  private answer(replace: boolean): void {
+    this.confirm(null);
+    if (replace) this.run(() => this.actions.restore());
+    else this.message.text = "Import cancelled";
+  }
+
+  update(_dt: number, buttons: readonly Button[]): void {
+    if (this.busy) return;
+    for (const b of buttons) {
+      if (this.confirming !== null) {
+        if (b === "up" || b === "down") this.confirmMenu.move(b === "up" ? -1 : 1);
+        else if (b === "a") return this.answer(this.confirmMenu.selectedIndex === 0);
+        else if (b === "b") return this.answer(false);
+        continue;
+      }
+      if (b === "up" || b === "down") this.menu.move(b === "up" ? -1 : 1);
+      else if (b === "a") return this.choose();
+      else if (b === "b") return this.onBack();
+    }
+  }
+
+  tap(x: number, y: number): void {
+    if (this.busy) return;
+    if (this.confirming !== null) {
+      const i = this.confirmMenu.indexAt(x, y);
+      if (i >= 0) this.answer(i === 0);
+      return;
+    }
+    const i = this.menu.indexAt(x, y);
+    if (i < 0) return;
+    this.menu.select(i);
+    this.choose();
   }
 }

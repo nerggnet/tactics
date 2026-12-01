@@ -26,7 +26,8 @@ import { BattleScene } from "./battleScene";
 import { DialogueScene } from "./dialogueScene";
 import type { Button, Input } from "./input";
 import { OptionsScene } from "./optionsScene";
-import { MessageScene, SlotScene, TitleScene } from "./menuScenes";
+import { BackupScene, MessageScene, SlotScene, TitleScene } from "./menuScenes";
+import { backupFileName, pickBackupFile, requestPersistentStorage, saveBackupFile, storageStatus } from "../platform/backupFile";
 import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
@@ -122,6 +123,50 @@ export class Game {
     scene.update(dtMs, buttons, (b) => this.input.isHeld(b));
   }
 
+  /** Backup & Restore: export every save to a file, or replace them with a backup. */
+  private showBackup(): void {
+    let picked: unknown = null;
+    this.show(
+      new BackupScene(
+        {
+          status: async () => {
+            const s = await storageStatus();
+            if (s === "disk") return "Saves are files on this computer. A backup is a single file you can keep or move to another computer.";
+            if (s === "persistent") return "This browser keeps the saves (persistent storage). A backup also lets you move them to another device.";
+            if (s === "best-effort")
+              return "The browser may clear these saves (Safari after a week without playing). Export a backup now and then, or add the game to your Home Screen.";
+            return "Export a backup now and then to keep your saves safe, or to move them to another device.";
+          },
+          exportSaves: async () => saveBackupFile(JSON.stringify(await this.saves.exportBackup(), null, 2), backupFileName()),
+          pickBackup: async () => {
+            const text = await pickBackupFile();
+            if (text === null) return null;
+            let raw: unknown;
+            try {
+              raw = JSON.parse(text);
+            } catch {
+              throw new Error("That file is not a Tactics backup");
+            }
+            const found = this.saves.checkBackup(raw);
+            picked = raw;
+            const parts = [
+              found.slots.length ? `slot${found.slots.length > 1 ? "s" : ""} ${found.slots.map((x) => x.slice(-1)).join(", ")}` : "",
+              found.suspend ? "a suspended chapter" : "",
+            ].filter(Boolean);
+            return `The backup has ${parts.join(" and ")}.`;
+          },
+          restore: async () => {
+            await this.saves.importBackup(picked);
+            picked = null;
+            this.applySettings(await loadSettings(this.store));
+            return "Saves restored.";
+          },
+        },
+        () => void this.showTitle(),
+      ),
+    );
+  }
+
   /** What the ":" developer console works with (see commands.ts). */
   consoleHost(): ConsoleHost {
     return {
@@ -205,6 +250,7 @@ export class Game {
       new TitleScene({ canResume, canContinue, ...(notice ? { notice } : {}) }, (choice) => {
         if (choice === "resume") this.run(() => this.resume());
         else if (choice === "options") this.openOptions();
+        else if (choice === "backup") this.showBackup();
         else this.run(() => this.pickSlot(choice === "new" ? "new" : "continue"));
       }),
     );
@@ -227,6 +273,7 @@ export class Game {
     this.slot = slot;
     const campaign = newCampaign(this.content);
     await this.saves.saveCampaign(slot, campaign);
+    void requestPersistentStorage(); // ask the browser to keep the saves
     this.playChapter(campaign);
   }
 
@@ -295,7 +342,10 @@ export class Game {
     const chapter = this.content.chapters[prepared.chapterId!]!;
     const next = finishChapter(this.content, prepared, final);
     this.campaign = next;
-    if (this.slot) await this.saves.saveCampaign(this.slot, next);
+    if (this.slot) {
+      await this.saves.saveCampaign(this.slot, next);
+      void requestPersistentStorage();
+    }
 
     const fallen = next.roster.filter((u) => u.diedIn === chapter.id).map((u) => u.name);
     const summary = [

@@ -70,7 +70,21 @@ The other screens take taps too: the title menu and save slots (tap a saved slot
 overwrite it), preparations (tap a unit to deploy or bench it; tap an item to send it to
 the convoy or another unit), Trade/Supply on the map, and Options (tap a value to cycle
 it, or a spot on a volume bar to set the level). Tapping outside a list goes back. *Options → Touch controls* switches them between Auto (shown on
-touch screens), On and Off. Saves are kept in the browser.
+touch screens), On and Off. Saves are kept in the browser; see *Backups* below.
+
+## Backups
+
+**Backup & Restore** on the title screen exports every save (the three slots, a suspended
+chapter and the settings) as one file, `tactics-saves-<date>.json`, and imports one back,
+replacing the current saves after a confirmation. Every save in the file is checked first,
+so a damaged or foreign file changes nothing. On phones the export opens the share sheet
+(Save to Files, AirDrop, mail …); desktop browsers download it; the desktop app writes it
+to your Downloads folder. Use it to keep your progress safe or to move it to another device.
+
+In the browser the game asks to keep its storage after the first save (persistent
+storage); the Backup screen shows whether the browser agreed. Safari may otherwise clear a
+site's data after a week without a visit — adding the game to the Home Screen (it is
+installable and then runs fullscreen) avoids that.
 
 ## Console
 

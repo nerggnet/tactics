@@ -1,6 +1,7 @@
 // Desktop shell for the game. The web build runs unchanged inside the window; the only
 // native code is save-file storage: one JSON file per save key in the app data folder
-// (on macOS: ~/Library/Application Support/io.github.nerggnet.tactics/saves/).
+// (on macOS: ~/Library/Application Support/io.github.nerggnet.tactics/saves/), and writing
+// a save backup to the Downloads folder.
 
 use std::{fs, io::ErrorKind, path::PathBuf};
 use tauri::{AppHandle, Manager};
@@ -48,10 +49,25 @@ fn delete_save(app: AppHandle, key: String) -> Result<(), String> {
   }
 }
 
+/// Writes a save backup into the user's Downloads folder (or the home folder) and returns
+/// its path. Only plain file names are accepted.
+#[tauri::command]
+fn export_backup(app: AppHandle, name: String, json: String) -> Result<String, String> {
+  let valid = !name.is_empty() && name.len() <= 64 && name.ends_with(".json")
+    && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.');
+  if !valid {
+    return Err(format!("invalid file name '{name}'"));
+  }
+  let dir = app.path().download_dir().or_else(|_| app.path().home_dir()).map_err(|e| e.to_string())?;
+  let path = dir.join(&name);
+  fs::write(&path, json).map_err(|e| e.to_string())?;
+  Ok(path.display().to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![load_save, write_save, delete_save])
+    .invoke_handler(tauri::generate_handler![load_save, write_save, delete_save, export_backup])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(tauri_plugin_log::Builder::default().level(log::LevelFilter::Info).build())?;
