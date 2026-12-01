@@ -315,5 +315,39 @@
     "ranks": {
       "staff": "C"
     }
+  },
+  {
+    "id": "wren",
+    "name": "Wren",
+    "classId": "thief",
+    "level": 4,
+    "stats": {
+      "hp": 18,
+      "str": 4,
+      "mag": 0,
+      "skl": 8,
+      "spd": 12,
+      "lck": 7,
+      "def": 3,
+      "res": 1,
+      "con": 6
+    },
+    "growths": {
+      "hp": 60,
+      "str": 35,
+      "mag": 5,
+      "skl": 45,
+      "spd": 60,
+      "lck": 50,
+      "def": 15,
+      "res": 20,
+      "con": 0
+    },
+    "items": [
+      "iron_sword"
+    ],
+    "ranks": {
+      "sword": "D"
+    }
   }
 ]

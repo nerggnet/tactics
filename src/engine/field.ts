@@ -2,7 +2,7 @@
 
 import { actingUnit, done, fail, giveItem, replaceUnits, setTerrain, type ApplyResult } from "./act";
 import type { Action, GameEvent } from "./actions";
-import { getUnit, manhattan, samePos, terrainAt } from "./grid";
+import { getClass, getUnit, manhattan, samePos, terrainAt } from "./grid";
 import { getItem, spendUse } from "./items";
 import type { Chest, ConsumableDef, GameData, GameState, Pos, Talk, UnitState, Village } from "./types";
 
@@ -27,13 +27,15 @@ export function keySlots(data: GameData, unit: UnitState, lock: "door" | "chest"
   });
 }
 
+export const picksLocks = (data: GameData, unit: UnitState): boolean => getClass(data, unit.classId).picksLocks === true;
+
 /** Locked tiles the unit could open from `at`: doors next to it, a chest under it (with a matching key). */
 export function openableFrom(data: GameData, state: GameState, unit: UnitState, at: Pos): Pos[] {
   const candidates: Pos[] = [at, { x: at.x + 1, y: at.y }, { x: at.x - 1, y: at.y }, { x: at.x, y: at.y + 1 }, { x: at.x, y: at.y - 1 }];
   return candidates.filter((p) => {
     if (p.x < 0 || p.y < 0 || p.x >= state.map.width || p.y >= state.map.height) return false;
     const lock = terrainAt(data, state.map, p).lock;
-    if (!lock || keySlots(data, unit, lock).length === 0) return false;
+    if (!lock || (!picksLocks(data, unit) && keySlots(data, unit, lock).length === 0)) return false;
     return lock === "chest" ? samePos(p, at) : !samePos(p, at);
   });
 }
@@ -66,13 +68,17 @@ export function applyOpen(data: GameData, state: GameState, action: Extract<Acti
 
   if (!openableFrom(data, state, unit, end).some((p) => samePos(p, action.at))) return fail("Nothing to open there");
   const terrain = terrainAt(data, state.map, action.at);
-  if (!keySlots(data, unit, terrain.lock!).includes(action.keySlot)) return fail("That item is not a matching key");
+  if (action.keySlot === null) {
+    if (!picksLocks(data, unit)) return fail(`${unit.name} needs a key`);
+  } else if (!keySlots(data, unit, terrain.lock!).includes(action.keySlot)) {
+    return fail("That item is not a matching key");
+  }
 
-  const spent = spendUse(unit.inventory, action.keySlot);
+  const spent = action.keySlot === null ? { inventory: [...unit.inventory], broke: false } : spendUse(unit.inventory, action.keySlot);
   let opener: UnitState = { ...unit, pos: end, inventory: spent.inventory, hasActed: true };
   let next = setTerrain(state, action.at, terrain.opensTo ?? "plains");
   const events: GameEvent[] = [...moved, { type: "terrain-changed", at: action.at, terrain: terrain.opensTo ?? "plains" }];
-  if (spent.broke) events.push({ type: "item-broke", unitId: unit.id, itemId: unit.inventory[action.keySlot]!.itemId });
+  if (spent.broke && action.keySlot !== null) events.push({ type: "item-broke", unitId: unit.id, itemId: unit.inventory[action.keySlot]!.itemId });
 
   const chest = terrain.lock === "chest" ? chestAt(state, action.at) : undefined;
   if (chest) {

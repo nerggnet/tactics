@@ -48,12 +48,15 @@ export type Action =
   | { readonly type: "supply"; readonly unitId: string; readonly path: readonly Pos[]; readonly keep: readonly number[] }
   /** Move onto an unvisited village and visit it. Ends the turn. */
   | { readonly type: "visit"; readonly unitId: string; readonly path: readonly Pos[] }
-  /** Move and open the door or chest at `at` with the key in `keySlot`. Ends the turn. */
+  /**
+   * Move and open the door or chest at `at` with the key in `keySlot`, or with no key
+   * (null) for a lock-picking class. Ends the turn.
+   */
   | {
       readonly type: "open";
       readonly unitId: string;
       readonly path: readonly Pos[];
-      readonly keySlot: number;
+      readonly keySlot: number | null;
       readonly at: Pos;
     }
   /** Move and talk to `targetId` (a scripted conversation; may recruit). Ends the turn. */

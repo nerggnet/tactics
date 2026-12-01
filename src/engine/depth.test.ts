@@ -204,3 +204,40 @@ describe("promotion", () => {
     rejects(makeState(open6, [{ ...u, classId: "rider" }]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
   });
 });
+
+describe("defeat objective", () => {
+  const map = ["....", "...."];
+  const lord = makeUnit("lord", "walker", "player", 0, 0, { isLord: true, items: ["sword"], stats: { skl: 20 } });
+  const boss = makeUnit("boss", "walker", "enemy", 1, 0, { items: ["axe"], hp: 1 });
+  const grunt = makeUnit("grunt", "walker", "enemy", 0, 1, { items: ["axe"], hp: 1 });
+  const s: GameState = { ...makeState(map, [lord, boss, grunt]), objective: { type: "defeat", targetId: "boss" } };
+
+  it("is won when the target falls, even with other enemies left", () => {
+    const r = ok(s, { type: "attack", unitId: "lord", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "boss" });
+    expect(r.state.outcome).toBe("victory");
+    expect(getUnit(r.state, "grunt")).toBeDefined();
+  });
+
+  it("is not won by defeating someone else", () => {
+    const r = ok(s, { type: "attack", unitId: "lord", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "grunt" });
+    expect(r.state.outcome).toBe("ongoing");
+  });
+});
+
+describe("lock picking", () => {
+  const rows = ["..D...", "C....."];
+  it("lets a thief open doors and chests without a key", () => {
+    const thief = makeUnit("t", "thief", "player", 1, 0);
+    const s: GameState = { ...makeState(rows, [thief]), chests: [{ at: { x: 0, y: 1 }, item: "vulnerary" }] };
+    const door = ok(s, { type: "open", unitId: "t", path: [{ x: 1, y: 0 }], keySlot: null, at: { x: 2, y: 0 } });
+    expect(terrainIdAt(door.state.map, { x: 2, y: 0 })).toBe("plains");
+    const next = ok(ok(door.state, { type: "end-phase" }).state, { type: "end-phase" }).state;
+    const chest = ok(next, { type: "open", unitId: "t", path: [{ x: 1, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 1 }], keySlot: null, at: { x: 0, y: 1 } });
+    expect(getUnit(chest.state, "t")!.inventory.map((i) => i.itemId)).toEqual(["vulnerary"]);
+  });
+
+  it("still requires a key from everyone else", () => {
+    const u = makeUnit("u", "walker", "player", 1, 0);
+    rejects(makeState(rows, [u]), { type: "open", unitId: "u", path: [{ x: 1, y: 0 }], keySlot: null, at: { x: 2, y: 0 } });
+  });
+});

@@ -13,6 +13,10 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
   switch (state.objective.type) {
     case "rout":
       return state.units.some((u) => u.faction === "enemy") ? "ongoing" : "victory";
+    case "defeat": {
+      const targetId = state.objective.targetId;
+      return died.some((u) => u.id === targetId) ? "victory" : "ongoing";
+    }
     case "seize":
     case "survive":
       return "ongoing"; // won by the Seize action / by the turn count, not by kills
@@ -25,8 +29,13 @@ export function canSeize(objective: Objective, unit: UnitState, at: Pos): boolea
 }
 
 /** Human-readable objective, e.g. for the map menu. */
-export function describeObjective(objective: Objective, turn: number): string {
+export function describeObjective(state: GameState): string {
+  const { objective, turn } = state;
   switch (objective.type) {
+    case "defeat": {
+      const target = state.units.find((u) => u.id === objective.targetId);
+      return `Defeat ${target?.name ?? "the commander"}`;
+    }
     case "rout":
       return "Defeat all enemies";
     case "seize":

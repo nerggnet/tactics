@@ -1,0 +1,299 @@
+{
+  "id": "ch4",
+  "title": "Duskwood",
+  "map": "ch4",
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "intro": [
+    {
+      "speaker": "Tove",
+      "side": "right",
+      "text": "Duskwood. The road to the capital runs straight through it, and I don't like how quiet it is."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Ostrom fled this way after the pass. He won't have gone far."
+    },
+    {
+      "speaker": "Hilde",
+      "side": "right",
+      "text": "Brenn village sent us. Ostrom's men burned our granary on their way through. We fight with you."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Glad to have you. Keep to the road, and watch the trees."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "If we take Ostrom, we take whatever orders he carries. That's our proof."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Ostrom",
+      "side": "right",
+      "text": "You think this ends with me? The Chancellor signed every one of those orders..."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Chancellor Veyra?"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "She has the king's ear and the king's seal. And soon she'll know we're coming."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then let her know. We march on the capital."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary"
+  ],
+  "allies": [
+    {
+      "spawn": "hilde",
+      "name": "Hilde",
+      "classId": "fighter",
+      "level": 5,
+      "items": [
+        "iron_axe",
+        "vulnerary"
+      ]
+    },
+    {
+      "spawn": "militia",
+      "name": "Militia",
+      "classId": "fighter",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "wren",
+      "unit": "wren",
+      "ai": "zone",
+      "zone": "north"
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 4,
+      "items": [
+        "iron_lance"
+      ],
+      "ai": "zone",
+      "zone": "north"
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 4,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "north"
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 4,
+      "items": [
+        "iron_lance"
+      ],
+      "ai": "zone",
+      "zone": "north"
+    },
+    {
+      "spawn": "brigand1",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ],
+      "ai": "zone",
+      "zone": "woods"
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 3,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "woods"
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 3,
+      "items": [
+        "steel_axe"
+      ],
+      "ai": "zone",
+      "zone": "woods"
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 3,
+      "items": [
+        "fire"
+      ],
+      "ai": "zone",
+      "zone": "woods"
+    },
+    {
+      "spawn": "boss",
+      "name": "Ostrom",
+      "classId": "paladin",
+      "level": 6,
+      "items": [
+        "steel_lance",
+        "javelin"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 6,
+        "str": 2,
+        "skl": 3,
+        "spd": 2,
+        "def": 1,
+        "res": 1
+      }
+    },
+    {
+      "spawn": "guard",
+      "classId": "knight",
+      "level": 5,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 4,
+      "items": [
+        "heal"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "brigand",
+      "level": 4,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "brigand",
+      "level": 4,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "cavalier",
+      "level": 3,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "cavalier",
+      "level": 3,
+      "items": [
+        "iron_sword"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "chest_key",
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "The soldiers locked up the old chapel. Whatever's inside, they wanted it hidden. This key might help."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "door_key",
+      "lines": [
+        {
+          "speaker": "Boy",
+          "side": "right",
+          "text": "Mum says the chapel door sticks. She said you'd need this!"
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "silver_sword"
+    },
+    {
+      "at": "chest2",
+      "item": "elixir"
+    }
+  ],
+  "talks": [
+    {
+      "from": "ilse",
+      "to": "wren",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Ilse",
+          "side": "left",
+          "text": "You're no soldier. What's a kid like you doing with Ostrom's men?"
+        },
+        {
+          "speaker": "Wren",
+          "side": "right",
+          "text": "They pay in bread. Bread's hard to come by since they burned the granaries."
+        },
+        {
+          "speaker": "Ilse",
+          "side": "left",
+          "text": "We've got bread. And we could use someone who's good with locks."
+        },
+        {
+          "speaker": "Wren",
+          "side": "right",
+          "text": "...Fine. But I keep whatever I find in that chapel."
+        }
+      ]
+    }
+  ]
+}

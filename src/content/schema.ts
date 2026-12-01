@@ -47,6 +47,8 @@ export const classFileSchema = z.array(
     promotesTo: idSchema.optional(),
     /** Stat bonuses when promoting into this class. */
     promotionGains: statsShape(z.int().min(0)).partial().optional(),
+    /** Thieves: open doors and chests without a key. */
+    picksLocks: z.boolean().optional(),
   }),
 );
 
@@ -172,6 +174,8 @@ export const chapterFileSchema = z.strictObject({
     /** `at` names an object in the map's object layer. */
     z.strictObject({ type: z.literal("seize"), at: z.string().min(1) }),
     z.strictObject({ type: z.literal("survive"), turns: z.int().min(1) }),
+    /** `target` is the spawn name of the enemy to defeat. */
+    z.strictObject({ type: z.literal("defeat"), target: z.string().min(1) }),
   ]),
   /** Units (from units.json) that join the army at the start of this chapter. */
   recruits: z.array(idSchema).default([]),
@@ -182,6 +186,8 @@ export const chapterFileSchema = z.strictObject({
   /** Items in the convoy at the start of the chapter. */
   convoy: z.array(idSchema).default([]),
   enemies: z.array(enemySchema),
+  /** Computer-controlled units on the player's side (green), acting in their own phase. */
+  allies: z.array(enemySchema).default([]),
   /** Enemies that arrive at the start of enemy phase on `turn` (later if their tile is occupied). */
   reinforcements: z.array(reinforcementSchema).default([]),
   /** Villages a player unit can visit once. `at` names a map object on a village tile. */

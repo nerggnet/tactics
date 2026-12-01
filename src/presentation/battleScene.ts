@@ -9,7 +9,7 @@ import { Container, Graphics, Sprite } from "pixi.js";
 import type { Action, GameEvent } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { dropTiles, rescueTargets } from "../engine/carry";
-import { keySlots, openableFrom, talksFrom, villageAt } from "../engine/field";
+import { keySlots, openableFrom, picksLocks, talksFrom, villageAt } from "../engine/field";
 import { canPromote } from "../engine/promotion";
 import { canSeize, describeObjective } from "../engine/objectives";
 import { forecast } from "../engine/combat";
@@ -235,7 +235,7 @@ export class BattleScene implements Scene {
     }
     this.objectivePanel.visible = mode.kind === "objective";
     if (mode.kind === "objective") {
-      this.objectivePanel.show(this.chapter.title, describeObjective(this.state.objective, this.state.turn), this.state.turn);
+      this.objectivePanel.show(this.chapter.title, describeObjective(this.state), this.state.turn);
     }
     this.statScreen.visible = mode.kind === "stats";
     if (mode.kind === "stats") this.statScreen.show(this.data, getUnit(this.state, mode.unitIds[mode.index]!)!);
@@ -768,7 +768,8 @@ export class BattleScene implements Scene {
     } else if (choice === "Open") {
       this.pickTile(move, openableFrom(this.data, this.state, move.unit, dest), (p) => {
         const lock = terrainAt(this.data, this.state.map, p).lock!;
-        const keySlot = keySlots(this.data, move.unit, lock)[0]!;
+        // Thieves pick the lock; others use their first matching key.
+        const keySlot = picksLocks(this.data, move.unit) ? null : keySlots(this.data, move.unit, lock)[0]!;
         this.perform({ type: "open", unitId: move.unit.id, path: move.path, keySlot, at: p }, move.unit.id, () => this.afterPlayerAction());
       });
     } else if (choice === "Rescue") {

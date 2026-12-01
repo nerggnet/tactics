@@ -30,6 +30,7 @@ export const testData: GameData = {
       id: "hero", name: "Hero", letter: "H", moveType: "foot", mov: 4, weaponTypes: ["sword", "lance", "axe", "bow", "staff", "anima"],
       ...generic(), tier: 2, caps: { ...flat(25), hp: 60 }, promotionGains: { ...flat(2), hp: 4, con: 1 },
     },
+    thief: { id: "thief", name: "Thief", letter: "T", moveType: "foot", mov: 3, weaponTypes: ["sword"], ...generic(), picksLocks: true },
     rider: { id: "rider", name: "Rider", letter: "R", moveType: "horse", mov: 3, weaponTypes: ["lance"], ...generic() },
     flyer: { id: "flyer", name: "Flyer", letter: "F", moveType: "flier", mov: 3, weaponTypes: ["lance"], ...generic() },
   },

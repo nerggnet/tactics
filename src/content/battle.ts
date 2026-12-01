@@ -54,11 +54,12 @@ export function createBattle(
   );
 
   const enemies = chapter.enemies.map((e) => enemyUnit(content, chapter, e));
+  const allies = chapter.allies.map((e) => ({ ...enemyUnit(content, chapter, e), id: `ally_${e.spawn}`, faction: "ally" as const }));
   const objectPos = (name: string) => parsed.objects.get(name)!.pos;
 
   return {
     map: parsed.map,
-    units: [...party, ...enemies],
+    units: [...party, ...allies, ...enemies],
     turn: 1,
     phase: "player",
     objective: resolveObjective(chapter, content),
@@ -135,6 +136,8 @@ function resolveObjective(chapter: ChapterDef, content: GameContent): Objective 
       return { type: "survive", turns: o.turns };
     case "seize":
       return { type: "seize", at: content.maps[chapter.map]!.objects.get(o.at)!.pos };
+    case "defeat":
+      return { type: "defeat", targetId: enemyId(o.target) };
   }
 }
 

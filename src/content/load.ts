@@ -199,6 +199,11 @@ export function loadContent(files: ContentFiles): GameContent {
       if (e.zone) object(where, e.zone);
     };
     ch.enemies.forEach((e, i) => checkEnemy(e, `enemies[${i}]`));
+    ch.allies.forEach((e, i) => checkEnemy(e, `allies[${i}]`));
+    if (ch.objective.type === "defeat") {
+      const target = ch.objective.target;
+      if (!ch.enemies.some((e) => e.spawn === target)) report(file, `objective: no enemy with spawn '${target}' to defeat`);
+    }
     ch.reinforcements.forEach((e, i) => checkEnemy(e, `reinforcements[${i}]`));
 
     ch.villages.forEach((v, i) => {

@@ -2,6 +2,7 @@
   "id": "ch3",
   "title": "Hold the Pass",
   "map": "ch3",
+  "next": "ch4",
   "objective": {
     "type": "survive",
     "turns": 8

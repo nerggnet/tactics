@@ -72,7 +72,7 @@ export class PhaseBanner extends Container {
   }
 
   show(phase: Faction, turn: number): void {
-    const name = { player: "Player Phase", enemy: "Enemy Phase", ally: "Other Phase" }[phase];
+    const name = { player: "Player Phase", enemy: "Enemy Phase", ally: "Ally Phase" }[phase];
     this.showText(name, `Turn ${turn}`, factionColor(phase));
   }
 

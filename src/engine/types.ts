@@ -73,6 +73,8 @@ export type ClassDef = {
   readonly promotesTo?: string;
   /** Stat bonuses gained when promoting into this class. */
   readonly promotionGains?: Stats;
+  /** Thieves: open doors and chests without a key. */
+  readonly picksLocks?: boolean;
 };
 
 export type WeaponDef = {
@@ -191,7 +193,9 @@ export type Objective =
   /** A lord ends their move on `at` and chooses Seize. */
   | { readonly type: "seize"; readonly at: Pos }
   /** Win when enemy phase of turn `turns` ends with the lord alive. */
-  | { readonly type: "survive"; readonly turns: number };
+  | { readonly type: "survive"; readonly turns: number }
+  /** Win as soon as the unit `targetId` (usually the boss) falls. */
+  | { readonly type: "defeat"; readonly targetId: string };
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 

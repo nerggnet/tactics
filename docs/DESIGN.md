@@ -275,7 +275,8 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Seize** — the lord waits on the throne/gate tile.
 - **Defeat boss.**
 - **Survive** — for N turns.
-- **Defend** — no enemy reaches a tile for N turns.
+- **Defeat** — the named target (usually the boss) falls; other enemies may remain.
+- **Defend** — no enemy reaches a tile for N turns (not implemented yet).
 
 Loss conditions: lord dies; defended tile captured; optional turn limit.
 
@@ -325,7 +326,7 @@ All problems are collected and reported together, each prefixed with file and pa
   "id": "ch2", "title": "The Old Fort",
   "map": "ch2",                                   // maps/ch2.json
   "next": "ch3",                                  // optional; omitted on the last chapter
-  "objective": { "type": "seize", "at": "throne" }, // or {"type":"rout"} / {"type":"survive","turns":8}
+  "objective": { "type": "seize", "at": "throne" }, // or rout / {"type":"survive","turns":8} / {"type":"defeat","target":"boss"}
   "party": ["aren", "bryn", "ilse", "tove"],      // placed on deploy slots in order
   "convoy": ["elixir", "steel_lance"],            // items added to the convoy at chapter start
   "enemies": [
@@ -341,10 +342,13 @@ All problems are collected and reported together, each prefixed with file and pa
 - Generic enemies get exactly the weapon ranks their items require.
 - An enemy can instead be a **named character**: `{ "spawn": "rook", "unit": "rook" }` uses
   that character's stats and items (needed for Talk recruits).
+- `allies`: computer-controlled green units on the player's side (same format as
+  enemies), acting in their own Ally Phase after the enemy phase; losing them has no penalty.
 - More chapter fields: `reinforcements` (enemies plus `turn`), `villages`
   (`{ at, item?, lines }`), `chests` (`{ at, item }`), `talks`
   (`{ from, to, lines, recruit }`), and `ai: "zone"` + `zone` on enemies.
-- Classes: `tier`, `promotesTo`, `promotionGains`. Consumables have exactly one of
+- Classes: `tier`, `promotesTo`, `promotionGains`, `picksLocks` (thieves open doors and
+  chests without keys). Consumables have exactly one of
   `heal`, `opens` (keys) or `promotes` (Master Seal). Terrain may have `lock` + `opensTo`.
 - **Later additions** (as their milestones arrive): promotion, reinforcements, events,
   dialogue ids.
