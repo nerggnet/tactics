@@ -224,7 +224,15 @@ export type Objective =
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 
-export type DialogueLine = { readonly speaker: string; readonly side: "left" | "right"; readonly text: string };
+export type DialogueLine = {
+  readonly speaker: string;
+  readonly side: "left" | "right";
+  readonly text: string;
+  /** Only shown while this character (unit id) is alive in the army. */
+  readonly if?: string | undefined;
+  /** Only shown while this character is not (or no longer) in the army. */
+  readonly unless?: string | undefined;
+};
 
 /** A village a player unit can visit once, for an item and/or some dialogue. */
 export type Village = {

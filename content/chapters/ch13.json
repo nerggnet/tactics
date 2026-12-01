@@ -1,0 +1,368 @@
+{
+  "id": "ch13",
+  "title": "The Serpent's Throne",
+  "map": "ch13",
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "intro": [
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "The palace. I grew up in these halls. Malachar will be on the throne; he has sat there since the day my father fell asleep.",
+      "if": "caius"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "The palace of Varnhold. Malachar will be waiting on the throne he stole.",
+      "unless": "caius"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "He's a sorcerer before he's anything else. Expect sleep, and expect him to call more of his acolytes as long as he stands."
+    },
+    {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "The side wings have locked doors and, if this place is like every other palace, something shiny behind them.",
+      "if": "wren"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we don't give him time. Through the gardens, through the gate, and straight to the throne."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Everyone who followed us here... this is the last fight. Let's all walk out of it."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "Two crowns... I held them both, for a moment... and you... a lord of a muddy border..."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "A border you tried to burn. It's over, Malachar."
+    },
+    {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "Listen... the bells in the tower. The spell is broken."
+    },
+    {
+      "speaker": "King Edmar",
+      "side": "right",
+      "text": "...Caius? My son? How long have I slept?",
+      "if": "caius"
+    },
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "Too long, Father. Malachar ruled in your name. These people from across the sea ended it.",
+      "if": "caius"
+    },
+    {
+      "speaker": "King Edmar",
+      "side": "right",
+      "text": "...Who are you? Where is my son? How long have I slept?",
+      "unless": "caius"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Three years, Your Majesty. Your brother ruled in your name. Your son... fell at Varn Keep, believing he served you.",
+      "unless": "caius"
+    },
+    {
+      "speaker": "King Edmar",
+      "side": "right",
+      "text": "Then I owe you a debt I cannot pay, Aren of Velden. Whatever was done in my name, let it be undone."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Send grain to the valley, and ships with it instead of soldiers. That's all we came for."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "And then?"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then, this time, we really do go home."
+    }
+  ],
+  "convoy": [
+    "elixir",
+    "elixir",
+    "vulnerary"
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "name": "Malachar",
+      "classId": "druid",
+      "level": 15,
+      "items": [
+        "serpent_coil",
+        "sleep"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 10,
+        "mag": 3,
+        "skl": 4,
+        "spd": 2,
+        "lck": 5,
+        "def": 3,
+        "res": 4
+      }
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 8,
+      "items": [
+        "silver_sword"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "general1",
+      "classId": "general",
+      "level": 8,
+      "items": [
+        "silver_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "sage1",
+      "classId": "sage",
+      "level": 7,
+      "items": [
+        "fire",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "sage2",
+      "classId": "sage",
+      "level": 7,
+      "items": [
+        "fire",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 7,
+      "items": [
+        "umbra"
+      ]
+    },
+    {
+      "spawn": "general2",
+      "classId": "general",
+      "level": 7,
+      "items": [
+        "steel_lance",
+        "javelin"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "bishop1",
+      "classId": "bishop",
+      "level": 7,
+      "items": [
+        "spark",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "druid2",
+      "classId": "druid",
+      "level": 7,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 7,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "sniper2",
+      "classId": "sniper",
+      "level": 7,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "paladin1",
+      "classId": "paladin",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "paladin2",
+      "classId": "paladin",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "hero2",
+      "classId": "hero",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "warrior1",
+      "classId": "warrior",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "s3a",
+      "classId": "shaman",
+      "level": 15,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "s3b",
+      "classId": "fighter",
+      "level": 15,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "s5a",
+      "classId": "shaman",
+      "level": 15,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "s5b",
+      "classId": "fighter",
+      "level": 15,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 7,
+      "spawn": "s7a",
+      "classId": "shaman",
+      "level": 15,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 7,
+      "spawn": "s7b",
+      "classId": "fighter",
+      "level": 15,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "vigor_tonic"
+    },
+    {
+      "at": "chest2",
+      "item": "silver_sword"
+    }
+  ],
+  "talks": [
+    {
+      "from": "aren",
+      "to": "boss",
+      "lines": [
+        {
+          "speaker": "Malachar",
+          "side": "right",
+          "text": "The lord of Velden, at last. You've cost me a chancellor, a fleet and a nephew's obedience."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "You cost two kingdoms far more. Why?"
+        },
+        {
+          "speaker": "Malachar",
+          "side": "right",
+          "text": "Because a crown that sleeps is wasted. I would have worn both, and ruled them better than any fool born to them."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "Then you never understood what a crown is for."
+        }
+      ]
+    },
+    {
+      "from": "caius",
+      "to": "boss",
+      "lines": [
+        {
+          "speaker": "Caius",
+          "side": "left",
+          "text": "Uncle. Wake my father."
+        },
+        {
+          "speaker": "Malachar",
+          "side": "right",
+          "text": "Caius. You were always the obedient one. Go back to your keep, boy."
+        },
+        {
+          "speaker": "Caius",
+          "side": "left",
+          "text": "I obeyed a seal. I'm done with seals. Wake him, or I end the spell the other way."
+        }
+      ]
+    }
+  ]
+}

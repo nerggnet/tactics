@@ -33,7 +33,8 @@
     "ranks": {
       "sword": "D"
     },
-    "isLord": true
+    "isLord": true,
+    "ending": "Aren returned to Velden as its lord. He rebuilt the bridge where it all began, and asked that it carry no name but the villages' own."
   },
   {
     "id": "bryn",
@@ -69,7 +70,8 @@
     "ranks": {
       "sword": "E",
       "lance": "D"
-    }
+    },
+    "ending": "Bryn became captain of Velden's riders. Every spring she led them along the border road, so that nothing would ever close it again."
   },
   {
     "id": "ilse",
@@ -104,7 +106,8 @@
     ],
     "ranks": {
       "lance": "D"
-    }
+    },
+    "ending": "Ilse flew messages between two kingdoms that had learned to talk to each other. She claimed the desert winds were the best she ever rode."
   },
   {
     "id": "tove",
@@ -139,7 +142,8 @@
     ],
     "ranks": {
       "bow": "D"
-    }
+    },
+    "ending": "Tove went back to the woods of Velden and taught archery to anyone who asked. Her students learned to aim before they learned to shoot."
   },
   {
     "id": "sela",
@@ -174,7 +178,8 @@
     ],
     "ranks": {
       "staff": "D"
-    }
+    },
+    "ending": "Sela opened a house of healing in Brenn. She never let anyone forget that the hardest wounds to mend are the ones a war leaves behind."
   },
   {
     "id": "dagny",
@@ -209,7 +214,8 @@
     ],
     "ranks": {
       "axe": "D"
-    }
+    },
+    "ending": "Dagny rebuilt her farm, then her neighbours' farms, then half the valley. Hald's men would not have recognised it."
   },
   {
     "id": "rook",
@@ -244,7 +250,8 @@
     ],
     "ranks": {
       "sword": "C"
-    }
+    },
+    "ending": "Rook was offered a captain's pay in three kingdoms. He took a smaller wage from Aren, and said for once it felt like enough."
   },
   {
     "id": "liv",
@@ -279,7 +286,8 @@
     ],
     "ranks": {
       "anima": "D"
-    }
+    },
+    "ending": "Liv returned to the academy as its head. She burned none of Malachar's books, but locked every one of them away."
   },
   {
     "id": "aldo",
@@ -314,7 +322,8 @@
     ],
     "ranks": {
       "staff": "C"
-    }
+    },
+    "ending": "Brother Aldo went back to his chapel and the farmers he had once been sent to fight. He prayed for both armies, every day, until the end of his life."
   },
   {
     "id": "wren",
@@ -348,7 +357,8 @@
     ],
     "ranks": {
       "sword": "D"
-    }
+    },
+    "ending": "Wren never stole again, mostly. She became the royal locksmith, and nobody's vault was safe from her inspections."
   },
   {
     "id": "hilde",
@@ -384,7 +394,8 @@
     ],
     "ranks": {
       "axe": "C"
-    }
+    },
+    "ending": "Hilde spoke for Brenn at the king's council. The granaries of the valley were never left unguarded again."
   },
   {
     "id": "corin",
@@ -420,7 +431,8 @@
     "ranks": {
       "lance": "C",
       "sword": "D"
-    }
+    },
+    "ending": "Corin rode beside Bryn for the rest of his days. He swore an oath to the crown, and this time he made sure who wore it."
   },
   {
     "id": "sigrun",
@@ -457,7 +469,8 @@
       "lance": "B",
       "axe": "C",
       "sword": "D"
-    }
+    },
+    "ending": "Sigrun returned to the palace guard, and to her king. She made one change: no order was obeyed again unless the king gave it in person."
   },
   {
     "id": "maren",
@@ -492,7 +505,8 @@
     ],
     "ranks": {
       "axe": "B"
-    }
+    },
+    "ending": "Maren bought back her fishing boat with her share of the spoils. Saltmere's harbour has had no raiders since; she sees to that."
   },
   {
     "id": "edda",
@@ -527,7 +541,8 @@
     ],
     "ranks": {
       "light": "C"
-    }
+    },
+    "ending": "Edda paid her brother's debts and opened a free infirmary in Saltmere. Quill's old warehouse makes a fine one."
   },
   {
     "id": "halvard",
@@ -565,7 +580,8 @@
     "ranks": {
       "axe": "B",
       "sword": "D"
-    }
+    },
+    "ending": "Halvard sailed the Gull between both kingdoms, carrying grain one way and spices the other. He told the story of the warship a little bigger every time."
   },
   {
     "id": "ysolde",
@@ -600,7 +616,8 @@
     ],
     "ranks": {
       "bow": "A"
-    }
+    },
+    "ending": "Ysolde took service with Varnhold's new guard, under a flag she chose herself. She still never misses."
   },
   {
     "id": "rashid",
@@ -635,6 +652,44 @@
     ],
     "ranks": {
       "bow": "B"
-    }
+    },
+    "ending": "Rashid rode home to his tribe with the tax rolls in his saddlebag, and burned them at the first oasis. No more sons were paid to Varnhold."
+  },
+  {
+    "id": "caius",
+    "name": "Caius",
+    "classId": "paladin",
+    "level": 8,
+    "stats": {
+      "hp": 38,
+      "str": 15,
+      "mag": 1,
+      "skl": 14,
+      "spd": 13,
+      "lck": 10,
+      "def": 12,
+      "res": 7,
+      "con": 11
+    },
+    "growths": {
+      "hp": 75,
+      "str": 45,
+      "mag": 0,
+      "skl": 40,
+      "spd": 40,
+      "lck": 35,
+      "def": 30,
+      "res": 20,
+      "con": 0
+    },
+    "items": [
+      "steel_lance",
+      "steel_sword"
+    ],
+    "ranks": {
+      "lance": "A",
+      "sword": "B"
+    },
+    "ending": "Caius ruled at his father's side until the old king passed, then alone. His first act as king was a treaty with Aren's people, signed without any seal at all."
   }
 ]

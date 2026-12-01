@@ -8,7 +8,7 @@
 //   next     = finishChapter(content, prepared, finalBattleState)   // on victory
 // A defeat simply retries from the unprepared `campaign` again.
 
-import type { ItemStack, RankType, Stats, UnitState } from "../engine/types";
+import type { DialogueLine, ItemStack, RankType, Stats, UnitState } from "../engine/types";
 import type { GameContent } from "./load";
 
 export type RosterUnit = {
@@ -150,4 +150,19 @@ export function chapterNumber(content: GameContent, chapterId: string): number {
   let n = 1;
   for (let id: string | undefined = content.firstChapter; id && id !== chapterId; n++) id = content.chapters[id]?.next;
   return n;
+}
+
+/** Dialogue lines whose `if` / `unless` conditions hold for the army in `campaign`. */
+export function linesFor(lines: readonly DialogueLine[], campaign: CampaignState): DialogueLine[] {
+  const alive = new Set(campaign.roster.filter((u) => u.status === "alive").map((u) => u.id));
+  return lines.filter((l) => (!l.if || alive.has(l.if)) && (!l.unless || !alive.has(l.unless)));
+}
+
+/** The epilogue: an ending for every survivor who has one, and the names of the fallen. */
+export function epilogue(content: GameContent, campaign: CampaignState): { endings: Array<{ name: string; text: string }>; fallen: string[] } {
+  const endings = campaign.roster.flatMap((u) => {
+    const text = u.status === "alive" ? content.units[u.id]?.ending : undefined;
+    return text ? [{ name: u.name, text }] : [];
+  });
+  return { endings, fallen: campaign.roster.filter((u) => u.status === "dead").map((u) => u.name) };
 }

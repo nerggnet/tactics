@@ -8,7 +8,9 @@ import {
   chapterNumber,
   deployedUnits,
   deploySlotCount,
+  epilogue,
   finishChapter,
+  linesFor,
   newCampaign,
   prepareChapter,
   type CampaignState,
@@ -206,7 +208,7 @@ export class Game {
       this.show(new PrepScene(this.content, prepared, slots, deployedUnits(prepared, slots).map((u) => u.id), fight));
     if (withIntro && chapter.intro.length > 0) {
       const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-      this.show(new DialogueScene(heading, chapter.intro, this.allies(prepared), begin));
+      this.show(new DialogueScene(heading, linesFor(chapter.intro, prepared), this.allies(prepared), begin));
     } else {
       begin();
     }
@@ -245,16 +247,35 @@ export class Game {
 
     const afterSummary = () => {
       if (next.chapterId) this.playChapter(next);
-      else this.show(new MessageScene("The End", "Thank you for playing! The story continues in a future chapter.", () => void this.showTitle()));
+      else this.showEnding(next);
     };
     const showSummary = () => this.show(new MessageScene(`${chapter.title}: complete`, summary, afterSummary));
 
     if (chapter.outro.length > 0) {
       const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-      this.show(new DialogueScene(heading, chapter.outro, this.allies(next), showSummary));
+      this.show(new DialogueScene(heading, linesFor(chapter.outro, next), this.allies(next), showSummary));
     } else {
       showSummary();
     }
+  }
+
+  /** After the final chapter: one page per surviving character, then the end. */
+  private showEnding(campaign: CampaignState): void {
+    const { endings, fallen } = epilogue(this.content, campaign);
+    const end = () =>
+      this.show(
+        new MessageScene(
+          "The End",
+          ["Thank you for playing!", fallen.length > 0 ? `In memory of ${fallen.join(", ")}.` : "Everyone came home."].join("\n\n"),
+          () => void this.showTitle(),
+        ),
+      );
+    const page = (i: number): void => {
+      const e = endings[i];
+      if (!e) return end();
+      this.show(new MessageScene(e.name, e.text, () => page(i + 1)));
+    };
+    page(0);
   }
 }
 

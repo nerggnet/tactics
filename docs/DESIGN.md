@@ -408,7 +408,11 @@ Each chapter has `intro` (before the battle) and `outro` (after a victory) lines
 - `speaker` is the displayed name; names of the player's units get an ally-coloured
   placeholder portrait (initials), anyone else an enemy colour.
 - The scene types text out; A finishes the line or advances, Start skips the scene.
-- Branching dialogue (flags, conditions) can later move to a scripting format such as Ink.
+- `"if": "<unit id>"` shows a line only while that character is alive in the army, and
+  `"unless": "<unit id>"` only while they are not (never recruited, or fallen). This is
+  how a story beat changes with permadeath and optional recruits (chapter 12's reveal
+  comes from Caius if he was talked into joining, otherwise from Liv reading his letters).
+- Richer branching (flags, choices) can later move to a scripting format such as Ink.
 
 ## 7. Campaign flow
 
@@ -421,7 +425,8 @@ Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
        Suspend (map menu) → save mid-battle → title
   → Chapter outro dialogue
   → Summary ("progress saved", who fell) — the campaign is saved automatically
-  → next chapter, or "The End" after the last one
+  → next chapter, or after the last one the epilogue: one page per surviving character
+    (their `ending` in units.json), then "The End" naming the fallen
 ```
 
 **Campaign state** (`src/content/campaign.ts`) is plain data: the chapter to play next,

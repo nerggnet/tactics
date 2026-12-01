@@ -26,6 +26,8 @@ export type UnitDef = {
   /** Starting weapon experience per type. */
   readonly weaponRanks: Readonly<Partial<Record<RankType, number>>>;
   readonly isLord: boolean;
+  /** Epilogue text if the character survives the campaign. */
+  readonly ending?: string | undefined;
 };
 
 export type ChapterDef = ChapterFile;
@@ -224,6 +226,11 @@ export function loadContent(files: ContentFiles): GameContent {
       const t = obj && map ? terrain[map.map.terrain[obj.pos.y * map.map.width + obj.pos.x]!] : undefined;
       if (obj && t?.lock !== "chest") report(file, `chests[${i}]: object '${c.at}' is not on a chest tile`);
     });
+    for (const [part, lines] of [["intro", ch.intro], ["outro", ch.outro]] as const) {
+      lines.forEach((l, i) => {
+        for (const id of [l.if, l.unless]) if (id && !units[id]) report(file, `${part}[${i}]: unknown unit '${id}'`);
+      });
+    }
     ch.talks.forEach((t, i) => {
       if (!units[t.from]) report(file, `talks[${i}]: unknown unit '${t.from}'`);
       const target = ch.enemies.find((e) => e.spawn === t.to);

@@ -2,6 +2,7 @@
   "id": "ch11",
   "title": "The Glass Desert",
   "map": "ch11",
+  "next": "ch12",
   "objective": {
     "type": "seize",
     "at": "throne"
@@ -37,12 +38,14 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "The camp is ours. Rashid, will your people stand with us?"
+      "text": "The camp is ours. Rashid, will your people stand with us?",
+      "if": "rashid"
     },
     {
       "speaker": "Rashid",
       "side": "right",
-      "text": "Some will. Most will wait to see who wins. That's how the desert stays alive."
+      "text": "Some will. Most will wait to see who wins. That's how the desert stays alive.",
+      "if": "rashid"
     },
     {
       "speaker": "Liv",

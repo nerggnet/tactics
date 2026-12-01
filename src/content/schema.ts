@@ -139,6 +139,8 @@ export const unitFileSchema = z.array(
     /** Starting weapon ranks, e.g. {"sword": "D"}. */
     ranks: z.partialRecord(z.enum(RANK_TYPES), rankSchema).default({}),
     isLord: z.boolean().optional(),
+    /** Epilogue text shown for this character if they survive the final chapter. */
+    ending: z.string().min(1).optional(),
   }),
 );
 
@@ -147,6 +149,10 @@ export const dialogueLineSchema = z.strictObject({
   speaker: z.string().min(1),
   side: z.enum(["left", "right"]).default("left"),
   text: z.string().min(1),
+  /** Only shown while this character (unit id) is alive in the army (intro/outro). */
+  if: idSchema.optional(),
+  /** Only shown while this character is not (or no longer) in the army (intro/outro). */
+  unless: idSchema.optional(),
 });
 
 /**

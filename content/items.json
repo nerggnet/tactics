@@ -382,6 +382,37 @@
     "rank": "C"
   },
   {
+    "id": "brave_lance",
+    "name": "Brave Lance",
+    "kind": "lance",
+    "might": 10,
+    "hit": 70,
+    "crit": 0,
+    "weight": 14,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30,
+    "rank": "B",
+    "brave": true
+  },
+  {
+    "id": "serpent_coil",
+    "name": "Serpent Coil",
+    "kind": "dark",
+    "might": 12,
+    "hit": 80,
+    "crit": 5,
+    "weight": 10,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 40,
+    "rank": "S"
+  },
+  {
     "id": "sleep",
     "name": "Sleep",
     "kind": "staff",

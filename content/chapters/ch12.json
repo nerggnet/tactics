@@ -1,0 +1,355 @@
+{
+  "id": "ch12",
+  "title": "Varn Keep",
+  "map": "ch12",
+  "next": "ch13",
+  "objective": {
+    "type": "seize",
+    "at": "throne"
+  },
+  "intro": [
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Varnhold. And that fortress at the city gate is Varn Keep. Whoever holds it holds the road to the palace."
+    },
+    {
+      "speaker": "Rashid",
+      "side": "right",
+      "text": "The crown prince commands it. Caius. My people say he is fair, for a prince. Strange, for a man who sends warships.",
+      "if": "rashid"
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The outer wall has one gate, and it's guarded. There are doors on either side, if someone can open them."
+    },
+    {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "Look at the courtyard... those robes. The same sorcerers who put Halvard's crew to sleep."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then this is where the trail ends. Take the keep, and we'll have the prince's answers."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "Lower your weapons, all of you. The keep is theirs.",
+      "if": "caius"
+    },
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "Three years ago my father fell asleep and never woke. Malachar, my uncle, called it a fever and took the regency.",
+      "if": "caius"
+    },
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "Every order since has come from his hand, sealed with my father's serpent. The war, the raids, all of it. I only ever saw the seal.",
+      "if": "caius"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "The prince's letters... he wrote to his father every week. Every answer came back in the Regent's hand.",
+      "unless": "caius"
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Then the prince never knew who he was fighting for.",
+      "unless": "caius"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Regent Malachar. He keeps the old king in an enchanted sleep and rules with his seal.",
+      "unless": "caius"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Sleep staves. The robed sorcerers at Port Hale were his. So was everything else."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Veyra, the raiders, Quill, the warship... two kingdoms at war, both bleeding, and one man waiting to hold both crowns."
+    },
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "The palace is an hour's ride. I'll open its gates for you, and we end this together.",
+      "if": "caius"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then it ends at the palace. Tomorrow."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary",
+    "elixir"
+  ],
+  "enemies": [
+    {
+      "spawn": "caius",
+      "unit": "caius",
+      "ai": "stationary",
+      "boss": true
+    },
+    {
+      "spawn": "general1",
+      "classId": "general",
+      "level": 5,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 5,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 5,
+      "items": [
+        "silver_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 5,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "druid2",
+      "classId": "druid",
+      "level": 5,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 14,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 14,
+      "items": [
+        "heal"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 14,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 14,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 14,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "knight2",
+      "classId": "knight",
+      "level": 14,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "cav1",
+      "classId": "cavalier",
+      "level": 14,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "cav2",
+      "classId": "cavalier",
+      "level": 14,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 14,
+      "items": [
+        "steel_sword"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "cavalier",
+      "level": 14,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "cavalier",
+      "level": 14,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "mage",
+      "level": 14,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "shaman",
+      "level": 14,
+      "items": [
+        "shade"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Villager",
+          "side": "right",
+          "text": "The Regent's men take our bread for the palace. Take this, and give him our regards."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "chest_key",
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "My son swept the keep before the sorcerers came. He kept this key. There's a chest by the throne."
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "swift_tonic",
+      "lines": [
+        {
+          "speaker": "Girl",
+          "side": "right",
+          "text": "Are you the ones from across the sea? Papa says the prince is kind. Please don't hurt him."
+        }
+      ]
+    },
+    {
+      "at": "village4",
+      "item": "master_seal",
+      "lines": [
+        {
+          "speaker": "Old soldier",
+          "side": "right",
+          "text": "I served the old king, before he fell asleep. This seal was his gift. Use it better than I did."
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "brave_lance"
+    }
+  ],
+  "talks": [
+    {
+      "from": "aren",
+      "to": "caius",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Caius",
+          "side": "right",
+          "text": "So the lord from across the sea comes to my door. Strike, then. My father's orders were clear."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "Your father's orders? We've followed a trail of serpent seals across the sea. Who signs them?"
+        },
+        {
+          "speaker": "Caius",
+          "side": "right",
+          "text": "The seal is my father's. But I haven't heard his voice in three years. Only the Regent's, reading his commands aloud."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "Then ask yourself who is really giving them."
+        },
+        {
+          "speaker": "Caius",
+          "side": "right",
+          "text": "...Malachar. Uncle, what have you done? Hold! I'll hear this lord out, and if he's right, my lance is his."
+        }
+      ]
+    }
+  ]
+}

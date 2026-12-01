@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, deployedUnits, finishChapter, newCampaign, prepareChapter, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, linesFor, newCampaign, prepareChapter, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -107,5 +107,35 @@ describe("campaign (milestone 6)", () => {
 
     const next = finishChapter(content, prepared, r.state);
     expect(next.roster.find((u) => u.id === talk.recruitAs!.id)).toMatchObject({ status: "alive" });
+  });
+});
+
+describe("story", () => {
+  const p = prepareChapter(content, newCampaign(content));
+  const withDead = (id: string): CampaignState => ({ ...p, roster: p.roster.map((u) => (u.id === id ? { ...u, status: "dead" as const } : u)) });
+  const lines = [
+    { speaker: "A", side: "left" as const, text: "always" },
+    { speaker: "B", side: "left" as const, text: "with Bryn", if: "bryn" },
+    { speaker: "C", side: "left" as const, text: "without Bryn", unless: "bryn" },
+  ];
+
+  it("shows conditional lines depending on who is alive", () => {
+    expect(linesFor(lines, p).map((l) => l.text)).toEqual(["always", "with Bryn"]);
+    expect(linesFor(lines, withDead("bryn")).map((l) => l.text)).toEqual(["always", "without Bryn"]);
+  });
+
+  it("gives every survivor with an ending a page and remembers the fallen", () => {
+    const e = epilogue(content, withDead("bryn"));
+    expect(e.fallen).toEqual(["Bryn"]);
+    expect(e.endings.map((x) => x.name)).not.toContain("Bryn");
+    expect(e.endings.map((x) => x.name)).toContain("Aren");
+  });
+
+  it("has an ending for every playable character", () => {
+    const playable = new Set([
+      ...Object.values(content.chapters).flatMap((c) => c.recruits),
+      ...Object.values(content.chapters).flatMap((c) => c.talks.filter((t) => t.recruit).map((t) => c.enemies.find((e) => e.spawn === t.to)!.unit!)),
+    ]);
+    for (const id of playable) expect(content.units[id]?.ending, id).toBeTruthy();
   });
 });
