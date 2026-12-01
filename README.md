@@ -112,6 +112,10 @@ good: the save slot shows "· cheats used", and so do the chapter summary and th
 
 ## Playing
 
+**Options → Text size: Large** enlarges dialogue, messages, tips and the help pages
+(handy on phones). Enemies are told apart by more than colour: they face left and have a
+dashed line under them (allies a dotted one).
+
 New to the game? **How to Play** on the title screen explains the goal, the controls,
 a turn, combat and the preparations in six short pages, and the first chapters show tips
 the first time something new comes up (selecting and moving, the forecast, the enemy phase,

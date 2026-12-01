@@ -9,11 +9,11 @@ import type { Anim } from "./animations";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
-import { label } from "./ui";
+import { label, readingSize } from "./ui";
 
 const CHARS_PER_MS = 0.05;
-const BOX_Y = 100;
-const PORTRAIT = { w: 52, h: 60, y: 30 };
+const PORTRAIT_W = 52;
+const PORTRAIT_H = 60;
 
 type Portrait = { box: Graphics; initials: Text; picture: Sprite; speaker: string | null };
 
@@ -22,7 +22,10 @@ export class DialogueScene implements Scene {
   private readonly portraits: Record<"left" | "right", Portrait>;
   private readonly nameplate = new Graphics();
   private readonly name = label("", { bold: true });
-  private readonly text = label("");
+  /** Large text gets a taller box (and the portraits move up to make room). */
+  private readonly boxY = readingSize() > 8 ? 88 : 100;
+  private readonly portraitY = readingSize() > 8 ? 18 : 30;
+  private readonly text = label("", { size: readingSize() });
   private readonly more = label("▼", { size: 7, color: PALETTE.cursor });
   private index = 0;
   private shown = 0;
@@ -36,36 +39,36 @@ export class DialogueScene implements Scene {
     private readonly onDone: () => void,
   ) {
     const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x101828);
-    for (let y = 0; y < BOX_Y; y += 4) bg.rect(0, y, SCREEN_W, 2).fill({ color: 0x18243c, alpha: 0.8 });
+    for (let y = 0; y < this.boxY; y += 4) bg.rect(0, y, SCREEN_W, 2).fill({ color: 0x18243c, alpha: 0.8 });
     const title = label(heading, { size: 7, color: PALETTE.textDim });
     title.position.set(6, 4);
 
     const makePortrait = (x: number): Portrait => {
       const box = new Graphics();
-      box.position.set(x, PORTRAIT.y);
+      box.position.set(x, this.portraitY);
       const initials = label("", { size: 18, bold: true });
       initials.anchor.set(0.5);
-      initials.position.set(x + PORTRAIT.w / 2, PORTRAIT.y + PORTRAIT.h / 2);
+      initials.position.set(x + PORTRAIT_W / 2, this.portraitY + PORTRAIT_H / 2);
       const picture = new Sprite();
-      picture.position.set(x + 1, PORTRAIT.y + 1);
+      picture.position.set(x + 1, this.portraitY + 1);
       this.root.addChild(box, picture, initials);
       return { box, initials, picture, speaker: null };
     };
 
     const textBox = new Graphics()
-      .rect(4, BOX_Y, SCREEN_W - 8, SCREEN_H - BOX_Y - 4)
+      .rect(4, this.boxY, SCREEN_W - 8, SCREEN_H - this.boxY - 4)
       .fill(PALETTE.panelBorder)
-      .rect(5, BOX_Y + 1, SCREEN_W - 10, SCREEN_H - BOX_Y - 6)
+      .rect(5, this.boxY + 1, SCREEN_W - 10, SCREEN_H - this.boxY - 6)
       .fill(PALETTE.panelFill);
     this.text.style.wordWrap = true;
     this.text.style.wordWrapWidth = SCREEN_W - 24;
-    this.text.style.lineHeight = 11;
-    this.text.position.set(12, BOX_Y + 6);
+    this.text.style.lineHeight = readingSize() + 3;
+    this.text.position.set(12, this.boxY + 6);
     this.more.anchor.set(1, 1);
     this.more.position.set(SCREEN_W - 10, SCREEN_H - 7);
 
     this.root.addChild(bg, title);
-    this.portraits = { left: makePortrait(20), right: makePortrait(SCREEN_W - 20 - PORTRAIT.w) };
+    this.portraits = { left: makePortrait(20), right: makePortrait(SCREEN_W - 20 - PORTRAIT_W) };
     this.root.addChild(textBox, this.nameplate, this.name, this.text, this.more);
     this.showLine();
   }
@@ -88,9 +91,9 @@ export class DialogueScene implements Scene {
       if (!p.speaker) continue;
       const color = this.allies.has(p.speaker) ? PALETTE.player : PALETTE.enemy;
       p.box
-        .rect(0, 0, PORTRAIT.w, PORTRAIT.h)
+        .rect(0, 0, PORTRAIT_W, PORTRAIT_H)
         .fill(PALETTE.panelBorder)
-        .rect(1, 1, PORTRAIT.w - 2, PORTRAIT.h - 2)
+        .rect(1, 1, PORTRAIT_W - 2, PORTRAIT_H - 2)
         .fill(color);
       p.box.alpha = active ? 1 : 0.45;
       p.initials.alpha = active ? 1 : 0.45;
@@ -100,7 +103,7 @@ export class DialogueScene implements Scene {
       p.initials.visible = portrait === null;
       if (portrait) {
         p.picture.texture = portrait;
-        p.picture.scale.set(Math.min((PORTRAIT.w - 2) / portrait.width, (PORTRAIT.h - 2) / portrait.height));
+        p.picture.scale.set(Math.min((PORTRAIT_W - 2) / portrait.width, (PORTRAIT_H - 2) / portrait.height));
         p.picture.alpha = active ? 1 : 0.45;
       }
     }
@@ -108,8 +111,8 @@ export class DialogueScene implements Scene {
     this.name.text = line.speaker;
     const w = Math.ceil(this.name.width) + 12;
     const x = line.side === "left" ? 8 : SCREEN_W - 8 - w;
-    this.nameplate.clear().rect(x, BOX_Y - 11, w, 12).fill(PALETTE.panelBorder).rect(x + 1, BOX_Y - 10, w - 2, 11).fill(PALETTE.highlight);
-    this.name.position.set(x + 6, BOX_Y - 10);
+    this.nameplate.clear().rect(x, this.boxY - 11, w, 12).fill(PALETTE.panelBorder).rect(x + 1, this.boxY - 10, w - 2, 11).fill(PALETTE.highlight);
+    this.name.position.set(x + 6, this.boxY - 10);
     this.text.text = "";
   }
 

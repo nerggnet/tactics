@@ -5,6 +5,14 @@ import { FONT, PALETTE } from "./theme";
 
 export type LabelOptions = { size?: number; color?: number; bold?: boolean };
 
+let large = false;
+/** Options → Text size: Large makes the reading-heavy screens use bigger text. */
+export const setLargeText = (on: boolean): void => {
+  large = on;
+};
+/** Font size for running text (dialogue, messages, tips): 8 normally, `big` with large text. */
+export const readingSize = (big = 10): number => (large ? big : 8);
+
 export function label(text: string, opts: LabelOptions = {}): Text {
   return new Text({
     text,

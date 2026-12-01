@@ -22,6 +22,11 @@ describe("settings", () => {
     expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, touchControls: "off" }).touchControls).toBe("off");
   });
 
+  it("reads settings saved before the text size option as normal text", () => {
+    const { largeText: _, ...old } = DEFAULT_SETTINGS;
+    expect(parseSettings({ version: 1, ...old }).largeText).toBe(false);
+  });
+
   it("keeps the developer console off unless it was switched on", () => {
     const { devConsole: _, ...old } = DEFAULT_SETTINGS;
     expect(parseSettings({ version: 1, ...old }).devConsole).toBe(false);

@@ -2,13 +2,13 @@
 
 import { Container, Graphics } from "pixi.js";
 import { PALETTE, SCREEN_H, SCREEN_W } from "../theme";
-import { label } from "../ui";
+import { label, readingSize } from "../ui";
 
 const WIDTH = SCREEN_W - 40;
 
 export class HintPanel extends Container {
   private readonly bg = new Graphics();
-  private readonly text = label("", { size: 7, color: PALETTE.text });
+  private readonly text = label("", { size: readingSize(9) > 8 ? 9 : 7, color: PALETTE.text });
   private readonly tag = label("Tip", { size: 7, bold: true, color: PALETTE.crit });
 
   constructor() {

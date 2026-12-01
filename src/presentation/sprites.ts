@@ -211,9 +211,12 @@ export class UnitSprite extends Container {
         .rect(2, 14, 12, 1)
         .fill(PALETTE.hpBack)
         .rect(2, 14, Math.round(12 * ratio), 1)
-        .fill(PALETTE.hpFill)
-        .rect(2, 15, 12, 1)
-        .fill(FACTION_COLORS[this.faction]);
+        .fill(PALETTE.hpFill);
+      // The faction line also differs in pattern, not just colour (colour-blind players):
+      // player solid, enemy dashed, ally dotted.
+      const color = FACTION_COLORS[this.faction];
+      const [on, off] = this.faction === "player" ? [12, 0] : this.faction === "enemy" ? [2, 1] : [1, 1];
+      for (let x = 2; x < 14; x += on + off) this.box.rect(x, 15, Math.min(on, 14 - x), 1).fill(color);
     } else {
       this.box
         .rect(1, 1, 14, 14)

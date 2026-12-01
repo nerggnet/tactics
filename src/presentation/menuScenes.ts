@@ -8,7 +8,7 @@ import type { SlotSummary } from "../platform/saves";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
-import { label, Menu, Panel } from "./ui";
+import { label, Menu, Panel, readingSize } from "./ui";
 
 function backdrop(): Graphics {
   const g = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430);
@@ -211,7 +211,7 @@ export class MessageScene implements Scene {
     const t = label(title, { size: 16, bold: true, color: PALETTE.crit });
     t.anchor.set(0.5);
     t.position.set(SCREEN_W / 2, 50);
-    const b = label(body, { color: PALETTE.text });
+    const b = label(body, { color: PALETTE.text, size: readingSize() });
     b.style.wordWrap = true;
     b.style.wordWrapWidth = SCREEN_W - 32;
     b.style.align = "center";
@@ -383,16 +383,16 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "Tips",
     text:
-      "Press Select (Tab) to see every tile the enemies can reach, or A on an enemy for its range. Keep healers " +
-      "and fliers behind the front line, and lure enemies onto your terms. Suspend (Start menu) saves a battle " +
-      "in progress.",
+      "Select (Tab) shows every tile the enemies can reach; A on an enemy shows its range. Enemies face left " +
+      "and have a dashed line under them (allies a dotted one). Keep healers and fliers behind the front line. " +
+      "Options → Text size makes the text larger.",
   },
 ];
 
 export class HelpScene implements Scene {
   readonly root = new Container();
   private readonly title = label("", { bold: true });
-  private readonly text = label("", { color: PALETTE.text });
+  private readonly text = label("", { color: PALETTE.text, size: readingSize(9) });
   private readonly footer = label("", { size: 7, color: PALETTE.textDim });
   private page = 0;
 
@@ -400,8 +400,8 @@ export class HelpScene implements Scene {
     this.title.position.set(8, 6);
     this.text.style.wordWrap = true;
     this.text.style.wordWrapWidth = SCREEN_W - 20;
-    this.text.style.lineHeight = 11;
-    this.text.position.set(10, 26);
+    this.text.style.lineHeight = readingSize(9) + 3;
+    this.text.position.set(10, readingSize(9) > 8 ? 22 : 26);
     this.footer.anchor.set(0.5, 1);
     this.footer.position.set(SCREEN_W / 2, SCREEN_H - 3);
     this.root.addChild(backdrop(), this.title, this.text, this.footer);
