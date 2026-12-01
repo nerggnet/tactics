@@ -380,15 +380,107 @@ const CLASSES = {
 
 const MOUNT_RIDER_SHIFT = -1; // riders sit higher on a horse
 
-function draw(c, [x, y, rows], pal, dy = 0) {
-  c.grid(x, y + dy, rows, pal);
+// Battle poses (the close-up battle screen): each weapon wound up, then striking. Positions
+// are in the 16×16 sprite's coordinates; battle frames have room around it (see BATTLE).
+const POSES = {
+  sword: {
+    windup: [6, -2, [
+      "M.....",
+      ".M....",
+      "..M...",
+      "...M..",
+      "....M.",
+      "...GGG",
+      ".....B",
+    ]],
+    strike: [8, 6, [
+      ".G.........",
+      "BGMMMMMMMMM",
+      ".G.........",
+    ]],
+  },
+  lance: {
+    windup: [-2, 7, [
+      "............M..",
+      "WWWWWWWWWWWMMMM",
+      "............M..",
+    ]],
+    strike: [4, 7, [
+      "............M..",
+      "WWWWWWWWWWWMMMM",
+      "............M..",
+    ]],
+  },
+  axe: {
+    windup: [6, -3, [
+      "MMM...",
+      "mMW...",
+      ".MW...",
+      "...W..",
+      "....W.",
+      ".....W",
+      ".....W",
+    ]],
+    strike: [10, 7, [
+      "WWWWWWMM",
+      "......MM",
+      "......Mm",
+      "......M.",
+    ]],
+  },
+  bow: {
+    windup: [7, 3, [
+      "....W",
+      "...WW",
+      "..C.W",
+      "MMMMMMW",
+      "..C.W",
+      "...WW",
+      "....W",
+    ]],
+    strike: [12, 3, [
+      ".W",
+      "CWW",
+      "C.W",
+      "C.W",
+      "C.W",
+      "CWW",
+      ".W",
+    ]],
+  },
+  staff: {
+    windup: [11, -3, [
+      "GG", "GG", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W",
+    ]],
+    strike: [6, 7, [
+      "WWWWWWWWWWGG",
+      "..........GG",
+    ]],
+  },
+  tome: { windup: [10, 4, ["RRR", "RGR", "rrr"]], strike: [12, 7, ["RRR", "RGR", "rrr"]] },
+  dark: { windup: [10, 4, ["DDD", "D3D", "ddd"]], strike: [12, 7, ["DDD", "D3D", "ddd"]] },
+  light: { windup: [10, 4, ["CCC", "CGC", "ccc"]], strike: [12, 7, ["CCC", "CGC", "ccc"]] },
+};
+
+/** Battle frames: the 16×16 figure drawn at (BATTLE.x, BATTLE.y) in a BATTLE.w×BATTLE.h frame. */
+export const BATTLE = { w: 24, h: 20, x: 4, y: 4 };
+
+function draw(c, [x, y, rows], pal, dy = 0, dx = 0) {
+  c.grid(x + dx, y + dy, rows, pal);
 }
 
-/** One frame of a class in a faction's colours, facing right. `bob` lifts the upper body by 1. */
-function frame(spec, faction, bob) {
+/**
+ * One frame of a class in a faction's colours, facing right. `bob` lifts the upper body by 1.
+ * `pose` (battle frames) holds the weapon wound up or striking, leaning back or forward.
+ */
+function frame(spec, faction, bob, pose = null) {
   const pal = { ...BASE, ...FACTIONS[faction], ...spec.hair };
   if (spec.sand) Object.assign(pal, { N: BASE.Y, n: BASE.y });
-  const c = new Canvas(16, 16);
+  const c = pose ? new Canvas(BATTLE.w, BATTLE.h) : new Canvas(16, 16);
+  const ox = pose ? BATTLE.x : 0;
+  const oy = pose ? BATTLE.y : 0;
+  const lean = pose === "windup" ? -1 : pose === "strike" ? 1 : 0;
+  const draw = (cv, part, pl, dy = 0, dx = 0) => cv.grid(part[0] + dx + ox, part[1] + dy + oy, part[2], pl);
   const mounted = Boolean(spec.mount);
   const riderDy = (mounted ? MOUNT_RIDER_SHIFT : 0) + (bob ? 1 : 0);
   if (mounted) {
@@ -399,7 +491,7 @@ function frame(spec, faction, bob) {
     for (const part of spec.parts) {
       const [x, y, rows] = part;
       const keep = y >= 7 ? rows.slice(0, 3) : rows;
-      draw(c, [x, y, keep], pal, riderDy);
+      draw(c, [x, y, keep], pal, riderDy, lean);
     }
     draw(c, RIDER_LEGS, pal, riderDy);
   } else {
@@ -407,19 +499,32 @@ function frame(spec, faction, bob) {
       const [x, y, rows] = part;
       if (y >= 7 && rows.length > 4) {
         // Body: the legs (last 3 rows) stay planted while the upper body bobs.
-        draw(c, [x, y, rows.slice(0, rows.length - 3)], pal, riderDy);
+        draw(c, [x, y, rows.slice(0, rows.length - 3)], pal, riderDy, lean);
         draw(c, [x, y + rows.length - 3, rows.slice(-3)], pal, 0);
       } else {
-        draw(c, part, pal, riderDy);
+        draw(c, part, pal, riderDy, lean);
       }
     }
   }
-  const [wx, wy, wrows] = WEAPONS[spec.weapon];
-  draw(c, [wx, wy, wrows], pal, riderDy);
+  const weapon = pose ? POSES[spec.weapon][pose] ?? WEAPONS[spec.weapon] : WEAPONS[spec.weapon];
+  draw(c, weapon, pal, riderDy, pose ? lean : 0);
   c.outline(OUTLINE);
-  // Keep rows 14–15 clear for the HP bar.
-  c.rect(0, 14, 16, 2, null);
+  // Keep rows 14–15 clear for the HP bar (map sprites only).
+  if (!pose) c.rect(0, 14, 16, 2, null);
   return c;
+}
+
+/** Battle-screen strips (3 frames of BATTLE.w×BATTLE.h: ready, wind-up, strike); enemies face left. */
+export function battleSprites() {
+  const out = {};
+  for (const [id, spec] of Object.entries(CLASSES)) {
+    for (const faction of Object.keys(FACTIONS)) {
+      const strip = new Canvas(BATTLE.w * 3, BATTLE.h);
+      ["ready", "windup", "strike"].forEach((pose, i) => strip.draw(frame(spec, faction, false, pose), i * BATTLE.w, 0, { flip: faction === "enemy" }));
+      out[`${id}_${faction}`] = strip;
+    }
+  }
+  return out;
 }
 
 /** A 2-frame idle strip (32×16) for each class and faction; enemies face left. */

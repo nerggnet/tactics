@@ -57,10 +57,13 @@ import { eventAnimations } from "./battle/playback";
 import { actionMenu, attackOptions, staffOptions, tradePartners, weaponFor } from "./battle/options";
 import { HintPanel } from "./battle/hint";
 import { ItemMenus, itemLabel } from "./battle/itemMenus";
+import { BATTLE_SCREEN } from "./battle/battleView";
 
 export type BattleCallbacks = {
   /** Current animation speed setting. */
   readonly speed: () => AnimationSpeed;
+  /** Options → Battle scenes: show fights on the battle screen. */
+  readonly battleScenes: () => boolean;
   /** Open the Options screen (on top of the battle). */
   readonly onOptions: () => void;
   /** The battle was won; `final` is the state at the end. */
@@ -691,6 +694,7 @@ export class BattleScene implements Scene {
         screenY: (p) => this.camera.screenY(p),
         moveCursor: (p) => this.cursor.setTile(p),
         redrawTerrain: () => this.map.drawTerrain(this.state),
+        battleScenes: this.callbacks.battleScenes() && this.callbacks.speed() !== "instant",
       },
       result.events,
       alreadyMoved,
@@ -809,6 +813,7 @@ export class BattleScene implements Scene {
     return {
       mode: this.mode.kind,
       menu: this.menuOf(this.mode)?.options ?? null,
+      battleScreen: this.hud.children.some((c) => c.label === BATTLE_SCREEN),
       phase: this.state.phase,
       turn: this.state.turn,
       outcome: this.state.outcome,

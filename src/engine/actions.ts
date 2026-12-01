@@ -1,4 +1,4 @@
-import type { Strike } from "./combat";
+import type { Forecast, Strike } from "./combat";
 import type { DialogueLine, Faction, Pos, Stats } from "./types";
 
 /**
@@ -82,6 +82,10 @@ export type GameEvent =
       readonly attackerHp: number;
       readonly defenderHp: number;
       readonly strikes: readonly Strike[];
+      /** Hit, damage and crit for both sides; where each one stood. */
+      readonly forecast: Forecast;
+      readonly attackerPos: Pos;
+      readonly defenderPos: Pos;
     }
   | { readonly type: "healed"; readonly unitId: string; readonly byId: string; readonly amount: number; readonly hpAfter: number }
   | { readonly type: "item-broke"; readonly unitId: string; readonly itemId: string }

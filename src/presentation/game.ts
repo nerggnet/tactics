@@ -441,6 +441,7 @@ export class Game {
     const chapterId = prepared.chapterId!;
     const scene = new BattleScene(this.content, chapterId, battle, {
         speed: () => this.settings.animationSpeed,
+        battleScenes: () => this.settings.battleScenes,
         onOptions: () => this.openOptions(),
         onVictory: (final) => this.run(() => this.leaveBattle().then(() => this.chapterWon(prepared, final))),
         onDefeat: () => this.run(() => this.leaveBattle().then(() => this.playChapter(this.campaign!, false))),

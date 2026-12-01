@@ -115,6 +115,9 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
       attackerHp: unit.hp,
       defenderHp: target.hp,
       strikes: result.strikes,
+      forecast: result.forecast,
+      attackerPos: end,
+      defenderPos: target.pos,
     },
   ];
   const died = [a, d].filter((u) => u.hp <= 0);

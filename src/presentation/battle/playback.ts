@@ -13,6 +13,7 @@ import type { CombatPanel } from "../hud";
 import type { ExpPanel, LevelUpWindow, Toast } from "../progressUi";
 import type { UnitSprite } from "../sprites";
 import { PALETTE } from "../theme";
+import { battleScreenAnimations, hasBattleArt } from "./battleView";
 
 /** What the animations draw on and update. */
 export type PlaybackContext = {
@@ -32,6 +33,8 @@ export type PlaybackContext = {
   readonly screenY: (p: Pos) => number;
   readonly moveCursor: (p: Pos) => void;
   readonly redrawTerrain: () => void;
+  /** Options → Battle scenes: fights play on the battle screen (true) or on the map. */
+  readonly battleScenes: boolean;
 };
 
 const sound = (sfx: Sfx): Anim => new Call(() => audio.play(sfx));
@@ -56,9 +59,12 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         }
         break;
       }
-      case "combat":
-        anims.push(...combatAnimations(ctx, ev));
+      case "combat": {
+        const fighters = [getUnit(before, ev.attackerId), getUnit(before, ev.defenderId)].filter((u) => u !== undefined);
+        if (ctx.battleScenes && fighters.length === 2 && hasBattleArt(fighters)) anims.push(...battleScreen(ctx, ev));
+        else anims.push(...combatAnimations(ctx, ev));
         break;
+      }
       case "unit-died": {
         const sprite = sprites.get(ev.unitId);
         if (sprite) anims.push(sound("death"), new FadeOut(sprite));
@@ -170,6 +176,20 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
     }
   }
   return anims;
+}
+
+/** The fight on the battle screen; afterwards the map sprites show the HP left. */
+function battleScreen(ctx: PlaybackContext, ev: Extract<GameEvent, { type: "combat" }>): Anim[] {
+  const hpAfter = (id: string, start: number) => [...ev.strikes].reverse().find((s) => s.targetId === id)?.targetHpAfter ?? start;
+  return [
+    ...battleScreenAnimations(ctx.data, ctx.before, ctx.hud, ev),
+    new Call(() => {
+      for (const [id, start] of [[ev.attackerId, ev.attackerHp], [ev.defenderId, ev.defenderHp]] as const) {
+        const unit = getUnit(ctx.before, id);
+        if (unit) ctx.sprites.get(id)?.setHp(hpAfter(id, start), unit.stats.hp);
+      }
+    }),
+  ];
 }
 
 function combatAnimations(ctx: PlaybackContext, ev: Extract<GameEvent, { type: "combat" }>): Anim[] {

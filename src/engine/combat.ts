@@ -180,6 +180,8 @@ export type Strike = {
 };
 
 export type CombatResult = {
+  /** The numbers the fight was resolved with (shown on the battle screen). */
+  readonly forecast: Forecast;
   readonly strikes: readonly Strike[];
   readonly attacker: UnitState;
   readonly defender: UnitState;
@@ -248,7 +250,7 @@ export function resolveCombat(
     });
   }
 
-  return { strikes, attacker: units.attacker, defender: units.defender, rng };
+  return { forecast: f, strikes, attacker: units.attacker, defender: units.defender, rng };
 }
 
 /** Spends one use of the equipped weapon; removes it from the inventory when it breaks. */

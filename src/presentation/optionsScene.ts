@@ -59,7 +59,7 @@ function choice<K extends "animationSpeed" | "touchControls">(
 }
 
 /** On/off: A or ←/→ switch it. */
-function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels", on: string, off: string): Row {
+function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels" | "battleScenes", on: string, off: string): Row {
   return { name, value: (s) => `◀ ${s[key] ? on : off} ▶`, change: (s, step, a) => (step || a ? { ...s, [key]: !s[key] } : null) };
 }
 
@@ -72,6 +72,7 @@ function volume(name: string, key: "musicVolume" | "sfxVolume"): Row {
 /** The main list, top to bottom: add a setting by adding a row here. */
 const MAIN_ROWS: readonly Row[] = [
   choice("Animation speed", "animationSpeed", ANIMATION_SPEEDS, SPEED_NAMES),
+  toggle("Battle scenes", "battleScenes", "On", "Off (map)"),
   volume("Music", "musicVolume"),
   volume("Sound effects", "sfxVolume"),
   choice("Touch controls", "touchControls", TOUCH_MODES, TOUCH_NAMES),

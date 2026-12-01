@@ -29,7 +29,7 @@ test("a battle is saved when the page is hidden, and can be resumed after a relo
 test("finishing a battle leaves no stale suspend save behind", async ({ page }) => {
   await openGame(page);
   // Developer console on (Options), to win quickly.
-  await press(page, "ArrowUp", "x", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z", "ArrowDown");
+  await press(page, "ArrowUp", "x", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z", "ArrowDown");
   await startFirstBattle(page);
   await hidePage(page);
   await expect.poll(async () => (await readSave(page, "suspend")) !== undefined).toBe(true);

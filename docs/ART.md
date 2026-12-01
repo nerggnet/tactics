@@ -52,6 +52,15 @@ Class ids — base: `lord`, `cavalier`, `pegasus`, `archer`, `fighter`, `brigand
 `nomad`; promoted: `great_lord`, `paladin`, `falcon_knight`, `sniper`, `warrior`, `hero`,
 `bishop`, `general`, `sage`, `rogue`, `druid`, `corsair`, `nomad_trooper`.
 
+## Battle sprites — `assets/battle/<classId>_<faction>.png`
+
+The close-up battle screen draws the fighters at 3×. Each file is a strip of three
+**24×20 frames**: *ready*, *wind-up* and *strike*, facing right for player and ally units
+and left for enemies. The 16×16 figure sits at (4, 4) in each frame, with its feet on
+row 17; the extra room is for raised and thrust weapons. Without a battle sprite the
+battle screen uses the map sprite (one pose); `npm run art` generates them all
+(`POSES` in `tools/pixelart/units.mjs` holds each weapon's wind-up and strike).
+
 ## Portraits — `assets/portraits/<unitId>.png`
 
 - Any size; scaled to fit the frame (dialogue frame 50×58, stat screen 32×32). **48×56**

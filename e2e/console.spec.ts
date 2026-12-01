@@ -12,7 +12,7 @@ test("the console is off by default; once on, a cheated win marks the save", asy
   // Options → Developer console: On (title: New Game, How to Play, Backup & Restore, Options).
   await press(page, "ArrowUp", "x");
   await waitFor(page, "options");
-  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z");
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z");
   await waitFor(page, "title");
   await press(page, "ArrowDown"); // from Options, wrap round to New Game
 
@@ -35,7 +35,7 @@ test("an error mid-battle saves the battle and shows a message instead of freezi
   const errors = await openGame(page);
   await press(page, "ArrowUp", "x"); // Options
   await waitFor(page, "options");
-  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z"); // console on
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z"); // console on
   await waitFor(page, "title");
   await press(page, "ArrowDown");
   await startFirstBattle(page);

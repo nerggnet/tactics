@@ -134,6 +134,11 @@ mode can't be changed later. `SIM_MODE=hard npm run sim` simulates Hard mode; th
 check also plays four Hard campaigns and fails if any chapter becomes a dead end.
 
 
+**Battle scenes:** fights play on a close-up battle screen: both fighters on their terrain,
+winding up and striking (melee fighters dash in, archers and mages shoot), with the hit,
+damage and crit numbers and HP bars below. Hold B to speed it up; *Options → Battle scenes:
+Off* shows fights on the map instead (as does Animation speed: Instant).
+
 **Options → Text size: Large** enlarges dialogue, messages, tips and the help pages
 (handy on phones). Enemies are told apart by more than colour: they face left and have a
 dashed line under them (allies a dotted one).

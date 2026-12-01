@@ -1,15 +1,17 @@
 // Generates the game's pixel art into assets/ (run with `npm run art`).
 //   assets/tiles/<terrainId>.png            terrain tiles
 //   assets/units/<classId>_<faction>.png    2-frame idle strips per class and faction
+//   assets/battle/<classId>_<faction>.png   battle-screen poses (ready, wind-up, strike)
 //   assets/portraits/<name>.png             portraits by unit id or speaker name
 import { tiles } from "./tiles.mjs";
-import { unitSprites } from "./units.mjs";
+import { battleSprites, unitSprites } from "./units.mjs";
 import { portraits } from "./portraits.mjs";
 
 const root = new URL("../../assets/", import.meta.url).pathname;
 let n = 0;
 for (const [id, c] of Object.entries(tiles())) (c.save(`${root}tiles/${id}.png`), n++);
 for (const [id, c] of Object.entries(unitSprites())) (c.save(`${root}units/${id}.png`), n++);
+for (const [id, c] of Object.entries(battleSprites())) (c.save(`${root}battle/${id}.png`), n++);
 for (const [id, c] of Object.entries(portraits())) (c.save(`${root}portraits/${id}.png`), n++);
 // The Tiled tileset image: one tile per terrain, in the tileset's order.
 import { readFileSync } from "node:fs";
