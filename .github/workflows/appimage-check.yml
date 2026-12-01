@@ -1,0 +1,43 @@
+name: AppImage check
+
+# Started by hand (Actions → AppImage check → Run workflow): builds the Linux AppImage
+# without making a release, checks that it carries GStreamer's plugins (WebKitGTK plays
+# the game's sound through GStreamer; appsrc/appsink are what it asked for on Arch), and
+# keeps the AppImage as a downloadable artifact for a week.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  appimage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+      - run: npm ci
+      - run: npx tauri build --bundles appimage
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+      - name: Check the bundled GStreamer plugins
+        run: |
+          cd src-tauri/target/release/bundle/appimage
+          ls -la
+          ./Tactics_*.AppImage --appimage-extract >/dev/null
+          find squashfs-root -name 'libgst*.so*' | sed 's|.*/||' | sort | head -80
+          find squashfs-root -name 'libgstapp.so' | grep -q . || { echo "libgstapp.so (appsrc/appsink) is missing"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: appimage
+          path: src-tauri/target/release/bundle/appimage/*.AppImage
+          retention-days: 7

@@ -68,6 +68,14 @@ fn export_backup(app: AppHandle, name: String, json: String) -> Result<String, S
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  // Linux desktops (Cinnamon, GNOME…) ask every GTK app to load extra modules through
+  // GTK_MODULES (xapp-gtk3-module, canberra-gtk-module). The AppImage's own GTK can't load
+  // the system's copies and only prints warnings, and the game needs neither.
+  #[cfg(target_os = "linux")]
+  // SAFETY: at startup, before any other thread exists.
+  unsafe {
+    std::env::remove_var("GTK_MODULES");
+  }
   tauri::Builder::default()
     .plugin(tauri_plugin_process::init())
     .invoke_handler(tauri::generate_handler![load_save, write_save, delete_save, export_backup])
