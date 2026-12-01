@@ -45,3 +45,17 @@ test("a Hard game is marked on its save slot", async ({ page }) => {
   await waitFor(page, "dialogue");
   expect((await readSave(page, "slot1"))?.campaign).toMatchObject({ mode: "hard" });
 });
+
+test("Options from the map menu returns to the battle when Back is chosen", async ({ page }) => {
+  const errors = await openGame(page);
+  await startFirstBattle(page);
+  await press(page, "Enter", "ArrowDown", "ArrowDown", "x"); // map menu: Objective, Suspend, Options
+  await waitFor(page, "options");
+  await press(page, "ArrowUp", "x"); // Back is the last row
+  await waitFor(page, "battle", "map-menu");
+  await press(page, "z"); // close the map menu
+  const before = (await waitFor(page, "battle", "browse")).battle!.cursor;
+  await press(page, "ArrowRight");
+  expect((await info(page)).battle!.cursor).toEqual({ x: before.x + 1, y: before.y });
+  expect(errors).toEqual([]);
+});

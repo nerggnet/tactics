@@ -35,6 +35,7 @@ export class OptionsScene implements Scene {
   private view: "main" | "controls" = "main";
   private index = 0;
   private waitingFor: Button | null = null;
+  private closed = false;
 
   constructor(
     private settings: Settings,
@@ -64,20 +65,28 @@ export class OptionsScene implements Scene {
   }
 
   private rowCount(): number {
-    return this.view === "main" ? 8 : BUTTONS.length + 1;
+    return this.view === "main" ? 9 : BUTTONS.length + 1;
+  }
+
+  /** Closes the screen; the game destroys it, so nothing may touch it afterwards. */
+  private close(): void {
+    this.closed = true;
+    this.onClose();
   }
 
   update(_dt: number, buttons: readonly Button[]): void {
     for (const b of buttons) {
+      if (this.closed) return;
       if (this.waitingFor) return; // the key capture is in progress
       if (b === "up" || b === "down") {
         this.index = (this.index + (b === "up" ? -1 : 1) + this.rowCount()) % this.rowCount();
       } else if (this.view === "main") {
-        if (b === "b") return this.onClose();
+        if (b === "b") return this.close();
         this.handleMain(b);
+        if (this.closed) return; // Back was chosen
       } else if (b === "b") {
         this.view = "main";
-        this.index = 6;
+        this.index = 7;
       } else if (b === "a") {
         this.handleControls();
       }
@@ -90,7 +99,7 @@ export class OptionsScene implements Scene {
    * position sets the level; tapping below the rows goes back.
    */
   tap(x: number, y: number): void {
-    if (this.waitingFor) return;
+    if (this.closed || this.waitingFor) return;
     const i = Math.floor((y - TOP) / ROW_H);
     if (y < TOP || i >= this.rowCount()) {
       this.update(0, ["b"]);
@@ -139,13 +148,16 @@ export class OptionsScene implements Scene {
         if (b === "a" || step) this.change({ ...s, largeText: !s.largeText });
         break;
       case 6:
+        if (b === "a" || step) this.change({ ...s, wholePixels: !s.wholePixels });
+        break;
+      case 7:
         if (b === "a") {
           this.view = "controls";
           this.index = 0;
         }
         break;
-      case 7:
-        if (b === "a") this.onClose();
+      case 8:
+        if (b === "a") this.close();
         break;
     }
   }
@@ -178,6 +190,7 @@ export class OptionsScene implements Scene {
         ["Touch controls", `◀ ${TOUCH_NAMES[s.touchControls]} ▶`],
         ["Developer console", `◀ ${s.devConsole ? "On (press :)" : "Off"} ▶`],
         ["Text size", `◀ ${s.largeText ? "Large" : "Normal"} ▶`],
+        ["Screen size", `◀ ${s.wholePixels ? "Whole pixels" : "Fill window"} ▶`],
         ["Controls…", ""],
         ["Back", ""],
       ];

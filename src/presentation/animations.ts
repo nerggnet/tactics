@@ -6,7 +6,7 @@ import type { Strike } from "../engine/combat";
 import type { Pos } from "../engine/types";
 import type { Button } from "./input";
 import type { UnitSprite } from "./sprites";
-import { PALETTE, TILE } from "./theme";
+import { PALETTE, SCREEN_W, TILE } from "./theme";
 import { label } from "./ui";
 
 export interface Anim {
@@ -65,6 +65,20 @@ const STRIKE_MS = 520;
 const FLASH_MS = 160;
 const SHAKE_MS = 140;
 
+/**
+ * Places a popup (anchored at its bottom centre) at x, y on the map, but never past the edge
+ * of the screen: near the top it stays just inside instead of rising out of view.
+ */
+function placeOnScreen(text: Text, x: number, y: number): void {
+  text.position.set(x, y);
+  if (!text.parent) return;
+  const at = text.parent.toGlobal({ x, y });
+  const half = text.width / 2;
+  const dx = Math.max(0, half + 1 - at.x) - Math.max(0, at.x + half + 1 - SCREEN_W);
+  const dy = Math.max(0, text.height + 1 - at.y);
+  text.position.set(x + dx, y + dy);
+}
+
 /** One strike: the striker lunges, the target flashes/shakes, a damage popup floats up. */
 export class StrikeAnim implements Anim {
   private elapsed = 0;
@@ -111,7 +125,7 @@ export class StrikeAnim implements Anim {
         this.target.position.set(d.x + shake, d.y);
       }
       for (const p of this.popups) {
-        p.text.y = p.at.y - 2 - Math.min(8, since / 30);
+        placeOnScreen(p.text, p.at.x + TILE / 2, p.at.y - 2 - Math.min(8, since / 30));
         p.text.alpha = since > 300 ? Math.max(0, 1 - (since - 300) / 150) : 1;
       }
     }
@@ -130,8 +144,8 @@ export class StrikeAnim implements Anim {
     const popup = label(text, { size, bold: true, color });
     popup.style.stroke = { color: 0x000000, width: 3 };
     popup.anchor.set(0.5, 1);
-    popup.position.set(at.x + TILE / 2, at.y - 2);
     this.fxLayer.addChild(popup);
+    placeOnScreen(popup, at.x + TILE / 2, at.y - 2);
     this.popups.push({ text: popup, at });
   }
 }
@@ -185,7 +199,7 @@ export class Popup implements Anim {
     }
     this.elapsed += dtMs;
     const t = Math.min(1, this.elapsed / this.ms);
-    this.text.position.set(this.at.x * TILE + TILE / 2, this.at.y * TILE - 2 - t * 8);
+    placeOnScreen(this.text, this.at.x * TILE + TILE / 2, this.at.y * TILE - 2 - t * 8);
     this.text.alpha = t > 0.6 ? 1 - (t - 0.6) / 0.4 : 1;
     if (t >= 1) {
       this.text.destroy();

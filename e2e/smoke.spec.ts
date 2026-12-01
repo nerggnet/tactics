@@ -10,3 +10,11 @@ test("starts to the title screen without errors", async ({ page }) => {
   expect((await page.request.get(manifest!)).ok()).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("the game fills the window, keeping its 3:2 shape", async ({ page }) => {
+  await openGame(page);
+  const box = (await page.locator("canvas").boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.01);
+  expect(Math.max(view.width - box.width, view.height - box.height)).toBeLessThan(3); // one side touches
+});

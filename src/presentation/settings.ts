@@ -32,6 +32,8 @@ export type Settings = {
   readonly devConsole: boolean;
   /** Bigger text in dialogue, messages, tips and the help pages. */
   readonly largeText: boolean;
+  /** Fill the window, or only whole-number scales (every art pixel exactly the same size). */
+  readonly wholePixels: boolean;
 };
 
 /** mGBA's default keyboard layout (plus Esc as a second B). */
@@ -62,7 +64,7 @@ const OLD_DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
   select: ["Tab"],
 };
 
-export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto", devConsole: false, largeText: false };
+export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto", devConsole: false, largeText: false, wholePixels: false };
 
 const volume = z.int().min(0).max(10);
 const keyList = z.array(z.string().min(1)).min(1);
@@ -75,6 +77,7 @@ const settingsSchema = z.object({
   touchControls: z.enum(TOUCH_MODES).default("auto"),
   devConsole: z.boolean().default(false),
   largeText: z.boolean().default(false),
+  wholePixels: z.boolean().default(false),
 });
 
 const SETTINGS_KEY = "settings";

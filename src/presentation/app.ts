@@ -7,6 +7,7 @@ import { Input } from "./input";
 import { SCREEN_H, SCREEN_W } from "./theme";
 import { PANEL_HEIGHT, SIDE_WIDTH, TouchControls } from "./touchControls";
 import { DevConsole } from "./devConsole";
+import { onRefit, wholePixels } from "./display";
 
 /** Longest frame we simulate, so a backgrounded tab doesn't cause a huge jump. */
 const MAX_FRAME_MS = 100;
@@ -18,10 +19,13 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   await app.init({ width: SCREEN_W, height: SCREEN_H, background: 0x000000, antialias: false });
   mount.appendChild(app.canvas);
 
-  // The game is laid out at 240×160 and shown at the largest integer scale that fits —
-  // or, on small screens (phones) where that would be 1×, at whatever scale fills the space.
-  // Rendering at scale × devicePixelRatio keeps shapes and text crisp. With touch controls
-  // the game leaves room for them: below it in portrait, beside it in landscape.
+  // The game is laid out at 240×160 and drawn at the window's full resolution
+  // (scale × devicePixelRatio), so shapes and text stay crisp at any scale. By default it
+  // fills the window (keeping its 3:2 shape); art pixels then differ by at most one screen
+  // pixel in size, which is hard to see on today's screens. Options → Screen size → Whole
+  // pixels uses the largest whole-number scale instead (except on small screens, where that
+  // would be 1×). With touch controls the game leaves room for them: below it in portrait,
+  // beside it in landscape.
   const input = new Input(window);
   let touch: TouchControls | null = null;
   const fit = () => {
@@ -29,14 +33,23 @@ export async function startApp(mount: HTMLElement): Promise<void> {
     const w = window.innerWidth - (controls === "landscape" ? 2 * SIDE_WIDTH : 0);
     const h = window.innerHeight - (controls === "portrait" ? PANEL_HEIGHT : 0);
     const fitScale = Math.min(w / SCREEN_W, h / SCREEN_H);
-    const scale = fitScale >= 2 ? Math.floor(fitScale) : Math.max(0.5, fitScale);
-    app.renderer.resize(SCREEN_W, SCREEN_H, scale * window.devicePixelRatio);
-    app.canvas.style.width = `${Math.round(SCREEN_W * scale)}px`;
-    app.canvas.style.height = `${Math.round(SCREEN_H * scale)}px`;
+    const dpr = window.devicePixelRatio;
+    let resolution: number;
+    if (wholePixels() && fitScale >= 2) resolution = Math.floor(fitScale) * dpr;
+    else {
+      // A canvas of whole device pixels in exactly 3:2 (width a multiple of 3), so the
+      // browser never resamples it.
+      const k = Math.max(3, Math.floor((Math.max(0.5, fitScale) * dpr * SCREEN_W) / 3) * 3);
+      resolution = k / SCREEN_W;
+    }
+    app.renderer.resize(SCREEN_W, SCREEN_H, resolution);
+    app.canvas.style.width = `${(SCREEN_W * resolution) / dpr}px`;
+    app.canvas.style.height = `${(SCREEN_H * resolution) / dpr}px`;
     // Portrait: centre the game in the space above the controls.
     mount.style.height = controls === "portrait" ? `calc(100% - ${PANEL_HEIGHT}px)` : "";
   };
   touch = new TouchControls(input, fit);
+  onRefit(fit);
   fit();
   window.addEventListener("resize", fit);
 

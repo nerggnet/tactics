@@ -36,6 +36,7 @@ import type { Scene } from "./scene";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
 import type { Track } from "./songs";
 import { setLargeText } from "./ui";
+import { setWholePixels } from "./display";
 import type { ConsoleHost } from "./commands";
 
 export type GameOptions = {
@@ -84,6 +85,7 @@ export class Game {
     audio.setVolumes(s.musicVolume, s.sfxVolume);
     this.options.touch?.setMode(s.touchControls);
     setLargeText(s.largeText);
+    setWholePixels(s.wholePixels);
   }
 
   /** Shows Options on top of the current scene and returns to it afterwards. */
