@@ -21,7 +21,7 @@ stored as JSON files in `~/Library/Application Support/io.github.nerggnet.tactic
 (macOS).
 
 **Downloads:** pushing a version tag (`git tag v0.7.0 && git push origin v0.7.0`) builds
-macOS (Apple Silicon and Intel), Windows and Linux versions on GitHub Actions and attaches
+a universal macOS app (Apple Silicon and Intel), Windows and Linux versions on GitHub Actions and attaches
 them to a **draft** release under *Releases* — publish it there to share it.
 
 The builds are **not code-signed** (that needs a paid Apple Developer account, and a
