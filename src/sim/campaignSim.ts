@@ -167,6 +167,7 @@ function lordAction(content: GameContent, state: GameState, lord: UnitState): Ac
     worst: true,
     turtle: !goal,
     leash: holding ? { at: home, radius: 2 } : null,
+    tolerance: 0.35,
   });
 }
 
@@ -188,7 +189,12 @@ function exposure(content: GameContent, state: GameState, unit: UnitState, tile:
   for (const e of foesIncoming(state)) {
     if (e.id === ignore || e.sleep || !threats.get(e.id)?.has(key)) continue;
     const f = forecast(content.data, moved, e, placed);
-    total += f.attacker.damage * f.attacker.strikes * (worst ? (f.attacker.hit > 0 ? 1 : 0) : f.attacker.hit / 100);
+    // Worst case (the lord): every strike hits, and crits are weighed in (×3 damage).
+    total += worst
+      ? f.attacker.hit > 0
+        ? f.attacker.damage * f.attacker.strikes * (1 + (2 * f.attacker.crit) / 100)
+        : 0
+      : f.attacker.damage * f.attacker.strikes * (f.attacker.hit / 100);
   }
   return total;
 }
@@ -232,7 +238,16 @@ function carefulAction(
   content: GameContent,
   state: GameState,
   unit: UnitState,
-  { reserve = 0, goal = null as Pos | null, worst = false, hold = null as Pos | null, turtle = false, leash = null as { at: Pos; radius: number } | null } = {},
+  {
+    reserve = 0,
+    goal = null as Pos | null,
+    worst = false,
+    hold = null as Pos | null,
+    turtle = false,
+    leash = null as { at: Pos; radius: number } | null,
+    /** Share of its HP a unit may risk on the tile it moves to. */
+    tolerance = 0.6,
+  } = {},
 ): Action {
   const data = content.data;
   const range = computeMoveRange(data, state, unit);
@@ -300,14 +315,15 @@ function carefulAction(
   }
 
   // Otherwise: wounded units fall back; the rest advance as far as they can survive.
-  if (unit.hp < unit.stats.hp * 0.5 || exposure(content, state, unit, unit.pos, threats, undefined, worst) > unit.hp - reserve) {
+  const hereRisk = exposure(content, state, unit, unit.pos, threats, undefined, worst);
+  if ((unit.hp < unit.stats.hp * 0.5 && hereRisk > 0) || hereRisk > unit.hp - reserve) {
     return { type: "wait", unitId: unit.id, path: pathTo(safest()) };
   }
   const enemies = state.units.filter((u) => u.faction === "enemy");
   if (enemies.length === 0 && !goal) return { type: "wait", unitId: unit.id, path: [unit.pos] };
   const walk = walkDistance(content, state, unit, goal ? [goal] : enemies.map((e) => e.pos));
   const distance = (p: Pos) => walk.get(posKey(p)) ?? 1000 + manhattan(p, goal ?? enemies[0]!.pos);
-  const ok = tiles.filter((t) => exposure(content, state, unit, t, threats, undefined, worst) < Math.min(unit.hp * 0.6, unit.hp - reserve));
+  const ok = tiles.filter((t) => exposure(content, state, unit, t, threats, undefined, worst) < Math.min(unit.hp * tolerance, unit.hp - reserve));
   const dest = (ok.length ? ok : [unit.pos]).reduce((a, b) => (distance(b) < distance(a) ? b : a));
   return { type: "wait", unitId: unit.id, path: pathTo(dest) };
 }
