@@ -1,0 +1,82 @@
+// Shared helpers: the game's ?e2e hook (window.__tactics) and input shortcuts.
+import { expect, type Page } from "@playwright/test";
+
+export type Unit = { id: string; name: string; faction: string; pos: { x: number; y: number }; hp: number; hasActed: boolean };
+export type Info = {
+  scene: string;
+  title?: string;
+  body?: string;
+  chapterId: string | null;
+  battle?: { mode: string; phase: string; turn: number; outcome: string; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
+};
+
+/** Opens the game with the test hook, failing the test on any page error. */
+export async function openGame(page: Page, query = ""): Promise<string[]> {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("404")) errors.push(m.text());
+  });
+  await page.goto(`/?e2e&seed=1${query ? `&${query}` : ""}`);
+  await expect(page.locator("#loading")).toHaveCount(0, { timeout: 30_000 });
+  await page.waitForFunction(() => "__tactics" in window);
+  return errors;
+}
+
+/** What the game shows right now ("loading" until the game has started). */
+export const info = (page: Page): Promise<Info> =>
+  page.evaluate(() => (window as unknown as { __tactics?: { info(): Info } }).__tactics?.info() ?? { scene: "loading", chapterId: null });
+
+/** Waits until the game shows `scene` (and optionally a battle mode). */
+export async function waitFor(page: Page, scene: string, mode?: string): Promise<Info> {
+  await expect.poll(async () => {
+    const i = await info(page);
+    return i.scene === scene && (!mode || i.battle?.mode === mode);
+  }, { timeout: 20_000 }).toBe(true);
+  return info(page);
+}
+
+/** Presses keys with a short pause so each lands in its own frame. */
+export async function press(page: Page, ...keys: string[]): Promise<void> {
+  for (const k of keys) {
+    await page.keyboard.press(k);
+    await page.waitForTimeout(120);
+  }
+}
+
+/** Screen pixel (0–240, 0–160) → page coordinates of the canvas. */
+export async function toPage(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
+  const r = await page.locator("canvas").boundingBox();
+  if (!r) throw new Error("No canvas");
+  return { x: r.x + (x * r.width) / 240, y: r.y + (y * r.height) / 160 };
+}
+
+/** New game in slot 1 → skip the intro → Fight! Ends in the first battle. */
+export async function startFirstBattle(page: Page): Promise<Info> {
+  await waitFor(page, "title");
+  await press(page, "z"); // New Game (the first option on a fresh profile)
+  await waitFor(page, "slots");
+  await press(page, "z"); // slot 1
+  await waitFor(page, "dialogue");
+  await press(page, "Space"); // skip the intro
+  await waitFor(page, "prep");
+  await press(page, "ArrowUp", "z"); // Fight! is the last option
+  return waitFor(page, "battle", "browse");
+}
+
+/** The campaign save in a slot, read straight from IndexedDB. */
+export const readSave = (page: Page, key: string): Promise<{ campaign?: { chapterId: string | null; cheated?: boolean } } | undefined> =>
+  page.evaluate(
+    (k) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open("tactics");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("saves", "readonly");
+          const get = tx.objectStore("saves").get(k);
+          get.onsuccess = () => resolve(get.result);
+          get.onerror = () => reject(get.error);
+        };
+      }),
+    key,
+  );

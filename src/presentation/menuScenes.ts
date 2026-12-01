@@ -202,8 +202,8 @@ export class MessageScene implements Scene {
   readonly root = new Container();
 
   constructor(
-    title: string,
-    body: string,
+    readonly title: string,
+    readonly body: string,
     private readonly onDone: () => void,
   ) {
     const t = label(title, { size: 16, bold: true, color: PALETTE.crit });

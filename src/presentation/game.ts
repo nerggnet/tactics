@@ -167,6 +167,27 @@ export class Game {
     );
   }
 
+  /** What is on screen, for end-to-end tests (?e2e). */
+  debugInfo(): Record<string, unknown> {
+    const s = this.scene;
+    const name =
+      s instanceof BattleScene ? "battle"
+      : s instanceof DialogueScene ? "dialogue"
+      : s instanceof PrepScene ? "prep"
+      : s instanceof TitleScene ? "title"
+      : s instanceof SlotScene ? "slots"
+      : s instanceof BackupScene ? "backup"
+      : s instanceof OptionsScene ? "options"
+      : s instanceof MessageScene ? "message"
+      : s ? "other" : "none";
+    return {
+      scene: name,
+      ...(s instanceof MessageScene ? { title: s.title, body: s.body } : {}),
+      ...(s instanceof BattleScene ? { battle: s.debugInfo() } : {}),
+      chapterId: this.campaign?.chapterId ?? null,
+    };
+  }
+
   /** Whether ":" opens the developer console (Options → Developer console). */
   get consoleEnabled(): boolean {
     return this.settings.devConsole;

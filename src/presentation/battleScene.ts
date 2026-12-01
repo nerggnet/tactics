@@ -1264,6 +1264,19 @@ export class BattleScene implements Scene {
   // Developer console
   // -------------------------------------------------------------------------
 
+  /** A snapshot for end-to-end tests (?e2e): mode, phase, cursor, camera and units. */
+  debugInfo(): Record<string, unknown> {
+    return {
+      mode: this.mode.kind,
+      phase: this.state.phase,
+      turn: this.state.turn,
+      outcome: this.state.outcome,
+      cursor: { ...this.cursor.tile },
+      camera: { x: Math.round(this.camera.x), y: Math.round(this.camera.y) },
+      units: this.state.units.map((u) => ({ id: u.id, name: u.name, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed })),
+    };
+  }
+
   /** The battle as the ":" console sees it (see commands.ts). */
   consoleHandle(): BattleHandle {
     const idle = ["browse", "move-select", "map-menu", "objective", "stats"].includes(this.mode.kind);

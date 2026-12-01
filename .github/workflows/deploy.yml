@@ -1,5 +1,7 @@
 name: Deploy to GitHub Pages
 
+# On every push to main: unit tests and a build, end-to-end tests, then the deploy.
+
 on:
   push:
     branches: [main]
@@ -32,8 +34,30 @@ jobs:
         with:
           path: dist
 
+  # End-to-end tests (e2e/): the production build played in Chromium, on a desktop and a
+  # phone-sized screen. The site is only deployed when they pass.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: e2e-results
+          path: test-results/
+          retention-days: 7
+
   deploy:
-    needs: build
+    needs: [build, e2e]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

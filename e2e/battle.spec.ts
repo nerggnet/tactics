@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+import { info, openGame, press, startFirstBattle, waitFor } from "./helpers";
+
+test("plays a turn with the keyboard: select, move, wait", async ({ page }) => {
+  const errors = await openGame(page);
+  const start = await startFirstBattle(page);
+  const aren = start.battle!.units.find((u) => u.id === "aren")!;
+  expect(start.battle!.cursor).toEqual(aren.pos); // the cursor starts on the lord
+  expect(start.battle!.phase).toBe("player");
+
+  await press(page, "z");
+  await waitFor(page, "battle", "move-select");
+  await press(page, "ArrowRight", "z");
+  await waitFor(page, "battle", "action-menu");
+  await press(page, "ArrowUp", "z"); // Wait is the last option
+  const after = await waitFor(page, "battle", "browse");
+  const moved = after.battle!.units.find((u) => u.id === "aren")!;
+  expect(moved).toMatchObject({ pos: { x: aren.pos.x + 1, y: aren.pos.y }, hasActed: true });
+  expect(errors).toEqual([]);
+});
+
+test("the chapter's slot is saved when a new game starts", async ({ page }) => {
+  await openGame(page);
+  await startFirstBattle(page);
+  await page.reload();
+  await waitFor(page, "title");
+  await press(page, "z"); // Continue is now the first option
+  expect((await info(page)).scene).toBe("slots");
+});

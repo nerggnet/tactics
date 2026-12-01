@@ -139,6 +139,15 @@ saved); `?seed=123` makes every battle's random rolls reproducible; `?epilogue` 
 final outro and the epilogue with every character recruited (`?epilogue=bryn,caius` has
 those characters fall, to see the alternative lines).
 
+## End-to-end tests
+
+`npm run e2e` builds the game, serves it with `vite preview` and plays it in a real browser
+with Playwright (e2e/): startup, a turn with the keyboard, the phone layout with on-screen
+controls and tap-to-move, the console and cheat marks, backup export/import and the
+ending. The tests read the game's state through a small hook that only exists with `?e2e`
+in the URL. They run in CI before every deploy; locally, run `npx playwright install
+chromium` once, or point `E2E_BROWSER` at an installed Chromium-based browser.
+
 ## Campaign simulation
 
 `npm run sim` plays the whole campaign several times (8 by default; `SIM_RUNS=3 npm run
