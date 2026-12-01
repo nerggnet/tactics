@@ -1,0 +1,281 @@
+{
+  "id": "ch9",
+  "title": "Port Hale",
+  "map": "ch9",
+  "objective": {
+    "type": "arrive",
+    "at": "ship"
+  },
+  "intro": [
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The king's ship waits at Port Hale. Once we're aboard, we sail for the crown across the sea."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "If Quill's letters reached them, they'll know that too. They'll try to stop us at the harbour."
+    },
+    {
+      "speaker": "Halvard",
+      "side": "right",
+      "text": "Lord Aren! Captain Halvard of the Gull. Robed folk landed at dawn and put half my crew to sleep with a wave of a staff!"
+    },
+    {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "Sleep staves. A sleeping soldier can't fight back. Keep your best fighters out of their reach."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we cut a path to the Gull and get aboard. Everyone, to the ship!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Halvard",
+      "side": "right",
+      "text": "All aboard! Cast off!"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Whoever sent those sorcerers knew exactly where we'd be."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Then we'll have to be faster than their letters. Across the sea, Aren."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Across the sea."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary",
+    "elixir"
+  ],
+  "allies": [
+    {
+      "spawn": "halvard",
+      "name": "Halvard",
+      "classId": "corsair",
+      "level": 8,
+      "items": [
+        "steel_axe",
+        "hand_axe"
+      ],
+      "bonus": {
+        "hp": 6,
+        "str": 2,
+        "def": 2
+      }
+    },
+    {
+      "spawn": "sailor",
+      "name": "Sailor",
+      "classId": "pirate",
+      "level": 8,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 4,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "druid2",
+      "classId": "druid",
+      "level": 4,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "druid3",
+      "classId": "druid",
+      "level": 4,
+      "items": [
+        "shade",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "knight2",
+      "classId": "knight",
+      "level": 10,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "spawn": "cav1",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "cav2",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 10,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 10,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 10,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "boss",
+      "name": "Morwen",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "umbra",
+        "sleep"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 8,
+        "mag": 4,
+        "skl": 4,
+        "spd": 2,
+        "def": 2,
+        "res": 4
+      }
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "pirate",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "pirate",
+      "level": 10,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "iron_sword"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "door_key",
+      "lines": [
+        {
+          "speaker": "Harbour clerk",
+          "side": "right",
+          "text": "The sorcerers locked their supplies in the warehouse. Here, the clerk's key."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Fishwife",
+          "side": "right",
+          "text": "Off to sea? Take this. The sea's no place to be wounded."
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "master_seal",
+      "lines": [
+        {
+          "speaker": "Retired captain",
+          "side": "right",
+          "text": "I won't be needing my old seal any more. Give them a fight, young lord."
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "sleep"
+    }
+  ]
+}

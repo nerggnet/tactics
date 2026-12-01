@@ -90,6 +90,7 @@ const unitStateBase = z.strictObject({
   ai: z.enum(["aggressive", "stationary", "zone"]).optional(),
   aiZone: rect.optional(),
   aiTriggered: z.boolean().optional(),
+  sleep: int.min(1).optional(),
 });
 const unitState: z.ZodType<UnitStateShape> = unitStateBase.extend({ carrying: z.lazy(() => unitState).optional() });
 
@@ -104,6 +105,7 @@ const gameState = z.strictObject({
     z.strictObject({ type: z.literal("survive"), turns: int }),
     z.strictObject({ type: z.literal("defeat"), targetId: z.string() }),
     z.strictObject({ type: z.literal("defend"), at: pos, turns: int }),
+    z.strictObject({ type: z.literal("arrive"), at: pos }),
   ]),
   outcome: z.enum(["ongoing", "victory", "defeat"]),
   rng: int,

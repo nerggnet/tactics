@@ -335,3 +335,60 @@ describe("fog of war", () => {
     expect(canSee(visibleTiles(data, s), { x: 6, y: 0 })).toBe(true);
   });
 });
+
+describe("sleep staff", () => {
+  const data = testData;
+  const rows = ["......", "......"];
+  const caster = makeUnit("c", "walker", "player", 0, 0, { items: ["sleep"], stats: { mag: 20, skl: 20 }, growths: { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, lck: 0, def: 0, res: 0, con: 0 } });
+  const foe = makeUnit("e", "walker", "enemy", 3, 0, { items: ["axe"] });
+
+  it("puts an enemy to sleep: it skips its phases and cannot counter", () => {
+    let s = makeState(rows, [caster, foe]);
+    const r = apply(data, s, { type: "staff", unitId: "c", path: [{ x: 0, y: 0 }], slot: 0, targetId: "e" });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.events.find((e) => e.type === "status")).toMatchObject({ hit: true });
+    s = r.state;
+    expect(getUnit(s, "e")!.sleep).toBe(2);
+
+    // While asleep it cannot counter-attack...
+    const hitter = makeUnit("h", "walker", "player", 2, 0, { items: ["sword"] });
+    const withHitter = { ...s, units: [...s.units, hitter] };
+    expect(forecast(data, withHitter, hitter, getUnit(withHitter, "e")!).defender.canStrike).toBe(false);
+    // ...and its next enemy phase is spent asleep.
+    s = ok(s, { type: "end-phase" }).state;
+    expect(getUnit(s, "e")).toMatchObject({ hasActed: true, sleep: 1 });
+  });
+
+  it("wakes up after the given number of its phases", () => {
+    let s: GameState = { ...makeState(rows, [caster, { ...foe, sleep: 1 }]) };
+    s = ok(s, { type: "end-phase" }).state; // enemy phase: asleep this once
+    expect(getUnit(s, "e")!.sleep).toBeUndefined();
+    s = ok(ok(s, { type: "end-phase" }).state, { type: "end-phase" }).state; // next enemy phase
+    expect(getUnit(s, "e")!.hasActed).toBe(false);
+  });
+
+  it("can only target awake enemies", () => {
+    const s = makeState(rows, [caster, { ...foe, sleep: 1 }]);
+    expect(apply(data, s, { type: "staff", unitId: "c", path: [{ x: 0, y: 0 }], slot: 0, targetId: "e" }).ok).toBe(false);
+  });
+
+  it("is used by enemy casters on the most dangerous target in reach", () => {
+    const enemyCaster = { ...caster, id: "ec", faction: "enemy" as const };
+    const weak = makeUnit("w", "walker", "player", 3, 0, { stats: { str: 1 } });
+    const strong = makeUnit("st", "walker", "player", 3, 1, { stats: { str: 15 } });
+    const s: GameState = { ...makeState(rows, [weak, strong, enemyCaster]), phase: "enemy" };
+    expect(decideAction(data, s, "ec")).toMatchObject({ type: "staff", targetId: "st" });
+  });
+});
+
+describe("arrive objective", () => {
+  it("is won as soon as a lord reaches the tile", () => {
+    const lord = makeUnit("lord", "walker", "player", 0, 0, { isLord: true });
+    const other = makeUnit("o", "walker", "player", 0, 1);
+    const s: GameState = { ...makeState(["....", "...."], [lord, other, makeUnit("e", "walker", "enemy", 3, 1)]), objective: { type: "arrive", at: { x: 2, y: 0 } } };
+    expect(ok(s, { type: "wait", unitId: "o", path: [{ x: 0, y: 1 }, { x: 1, y: 1 }, { x: 2, y: 1 }] }).state.outcome).toBe("ongoing");
+    const r = ok(s, { type: "wait", unitId: "lord", path: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }] });
+    expect(r.state.outcome).toBe("victory");
+    expect(types(r.events)).toContain("battle-ended");
+  });
+});

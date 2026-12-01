@@ -85,6 +85,8 @@ export type GameEvent =
     }
   | { readonly type: "healed"; readonly unitId: string; readonly byId: string; readonly amount: number; readonly hpAfter: number }
   | { readonly type: "item-broke"; readonly unitId: string; readonly itemId: string }
+  /** A status staff was used on `unitId`; `hit` tells whether it took effect. */
+  | { readonly type: "status"; readonly unitId: string; readonly byId: string; readonly status: "sleep"; readonly hit: boolean }
   | { readonly type: "unit-died"; readonly unitId: string }
   | {
       readonly type: "exp-gained";

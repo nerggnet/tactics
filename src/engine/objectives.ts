@@ -21,6 +21,10 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
       const at = state.objective.at;
       return state.units.some((u) => u.faction === "enemy" && samePos(u.pos, at)) ? "defeat" : "ongoing";
     }
+    case "arrive": {
+      const at = state.objective.at;
+      return state.units.some((u) => u.faction === "player" && u.isLord && samePos(u.pos, at)) ? "victory" : "ongoing";
+    }
     case "seize":
     case "survive":
       return "ongoing"; // won by the Seize action / by the turn count, not by kills
@@ -48,6 +52,8 @@ export function describeObjective(state: GameState): string {
       const left = Math.max(0, objective.turns - turn + 1);
       return `Survive ${objective.turns} turns (${left} left)`;
     }
+    case "arrive":
+      return "Bring your lord to the marked tile";
     case "defend": {
       const left = Math.max(0, objective.turns - turn + 1);
       return `Defend the marked tile (${left} turns left)`;

@@ -333,5 +333,19 @@
     "effective": [
       "flier"
     ]
+  },
+  {
+    "id": "sleep",
+    "name": "Sleep",
+    "kind": "staff",
+    "sleep": 2,
+    "range": [
+      1,
+      5
+    ],
+    "uses": 3,
+    "rank": "D",
+    "wexp": 3,
+    "exp": 15
   }
 ]

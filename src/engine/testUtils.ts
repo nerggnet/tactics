@@ -51,6 +51,7 @@ export const testData: GameData = {
       effective: ["flier"],
     },
     silver: { id: "silver", name: "Silver Sword", kind: "sword", might: 13, hit: 80, crit: 0, weight: 8, range: [1, 1], uses: 20, rank: "A", wexp: 1 },
+    sleep: { id: "sleep", name: "Sleep", kind: "staff", sleep: 2, range: [1, 5], uses: 3, rank: "E", wexp: 2, exp: 12 },
     heal: { id: "heal", name: "Heal", kind: "staff", heal: 10, range: [1, 1], uses: 2, rank: "E", wexp: 1, exp: 11 },
     vulnerary: { id: "vulnerary", name: "Vulnerary", kind: "consumable", heal: 10, uses: 3 },
     door_key: { id: "door_key", name: "Door Key", kind: "consumable", opens: ["door"], uses: 1 },

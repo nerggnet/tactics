@@ -107,8 +107,10 @@ export type StaffDef = {
   readonly id: string;
   readonly name: string;
   readonly kind: "staff";
-  /** HP restored = user's Mag + heal. */
-  readonly heal: number;
+  /** Healing staff: HP restored = user's Mag + heal. */
+  readonly heal?: number;
+  /** Sleep staff: the target sleeps through this many of its own phases (if the spell hits). */
+  readonly sleep?: number;
   readonly range: readonly [number, number];
   readonly uses: number;
   readonly rank: Rank;
@@ -185,6 +187,8 @@ export type UnitState = {
   readonly aiTriggered?: boolean;
   /** An ally this unit has rescued and is carrying (off the map while carried). */
   readonly carrying?: UnitState;
+  /** Asleep: skips this many more of its own phases and cannot counter-attack. */
+  readonly sleep?: number;
 };
 
 export type MapState = {
@@ -204,7 +208,9 @@ export type Objective =
   /** Win as soon as the unit `targetId` (usually the boss) falls. */
   | { readonly type: "defeat"; readonly targetId: string }
   /** Keep enemies off the tile `at` until enemy phase of turn `turns` is over. */
-  | { readonly type: "defend"; readonly at: Pos; readonly turns: number };
+  | { readonly type: "defend"; readonly at: Pos; readonly turns: number }
+  /** Win as soon as a lord reaches `at` (e.g. boarding a ship). */
+  | { readonly type: "arrive"; readonly at: Pos };
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 

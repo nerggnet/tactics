@@ -224,7 +224,7 @@ export function loadContent(files: ContentFiles): GameContent {
       else if (t.recruit && !target.unit) report(file, `talks[${i}]: only a named enemy (with \`unit\`) can be recruited`);
     });
 
-    if ((ch.objective.type === "seize" || ch.objective.type === "defend") && map && !map.objects.has(ch.objective.at)) {
+    if ((ch.objective.type === "seize" || ch.objective.type === "defend" || ch.objective.type === "arrive") && map && !map.objects.has(ch.objective.at)) {
       report(file, `objective: map '${ch.map}' has no object named '${ch.objective.at}'`);
     }
   }

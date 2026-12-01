@@ -110,6 +110,13 @@ export class HealPreview extends Container {
     return this.panel.panelWidth;
   }
 
+  /** Status staff preview, e.g. "Sleep  Hit 65%". */
+  showStatus(staffName: string, target: UnitState, detail: string): void {
+    this.title.text = `${staffName} → ${target.name}`;
+    this.body.text = detail;
+    this.visible = true;
+  }
+
   show(staffName: string, target: UnitState, amount: number): void {
     this.title.text = `${staffName} → ${target.name}`;
     this.body.text = `HP ${target.hp} → ${target.hp + amount} / ${target.stats.hp}`;

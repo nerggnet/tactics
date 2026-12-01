@@ -2,7 +2,7 @@
 // as the player's and are fully deterministic for a given state.
 
 import type { Action } from "./actions";
-import { forecast, type Forecast } from "./combat";
+import { forecast, statusHitRate, type Forecast } from "./combat";
 import { razes } from "./field";
 import { areAllied, getUnit, manhattan, posKey } from "./grid";
 import { equip, getItem, usableStaffSlots, usableWeaponSlots, weaponInSlot, weaponReaches } from "./items";
@@ -44,6 +44,8 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   // 0. Healers mend the most wounded ally they can reach.
   const heal = bestHeal(data, state, unit, range, stationary);
   if (heal) return heal;
+  const sleep = bestSleep(data, state, unit, range, stationary);
+  if (sleep) return sleep;
 
   // 1. Best attack from any tile we can stop on (or from where we stand, if stationary).
   const origins: Pos[] = stationary
@@ -82,6 +84,39 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   return { type: "wait", unitId: unit.id, path };
 }
 
+/** Sleep the most dangerous awake hostile in reach, if the spell has a fair chance (≥ 40%). */
+function bestSleep(
+  data: GameData,
+  state: GameState,
+  unit: UnitState,
+  range: ReturnType<typeof computeMoveRange>,
+  stationary: boolean,
+): Action | null {
+  const slots = usableStaffSlots(data, unit).filter((slot) => (getItem(data, unit.inventory[slot]!.itemId) as StaffDef).sleep !== undefined);
+  if (slots.length === 0) return null;
+  const foes = state.units.filter((u) => !areAllied(u.faction, unit.faction) && !u.sleep);
+  const origins: Pos[] = stationary
+    ? [unit.pos]
+    : [...range.nodes.values()].filter((n) => range.stoppable.has(posKey(n.pos))).map((n) => n.pos);
+  const danger = (u: UnitState) => u.stats.str + u.stats.mag + u.stats.skl + u.stats.spd + u.level;
+
+  let best: { score: number; origin: Pos; slot: number; targetId: string } | null = null;
+  for (const slot of slots) {
+    const staff = getItem(data, unit.inventory[slot]!.itemId) as StaffDef;
+    for (const foe of foes) {
+      const rate = statusHitRate(unit, foe);
+      if (rate < 40) continue;
+      const origin = origins.find((o) => weaponReaches(staff, o, foe.pos));
+      if (!origin) continue;
+      const score = danger(foe) * rate;
+      if (!best || score > best.score) best = { score, origin, slot, targetId: foe.id };
+    }
+  }
+  if (!best) return null;
+  const path = stationary ? [unit.pos] : shortestPath(range, best.origin);
+  return path ? { type: "staff", unitId: unit.id, path, slot: best.slot, targetId: best.targetId } : null;
+}
+
 /**
  * Best staff use: the ally missing the most HP (at least 30% or 8 HP), healed from
  * the reachable tile farthest from hostile units.
@@ -93,7 +128,9 @@ function bestHeal(
   range: ReturnType<typeof computeMoveRange>,
   stationary: boolean,
 ): Action | null {
-  const staffSlots = usableStaffSlots(data, unit);
+  const staffSlots = usableStaffSlots(data, unit).filter(
+    (slot) => (getItem(data, unit.inventory[slot]!.itemId) as StaffDef).heal !== undefined,
+  );
   if (staffSlots.length === 0) return null;
   const hurt = state.units.filter((u) => {
     const missing = u.stats.hp - u.hp;

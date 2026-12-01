@@ -2,6 +2,7 @@
   "id": "ch8",
   "title": "Saltmere",
   "map": "ch8",
+  "next": "ch9",
   "fog": true,
   "objective": {
     "type": "defeat",

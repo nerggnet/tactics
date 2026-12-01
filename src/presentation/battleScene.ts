@@ -13,7 +13,7 @@ import { keySlots, openableFrom, picksLocks, talksFrom, villageAt } from "../eng
 import { canPromote } from "../engine/promotion";
 import { canSee, visibleTiles } from "../engine/vision";
 import { canSeize, describeObjective } from "../engine/objectives";
-import { forecast } from "../engine/combat";
+import { forecast, statusHitRate } from "../engine/combat";
 import { areAllied, getClass, getUnit, manhattan, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
 import {
   canWield,
@@ -513,7 +513,7 @@ export class BattleScene implements Scene {
       return;
     }
     const unit = getUnit(this.state, id);
-    if (!unit) return; // died earlier this phase; next tick continues
+    if (!unit || unit.hasActed) return; // died or asleep; next tick continues
 
     const action = decideAction(this.data, this.state, id);
     const end = "path" in action ? action.path[action.path.length - 1]! : unit.pos;
@@ -579,9 +579,13 @@ export class BattleScene implements Scene {
     const hurt = this.state.units.filter(
       (u) => u.id !== move.unit.id && areAllied(u.faction, move.unit.faction) && u.hp < u.stats.hp,
     );
+    const awakeFoes = this.state.units.filter(
+      (u) => !areAllied(u.faction, move.unit.faction) && !u.sleep && canSee(this.visible, u.pos),
+    );
     return usableStaffSlots(this.data, move.unit).flatMap((slot) => {
       const staff = getItem(this.data, move.unit.inventory[slot]!.itemId) as StaffDef;
-      const targets = hurt.filter((u) => weaponReaches(staff, from, u.pos));
+      const pool = staff.sleep !== undefined ? awakeFoes : hurt;
+      const targets = pool.filter((u) => weaponReaches(staff, from, u.pos));
       return targets.length > 0 ? [{ slot, targets }] : [];
     });
   }
@@ -945,6 +949,15 @@ export class BattleScene implements Scene {
         case "terrain-changed":
           anims.push(new Call(() => this.drawTerrain()));
           break;
+        case "status": {
+          const unit = getUnit(this.state, ev.unitId);
+          if (!unit) break;
+          anims.push(
+            this.sound(ev.hit ? "heal" : "miss"),
+            new Popup(this.fxLayer, ev.hit ? "Asleep!" : "Resisted", ev.hit ? PALETTE.staffRange : PALETTE.textDim, unit.pos),
+          );
+          break;
+        }
         case "village-razed":
           anims.push(this.sound("crit"), ...this.toastAnims("A village was burned!"));
           break;
@@ -1035,8 +1048,8 @@ export class BattleScene implements Scene {
   private drawMarkers(): void {
     const g = this.markerLayer.clear();
     const o = this.state.objective;
-    if (o.type !== "seize" && o.type !== "defend") return;
-    const color = o.type === "seize" ? PALETTE.crit : PALETTE.enemy;
+    if (o.type !== "seize" && o.type !== "defend" && o.type !== "arrive") return;
+    const color = o.type === "defend" ? PALETTE.enemy : PALETTE.crit;
     const x = o.at.x * TILE;
     const y = o.at.y * TILE;
     for (const [dx, dy, w, h] of [
@@ -1184,8 +1197,12 @@ export class BattleScene implements Scene {
   private showHealPreview(mode: Extract<Mode, { kind: "staff-select" }>): void {
     const target = mode.option.targets[mode.index]!;
     const staff = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId) as StaffDef;
-    const amount = Math.min(target.stats.hp - target.hp, mode.move.unit.stats.mag + staff.heal);
-    this.healPreview.show(staff.name, target, amount);
+    if (staff.sleep !== undefined) {
+      this.healPreview.showStatus(staff.name, target, `Sleep  Hit ${statusHitRate(mode.move.unit, target)}%`);
+    } else {
+      const amount = Math.min(target.stats.hp - target.hp, mode.move.unit.stats.mag + (staff.heal ?? 0));
+      this.healPreview.show(staff.name, target, amount);
+    }
     const targetOnLeft = target.pos.x * TILE - this.cameraTarget.x < SCREEN_W / 2;
     this.healPreview.position.set(targetOnLeft ? SCREEN_W - this.healPreview.panelWidth - SIDE_MARGIN : SIDE_MARGIN, SIDE_MARGIN);
   }

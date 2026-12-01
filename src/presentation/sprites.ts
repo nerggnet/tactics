@@ -127,6 +127,7 @@ export class UnitSprite extends Container {
   private hp = 1;
   private maxHp = 1;
   private carrying = false;
+  private asleep = false;
 
   /**
    * @param key identifies what the sprite depicts (class and faction); the scene
@@ -153,6 +154,7 @@ export class UnitSprite extends Container {
 
   update(unit: UnitState): void {
     this.carrying = unit.carrying !== undefined;
+    this.asleep = (unit.sleep ?? 0) > 0;
     this.faction = unit.faction;
     this.fill = unit.hasActed ? PALETTE.acted : FACTION_COLORS[unit.faction];
     this.letter.alpha = unit.hasActed ? 0.7 : 1;
@@ -192,6 +194,8 @@ export class UnitSprite extends Container {
       .fill(PALETTE.hpFill);
     // Carrying a rescued ally: a small badge in the top-right corner.
     if (this.carrying) this.box.rect(10, 0, 6, 6).fill(PALETTE.unitBorder).rect(11, 1, 4, 4).fill(PALETTE.crit);
+    // Asleep: a small "z" mark in the top-left corner.
+    if (this.asleep) this.box.rect(0, 0, 6, 6).fill(PALETTE.unitBorder).rect(1, 1, 4, 1).fill(0x9ad0ff).rect(3, 2, 1, 1).fill(0x9ad0ff).rect(2, 3, 1, 1).fill(0x9ad0ff).rect(1, 4, 4, 1).fill(0x9ad0ff);
   }
 }
 

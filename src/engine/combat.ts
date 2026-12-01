@@ -81,7 +81,8 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
   const aw = equippedWeapon(data, attacker)?.item ?? null;
   const dw = equippedWeapon(data, defender)?.item ?? null;
   const aCan = aw !== null && inWeaponRange(aw, distance);
-  const dCan = dw !== null && inWeaponRange(dw, distance);
+  // A sleeping defender cannot counter-attack.
+  const dCan = dw !== null && inWeaponRange(dw, distance) && !(defender.sleep && defender.sleep > 0);
   const aAS = attackSpeed(attacker, aw);
   const dAS = attackSpeed(defender, dw);
 
@@ -172,6 +173,14 @@ export type CombatResult = {
   readonly defender: UnitState;
   readonly rng: number;
 };
+
+/**
+ * Chance (0–100) that a status staff takes effect:
+ * 30 + (user Mag − target Res) × 5 + user Skl.
+ */
+export function statusHitRate(user: UnitState, target: UnitState): number {
+  return clampRate(30 + (user.stats.mag - target.stats.res) * 5 + user.stats.skl);
+}
 
 /** Strike order: attacker, defender, then whoever doubles. */
 export function strikeOrder(f: Forecast): Array<"attacker" | "defender"> {

@@ -266,8 +266,10 @@ The forecast is computed by the same engine function as the resolution, so it ne
 ### 5.7 Items and inventory
 
 - 5 inventory slots per unit. The first usable weapon is the equipped one.
-- Item kinds: **weapons** (rank requirement E–S), **staffs** (heal = user's Mag + power,
-  range, rank), **consumables** (Vulnerary heals 10, Elixir heals fully). Keys, stat
+- Item kinds: **weapons** (rank requirement E–S), **staffs** — healing (heal = user's
+  Mag + power) or **Sleep** (hit chance 30 + (Mag − target Res) × 5 + Skl; a sleeping unit
+  skips its next N phases and cannot counter-attack; enemy casters target the most
+  dangerous awake unit they have ≥ 40% against), **consumables** (Vulnerary heals 10, Elixir heals fully). Keys, stat
   boosters and promotion items come later.
 - **Items menu** (after moving): Use (consumables, ends the turn), Equip (doesn't), Discard.
 - **Trade** with an adjacent ally: pick an item, then a slot on the other side (swap or
@@ -284,6 +286,7 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Defeat boss.**
 - **Survive** — for N turns.
 - **Defeat** — the named target (usually the boss) falls; other enemies may remain.
+- **Arrive** — a lord reaches the marked tile (e.g. boarding a ship).
 - **Defend** — keep enemies off a marked tile until N turns have passed; lost the moment an
   enemy stands on it. Enemies go for the tile whenever they can reach it.
 

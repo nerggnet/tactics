@@ -20,7 +20,7 @@ function autoplay(chapterId: string, seed: number, maxTurns = 40): GameState {
   while (state.outcome === "ongoing" && state.turn <= maxTurns) {
     for (const id of state.units.filter((u) => u.faction === state.phase).map((u) => u.id)) {
       if (state.outcome !== "ongoing") break;
-      if (!state.units.some((u) => u.id === id)) continue; // died during this phase
+      if (!state.units.find((u) => u.id === id && !u.hasActed)) continue; // died or asleep
       state = step(state, decideAction(data, state, id));
     }
     if (state.outcome === "ongoing") state = step(state, { type: "end-phase" });

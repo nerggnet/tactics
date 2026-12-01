@@ -23,7 +23,7 @@ export class UnitInfoWindow extends Panel {
 
   show(unit: UnitState, className: string): void {
     this.title.text = unit.name;
-    this.className.text = `${className}  Lv${unit.level}`;
+    this.className.text = `${className}  Lv${unit.level}${unit.sleep ? "  Asleep" : ""}`;
     this.hp.text = `HP ${unit.hp}/${unit.stats.hp}`;
     const ratio = unit.stats.hp > 0 ? unit.hp / unit.stats.hp : 0;
     this.bar

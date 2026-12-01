@@ -1,7 +1,8 @@
 import { actingUnit, CONVOY_SIZE, done, fail, readyUnit, replaceUnits, type ApplyResult } from "./act";
 import type { Action, GameEvent } from "./actions";
 import { applyDrop, applyRescue } from "./carry";
-import { resolveCombat } from "./combat";
+import { resolveCombat, statusHitRate } from "./combat";
+import { rollPercent } from "./rng";
 import { applyOpen, applyTalk, applyVisit } from "./field";
 import { areAllied, getUnit, manhattan, unitAt } from "./grid";
 import {
@@ -30,10 +31,11 @@ const PHASE_ORDER: readonly Faction[] = ["player", "enemy", "ally"];
 export function apply(data: GameData, state: GameState, action: Action): ApplyResult {
   if (state.outcome !== "ongoing") return fail("The battle is over");
   const result = applyAction(data, state, action);
-  // Defend: the chapter is lost the moment an enemy stands on the defended tile.
-  if (result.ok && result.state.outcome === "ongoing" && state.objective.type === "defend") {
-    if (evaluateOutcome(result.state, []) === "defeat") {
-      return done({ ...result.state, outcome: "defeat" }, [...result.events, { type: "battle-ended", outcome: "defeat" }]);
+  // Defend is lost the moment an enemy stands on the tile; Arrive is won the moment a lord does.
+  if (result.ok && result.state.outcome === "ongoing" && (state.objective.type === "defend" || state.objective.type === "arrive")) {
+    const outcome = evaluateOutcome(result.state, []);
+    if (outcome !== "ongoing") {
+      return done({ ...result.state, outcome }, [...result.events, { type: "battle-ended", outcome }]);
     }
   }
   return result;
@@ -152,11 +154,12 @@ function applyStaff(data: GameData, state: GameState, action: Extract<Action, { 
 
   const target = getUnit(state, action.targetId);
   if (!target || target.id === unit.id) return fail("Invalid staff target");
+  if (!weaponReaches(staff, end, target.pos)) return fail(`${target.name} is out of range`);
+  if (staff.sleep !== undefined) return applySleep(data, state, unit, end, moved, action.slot, staff, target);
   if (!areAllied(unit.faction, target.faction)) return fail(`${target.name} is not an ally`);
   if (target.hp >= target.stats.hp) return fail(`${target.name} is not hurt`);
-  if (!weaponReaches(staff, end, target.pos)) return fail(`${target.name} is out of range`);
 
-  const amount = Math.min(target.stats.hp - target.hp, unit.stats.mag + staff.heal);
+  const amount = Math.min(target.stats.hp - target.hp, unit.stats.mag + (staff.heal ?? 0));
   const spent = spendUse(unit.inventory, action.slot);
   const events: GameEvent[] = [
     ...moved,
@@ -169,6 +172,32 @@ function applyStaff(data: GameData, state: GameState, action: Extract<Action, { 
   events.push(...r.events);
   const units = replaceUnits(state, [r.unit, { ...target, hp: target.hp + amount }]);
   return done({ ...state, units, rng: r.rng }, events);
+}
+
+/** Sleep staff: on a hit, the hostile target sleeps through its next `staff.sleep` phases. */
+function applySleep(
+  data: GameData,
+  state: GameState,
+  unit: UnitState,
+  end: Pos,
+  moved: GameEvent[],
+  slot: number,
+  staff: StaffDef,
+  target: UnitState,
+): ApplyResult {
+  if (areAllied(unit.faction, target.faction)) return fail(`${target.name} is not an enemy`);
+  if (target.sleep) return fail(`${target.name} is already asleep`);
+
+  const [hit, rng] = rollPercent(state.rng, statusHitRate(unit, target));
+  const spent = spendUse(unit.inventory, slot);
+  const events: GameEvent[] = [...moved, { type: "status", unitId: target.id, byId: unit.id, status: "sleep", hit }];
+  if (spent.broke) events.push({ type: "item-broke", unitId: unit.id, itemId: staff.id });
+
+  const caster = gainWeaponExp({ ...unit, pos: end, inventory: spent.inventory, hasActed: true }, "staff", staff.wexp);
+  const r = gainExp(data, caster, hit ? staff.exp : 1, rng);
+  events.push(...r.events);
+  const sleeper: UnitState = hit ? { ...target, sleep: staff.sleep! } : target;
+  return done({ ...state, units: replaceUnits(state, [r.unit, sleeper]), rng: r.rng }, events);
 }
 
 function applyUseItem(data: GameData, state: GameState, action: Extract<Action, { type: "use-item" }>): ApplyResult {
@@ -291,6 +320,12 @@ function applyEndPhase(state: GameState): ApplyResult {
   // At every phase change all units return to their ready state (GBA behaviour:
   // player units un-grey when the enemy phase begins).
   let units = state.units.map((u) => (u.hasActed || u.hasMoved ? { ...u, hasActed: false, hasMoved: false } : u));
+  // Sleepers of the faction whose phase begins spend it asleep.
+  units = units.map((u) => {
+    if (u.faction !== phase || !u.sleep) return u;
+    const { sleep, ...rest } = u;
+    return sleep > 1 ? { ...rest, sleep: sleep - 1, hasActed: true } : { ...rest, hasActed: true };
+  });
   const events: GameEvent[] = [];
   let reinforcements = state.reinforcements;
 

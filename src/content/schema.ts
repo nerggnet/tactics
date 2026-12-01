@@ -79,17 +79,22 @@ export const itemFileSchema = z.array(
         effective: z.array(z.enum(MOVE_TYPES)).optional(),
       })
       .refine((i) => i.range[0] <= i.range[1], { message: "range must be [min, max]", path: ["range"] }),
-    z.strictObject({
-      id: idSchema,
-      name: z.string().min(1),
-      kind: z.literal("staff"),
-      heal: z.int().min(1),
-      range: rangeSchema.default([1, 1]),
-      uses: z.int().min(1),
-      rank: rankSchema.default("E"),
-      wexp: z.int().min(0).default(1),
-      exp: z.int().min(0).max(100),
-    }),
+    z
+      .strictObject({
+        id: idSchema,
+        name: z.string().min(1),
+        kind: z.literal("staff"),
+        /** Healing staff: HP restored = Mag + heal. */
+        heal: z.int().min(1).optional(),
+        /** Sleep staff: phases the target sleeps through. */
+        sleep: z.int().min(1).optional(),
+        range: rangeSchema.default([1, 1]),
+        uses: z.int().min(1),
+        rank: rankSchema.default("E"),
+        wexp: z.int().min(0).default(1),
+        exp: z.int().min(0).max(100),
+      })
+      .refine((s) => (s.heal === undefined) !== (s.sleep === undefined), { message: "a staff needs exactly one of heal, sleep" }),
     z
       .strictObject({
         id: idSchema,
@@ -184,6 +189,8 @@ export const chapterFileSchema = z.strictObject({
     z.strictObject({ type: z.literal("defeat"), target: z.string().min(1) }),
     /** `at` names a map object; lost if an enemy ever stands there. */
     z.strictObject({ type: z.literal("defend"), at: z.string().min(1), turns: z.int().min(1) }),
+    /** `at` names a map object; won when a lord reaches it. */
+    z.strictObject({ type: z.literal("arrive"), at: z.string().min(1) }),
   ]),
   /** Fog of war (a night map): the player only sees what their units can see. */
   fog: z.boolean().default(false),
