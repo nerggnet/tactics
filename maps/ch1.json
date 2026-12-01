@@ -11,7 +11,7 @@
   "tileheight": 16,
   "compressionlevel": -1,
   "nextlayerid": 3,
-  "nextobjectid": 10,
+  "nextobjectid": 11,
   "tilesets": [
     {
       "firstgid": 1,
@@ -352,6 +352,17 @@
           "type": "spawn",
           "x": 256,
           "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 10,
+          "name": "deploy5",
+          "type": "deploy",
+          "x": 16,
+          "y": 80,
           "width": 16,
           "height": 16,
           "rotation": 0,

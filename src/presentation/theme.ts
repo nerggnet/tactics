@@ -28,6 +28,7 @@ export const PALETTE = {
   text: 0xffffff,
   textDim: 0xa8b4d8,
   attackRange: 0xff4040,
+  staffRange: 0x40d060,
   advantage: 0x80ff80,
   disadvantage: 0xff8080,
   crit: 0xffe040,

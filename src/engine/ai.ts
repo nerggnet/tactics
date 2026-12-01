@@ -4,7 +4,7 @@
 import type { Action } from "./actions";
 import { forecast, type Forecast } from "./combat";
 import { areAllied, getUnit, manhattan, posKey } from "./grid";
-import { equip, getItem, usableWeaponSlots, weaponReaches } from "./items";
+import { equip, usableWeaponSlots, weaponInSlot, weaponReaches } from "./items";
 import { computeMoveRange, shortestPath, unitMov } from "./movement";
 import type { GameData, GameState, Pos, UnitState } from "./types";
 
@@ -24,7 +24,7 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   let best: { score: number; origin: Pos; slot: number; targetId: string } | null = null;
   for (const origin of origins) {
     for (const slot of usableWeaponSlots(data, unit)) {
-      const item = getItem(data, unit.inventory[slot]!.itemId);
+      const item = weaponInSlot(data, unit, slot);
       for (const target of hostiles) {
         if (!weaponReaches(item, origin, target.pos)) continue;
         const attacker = equip({ ...unit, pos: origin }, slot);
@@ -74,7 +74,7 @@ export function scoreAttack(f: Forecast): number {
  */
 function approachPath(data: GameData, state: GameState, unit: UnitState, hostiles: readonly UnitState[]): Pos[] {
   const far = computeMoveRange(data, state, unit, Infinity);
-  const weapons = usableWeaponSlots(data, unit).map((slot) => getItem(data, unit.inventory[slot]!.itemId));
+  const weapons = usableWeaponSlots(data, unit).map((slot) => weaponInSlot(data, unit, slot));
   const canAttackFrom = (p: Pos) =>
     hostiles.some((h) => (weapons.length > 0 ? weapons.some((w) => weaponReaches(w, p, h.pos)) : manhattan(h.pos, p) === 1));
 

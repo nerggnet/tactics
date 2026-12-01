@@ -1,6 +1,6 @@
 # Tactics — Design Document
 
-*Working title. Status: in development — milestones 1–3 done. Last updated 2026-12-01.*
+*Working title. Status: in development — milestones 1–4 done. Last updated 2026-12-01.*
 
 ## 1. Vision
 
@@ -87,8 +87,8 @@ The single most important rule: **the engine is pure and knows nothing about ren
     items.ts        inventory, equipped weapon, weapon ranges
     combat.ts       forecast + resolution
     threat.ts       move + attack ranges for overlays and the AI
+    progression.ts  EXP, level-ups, weapon ranks
     rng.ts          seeded PRNG, 1RN/2RN rolls
-    leveling.ts     EXP, growth rolls
     objectives.ts   win/lose evaluation
     ai.ts           enemy behaviors (aggressive, stationary)
   /content        Zod schemas, content loader, Tiled map reader, battle setup
@@ -204,11 +204,20 @@ The forecast is computed by the same engine function as the resolution, so it ne
 
 ### 5.5 Experience and leveling
 
-- Levels 1–20 per class tier. 100 EXP = level up; EXP resets to 0.
-- EXP from combat depends on level difference and whether the enemy was defeated
-  (GBA formula as a starting point; bosses give a bonus). Staff use gives fixed EXP.
-- **Level up:** each stat rolls independently against the unit's growth rate (%),
-  capped by class caps. Growth rolls use the same seeded RNG.
+- Levels 1–20 per class tier. 100 EXP = level up; leftover EXP carries over. At level 20
+  EXP stays at 0. Only player units with personal growths gain EXP.
+- **Combat EXP** (per combat, for every surviving player participant, attacking or defending;
+  `diff` = enemy level − own level, result clamped to 1–100):
+  - no hit landed: 1
+  - hit landed: `max(1, ⌊(31 + diff) / 3⌋)` — 10 against an equal level
+  - kill: hit EXP `+ max(0, 20 + 3·diff)` `+ 40` for a boss — 30 against an equal level
+- **Staff EXP:** fixed per staff (`exp` in items.json; Heal 11, Mend 13).
+- **Level up:** each stat rolls independently against the unit's growth rate (%); growths
+  over 100% give a guaranteed +1 plus a roll for the remainder. Capped by class caps
+  (`caps` in classes.json). Max-HP gains also raise current HP. Rolls use the seeded RNG.
+- **Weapon ranks:** weapon experience per type, thresholds E 1, D 31, C 71, B 121, A 181,
+  S 251 (GBA). Using a weapon in a combat adds its `wexp` (usually 1); a staff use adds the
+  staff's `wexp`. Units never learn a new weapon type from scratch.
 - **Promotion** (tier 1 → tier 2 with a promotion item at level 10+) is a later milestone.
 
 ### 5.6 Permadeath
@@ -223,11 +232,16 @@ The forecast is computed by the same engine function as the resolution, so it ne
 ### 5.7 Items and inventory
 
 - 5 inventory slots per unit. The first usable weapon is the equipped one.
-- Weapons have rank requirements (E–S) per weapon type; ranks grow with use.
-- Consumables: Vulnerary (heal 10), Elixir (full heal), door/chest keys, stat boosters,
-  promotion items.
-- **Convoy:** shared storage, accessible by the lord (adjacent units can access via
-  the lord) and in the preparations screen.
+- Item kinds: **weapons** (rank requirement E–S), **staffs** (heal = user's Mag + power,
+  range, rank), **consumables** (Vulnerary heals 10, Elixir heals fully). Keys, stat
+  boosters and promotion items come later.
+- **Items menu** (after moving): Use (consumables, ends the turn), Equip (doesn't), Discard.
+- **Trade** with an adjacent ally: pick an item, then a slot on the other side (swap or
+  move). **Supply** (the convoy, 100 items): available to the lord and to units adjacent
+  to the lord; one press sends or takes an item. Both commit the unit's move: it may
+  still act afterwards but not move again (GBA behaviour).
+- **Convoy:** for now each chapter defines its starting convoy; it carries over between
+  chapters once the campaign is persisted (M5).
 
 ### 5.8 Objectives
 
@@ -267,9 +281,9 @@ All problems are collected and reported together, each prefixed with file and pa
 | File | Contents |
 |---|---|
 | `content/terrain.json` | `id, name, avoid, def, moveCost{foot, armor, horse, flier}` (`null` = impassable) |
-| `content/classes.json` | `id, name, letter` (placeholder glyph)`, moveType, mov, weaponTypes, baseStats, growths` |
-| `content/items.json` | Weapons: `id, name, kind, might, hit, crit, weight, range[min,max], uses, effective?` |
-| `content/units.json` | Playable characters: `id, name, classId, level, stats, growths, items, isLord?` |
+| `content/classes.json` | `id, name, letter` (placeholder glyph)`, moveType, mov, weaponTypes` (incl. `"staff"`)`, baseStats, growths, caps` |
+| `content/items.json` | By `kind` — weapon (`sword`…`dark`): `might, hit, crit, weight, range[min,max], uses, rank, wexp, effective?`; `"staff"`: `heal, range, uses, rank, wexp, exp`; `"consumable"`: `heal, uses` |
+| `content/units.json` | Playable characters: `id, name, classId, level, stats, growths, items, ranks` (e.g. `{"sword": "D"}`)`, isLord?` |
 | `content/chapters/*.json` | One file per chapter (below) |
 
 ```jsonc
@@ -280,9 +294,10 @@ All problems are collected and reported together, each prefixed with file and pa
   "next": "ch3",                                  // optional; omitted on the last chapter
   "objective": { "type": "seize", "at": "throne" }, // or {"type":"rout"} / {"type":"survive","turns":8}
   "party": ["aren", "bryn", "ilse", "tove"],      // placed on deploy slots in order
+  "convoy": ["elixir", "steel_lance"],            // starting convoy (until M5 persists it)
   "enemies": [
     { "spawn": "boss", "name": "Hald", "classId": "knight", "level": 6,
-      "items": ["javelin"], "ai": "stationary", "bonus": { "hp": 5, "str": 2 } }
+      "items": ["javelin"], "ai": "stationary", "boss": true, "bonus": { "hp": 5, "str": 2 } }
   ]
 }
 ```
@@ -290,8 +305,9 @@ All problems are collected and reported together, each prefixed with file and pa
 - **Generic enemies** get the class's base stats plus *average* growth per level above 1
   (rounded), plus an optional `bonus` for bosses. Named player units use their own stats.
 - **Campaign order** follows `next`; the first chapter is the one no other chapter points to.
-- **Later additions** (as their milestones arrive): consumable items, weapon ranks, class
-  caps and promotion, reinforcements, events, dialogue ids.
+- Generic enemies get exactly the weapon ranks their items require.
+- **Later additions** (as their milestones arrive): promotion, reinforcements, events,
+  dialogue ids.
 
 ### 6.2 Maps (Tiled)
 
@@ -395,7 +411,7 @@ Each milestone ends with something runnable.
 - Maps from Tiled; chapter definitions; seize and survive objectives.
 - Unit info, terrain info, and full stat screens.
 
-### M4 — Progression
+### M4 — Progression ✅
 - EXP and level-ups (with level-up window), weapon ranks.
 - Inventory management, Items menu, Trade, convoy.
 - Staffs and healing.

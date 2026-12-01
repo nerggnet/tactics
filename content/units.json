@@ -27,8 +27,12 @@
       "con": 0
     },
     "items": [
-      "iron_sword"
+      "iron_sword",
+      "vulnerary"
     ],
+    "ranks": {
+      "sword": "D"
+    },
     "isLord": true
   },
   {
@@ -61,7 +65,11 @@
     "items": [
       "iron_lance",
       "iron_sword"
-    ]
+    ],
+    "ranks": {
+      "sword": "E",
+      "lance": "D"
+    }
   },
   {
     "id": "ilse",
@@ -91,8 +99,12 @@
       "con": 0
     },
     "items": [
-      "slim_lance"
-    ]
+      "slim_lance",
+      "vulnerary"
+    ],
+    "ranks": {
+      "lance": "D"
+    }
   },
   {
     "id": "tove",
@@ -122,7 +134,46 @@
       "con": 0
     },
     "items": [
-      "iron_bow"
-    ]
+      "iron_bow",
+      "vulnerary"
+    ],
+    "ranks": {
+      "bow": "D"
+    }
+  },
+  {
+    "id": "sela",
+    "name": "Sela",
+    "classId": "cleric",
+    "level": 1,
+    "stats": {
+      "hp": 15,
+      "str": 0,
+      "mag": 3,
+      "skl": 2,
+      "spd": 4,
+      "lck": 6,
+      "def": 1,
+      "res": 7,
+      "con": 4
+    },
+    "growths": {
+      "hp": 50,
+      "str": 5,
+      "mag": 55,
+      "skl": 35,
+      "spd": 45,
+      "lck": 55,
+      "def": 10,
+      "res": 50,
+      "con": 0
+    },
+    "items": [
+      "heal",
+      "vulnerary"
+    ],
+    "ranks": {
+      "staff": "D"
+    }
   }
 ]

@@ -2,9 +2,9 @@
 // The forecast and the resolution use the same numbers, so the forecast never lies.
 
 import { getClass, manhattan, terrainAt } from "./grid";
-import { equippedWeapon, inWeaponRange } from "./items";
+import { equippedWeapon, inWeaponRange, spendUse } from "./items";
 import { rollPercent, rollTrueHit } from "./rng";
-import type { GameData, GameState, ItemDef, ItemStack, UnitState, WeaponType } from "./types";
+import type { GameData, GameState, UnitState, WeaponDef, WeaponType } from "./types";
 
 /** Key beats value. */
 const TRIANGLE: Partial<Record<WeaponType, WeaponType>> = {
@@ -30,7 +30,7 @@ export function triangleBonus(mine: WeaponType | undefined, theirs: WeaponType |
   return 0;
 }
 
-export function attackSpeed(unit: UnitState, weapon: ItemDef | null): number {
+export function attackSpeed(unit: UnitState, weapon: WeaponDef | null): number {
   return unit.stats.spd - Math.max(0, (weapon?.weight ?? 0) - unit.stats.con);
 }
 
@@ -47,7 +47,7 @@ export type CombatantStats = {
   readonly unitId: string;
   readonly hp: number;
   readonly maxHp: number;
-  readonly weapon: ItemDef | null;
+  readonly weapon: WeaponDef | null;
   /** Whether this side can attack at all at this distance. */
   readonly canStrike: boolean;
   readonly damage: number;
@@ -79,11 +79,11 @@ export function forecast(data: GameData, state: GameState, attacker: UnitState, 
 
   const side = (
     me: UnitState,
-    weapon: ItemDef | null,
+    weapon: WeaponDef | null,
     can: boolean,
     myAS: number,
     opp: UnitState,
-    oppWeapon: ItemDef | null,
+    oppWeapon: WeaponDef | null,
     oppAS: number,
   ): CombatantStats => {
     const tri = triangleBonus(weapon?.kind, oppWeapon?.kind);
@@ -121,7 +121,7 @@ export function forecast(data: GameData, state: GameState, attacker: UnitState, 
 }
 
 export type BattleStats = {
-  readonly weapon: ItemDef | null;
+  readonly weapon: WeaponDef | null;
   /** Null when the unit has no usable weapon. */
   readonly atk: number | null;
   readonly hit: number | null;
@@ -224,10 +224,6 @@ export function resolveCombat(
 function useWeapon(data: GameData, unit: UnitState): { unit: UnitState; broke: boolean } {
   const eq = equippedWeapon(data, unit);
   if (!eq) return { unit, broke: false };
-  const uses = eq.stack.uses - 1;
-  const inventory: ItemStack[] =
-    uses > 0
-      ? unit.inventory.map((s, i) => (i === eq.slot ? { ...s, uses } : s))
-      : unit.inventory.filter((_, i) => i !== eq.slot);
-  return { unit: { ...unit, inventory }, broke: uses <= 0 };
+  const spent = spendUse(unit.inventory, eq.slot);
+  return { unit: { ...unit, inventory: spent.inventory }, broke: spent.broke };
 }

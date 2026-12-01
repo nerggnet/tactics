@@ -11,7 +11,8 @@
       1,
       1
     ],
-    "uses": 46
+    "uses": 46,
+    "rank": "E"
   },
   {
     "id": "slim_sword",
@@ -25,7 +26,8 @@
       1,
       1
     ],
-    "uses": 30
+    "uses": 30,
+    "rank": "E"
   },
   {
     "id": "iron_lance",
@@ -39,7 +41,8 @@
       1,
       1
     ],
-    "uses": 45
+    "uses": 45,
+    "rank": "E"
   },
   {
     "id": "slim_lance",
@@ -53,7 +56,8 @@
       1,
       1
     ],
-    "uses": 30
+    "uses": 30,
+    "rank": "E"
   },
   {
     "id": "javelin",
@@ -67,7 +71,8 @@
       1,
       2
     ],
-    "uses": 20
+    "uses": 20,
+    "rank": "E"
   },
   {
     "id": "iron_axe",
@@ -81,7 +86,8 @@
       1,
       1
     ],
-    "uses": 45
+    "uses": 45,
+    "rank": "E"
   },
   {
     "id": "hand_axe",
@@ -95,7 +101,8 @@
       1,
       2
     ],
-    "uses": 20
+    "uses": 20,
+    "rank": "E"
   },
   {
     "id": "iron_bow",
@@ -112,7 +119,8 @@
     "uses": 45,
     "effective": [
       "flier"
-    ]
+    ],
+    "rank": "E"
   },
   {
     "id": "fire",
@@ -126,6 +134,86 @@
       1,
       2
     ],
-    "uses": 40
+    "uses": 40,
+    "rank": "E"
+  },
+  {
+    "id": "steel_sword",
+    "name": "Steel Sword",
+    "kind": "sword",
+    "might": 8,
+    "hit": 75,
+    "crit": 0,
+    "weight": 10,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30,
+    "rank": "D"
+  },
+  {
+    "id": "steel_lance",
+    "name": "Steel Lance",
+    "kind": "lance",
+    "might": 10,
+    "hit": 70,
+    "crit": 0,
+    "weight": 13,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30,
+    "rank": "D"
+  },
+  {
+    "id": "steel_axe",
+    "name": "Steel Axe",
+    "kind": "axe",
+    "might": 11,
+    "hit": 65,
+    "crit": 0,
+    "weight": 15,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30,
+    "rank": "D"
+  },
+  {
+    "id": "heal",
+    "name": "Heal",
+    "kind": "staff",
+    "heal": 10,
+    "uses": 30,
+    "rank": "E",
+    "wexp": 2,
+    "exp": 11
+  },
+  {
+    "id": "mend",
+    "name": "Mend",
+    "kind": "staff",
+    "heal": 20,
+    "uses": 20,
+    "rank": "D",
+    "wexp": 3,
+    "exp": 13
+  },
+  {
+    "id": "vulnerary",
+    "name": "Vulnerary",
+    "kind": "consumable",
+    "heal": 10,
+    "uses": 3
+  },
+  {
+    "id": "elixir",
+    "name": "Elixir",
+    "kind": "consumable",
+    "heal": 99,
+    "uses": 3
   }
 ]

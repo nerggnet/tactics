@@ -2,7 +2,7 @@
 // Shapes only; cross-references (e.g. a unit's class exists) are checked in load.ts.
 
 import { z } from "zod";
-import { MOVE_TYPES, WEAPON_TYPES } from "../engine/types";
+import { MOVE_TYPES, RANK_TYPES, RANKS, WEAPON_TYPES } from "../engine/types";
 
 export const idSchema = z.string().regex(/^[a-z0-9_]+$/, "ids use lowercase letters, digits and _");
 
@@ -34,27 +34,53 @@ export const classFileSchema = z.array(
     letter: z.string().length(1),
     moveType: z.enum(MOVE_TYPES),
     mov: z.int().min(0).max(15),
-    weaponTypes: z.array(z.enum(WEAPON_TYPES)),
+    weaponTypes: z.array(z.enum(RANK_TYPES)),
     baseStats: statsSchema,
     growths: growthsSchema,
+    caps: statsSchema,
   }),
 );
 
+const rangeSchema = z.tuple([z.int().min(1), z.int().min(1)]);
+const rankSchema = z.enum(RANKS);
+
 export const itemFileSchema = z.array(
-  z
-    .strictObject({
+  z.discriminatedUnion("kind", [
+    z
+      .strictObject({
+        id: idSchema,
+        name: z.string().min(1),
+        kind: z.enum(WEAPON_TYPES),
+        might: z.int().min(0),
+        hit: z.int().min(0),
+        crit: z.int().min(0),
+        weight: z.int().min(0),
+        range: rangeSchema,
+        uses: z.int().min(1),
+        rank: rankSchema.default("E"),
+        wexp: z.int().min(0).default(1),
+        effective: z.array(z.enum(MOVE_TYPES)).optional(),
+      })
+      .refine((i) => i.range[0] <= i.range[1], { message: "range must be [min, max]", path: ["range"] }),
+    z.strictObject({
       id: idSchema,
       name: z.string().min(1),
-      kind: z.enum(WEAPON_TYPES),
-      might: z.int().min(0),
-      hit: z.int().min(0),
-      crit: z.int().min(0),
-      weight: z.int().min(0),
-      range: z.tuple([z.int().min(1), z.int().min(1)]),
+      kind: z.literal("staff"),
+      heal: z.int().min(1),
+      range: rangeSchema.default([1, 1]),
       uses: z.int().min(1),
-      effective: z.array(z.enum(MOVE_TYPES)).optional(),
-    })
-    .refine((i) => i.range[0] <= i.range[1], { message: "range must be [min, max]", path: ["range"] }),
+      rank: rankSchema.default("E"),
+      wexp: z.int().min(0).default(1),
+      exp: z.int().min(0).max(100),
+    }),
+    z.strictObject({
+      id: idSchema,
+      name: z.string().min(1),
+      kind: z.literal("consumable"),
+      heal: z.int().min(1),
+      uses: z.int().min(1),
+    }),
+  ]),
 );
 
 const inventorySchema = z.array(idSchema).max(5, "at most 5 items");
@@ -69,6 +95,8 @@ export const unitFileSchema = z.array(
     stats: statsSchema,
     growths: growthsSchema,
     items: inventorySchema,
+    /** Starting weapon ranks, e.g. {"sword": "D"}. */
+    ranks: z.partialRecord(z.enum(RANK_TYPES), rankSchema).default({}),
     isLord: z.boolean().optional(),
   }),
 );
@@ -88,6 +116,8 @@ export const chapterFileSchema = z.strictObject({
   ]),
   /** Player units, placed on the map's deploy slots in order. */
   party: z.array(idSchema).min(1),
+  /** Items in the convoy at the start of the chapter. */
+  convoy: z.array(idSchema).default([]),
   enemies: z.array(
     z.strictObject({
       /** Name of a spawn object in the map. */
@@ -98,6 +128,8 @@ export const chapterFileSchema = z.strictObject({
       name: z.string().min(1).optional(),
       items: inventorySchema,
       ai: z.enum(["aggressive", "stationary"]).optional(),
+      /** Bosses give extra experience. */
+      boss: z.boolean().optional(),
       /** Added on top of the class's stats at this level (bosses). */
       bonus: statsShape(z.int()).partial().optional(),
     }),

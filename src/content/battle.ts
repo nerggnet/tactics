@@ -1,6 +1,7 @@
 // Builds the initial GameState for a chapter from validated content.
 
-import type { ClassDef, GameState, Objective, Stats, UnitState } from "../engine/types";
+import { getItem, isConsumable } from "../engine/items";
+import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type RankType, type Stats, type UnitState } from "../engine/types";
 import type { ChapterDef, GameContent } from "./load";
 
 const STAT_KEYS = ["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"] as const;
@@ -36,11 +37,15 @@ export function createBattle(
       classId: def.classId,
       faction: "player",
       level: def.level,
+      exp: 0,
       pos: parsed.deploySlots[i]!,
       hp: def.stats.hp,
       stats: def.stats,
-      inventory: def.items.map((itemId) => ({ itemId, uses: content.data.items[itemId]!.uses })),
+      growths: def.growths,
+      inventory: stacks(content, def.items),
+      weaponRanks: def.weaponRanks,
       hasActed: false,
+      hasMoved: false,
       ...(def.isLord ? { isLord: true } : {}),
     };
   });
@@ -54,12 +59,16 @@ export function createBattle(
       classId: e.classId,
       faction: "enemy",
       level: e.level,
+      exp: 0,
       pos: parsed.objects.get(e.spawn)!.pos,
       hp: stats.hp,
       stats,
-      inventory: e.items.map((itemId) => ({ itemId, uses: content.data.items[itemId]!.uses })),
+      inventory: stacks(content, e.items),
+      weaponRanks: ranksFor(content.data, e.items),
       hasActed: false,
+      hasMoved: false,
       ...(e.ai ? { ai: e.ai } : {}),
+      ...(e.boss ? { isBoss: true } : {}),
     };
   });
 
@@ -71,7 +80,22 @@ export function createBattle(
     objective: resolveObjective(chapter, content),
     outcome: "ongoing",
     rng: seed,
+    convoy: stacks(content, chapter.convoy),
   };
+}
+
+const stacks = (content: GameContent, ids: readonly string[]) =>
+  ids.map((itemId) => ({ itemId, uses: content.data.items[itemId]!.uses }));
+
+/** Generic units get exactly the weapon ranks their items require. */
+function ranksFor(data: GameData, itemIds: readonly string[]): Partial<Record<RankType, number>> {
+  const ranks: Partial<Record<RankType, number>> = {};
+  for (const id of itemIds) {
+    const item = getItem(data, id);
+    if (isConsumable(item)) continue;
+    ranks[item.kind] = Math.max(ranks[item.kind] ?? 0, RANK_THRESHOLDS[item.rank]);
+  }
+  return ranks;
 }
 
 function resolveObjective(chapter: ChapterDef, content: GameContent): Objective {

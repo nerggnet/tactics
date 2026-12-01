@@ -3,8 +3,8 @@
 import { Container, Graphics, type Text } from "pixi.js";
 import { battleStats } from "../engine/combat";
 import { getClass } from "../engine/grid";
-import { equippedWeapon, getItem } from "../engine/items";
-import type { GameData, Stats, UnitState } from "../engine/types";
+import { equippedWeapon, getItem, rankFor } from "../engine/items";
+import type { GameData, RankType, Stats, UnitState } from "../engine/types";
 import { factionColor } from "./sprites";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { label } from "./ui";
@@ -18,6 +18,17 @@ const STAT_ROWS: ReadonlyArray<readonly [keyof Stats, string]> = [
   ["def", "Def"],
   ["res", "Res"],
 ];
+const RANK_NAMES: Readonly<Record<RankType, string>> = {
+  sword: "Swd",
+  lance: "Lnc",
+  axe: "Axe",
+  bow: "Bow",
+  anima: "Anm",
+  light: "Lgt",
+  dark: "Drk",
+  staff: "Stf",
+};
+
 /** Bars are drawn relative to this value (roughly a tier-1 stat cap). */
 const BAR_MAX = 20;
 
@@ -32,6 +43,7 @@ export class StatScreen extends Container {
   private readonly bars = new Graphics();
   private readonly statTexts: Text[] = [];
   private readonly extra = label("");
+  private readonly ranks = label("", { color: PALETTE.textDim });
   private readonly itemsTitle = label("Items", { color: PALETTE.textDim });
   private readonly itemTexts: Text[] = [];
   private readonly combat = label("");
@@ -46,6 +58,7 @@ export class StatScreen extends Container {
     this.level.position.set(150, 8);
     this.hp.position.set(150, 20);
     this.extra.position.set(8, 120);
+    this.ranks.position.set(8, 132);
     this.itemsTitle.position.set(126, 42);
     this.combat.position.set(126, 112);
     this.hint.anchor.set(1, 1);
@@ -64,7 +77,7 @@ export class StatScreen extends Container {
       this.itemTexts.push(t);
       this.addChild(t);
     }
-    this.addChild(this.extra, this.itemsTitle, this.combat, this.hint);
+    this.addChild(this.extra, this.ranks, this.itemsTitle, this.combat, this.hint);
     this.visible = false;
   }
 
@@ -87,7 +100,7 @@ export class StatScreen extends Container {
 
     this.unitName.text = unit.name;
     this.className.text = cls.name;
-    this.level.text = `Lv ${unit.level}`;
+    this.level.text = unit.growths ? `Lv ${unit.level}  E ${unit.exp}` : `Lv ${unit.level}`;
     this.hp.text = `HP ${unit.hp}/${unit.stats.hp}`;
 
     const g = this.bars.clear();
@@ -99,6 +112,9 @@ export class StatScreen extends Container {
       g.rect(52, y, Math.round((56 * Math.min(value, BAR_MAX)) / BAR_MAX), 4).fill(PALETTE.hpFill);
     });
     this.extra.text = `Con ${unit.stats.con}  Mov ${cls.mov}`;
+    this.ranks.text = cls.weaponTypes
+      .map((t) => `${RANK_NAMES[t]} ${rankFor(unit.weaponRanks[t] ?? 0) ?? "-"}`)
+      .join("  ");
 
     const equipped = equippedWeapon(data, unit);
     for (let i = 0; i < this.itemTexts.length; i++) {

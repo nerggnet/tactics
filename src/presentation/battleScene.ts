@@ -10,27 +10,46 @@ import type { Action, GameEvent } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { canSeize, describeObjective } from "../engine/objectives";
 import { forecast } from "../engine/combat";
-import { areAllied, getClass, getUnit, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
-import { equip, getItem, tilesInRange, usableWeaponSlots, weaponReaches } from "../engine/items";
+import { areAllied, getClass, getUnit, manhattan, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
+import {
+  canWield,
+  equip,
+  equippedWeapon,
+  getItem,
+  isConsumable,
+  MAX_INVENTORY,
+  tilesInRange,
+  usableStaffSlots,
+  usableWeaponSlots,
+  weaponInSlot,
+  weaponReaches,
+} from "../engine/items";
 import { computeMoveRange, extendPath, shortestPath, type MoveRange } from "../engine/movement";
-import { apply, isPhaseComplete } from "../engine/reducer";
+import { apply, canSupply, CONVOY_SIZE, isPhaseComplete } from "../engine/reducer";
 import { unitThreat, type Threat } from "../engine/threat";
-import type { Faction, GameData, GameState, Pos, UnitState } from "../engine/types";
+import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState } from "../engine/types";
 import { createBattle } from "../content/battle";
 import type { GameContent } from "../content/load";
-import { Call, Delay, FadeOut, MoveAlong, StrikeAnim, type Anim } from "./animations";
+import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } from "./animations";
 import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
 import type { Button, Input } from "./input";
+import { ExpPanel, HealPreview, LevelUpWindow } from "./progressUi";
 import { drawTerrainTile, UnitSprite } from "./sprites";
 import { StatScreen } from "./statScreen";
 import { PALETTE, SCREEN_H, SCREEN_W, TILE } from "./theme";
+import { TransferSession } from "./transfer";
+import { TransferScreen } from "./transferScreen";
 import { Menu } from "./ui";
 
-/** A unit's tentative move, carried through the action, weapon and target menus. */
-type PendingMove = { readonly unit: UnitState; readonly range: MoveRange; readonly threat: Threat; path: Pos[] };
+/**
+ * A unit's tentative move, carried through the action menus. After a trade or
+ * supply the move is committed and `locked`: the unit may still act, but not move.
+ */
+type PendingMove = { unit: UnitState; range: MoveRange; threat: Threat; path: Pos[]; locked: boolean };
 
-type AttackOption = { readonly slot: number; readonly targets: readonly UnitState[] };
+/** A weapon or staff slot and the units it can target from the destination. */
+type TargetOption = { readonly slot: number; readonly targets: readonly UnitState[] };
 
 type Mode =
   | { kind: "title"; remaining: number }
@@ -38,8 +57,14 @@ type Mode =
   | { kind: "browse"; inspect: Threat | null; inspectId: string | null }
   | { kind: "move-select"; move: PendingMove }
   | { kind: "action-menu"; move: PendingMove; menu: Menu }
-  | { kind: "weapon-menu"; move: PendingMove; menu: Menu; options: readonly AttackOption[] }
-  | { kind: "target-select"; move: PendingMove; option: AttackOption; index: number; viaWeaponMenu: boolean }
+  | { kind: "weapon-menu"; move: PendingMove; menu: Menu; options: readonly TargetOption[] }
+  | { kind: "target-select"; move: PendingMove; option: TargetOption; index: number; viaWeaponMenu: boolean }
+  | { kind: "staff-menu"; move: PendingMove; menu: Menu; options: readonly TargetOption[] }
+  | { kind: "staff-select"; move: PendingMove; option: TargetOption; index: number; viaStaffMenu: boolean }
+  | { kind: "item-menu"; move: PendingMove; menu: Menu }
+  | { kind: "item-action"; move: PendingMove; slot: number; menu: Menu; enabled: readonly boolean[] }
+  | { kind: "trade-select"; move: PendingMove; partners: readonly UnitState[]; index: number }
+  | { kind: "transfer"; move: PendingMove; session: TransferSession; partnerId: string | null }
   | { kind: "map-menu"; menu: Menu }
   | { kind: "objective" }
   | { kind: "stats"; unitIds: readonly string[]; index: number; returnTo: Mode }
@@ -85,6 +110,10 @@ export class BattleScene {
   private readonly endScreen = new EndScreen();
   private readonly objectivePanel = new ObjectivePanel();
   private readonly statScreen = new StatScreen();
+  private readonly expPanel = new ExpPanel();
+  private readonly levelUpWindow = new LevelUpWindow();
+  private readonly healPreview = new HealPreview();
+  private readonly transferScreen = new TransferScreen();
 
   private readonly sprites = new Map<string, UnitSprite>();
   private readonly data: GameData;
@@ -112,8 +141,12 @@ export class BattleScene {
       this.forecastWindow,
       this.combatPanel,
       this.banner,
+      this.healPreview,
+      this.expPanel,
+      this.levelUpWindow,
       this.objectivePanel,
       this.statScreen,
+      this.transferScreen,
       this.endScreen,
     );
     this.root.addChild(this.world, this.hud);
@@ -169,7 +202,8 @@ export class BattleScene {
     if (previousMenu && previousMenu !== this.menuOf(mode)) previousMenu.destroy({ children: true });
     this.mode = mode;
 
-    this.cursor.visible = mode.kind === "browse" || mode.kind === "move-select" || mode.kind === "target-select";
+    const cursorModes: readonly Mode["kind"][] = ["browse", "move-select", "target-select", "staff-select", "trade-select"];
+    this.cursor.visible = cursorModes.includes(mode.kind);
     this.banner.hide();
     if (mode.kind === "banner") this.banner.show(mode.phase, this.state.turn);
     if (mode.kind === "title") this.banner.showText(this.chapter.title, `Chapter ${this.chapterNumber()}`, PALETTE.panelFill);
@@ -183,6 +217,10 @@ export class BattleScene {
     if (mode.kind === "stats") this.statScreen.show(this.data, getUnit(this.state, mode.unitIds[mode.index]!)!);
     this.forecastWindow.visible = mode.kind === "target-select";
     if (mode.kind === "target-select") this.showForecast(mode);
+    this.healPreview.visible = mode.kind === "staff-select";
+    if (mode.kind === "staff-select") this.showHealPreview(mode);
+    if (mode.kind === "transfer") this.renderTransfer(mode);
+    else this.transferScreen.hide();
 
     const menu = this.menuOf(mode);
     if (menu) {
@@ -195,7 +233,17 @@ export class BattleScene {
   }
 
   private menuOf(mode: Mode): Menu | null {
-    return mode.kind === "action-menu" || mode.kind === "weapon-menu" || mode.kind === "map-menu" ? mode.menu : null;
+    switch (mode.kind) {
+      case "action-menu":
+      case "weapon-menu":
+      case "staff-menu":
+      case "item-menu":
+      case "item-action":
+      case "map-menu":
+        return mode.menu;
+      default:
+        return null;
+    }
   }
 
   private handleButton(button: Button): void {
@@ -235,7 +283,7 @@ export class BattleScene {
       case "action-menu":
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
         else if (button === "a") this.chooseUnitAction(mode.move, mode.menu.selected);
-        else if (button === "b") {
+        else if (button === "b" && !mode.move.locked) {
           // Undo the tentative move.
           this.placeSprite(mode.move.unit.id, mode.move.unit.pos);
           this.cursor.setTile(this.destination(mode.move));
@@ -269,6 +317,60 @@ export class BattleScene {
           if (mode.viaWeaponMenu) this.openWeaponMenu(mode.move);
           else this.openActionMenu(mode.move);
         }
+        return;
+
+      case "staff-menu":
+        if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
+        else if (button === "a") this.selectStaffTarget(mode.move, mode.options[mode.menu.selectedIndex]!, true);
+        else if (button === "b") this.openActionMenu(mode.move);
+        return;
+
+      case "staff-select":
+        if (dir) {
+          const n = mode.option.targets.length;
+          mode.index = (mode.index + (dir.x + dir.y > 0 ? 1 : -1) + n) % n;
+          this.cursor.setTile(mode.option.targets[mode.index]!.pos);
+          this.showHealPreview(mode);
+        } else if (button === "a") {
+          const target = mode.option.targets[mode.index]!;
+          const { unit, path } = mode.move;
+          this.cursor.setTile(this.destination(mode.move));
+          this.perform({ type: "staff", unitId: unit.id, path, slot: mode.option.slot, targetId: target.id }, unit.id, () =>
+            this.afterPlayerAction(),
+          );
+        } else if (button === "b") {
+          this.cursor.setTile(this.destination(mode.move));
+          if (mode.viaStaffMenu) this.openStaffMenu(mode.move);
+          else this.openActionMenu(mode.move);
+        }
+        return;
+
+      case "item-menu":
+        if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
+        else if (button === "a") this.openItemActions(mode.move, mode.menu.selectedIndex);
+        else if (button === "b") this.openActionMenu(mode.move);
+        return;
+
+      case "item-action":
+        if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
+        else if (button === "a" && mode.enabled[mode.menu.selectedIndex]) this.chooseItemAction(mode);
+        else if (button === "b") this.openItemMenu(mode.move);
+        return;
+
+      case "trade-select":
+        if (dir) {
+          const n = mode.partners.length;
+          mode.index = (mode.index + (dir.x + dir.y > 0 ? 1 : -1) + n) % n;
+          this.cursor.setTile(mode.partners[mode.index]!.pos);
+        } else if (button === "a") this.openTrade(mode.move, mode.partners[mode.index]!);
+        else if (button === "b") {
+          this.cursor.setTile(this.destination(mode.move));
+          this.openActionMenu(mode.move);
+        }
+        return;
+
+      case "transfer":
+        this.handleTransfer(mode, button);
         return;
 
       case "map-menu":
@@ -379,9 +481,9 @@ export class BattleScene {
     if (!unit) {
       this.openMapMenu();
     } else if (unit.faction === "player" && this.state.phase === "player" && !unit.hasActed) {
-      const range = computeMoveRange(this.data, this.state, unit);
+      const range = computeMoveRange(this.data, this.state, unit, unit.hasMoved ? 0 : undefined);
       const threat = unitThreat(this.data, this.state, unit, range);
-      this.enterMode({ kind: "move-select", move: { unit, range, threat, path: [unit.pos] } });
+      this.enterMode({ kind: "move-select", move: { unit, range, threat, path: [unit.pos], locked: unit.hasMoved } });
     } else if (mode.inspectId === unit.id) {
       this.enterMode(BROWSE);
     } else {
@@ -409,21 +511,47 @@ export class BattleScene {
   }
 
   /** Weapons that can hit at least one hostile from the move's destination, with their targets. */
-  private attackOptions(move: PendingMove): AttackOption[] {
+  private attackOptions(move: PendingMove): TargetOption[] {
     const from = this.destination(move);
     const hostiles = this.state.units.filter((u) => !areAllied(u.faction, move.unit.faction));
     return usableWeaponSlots(this.data, move.unit).flatMap((slot) => {
-      const item = getItem(this.data, move.unit.inventory[slot]!.itemId);
+      const item = weaponInSlot(this.data, move.unit, slot);
       const targets = hostiles.filter((h) => weaponReaches(item, from, h.pos));
       return targets.length > 0 ? [{ slot, targets }] : [];
     });
   }
 
+  /** Staffs that can heal at least one hurt ally from the destination. */
+  private staffOptions(move: PendingMove): TargetOption[] {
+    const from = this.destination(move);
+    const hurt = this.state.units.filter(
+      (u) => u.id !== move.unit.id && areAllied(u.faction, move.unit.faction) && u.hp < u.stats.hp,
+    );
+    return usableStaffSlots(this.data, move.unit).flatMap((slot) => {
+      const staff = getItem(this.data, move.unit.inventory[slot]!.itemId) as StaffDef;
+      const targets = hurt.filter((u) => weaponReaches(staff, from, u.pos));
+      return targets.length > 0 ? [{ slot, targets }] : [];
+    });
+  }
+
+  private tradePartners(move: PendingMove): UnitState[] {
+    const from = this.destination(move);
+    return this.state.units.filter((u) => u.faction === move.unit.faction && u.id !== move.unit.id && manhattan(u.pos, from) === 1);
+  }
+
+  private itemLabel = (stack: ItemStack, equipped = false): string =>
+    `${equipped ? "E" : " "} ${getItem(this.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
+
   private openActionMenu(move: PendingMove): void {
     this.placeSprite(move.unit.id, this.destination(move));
+    const dest = this.destination(move);
     const options = [
-      ...(canSeize(this.state.objective, move.unit, this.destination(move)) ? ["Seize"] : []),
+      ...(canSeize(this.state.objective, move.unit, dest) ? ["Seize"] : []),
       ...(this.attackOptions(move).length > 0 ? ["Attack"] : []),
+      ...(this.staffOptions(move).length > 0 ? ["Staff"] : []),
+      ...(move.unit.inventory.length > 0 ? ["Item"] : []),
+      ...(this.tradePartners(move).length > 0 ? ["Trade"] : []),
+      ...(canSupply(this.state, move.unit, dest) ? ["Supply"] : []),
       "Wait",
     ];
     this.enterMode({ kind: "action-menu", move, menu: new Menu(options) });
@@ -438,7 +566,110 @@ export class BattleScene {
     this.enterMode({ kind: "weapon-menu", move, menu: new Menu(labels), options });
   }
 
-  private selectTarget(move: PendingMove, option: AttackOption, viaWeaponMenu: boolean): void {
+  private openStaffMenu(move: PendingMove): void {
+    const options = this.staffOptions(move);
+    const labels = options.map(({ slot }) => this.itemLabel(move.unit.inventory[slot]!).trimStart());
+    this.enterMode({ kind: "staff-menu", move, menu: new Menu(labels), options });
+  }
+
+  private selectStaffTarget(move: PendingMove, option: TargetOption, viaStaffMenu: boolean): void {
+    this.cursor.setTile(option.targets[0]!.pos);
+    this.enterMode({ kind: "staff-select", move, option, index: 0, viaStaffMenu });
+  }
+
+  private openItemMenu(move: PendingMove): void {
+    if (move.unit.inventory.length === 0) {
+      this.openActionMenu(move);
+      return;
+    }
+    const equippedSlot = equippedWeapon(this.data, move.unit)?.slot;
+    const labels = move.unit.inventory.map((stack, i) => this.itemLabel(stack, i === equippedSlot));
+    this.enterMode({ kind: "item-menu", move, menu: new Menu(labels) });
+  }
+
+  private openItemActions(move: PendingMove, slot: number): void {
+    const stack = move.unit.inventory[slot]!;
+    const item = getItem(this.data, stack.itemId);
+    const options: string[] = [];
+    const enabled: boolean[] = [];
+    if (isConsumable(item)) {
+      options.push("Use");
+      enabled.push(move.unit.hp < move.unit.stats.hp);
+    } else if (item.kind !== "staff") {
+      options.push("Equip");
+      enabled.push(canWield(this.data, move.unit, stack) && equippedWeapon(this.data, move.unit)?.slot !== slot);
+    }
+    options.push("Discard");
+    enabled.push(true);
+    const menu = new Menu(options, enabled.map((e) => !e));
+    this.enterMode({ kind: "item-action", move, slot, menu, enabled });
+  }
+
+  private chooseItemAction(mode: Extract<Mode, { kind: "item-action" }>): void {
+    const { move, slot } = mode;
+    const refresh = () => {
+      move.unit = getUnit(this.state, move.unit.id)!;
+      this.openItemMenu(move);
+    };
+    switch (mode.menu.selected) {
+      case "Use":
+        this.perform({ type: "use-item", unitId: move.unit.id, path: move.path, slot }, move.unit.id, () => this.afterPlayerAction());
+        return;
+      case "Equip":
+        this.perform({ type: "equip", unitId: move.unit.id, slot }, null, refresh);
+        return;
+      case "Discard":
+        this.perform({ type: "discard", unitId: move.unit.id, slot }, null, refresh);
+        return;
+    }
+  }
+
+  private openTrade(move: PendingMove, partner: UnitState): void {
+    const unit = getUnit(this.state, move.unit.id)!;
+    const session = new TransferSession(unit.inventory, partner.inventory, { mode: "swap", capacity: [MAX_INVENTORY, MAX_INVENTORY] });
+    this.enterMode({ kind: "transfer", move, session, partnerId: partner.id });
+  }
+
+  private openSupply(move: PendingMove): void {
+    const unit = getUnit(this.state, move.unit.id)!;
+    const session = new TransferSession(unit.inventory, this.state.convoy, { mode: "move", capacity: [MAX_INVENTORY, CONVOY_SIZE] });
+    this.enterMode({ kind: "transfer", move, session, partnerId: null });
+  }
+
+  private renderTransfer(mode: Extract<Mode, { kind: "transfer" }>): void {
+    const partner = mode.partnerId ? getUnit(this.state, mode.partnerId) : undefined;
+    const titles = [mode.move.unit.name, partner ? partner.name : "Convoy"] as const;
+    const hint = partner ? "A pick / place   B done" : "A send / take   ←→ switch   B done";
+    this.transferScreen.show(mode.session, titles, (st) => this.itemLabel(st).trimStart(), mode.session.options.capacity, hint);
+  }
+
+  private handleTransfer(mode: Extract<Mode, { kind: "transfer" }>, button: Button): void {
+    const result = mode.session.handle(button);
+    if (result === "continue") {
+      this.renderTransfer(mode);
+      return;
+    }
+    if (result === "cancel") {
+      this.openActionMenu(mode.move);
+      return;
+    }
+    const { move, session, partnerId } = mode;
+    const action: Action = partnerId
+      ? { type: "trade", unitId: move.unit.id, path: move.path, targetId: partnerId, keep: session.keep }
+      : { type: "supply", unitId: move.unit.id, path: move.path, keep: session.keep };
+    this.perform(action, move.unit.id, () => {
+      // The move is now committed: the unit can still act, but not move again.
+      const unit = getUnit(this.state, move.unit.id)!;
+      move.unit = unit;
+      move.path = [unit.pos];
+      move.range = computeMoveRange(this.data, this.state, unit, 0);
+      move.threat = unitThreat(this.data, this.state, unit, move.range);
+      move.locked = true;
+      this.openActionMenu(move);
+    });
+  }
+
+  private selectTarget(move: PendingMove, option: TargetOption, viaWeaponMenu: boolean): void {
     this.cursor.setTile(option.targets[0]!.pos);
     this.enterMode({ kind: "target-select", move, option, index: 0, viaWeaponMenu });
   }
@@ -452,6 +683,21 @@ export class BattleScene {
       const options = this.attackOptions(move);
       if (options.length === 1) this.selectTarget(move, options[0]!, false);
       else this.openWeaponMenu(move);
+    } else if (choice === "Staff") {
+      const options = this.staffOptions(move);
+      if (options.length === 1) this.selectStaffTarget(move, options[0]!, false);
+      else this.openStaffMenu(move);
+    } else if (choice === "Item") {
+      this.openItemMenu(move);
+    } else if (choice === "Trade") {
+      const partners = this.tradePartners(move);
+      if (partners.length === 1) this.openTrade(move, partners[0]!);
+      else {
+        this.cursor.setTile(partners[0]!.pos);
+        this.enterMode({ kind: "trade-select", move, partners, index: 0 });
+      }
+    } else if (choice === "Supply") {
+      this.openSupply(move);
     } else if (choice === "Seize") {
       this.perform({ type: "seize", unitId: move.unit.id, path: move.path }, move.unit.id, () => this.afterPlayerAction());
     } else if (choice === "Wait") {
@@ -529,6 +775,44 @@ export class BattleScene {
         case "unit-died": {
           const sprite = this.sprites.get(ev.unitId);
           if (sprite) anims.push(new FadeOut(sprite));
+          break;
+        }
+        case "healed": {
+          const sprite = this.sprites.get(ev.unitId);
+          const unit = getUnit(this.state, ev.unitId);
+          if (!sprite || !unit) break;
+          anims.push(
+            new Delay(150),
+            new Call(() => sprite.setHp(ev.hpAfter, unit.stats.hp)),
+            new Popup(this.fxLayer, `+${ev.amount}`, PALETTE.hpFill, unit.pos),
+          );
+          break;
+        }
+        case "item-broke": {
+          const unit = getUnit(this.state, ev.unitId);
+          if (unit) anims.push(new Popup(this.fxLayer, `${getItem(this.data, ev.itemId).name} broke!`, PALETTE.disadvantage, unit.pos, 900));
+          break;
+        }
+        case "exp-gained": {
+          const name = getUnit(before, ev.unitId)?.name ?? "";
+          const from = ev.expBefore;
+          const to = Math.min(100, from + ev.amount);
+          anims.push(
+            new Call(() => this.expPanel.show(name, from)),
+            new Tween(Math.min(900, 250 + ev.amount * 12), (t) => this.expPanel.setExp(from + (to - from) * t)),
+            new Delay(350),
+            new Call(() => this.expPanel.hide()),
+          );
+          break;
+        }
+        case "level-up": {
+          const unit = getUnit(this.state, ev.unitId) ?? getUnit(before, ev.unitId);
+          if (!unit) break;
+          anims.push(
+            new Call(() => this.levelUpWindow.show(unit, ev.level, ev.stats, ev.gains)),
+            new Delay(2200),
+            new Call(() => this.levelUpWindow.hide()),
+          );
           break;
         }
         default:
@@ -652,9 +936,15 @@ export class BattleScene {
     if (mode.kind === "browse" && mode.inspect) drawThreat(mode.inspect);
     if (mode.kind === "move-select") drawThreat(mode.move.threat);
     if (mode.kind === "target-select") {
-      const item = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId);
+      const item = weaponInSlot(this.data, mode.move.unit, mode.option.slot);
       for (const p of tilesInRange(this.state.map, this.destination(mode.move), item.range)) {
         tile(posKey(p), PALETTE.attackRange, 0.45);
+      }
+    }
+    if (mode.kind === "staff-select") {
+      const staff = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId) as StaffDef;
+      for (const p of tilesInRange(this.state.map, this.destination(mode.move), staff.range)) {
+        tile(posKey(p), PALETTE.staffRange, 0.45);
       }
     }
 
@@ -698,6 +988,15 @@ export class BattleScene {
     const targetOnLeft = target.pos.x * TILE - this.cameraTarget.x < SCREEN_W / 2;
     const w = this.forecastWindow.panelWidth;
     this.forecastWindow.position.set(targetOnLeft ? SCREEN_W - w - SIDE_MARGIN : SIDE_MARGIN, SIDE_MARGIN);
+  }
+
+  private showHealPreview(mode: Extract<Mode, { kind: "staff-select" }>): void {
+    const target = mode.option.targets[mode.index]!;
+    const staff = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId) as StaffDef;
+    const amount = Math.min(target.stats.hp - target.hp, mode.move.unit.stats.mag + staff.heal);
+    this.healPreview.show(staff.name, target, amount);
+    const targetOnLeft = target.pos.x * TILE - this.cameraTarget.x < SCREEN_W / 2;
+    this.healPreview.position.set(targetOnLeft ? SCREEN_W - this.healPreview.panelWidth - SIDE_MARGIN : SIDE_MARGIN, SIDE_MARGIN);
   }
 
   private updateHud(): void {

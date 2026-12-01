@@ -146,3 +146,48 @@ export class FadeOut implements Anim {
     return this.elapsed >= this.ms;
   }
 }
+
+/** Calls `fn(t)` with t going 0 → 1 over `ms`. */
+export class Tween implements Anim {
+  private elapsed = 0;
+  constructor(
+    private readonly ms: number,
+    private readonly fn: (t: number) => void,
+  ) {}
+  update(dtMs: number): boolean {
+    this.elapsed += dtMs;
+    const t = Math.min(1, this.elapsed / this.ms);
+    this.fn(t);
+    return t >= 1;
+  }
+}
+
+/** A short text that rises and fades above a tile (heal amounts, broken items). */
+export class Popup implements Anim {
+  private elapsed = 0;
+  private text: Text | null = null;
+  constructor(
+    private readonly fxLayer: Container,
+    private readonly message: string,
+    private readonly color: number,
+    private readonly at: Pos,
+    private readonly ms = 700,
+  ) {}
+  update(dtMs: number): boolean {
+    if (!this.text) {
+      this.text = label(this.message, { size: 11, bold: true, color: this.color });
+      this.text.style.stroke = { color: 0x000000, width: 3 };
+      this.text.anchor.set(0.5, 1);
+      this.fxLayer.addChild(this.text);
+    }
+    this.elapsed += dtMs;
+    const t = Math.min(1, this.elapsed / this.ms);
+    this.text.position.set(this.at.x * TILE + TILE / 2, this.at.y * TILE - 2 - t * 8);
+    this.text.alpha = t > 0.6 ? 1 - (t - 0.6) / 0.4 : 1;
+    if (t >= 1) {
+      this.text.destroy();
+      return true;
+    }
+    return false;
+  }
+}

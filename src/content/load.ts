@@ -2,7 +2,7 @@
 // Every problem is collected so a single run reports everything that is wrong.
 
 import type { z } from "zod";
-import type { ClassDef, GameData, ItemDef, Stats, TerrainDef } from "../engine/types";
+import { RANK_THRESHOLDS, type ClassDef, type GameData, type ItemDef, type RankType, type Stats, type TerrainDef } from "../engine/types";
 import {
   chapterFileSchema,
   classFileSchema,
@@ -22,6 +22,8 @@ export type UnitDef = {
   readonly stats: Stats;
   readonly growths: Stats;
   readonly items: readonly string[];
+  /** Starting weapon experience per type. */
+  readonly weaponRanks: Readonly<Partial<Record<RankType, number>>>;
   readonly isLord: boolean;
 };
 
@@ -79,9 +81,11 @@ export function loadContent(files: ContentFiles): GameContent {
   const terrain = byId<TerrainDef>(parse(terrainFileSchema, files.terrain, "content/terrain.json") ?? [], "content/terrain.json");
   const classes = byId<ClassDef>(parse(classFileSchema, files.classes, "content/classes.json") ?? [], "content/classes.json");
   const items = byId<ItemDef>(
-    (parse(itemFileSchema, files.items, "content/items.json") ?? []).map(({ effective, ...rest }) =>
-      effective ? { ...rest, effective } : rest,
-    ),
+    (parse(itemFileSchema, files.items, "content/items.json") ?? []).map((item): ItemDef => {
+      if (item.kind === "staff" || item.kind === "consumable") return item;
+      const { effective, ...rest } = item;
+      return effective ? { ...rest, effective } : rest;
+    }),
     "content/items.json",
   );
   const data: GameData = { terrain, classes, items };
@@ -93,13 +97,22 @@ export function loadContent(files: ContentFiles): GameContent {
     if (!classes[id]) report(file, `${where}: unknown class '${id}'`);
   };
 
-  const unitList = (parse(unitFileSchema, files.units, "content/units.json") ?? []).map(
-    (u): UnitDef => ({ ...u, isLord: u.isLord ?? false }),
+  const unitFiles = parse(unitFileSchema, files.units, "content/units.json") ?? [];
+  const unitList = unitFiles.map(
+    ({ ranks, isLord, ...u }): UnitDef => ({
+      ...u,
+      isLord: isLord ?? false,
+      weaponRanks: Object.fromEntries(Object.entries(ranks).map(([k, r]) => [k, RANK_THRESHOLDS[r]])),
+    }),
   );
   const units = byId(unitList, "content/units.json");
-  for (const u of unitList) {
+  for (const u of unitFiles) {
     checkClass("content/units.json", u.id, u.classId);
     checkItems("content/units.json", u.id, u.items);
+    const cls = classes[u.classId];
+    for (const kind of Object.keys(u.ranks)) {
+      if (cls && !cls.weaponTypes.includes(kind as RankType)) report("content/units.json", `${u.id}: class '${cls.id}' cannot use ${kind}`);
+    }
   }
 
   // --- Maps ----------------------------------------------------------------
@@ -148,6 +161,7 @@ export function loadContent(files: ContentFiles): GameContent {
       seen.add(id);
     }
     if (!ch.party.some((id) => units[id]?.isLord)) report(file, "party: needs at least one lord");
+    checkItems(file, "convoy", ch.convoy);
     if (map && ch.party.length > map.deploySlots.length) {
       report(file, `party has ${ch.party.length} units but map '${ch.map}' has only ${map.deploySlots.length} deploy slots`);
     }

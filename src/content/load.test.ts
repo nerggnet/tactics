@@ -37,7 +37,7 @@ describe("loadContent", () => {
   it("accepts valid content", () => {
     const c = loadContent(files());
     expect(c.firstChapter).toBe("ch1");
-    expect(c.maps.ch1!.deploySlots).toHaveLength(4);
+    expect(c.maps.ch1!.deploySlots).toHaveLength(5);
   });
 
   it("reports schema errors with file and path", () => {

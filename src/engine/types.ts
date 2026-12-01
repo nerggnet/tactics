@@ -10,6 +10,16 @@ export type MoveType = (typeof MOVE_TYPES)[number];
 export const WEAPON_TYPES = ["sword", "lance", "axe", "bow", "anima", "light", "dark"] as const;
 export type WeaponType = (typeof WEAPON_TYPES)[number];
 
+/** Everything a unit can have a weapon rank in. */
+export const RANK_TYPES = [...WEAPON_TYPES, "staff"] as const;
+export type RankType = (typeof RANK_TYPES)[number];
+
+export const RANKS = ["E", "D", "C", "B", "A", "S"] as const;
+export type Rank = (typeof RANKS)[number];
+
+/** Weapon experience needed for each rank (GBA values). */
+export const RANK_THRESHOLDS: Readonly<Record<Rank, number>> = { E: 1, D: 31, C: 71, B: 121, A: 181, S: 251 };
+
 export type Stats = {
   readonly hp: number; // max HP
   readonly str: number;
@@ -42,15 +52,17 @@ export type ClassDef = {
   readonly letter: string;
   readonly moveType: MoveType;
   readonly mov: number;
-  readonly weaponTypes: readonly WeaponType[];
+  /** Weapon types (and "staff") this class can use. */
+  readonly weaponTypes: readonly RankType[];
   /** Level-1 stats for generic (enemy) units of this class. */
   readonly baseStats: Stats;
   /** Growth rates in % used to level up generic units. */
   readonly growths: Stats;
+  /** Maximum value of each stat for units of this class. */
+  readonly caps: Stats;
 };
 
-/** Items are weapons only for now; consumables arrive in Milestone 4. */
-export type ItemDef = {
+export type WeaponDef = {
   readonly id: string;
   readonly name: string;
   readonly kind: WeaponType;
@@ -61,9 +73,38 @@ export type ItemDef = {
   /** Inclusive [min, max] attack range in tiles. */
   readonly range: readonly [number, number];
   readonly uses: number;
+  /** Minimum weapon rank needed to wield it. */
+  readonly rank: Rank;
+  /** Weapon experience gained per combat in which it is used. */
+  readonly wexp: number;
   /** Move types this weapon is effective against (triple might). */
   readonly effective?: readonly MoveType[];
 };
+
+export type StaffDef = {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: "staff";
+  /** HP restored = user's Mag + heal. */
+  readonly heal: number;
+  readonly range: readonly [number, number];
+  readonly uses: number;
+  readonly rank: Rank;
+  readonly wexp: number;
+  /** Character experience for one use. */
+  readonly exp: number;
+};
+
+export type ConsumableDef = {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: "consumable";
+  /** HP restored when used (99 = full). */
+  readonly heal: number;
+  readonly uses: number;
+};
+
+export type ItemDef = WeaponDef | StaffDef | ConsumableDef;
 
 /** All static content the engine needs to evaluate rules. */
 export type GameData = {
@@ -87,14 +128,24 @@ export type UnitState = {
   readonly classId: string;
   readonly faction: Faction;
   readonly level: number;
+  /** 0–99; reaching 100 levels the unit up. */
+  readonly exp: number;
   readonly pos: Pos;
   readonly hp: number;
   readonly stats: Stats;
   /** Up to 5 items; the first usable weapon is the equipped one. */
   readonly inventory: readonly ItemStack[];
+  /** Weapon experience per type; compare with RANK_THRESHOLDS. */
+  readonly weaponRanks: Readonly<Partial<Record<RankType, number>>>;
   readonly hasActed: boolean;
+  /** Moved this turn already (e.g. before trading) and may only act in place. */
+  readonly hasMoved: boolean;
+  /** Personal growth rates; units without them do not gain experience. */
+  readonly growths?: Stats;
   /** Losing a lord means Game Over. */
   readonly isLord?: boolean;
+  /** Bosses give bonus experience when defeated. */
+  readonly isBoss?: boolean;
   /** Defaults to "aggressive" for computer-controlled units. */
   readonly ai?: AiProfile;
 };
@@ -126,4 +177,6 @@ export type GameState = {
   readonly outcome: Outcome;
   /** Seeded PRNG state; every random roll advances it. */
   readonly rng: number;
+  /** Shared item storage, reached through the lord's Supply command. */
+  readonly convoy: readonly ItemStack[];
 };

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { attackSpeed, forecast, resolveCombat, strikeOrder, triangleBonus } from "./combat";
 import { roll100, rollTrueHit } from "./rng";
 import { makeState, makeUnit, testData } from "./testUtils";
-import type { UnitState } from "./types";
+import type { UnitState, WeaponDef } from "./types";
 
 const rows = ["....", ".f..", "...."];
 
@@ -41,7 +41,7 @@ describe("forecast", () => {
 
   it("reduces attack speed by weapon weight over Con", () => {
     const u = makeUnit("a", "walker", "player", 0, 0, { stats: { spd: 8, con: 2 } });
-    expect(attackSpeed(u, testData.items.sword!)).toBe(5);
+    expect(attackSpeed(u, testData.items.sword as WeaponDef)).toBe(5);
   });
 
   it("triples might for effective weapons and gives fliers no terrain bonus", () => {

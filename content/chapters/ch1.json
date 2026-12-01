@@ -10,7 +10,13 @@
     "aren",
     "bryn",
     "ilse",
-    "tove"
+    "tove",
+    "sela"
+  ],
+  "convoy": [
+    "vulnerary",
+    "steel_sword",
+    "javelin"
   ],
   "enemies": [
     {
@@ -58,7 +64,8 @@
         "hp": 4,
         "str": 1,
         "def": 1
-      }
+      },
+      "boss": true
     }
   ]
 }

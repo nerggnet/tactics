@@ -52,12 +52,16 @@ export class Menu extends Panel {
   private readonly pointer = new Graphics();
   private index = 0;
 
-  constructor(readonly options: readonly string[]) {
+  constructor(
+    readonly options: readonly string[],
+    /** Greyed-out entries (still selectable; the caller decides what that means). */
+    disabled: readonly boolean[] = [],
+  ) {
     super(1, 1);
     if (options.length === 0) throw new Error("Menu needs at least one option");
     this.addChild(this.highlight);
     const texts = options.map((o, i) => {
-      const t = label(o);
+      const t = label(o, disabled[i] ? { color: PALETTE.textDim } : {});
       t.position.set(PAD + 6, PAD + i * ROW_H + 1);
       return t;
     });
