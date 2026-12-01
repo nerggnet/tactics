@@ -123,6 +123,20 @@ saved); `?seed=123` makes every battle's random rolls reproducible; `?epilogue` 
 final outro and the epilogue with every character recruited (`?epilogue=bryn,caius` has
 those characters fall, to see the alternative lines).
 
+## Campaign simulation
+
+`npm run sim` plays the whole campaign several times (8 by default; `SIM_RUNS=3 npm run
+sim`) with the AI on both sides, carrying the army over between chapters — levels,
+weapon wear, items, recruits and permanent deaths — and prints a table per chapter: how
+often it was won and in how many tries, deaths, army size, the army's level against the
+enemies', unarmed units and weapon uses left. It runs twice: *ironman* (deaths accepted)
+and *restarting a chapter when someone dies* (up to 5 tries). The player side follows a
+"careful human" policy (src/sim/campaignSim.ts): survivable attacks only, wounded units
+retreat and heal, the lord stays safe and seizes when it can, defend/survive maps hold the
+line, optional recruits are talked over, Master Seals are used and unarmed units re-armed
+from the convoy. It is a heuristic player — weaker than a good human — so read it for
+trends (level curve, attrition, weapon supply), not exact difficulty.
+
 ## Editing content
 
 Game data is JSON in `content/` (terrain, classes, items, units, chapters) and maps are

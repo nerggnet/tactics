@@ -210,7 +210,8 @@
     },
     "items": [
       "iron_axe",
-      "hand_axe"
+      "hand_axe",
+      "hammer"
     ],
     "ranks": {
       "axe": "D"

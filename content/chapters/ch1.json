@@ -109,16 +109,16 @@
     {
       "spawn": "boss",
       "name": "Varg",
-      "classId": "knight",
+      "classId": "brigand",
       "level": 5,
       "items": [
-        "javelin"
+        "hand_axe"
       ],
       "ai": "stationary",
       "bonus": {
         "hp": 4,
         "str": 1,
-        "def": 1
+        "def": 2
       },
       "boss": true
     }

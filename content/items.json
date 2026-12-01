@@ -105,6 +105,24 @@
     "rank": "E"
   },
   {
+    "id": "hammer",
+    "name": "Hammer",
+    "kind": "axe",
+    "might": 10,
+    "hit": 55,
+    "crit": 0,
+    "weight": 15,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 20,
+    "rank": "E",
+    "effective": [
+      "armor"
+    ]
+  },
+  {
     "id": "iron_bow",
     "name": "Iron Bow",
     "kind": "bow",

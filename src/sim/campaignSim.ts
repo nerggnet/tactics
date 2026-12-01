@@ -1,0 +1,421 @@
+// Full-campaign simulation: plays every chapter in order with the AI on both sides,
+// carrying the army over (levels, weapon wear, items, deaths) the way a real playthrough
+// does. The player side follows a few "careful human" policies the AI lacks:
+//
+// - preparations: promote with Master Seals, re-arm unarmed units from the convoy and
+//   deploy the strongest units;
+// - optional recruits are talked into joining at the start of the battle;
+// - the lord stays out of enemy reach, advances only onto safe tiles towards a seize or
+//   arrive goal, and takes the goal as soon as it can;
+// - a lost battle is retried (a new seed), like a player restarting the chapter.
+//
+// Deaths are permanent. Run it with `npm run sim`.
+
+import { createBattle } from "../content/battle";
+import { chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignState, type RosterUnit } from "../content/campaign";
+import type { GameContent } from "../content/load";
+import { decideAction } from "../engine/ai";
+import { manhattan, posKey, samePos } from "../engine/grid";
+import { forecast } from "../engine/combat";
+import { canUseStaff, canWield, getItem, isConsumable, isWeapon, MAX_INVENTORY, weaponReaches } from "../engine/items";
+import { armedAt, weaponChoices } from "../engine/siege";
+import { computeMoveRange, shortestPath } from "../engine/movement";
+import { canPromote, isPromotionItem, promote } from "../engine/promotion";
+import { apply } from "../engine/reducer";
+import { unitThreat } from "../engine/threat";
+import type { Action } from "../engine/actions";
+import type { GameState, ItemStack, Pos, UnitState } from "../engine/types";
+
+/** An environment variable (the simulation runs under Node via Vitest). */
+export const env = (name: string): string | undefined => (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env[name];
+
+export type ChapterReport = {
+  readonly chapterId: string;
+  readonly attempts: number;
+  readonly won: boolean;
+  readonly turns: number;
+  /** Units that died in the winning attempt (permanently). */
+  readonly deaths: readonly string[];
+  readonly deployed: number;
+  readonly slots: number;
+  readonly playerLevel: number;
+  readonly enemyLevel: number;
+  /** Alive units after the chapter. */
+  readonly roster: number;
+  /** Deployed units that had no usable weapon at the start (after re-arming). */
+  readonly unarmed: readonly string[];
+  /** Weapon uses carried by the army (inventories + convoy) after the chapter. */
+  readonly weaponUses: number;
+  readonly recruited: readonly string[];
+  readonly promoted: readonly string[];
+};
+
+export type CampaignReport = { readonly chapters: readonly ChapterReport[]; readonly finished: boolean };
+
+const TIER_BONUS = 20;
+
+/** Effective level, counting a promotion as 20 levels. */
+const effectiveLevel = (content: GameContent, u: { classId: string; level: number }) =>
+  u.level + (content.data.classes[u.classId]?.tier === 2 ? TIER_BONUS : 0);
+
+const usableWeapon = (content: GameContent, u: RosterUnit) =>
+  u.inventory.some((s) => canWield(content.data, u as unknown as UnitState, s) || canUseStaff(content.data, u as unknown as UnitState, s));
+
+/** Preparations: promote, re-arm from the convoy, deploy the strongest. */
+function prepare(content: GameContent, campaign: CampaignState): { prepared: CampaignState; promoted: string[] } {
+  let c = prepareChapter(content, campaign);
+  const data = content.data;
+  const promoted: string[] = [];
+  let convoy = [...c.convoy];
+  let roster = [...c.roster];
+
+  // Master Seals (in the convoy or an inventory) go to the highest-level eligible units.
+  const seals = () => convoy.findIndex((s) => isPromotionItem(data, s.itemId));
+  const eligible = roster
+    .filter((u) => u.status === "alive" && canPromote(data, u as unknown as UnitState))
+    .sort((a, b) => b.level - a.level);
+  for (const u of eligible) {
+    let i = seals();
+    let fromInventory = -1;
+    if (i < 0) fromInventory = u.inventory.findIndex((s) => isPromotionItem(data, s.itemId));
+    if (i < 0 && fromInventory < 0) continue;
+    const base = fromInventory >= 0 ? { ...u, inventory: u.inventory.filter((_, k) => k !== fromInventory) } : u;
+    if (i >= 0) convoy = convoy.filter((_, k) => k !== i);
+    const p = promote(data, { ...(base as unknown as UnitState), hp: base.stats.hp }).unit;
+    roster = roster.map((r) => (r.id === u.id ? { ...base, classId: p.classId, level: p.level, exp: p.exp, stats: p.stats, weaponRanks: p.weaponRanks } : r));
+    promoted.push(u.name);
+  }
+
+  // Re-arm: a unit without a usable weapon takes the strongest one it can wield.
+  roster = roster.map((u) => {
+    if (u.status !== "alive" || usableWeapon(content, u)) return u;
+    const options = convoy
+      .map((s, i) => ({ s, i }))
+      .filter(({ s }) => canWield(data, u as unknown as UnitState, s))
+      .sort((a, b) => {
+        const ia = getItem(data, a.s.itemId);
+        const ib = getItem(data, b.s.itemId);
+        return (isWeapon(ib) ? ib.might : 0) - (isWeapon(ia) ? ia.might : 0);
+      });
+    const pick = options[0];
+    if (!pick) return u;
+    convoy = convoy.filter((_, k) => k !== pick.i);
+    const inventory = u.inventory.length < MAX_INVENTORY ? [pick.s, ...u.inventory] : [pick.s, ...u.inventory.slice(0, MAX_INVENTORY - 1)];
+    return { ...u, inventory };
+  });
+
+  // Deploy the lords and then the strongest units.
+  const slots = deploySlotCount(content, c.chapterId!);
+  const alive = roster.filter((u) => u.status === "alive");
+  const order = [...alive.filter((u) => u.isLord), ...alive.filter((u) => !u.isLord).sort((a, b) => effectiveLevel(content, b) - effectiveLevel(content, a))];
+  c = { ...c, roster, convoy, deployment: order.slice(0, slots).map((u) => u.id) };
+  return { prepared: c, promoted };
+}
+
+/** Talk-recruits join right away (as if the right unit walked over on turn 1). */
+function recruitByTalk(state: GameState): { state: GameState; recruited: string[] } {
+  const recruited: string[] = [];
+  let units = state.units;
+  for (const t of state.talks) {
+    if (!t.recruitAs || !units.some((u) => u.id === t.fromId)) continue;
+    const target = units.find((u) => u.id === t.toId);
+    if (!target) continue;
+    const { ai: _a, aiZone: _z, aiTriggered: _t, isBoss: _b, ...rest } = target;
+    const joined: UnitState = { ...rest, id: t.recruitAs.id, faction: "player", growths: t.recruitAs.growths, weaponRanks: t.recruitAs.weaponRanks, exp: 0 };
+    units = units.map((u) => (u.id === target.id ? joined : u));
+    recruited.push(target.name);
+  }
+  return { state: { ...state, units, talks: [] }, recruited };
+}
+
+/**
+ * The lord: takes a seize/arrive goal when reachable, otherwise plays very carefully; on
+ * defend and survive maps it stays back (by the defended tile, or where it started).
+ */
+const lordHome = new Map<string, Pos>();
+function lordAction(content: GameContent, state: GameState, lord: UnitState): Action {
+  const obj = state.objective;
+  if (state.turn === 1 && !lordHome.has(lord.id)) lordHome.set(lord.id, lord.pos);
+  const goal = obj.type === "seize" || obj.type === "arrive" ? obj.at : null;
+  if (goal) {
+    const range = computeMoveRange(content.data, state, lord);
+    const path = range.stoppable.has(posKey(goal)) ? shortestPath(range, goal) : null;
+    if (path) return obj.type === "seize" ? { type: "seize", unitId: lord.id, path } : { type: "wait", unitId: lord.id, path };
+  }
+  const home = lordHome.get(lord.id) ?? lord.pos;
+  const holding = obj.type === "defend" || obj.type === "survive";
+  return carefulAction(content, state, lord, {
+    reserve: lord.stats.hp * 0.3,
+    goal: goal ?? home,
+    worst: true,
+    turtle: !goal,
+    leash: holding ? { at: home, radius: 2 } : null,
+  });
+}
+
+/**
+ * Expected damage `unit` would take on `tile` during the next enemy phase: every enemy that
+ * can reach it, attacking with its usual forecast.
+ */
+/** Enemies on the map plus reinforcements arriving at the start of this turn's enemy phase. */
+const foesIncoming = (state: GameState): UnitState[] => [
+  ...state.units.filter((u) => u.faction === "enemy"),
+  ...state.reinforcements.filter((r) => r.turn <= state.turn && !state.units.some((u) => samePos(u.pos, r.unit.pos))).map((r) => r.unit),
+];
+
+function exposure(content: GameContent, state: GameState, unit: UnitState, tile: Pos, threats: ReadonlyMap<string, Set<string>>, ignore?: string, worst = false): number {
+  const key = posKey(tile);
+  const placed = { ...unit, pos: tile };
+  const moved = { ...state, units: state.units.map((u) => (u.id === unit.id ? placed : u)) };
+  let total = 0;
+  for (const e of foesIncoming(state)) {
+    if (e.id === ignore || e.sleep || !threats.get(e.id)?.has(key)) continue;
+    const f = forecast(content.data, moved, e, placed);
+    total += f.attacker.damage * f.attacker.strikes * (worst ? (f.attacker.hit > 0 ? 1 : 0) : f.attacker.hit / 100);
+  }
+  return total;
+}
+
+/**
+ * Walking distance (move cost, around walls and enemies) from every tile to the nearest of
+ * `sources`, for `unit`'s way of moving. Cached per phase, class and sources.
+ */
+const distanceCache = new Map<string, Map<string, number>>();
+function walkDistance(content: GameContent, state: GameState, unit: UnitState, sources: readonly Pos[]): Map<string, number> {
+  const key = `${state.turn}:${state.phase}:${unit.classId}:${sources.map(posKey).join(";")}`;
+  const hit = distanceCache.get(key);
+  if (hit) return hit;
+  const out = new Map<string, number>();
+  const others = state.units.filter((u) => u.id !== unit.id && u.faction !== "player");
+  for (const src of sources) {
+    const probe = { ...unit, pos: src };
+    const r = computeMoveRange(content.data, { ...state, units: [...others.filter((u) => !samePos(u.pos, src)), probe] }, probe, 999);
+    for (const [k, n] of r.nodes) out.set(k, Math.min(out.get(k) ?? Infinity, n.cost));
+  }
+  if (distanceCache.size > 2000) distanceCache.clear();
+  distanceCache.set(key, out);
+  return out;
+}
+
+function enemyThreats(content: GameContent, state: GameState): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const e of foesIncoming(state)) {
+    const t = unitThreat(content.data, state, e);
+    out.set(e.id, new Set([...t.move, ...t.attack]));
+  }
+  return out;
+}
+
+/**
+ * A careful player's move for a non-lord unit: survivable attacks only (scored by damage,
+ * kills and risk), wounded units retreat and drink, healers heal, villages get visited,
+ * and otherwise advance only as far as the unit can survive.
+ */
+function carefulAction(
+  content: GameContent,
+  state: GameState,
+  unit: UnitState,
+  { reserve = 0, goal = null as Pos | null, worst = false, hold = null as Pos | null, turtle = false, leash = null as { at: Pos; radius: number } | null } = {},
+): Action {
+  const data = content.data;
+  const range = computeMoveRange(data, state, unit);
+  // Only the lord may stop on the objective tile (others would block the seize).
+  const obj = state.objective;
+  const reserved =
+    (!unit.isLord && (obj.type === "seize" || obj.type === "arrive")) || (obj.type === "defend" && !hold) ? posKey(obj.at) : null;
+  const holding = hold !== null && range.stoppable.has(posKey(hold));
+  const tiles = [...range.stoppable]
+    .filter((k) => k !== reserved && (!holding || k === posKey(hold!)))
+    .map((k) => {
+      const [x, y] = k.split(",").map(Number) as [number, number];
+      return { x, y };
+    })
+    .filter((t) => !leash || manhattan(t, leash.at) <= leash.radius || samePos(t, unit.pos));
+  const threats = enemyThreats(content, state);
+  const pathTo = (p: Pos) => shortestPath(range, p) ?? [unit.pos];
+
+  // Staff users: the AI's healing is fine.
+  const ai = decideAction(data, state, unit.id);
+  if (ai.type === "staff") return ai;
+
+  // Wounded: retreat to the safest tile and drink if possible.
+  const healSlot = unit.inventory.findIndex((s) => {
+    const it = getItem(data, s.itemId);
+    return isConsumable(it) && it.heal !== undefined && s.uses > 0;
+  });
+  const safest = () => tiles.reduce((best, t) => (exposure(content, state, unit, t, threats, undefined, worst) < exposure(content, state, unit, best, threats, undefined, worst) ? t : best), unit.pos);
+  if (unit.hp <= unit.stats.hp * 0.45 && healSlot >= 0) return { type: "use-item", unitId: unit.id, path: pathTo(safest()), slot: healSlot };
+
+  // Villages within reach.
+  for (const v of state.villages) {
+    if (!v.visited && range.stoppable.has(posKey(v.at)) && exposure(content, state, unit, v.at, threats, undefined, worst) < unit.hp) {
+      return { type: "visit", unitId: unit.id, path: pathTo(v.at) };
+    }
+  }
+
+  // Attacks the unit survives.
+  let best: { score: number; action: Action } | null = null;
+  for (const origin of tiles) {
+    for (const { slot, weapon } of weaponChoices(data, state.map, unit, origin)) {
+      for (const target of state.units) {
+        if (target.faction !== "enemy" || !weaponReaches(weapon, origin, target.pos)) continue;
+        const me = armedAt(data, state.map, unit, origin, slot);
+        const f = forecast(data, state, me, target);
+        const dealt = Math.min(target.hp, f.attacker.damage * f.attacker.strikes);
+        const expDealt = dealt * (f.attacker.hit / 100);
+        const killChance = dealt >= target.hp ? (f.attacker.hit / 100) ** Math.max(1, Math.ceil(target.hp / Math.max(1, f.attacker.damage))) : 0;
+        const counter = f.defender.canStrike ? f.defender.damage * f.defender.strikes : 0;
+        const expTaken = counter * (f.defender.hit / 100) * (1 - killChance);
+        if (counter >= unit.hp && f.defender.hit > 15 && killChance < 0.9) continue; // could die on the counter
+        const after = exposure(content, state, unit, origin, threats, killChance > 0.5 ? target.id : undefined, worst);
+        if (unit.hp - expTaken - after <= reserve) continue; // would not survive the enemy phase
+        if (dealt === 0) continue;
+        const score = expDealt + killChance * 25 + (target.isBoss ? 5 : 0) - expTaken * 0.8 - after * 0.5;
+        if (!best || score > best.score) best = { score, action: { type: "attack", unitId: unit.id, path: pathTo(origin), weaponSlot: slot, targetId: target.id } };
+      }
+    }
+  }
+  // Any attack the unit survives beats waiting (chip damage adds up; healers patch it up).
+  if (best) return best.action;
+  if (turtle) {
+    const risk = (t: Pos) => exposure(content, state, unit, t, threats, undefined, worst) * 100 + (goal ? manhattan(t, goal) : 0);
+    return { type: "wait", unitId: unit.id, path: pathTo(tiles.reduce((a, b) => (risk(b) < risk(a) ? b : a), tiles[0] ?? unit.pos)) };
+  }
+
+  // Otherwise: wounded units fall back; the rest advance as far as they can survive.
+  if (unit.hp < unit.stats.hp * 0.5 || exposure(content, state, unit, unit.pos, threats, undefined, worst) > unit.hp - reserve) {
+    return { type: "wait", unitId: unit.id, path: pathTo(safest()) };
+  }
+  const enemies = state.units.filter((u) => u.faction === "enemy");
+  if (enemies.length === 0 && !goal) return { type: "wait", unitId: unit.id, path: [unit.pos] };
+  const walk = walkDistance(content, state, unit, goal ? [goal] : enemies.map((e) => e.pos));
+  const distance = (p: Pos) => walk.get(posKey(p)) ?? 1000 + manhattan(p, goal ?? enemies[0]!.pos);
+  const ok = tiles.filter((t) => exposure(content, state, unit, t, threats, undefined, worst) < Math.min(unit.hp * 0.6, unit.hp - reserve));
+  const dest = (ok.length ? ok : [unit.pos]).reduce((a, b) => (distance(b) < distance(a) ? b : a));
+  return { type: "wait", unitId: unit.id, path: pathTo(dest) };
+}
+
+/** Defend maps: the sturdiest non-lord unit holds the defended tile, the others guard near it. */
+function defendPolicy(content: GameContent, state: GameState, unit: UnitState): { goal?: Pos; hold?: Pos } {
+  const obj = state.objective;
+  if (obj.type !== "defend") return {};
+  const sturdiness = (u: UnitState) => u.stats.hp + u.stats.def * 2;
+  const guards = state.units.filter((u) => u.faction === "player" && !u.isLord && usableWeaponOf(content, u));
+  const holder = guards.sort((a, b) => sturdiness(b) - sturdiness(a))[0];
+  if (holder?.id === unit.id) return { hold: obj.at, goal: obj.at };
+  return { goal: obj.at };
+}
+
+const usableWeaponOf = (content: GameContent, u: UnitState) => u.inventory.some((s) => canWield(content.data, u, s));
+
+/** Defend/survive maps: hold the line — attack whatever comes into reach, never advance. */
+function holdAction(content: GameContent, state: GameState, unit: UnitState): Action {
+  const held = { ...state, units: state.units.map((u) => (u.id === unit.id ? { ...u, ai: "stationary" as const } : u)) };
+  const a = decideAction(content.data, held, unit.id);
+  // Drink when badly hurt rather than trading blows.
+  const slot = unit.inventory.findIndex((s) => {
+    const it = getItem(content.data, s.itemId);
+    return isConsumable(it) && it.heal !== undefined && s.uses > 0;
+  });
+  if (unit.hp <= unit.stats.hp * 0.4 && slot >= 0 && a.type !== "staff") return { type: "use-item", unitId: unit.id, path: [unit.pos], slot };
+  return a;
+}
+
+/** Plays one battle to the end with the AI on both sides (lord policy above). */
+function playBattle(content: GameContent, start: GameState, maxTurns: number): GameState {
+  let s: GameState = start;
+  lordHome.clear();
+  const step = (a: Action) => {
+    const before = s;
+    const r = apply(content.data, s, a);
+    if (!r.ok) throw new Error(`${a.type}: ${r.error}`);
+    s = r.state;
+    if (env("SIM_TRACE")) {
+      const lord = before.units.find((u) => u.isLord);
+      const after = lord && s.units.find((u) => u.id === lord.id);
+      if (lord && (!after || after.hp < lord.hp)) {
+        const by = before.units.find((u) => u.id === (a as { unitId?: string }).unitId);
+        console.log(`T${before.turn} ${before.phase}: ${by?.name} ${a.type} → lord ${lord.hp}→${after?.hp ?? "DEAD"} at (${lord.pos.x},${lord.pos.y})`);
+      }
+    }
+  };
+  while (s.outcome === "ongoing" && s.turn <= maxTurns) {
+    for (const id of s.units.filter((u) => u.faction === s.phase).map((u) => u.id)) {
+      const u = s.units.find((x) => x.id === id);
+      if (s.outcome !== "ongoing" || !u || u.hasActed) continue;
+      if (u.faction !== "player") step(decideAction(content.data, s, id));
+      else if (u.isLord) step(lordAction(content, s, u));
+      else if (s.objective.type === "defend" && defendPolicy(content, s, u).hold) step(carefulAction(content, s, u, defendPolicy(content, s, u)));
+      else if (s.objective.type === "defend" || s.objective.type === "survive") step(holdAction(content, s, u));
+      else step(carefulAction(content, s, u, defendPolicy(content, s, u)));
+    }
+    if (s.outcome === "ongoing") step({ type: "end-phase" });
+  }
+  return s;
+}
+
+const weaponUses = (content: GameContent, stacks: readonly ItemStack[]) =>
+  stacks.reduce((n, s) => n + (isWeapon(getItem(content.data, s.itemId)) ? s.uses : 0), 0);
+
+/** Plays the whole campaign. */
+/**
+ * Plays the whole campaign. `resetOnDeath`: like many players, restart a chapter when anyone
+ * dies (after `maxRetries` tries the losses are accepted); otherwise only a lost battle is
+ * retried (ironman).
+ */
+export function simulateCampaign(content: GameContent, seed: number, { maxRetries = 5, maxTurns = 40, resetOnDeath = false } = {}): CampaignReport {
+  let campaign = newCampaign(content);
+  const chapters: ChapterReport[] = [];
+  for (const chapterId of chapterOrder(content)) {
+    if (campaign.chapterId !== chapterId) break;
+    const { prepared, promoted } = prepare(content, campaign);
+    const deployed = prepared.roster.filter((u) => prepared.deployment!.includes(u.id));
+    const unarmed = deployed.filter((u) => !usableWeapon(content, u)).map((u) => u.name);
+    let final: GameState | null = null;
+    let attempts = 0;
+    let recruited: string[] = [];
+    let enemyLevel = 0;
+    let fallback: GameState | null = null;
+    while (attempts < maxRetries && !final) {
+      attempts++;
+      const battle = recruitByTalk(createBattle(content, prepared, seed * 1000 + attempts * 7 + chapters.length));
+      recruited = battle.recruited;
+      const enemies = battle.state.units.filter((u) => u.faction === "enemy");
+      enemyLevel = enemies.reduce((n, e) => n + effectiveLevel(content, e), 0) / Math.max(1, enemies.length);
+      const end = playBattle(content, battle.state, maxTurns);
+      if (env("SIM_DEBUG")) console.log(chapterId, attempts, end.outcome, end.turn, end.units.map((u) => `${u.faction[0]}:${u.name}:${u.hp}/${u.stats.hp}@${u.pos.x},${u.pos.y}`).join(" "));
+      if (end.outcome !== "victory") continue;
+      const lost = deployed.some((u) => !end.units.some((e) => e.id === u.id || e.carrying?.id === u.id));
+      if (!resetOnDeath || !lost) final = end;
+      else fallback ??= end;
+    }
+    final ??= fallback;
+    const slots = deploySlotCount(content, chapterId);
+    const playerLevel = deployed.reduce((n, u) => n + effectiveLevel(content, u), 0) / Math.max(1, deployed.length);
+    if (!final) {
+      chapters.push({ chapterId, attempts, won: false, turns: 0, deaths: [], deployed: deployed.length, slots, playerLevel, enemyLevel, roster: deployed.length, unarmed, weaponUses: 0, recruited, promoted });
+      return { chapters, finished: false };
+    }
+    const next = finishChapter(content, prepared, final);
+    const deaths = next.roster.filter((u) => u.diedIn === chapterId).map((u) => u.name);
+    const alive = next.roster.filter((u) => u.status === "alive");
+    chapters.push({
+      chapterId,
+      attempts,
+      won: true,
+      turns: final.turn,
+      deaths,
+      deployed: deployed.length,
+      slots,
+      playerLevel,
+      enemyLevel,
+      roster: alive.length,
+      unarmed,
+      weaponUses: weaponUses(content, [...alive.flatMap((u) => u.inventory), ...next.convoy]),
+      recruited,
+      promoted,
+    });
+    campaign = next;
+  }
+  return { chapters, finished: campaign.chapterId === null };
+}
