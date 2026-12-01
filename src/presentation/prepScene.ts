@@ -116,14 +116,43 @@ export class PrepScene implements Scene {
         break;
       }
 
-      case "transfer": {
-        const result = v.session.handle(b);
-        if (result === "commit") this.applyTransfer(v);
-        if (result !== "continue") this.view = { kind: "item-partner", unitId: v.unitId, index: 0 };
+      case "transfer":
+        this.afterTransfer(v, v.session.handle(b));
         break;
-      }
     }
     this.render();
+  }
+
+  private afterTransfer(v: Extract<View, { kind: "transfer" }>, result: ReturnType<TransferSession["handle"]>): void {
+    if (result === "commit") this.applyTransfer(v);
+    if (result !== "continue") this.view = { kind: "item-partner", unitId: v.unitId, index: 0 };
+  }
+
+  /**
+   * Taps: a menu option or list row is chosen right away (a deployment row toggles);
+   * tapping outside a list goes back. In the item exchange, tapping an item sends or takes
+   * it (or picks it up and places it when trading); tapping outside the lists is done.
+   */
+  tap(x: number, y: number): void {
+    const v = this.view;
+    if (v.kind === "menu") {
+      const i = this.menu.indexAt(x, y);
+      if (i < 0) return;
+      this.menu.select(i);
+      return this.handle("a");
+    }
+    if (v.kind === "transfer") {
+      const hit = this.transferScreen.rowAt(x, y);
+      if (!hit) return this.handle("b");
+      this.afterTransfer(v, v.session.tapRow(hit.side, hit.row));
+      return this.render();
+    }
+    const count = v.kind === "item-partner" ? this.partners(v.unitId).length : this.alive().length;
+    const r = Math.floor((y - LIST_TOP) / ROW_H);
+    const row = Math.max(0, v.index - VISIBLE + 1) + r;
+    if (y < LIST_TOP || r >= VISIBLE || row >= count) return this.handle("b");
+    v.index = row;
+    this.handle("a");
   }
 
   /** Convoy first, then the other living units. */

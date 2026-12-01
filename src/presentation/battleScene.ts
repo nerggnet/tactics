@@ -728,8 +728,8 @@ export class BattleScene implements Scene {
     this.transferScreen.show(mode.session, titles, (st) => this.itemLabel(st).trimStart(), mode.session.options.capacity, hint);
   }
 
-  private handleTransfer(mode: Extract<Mode, { kind: "transfer" }>, button: Button): void {
-    const result = mode.session.handle(button);
+  private handleTransfer(mode: Extract<Mode, { kind: "transfer" }>, button: Button, tapped?: { side: 0 | 1; row: number }): void {
+    const result = tapped ? mode.session.tapRow(tapped.side, tapped.row) : mode.session.handle(button);
     if (result === "continue") {
       this.renderTransfer(mode);
       return;
@@ -1313,12 +1313,17 @@ export class BattleScene implements Scene {
       }
       case "stats":
         return press("b");
+      case "transfer": {
+        const hit = this.transferScreen.rowAt(x, y);
+        audio.play(inputSound(hit ? "a" : "b"));
+        return hit ? this.handleTransfer(mode, "a", hit) : this.handleTransfer(mode, "b");
+      }
       case "objective":
       case "ended":
       case "playback":
         return press("a");
       default:
-        return; // banners, enemy turns and the trade screen use the buttons
+        return; // banners and enemy turns ignore taps
     }
   }
 

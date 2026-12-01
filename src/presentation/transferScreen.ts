@@ -18,6 +18,13 @@ export class TransferScreen extends Container {
   private readonly hint = label("", { size: 7, color: PALETTE.textDim });
   private scroll: [number, number] = [0, 0];
 
+  /** The item row under a screen point: its side and row (taking scrolling into account), or null. */
+  rowAt(x: number, y: number): { side: Side; row: number } | null {
+    if (!this.visible || y < TOP || y >= TOP + VISIBLE_ROWS * ROW_H || x < 0 || x >= SCREEN_W) return null;
+    const side = (x < COL_W ? 0 : 1) as Side;
+    return { side, row: this.scroll[side] + Math.floor((y - TOP) / ROW_H) };
+  }
+
   constructor() {
     super();
     this.addChild(this.bg);

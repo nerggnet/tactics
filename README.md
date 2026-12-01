@@ -64,7 +64,12 @@ fast-forward as usual.
 select (like A) — so tap a unit twice to pick it up, tap a destination to see the path and
 tap it again to move. In target selection, tap an enemy to see the forecast and tap again
 to attack. Tap a menu option to choose it, or outside the menu to cancel. Drag the map to
-scroll; in dialogue, a tap advances the text. *Options → Touch controls* switches them between Auto (shown on
+scroll; in dialogue, a tap advances the text.
+
+The other screens take taps too: the title menu and save slots (tap a saved slot twice to
+overwrite it), preparations (tap a unit to deploy or bench it; tap an item to send it to
+the convoy or another unit), Trade/Supply on the map, and Options (tap a value to cycle
+it, or a spot on a volume bar to set the level). Tapping outside a list goes back. *Options → Touch controls* switches them between Auto (shown on
 touch screens), On and Off. Saves are kept in the browser.
 
 ## Playing

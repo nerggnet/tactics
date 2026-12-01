@@ -50,3 +50,22 @@ describe("TransferSession (supply)", () => {
     expect(press(t, "b")).toBe("commit");
   });
 });
+
+describe("TransferSession taps", () => {
+  it("swaps by tapping one item and then the other", () => {
+    const t = new TransferSession([s("sword"), s("potion")], [s("lance")], { mode: "swap", capacity: [5, 5] });
+    t.tapRow(0, 0);
+    t.tapRow(1, 0);
+    expect(names(t, 0)).toEqual(["lance", "potion"]);
+    expect(names(t, 1)).toEqual(["sword"]);
+  });
+
+  it("moves an item to the convoy with one tap, and ignores taps past the end of a list", () => {
+    const t = new TransferSession([s("sword"), s("potion")], [], { mode: "move", capacity: [5, 100] });
+    expect(t.tapRow(0, 5)).toBe("continue");
+    expect(names(t, 0)).toEqual(["sword", "potion"]);
+    t.tapRow(0, 1);
+    expect(names(t, 0)).toEqual(["sword"]);
+    expect(names(t, 1)).toEqual(["potion"]);
+  });
+});

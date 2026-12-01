@@ -85,6 +85,31 @@ export class OptionsScene implements Scene {
     }
   }
 
+  /**
+   * Taps: choosing a row acts on it — values cycle, and on a volume bar the tapped
+   * position sets the level; tapping below the rows goes back.
+   */
+  tap(x: number, y: number): void {
+    if (this.waitingFor) return;
+    const i = Math.floor((y - TOP) / ROW_H);
+    if (y < TOP || i >= this.rowCount()) {
+      this.update(0, ["b"]);
+      return;
+    }
+    this.index = i;
+    if (this.view === "main" && (i === 1 || i === 2)) {
+      const bar = this.rows[i]!.right;
+      const left = bar.x - bar.width;
+      if (x >= left - 4) {
+        const level = Math.max(0, Math.min(10, Math.ceil(((x - left) / bar.width) * 10)));
+        this.change(i === 1 ? { ...this.settings, musicVolume: level } : { ...this.settings, sfxVolume: level });
+      }
+      this.render();
+      return;
+    }
+    this.update(0, ["a"]);
+  }
+
   private handleMain(b: Button): void {
     const step = b === "left" ? -1 : b === "right" ? 1 : 0;
     const s = this.settings;

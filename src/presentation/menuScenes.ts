@@ -66,6 +66,14 @@ export class TitleScene implements Scene {
       }
     }
   }
+
+  /** Tapping an option chooses it. */
+  tap(x: number, y: number): void {
+    const i = this.menu.indexAt(x, y);
+    if (i < 0) return;
+    this.menu.select(i);
+    this.onChoice(this.choices[i]!);
+  }
 }
 
 /** Picks a campaign slot: for a new game (any slot, confirming overwrites) or to continue (saved slots). */
@@ -138,6 +146,19 @@ export class SlotScene implements Scene {
     });
     const overwriting = this.purpose === "new" && this.slots[this.index]?.state !== "empty";
     this.hint.text = this.confirming ? "Overwrite this slot? A: yes   B: no" : overwriting ? "A: choose (overwrites)   B: back" : "A: choose   B: back";
+  }
+
+  /**
+   * Tapping a slot chooses it (a second tap confirms overwriting a saved game); tapping
+   * elsewhere cancels the confirmation, or goes back.
+   */
+  tap(x: number, y: number): void {
+    const i = this.slots.findIndex((_, k) => x >= 8 && x < SCREEN_W - 8 && y >= 22 + k * 42 && y < 22 + k * 42 + 38);
+    if (this.confirming) return this.update(0, [i === this.index ? "a" : "b"]);
+    if (i < 0) return this.update(0, ["b"]);
+    if (!this.selectable(i)) return;
+    this.index = i;
+    this.update(0, ["a"]);
   }
 
   update(_dt: number, buttons: readonly Button[]): void {

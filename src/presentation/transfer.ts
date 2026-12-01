@@ -74,6 +74,13 @@ export class TransferSession {
     }
   }
 
+  /** A tap on a row: the cursor goes there and acts on it (like A); rows past the end are ignored. */
+  tapRow(side: Side, row: number): TransferResult {
+    if (row < 0 || row >= this.rowCount(side)) return "continue";
+    this.cursor = { side, row };
+    return this.handle("a");
+  }
+
   /** Rows the cursor may visit on a side: the items, plus one empty slot while holding (trade). */
   private rowCount(side: Side): number {
     const n = this.lists[side].length;
