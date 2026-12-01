@@ -121,6 +121,21 @@ export class Game {
     scene.update(dtMs, buttons, (b) => this.input.isHeld(b));
   }
 
+  /** A tap or click in screen pixels: the scene's own handling, or A in dialogue and messages. */
+  tap(x: number, y: number): void {
+    const scene = this.scene;
+    if (!scene) return;
+    if (scene.tap) scene.tap(x, y);
+    else if (scene instanceof DialogueScene || scene instanceof MessageScene) {
+      this.input.press("a");
+      this.input.release("a");
+    }
+  }
+
+  drag(dx: number, dy: number): void {
+    this.scene?.drag?.(dx, dy);
+  }
+
   /**
    * Switches scenes. Music: battles choose their own; otherwise `music` picks the track,
    * "keep" leaves the current one playing, and by default dialogue gets the story theme,

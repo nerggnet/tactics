@@ -58,7 +58,13 @@ A standard gamepad also works (A/B, shoulders, Start/Select, D-pad or left stick
 **Phones and tablets:** on a touch screen the browser version shows on-screen controls — a
 D-pad, A/B, L/R and Start/Select. In portrait the game sits above them; in landscape they
 run down both sides. Slide your thumb across the D-pad to change direction, and hold B to
-fast-forward as usual. *Options → Touch controls* switches them between Auto (shown on
+fast-forward as usual.
+
+**Tap to move** (touch or mouse): tap a tile to move the cursor there, and tap it again to
+select (like A) — so tap a unit twice to pick it up, tap a destination to see the path and
+tap it again to move. In target selection, tap an enemy to see the forecast and tap again
+to attack. Tap a menu option to choose it, or outside the menu to cancel. Drag the map to
+scroll; in dialogue, a tap advances the text. *Options → Touch controls* switches them between Auto (shown on
 touch screens), On and Off. Saves are kept in the browser.
 
 ## Playing

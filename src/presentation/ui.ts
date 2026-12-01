@@ -85,6 +85,19 @@ export class Menu extends Panel {
     this.redrawSelection();
   }
 
+  select(index: number): void {
+    this.index = Math.max(0, Math.min(this.options.length - 1, index));
+    this.redrawSelection();
+  }
+
+  /** The option under a point in screen (stage) coordinates, or -1 outside the menu. */
+  indexAt(x: number, y: number): number {
+    if (!this.visible || !this.parent) return -1;
+    const p = this.toLocal({ x, y });
+    if (p.x < 0 || p.x >= this.panelWidth || p.y < PAD || p.y >= PAD + this.options.length * ROW_H) return -1;
+    return Math.floor((p.y - PAD) / ROW_H);
+  }
+
   private redrawSelection(): void {
     const y = PAD + this.index * ROW_H;
     this.highlight.clear().rect(2, y, this.panelWidth - 4, ROW_H).fill(PALETTE.highlight);

@@ -60,5 +60,37 @@ export async function startApp(mount: HTMLElement): Promise<void> {
     ...(epilogue ? { epilogue } : {}),
   });
   game.start();
+
+  // Taps and drags on the game itself (touch or mouse): a short press without much
+  // movement is a tap; moving further turns it into a drag (e.g. scrolling the map).
+  const toGame = (e: PointerEvent) => {
+    const r = app.canvas.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) * SCREEN_W) / r.width, y: ((e.clientY - r.top) * SCREEN_H) / r.height };
+  };
+  let press: { id: number; x: number; y: number; lastX: number; lastY: number; time: number; dragging: boolean } | null = null;
+  app.canvas.style.touchAction = "none";
+  app.canvas.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || press) return;
+    const p = toGame(e);
+    press = { id: e.pointerId, x: p.x, y: p.y, lastX: p.x, lastY: p.y, time: performance.now(), dragging: false };
+    app.canvas.setPointerCapture(e.pointerId);
+  });
+  app.canvas.addEventListener("pointermove", (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    const p = toGame(e);
+    if (!press.dragging && Math.hypot(p.x - press.x, p.y - press.y) > 6) press.dragging = true;
+    if (press.dragging) game.drag(p.x - press.lastX, p.y - press.lastY);
+    press.lastX = p.x;
+    press.lastY = p.y;
+  });
+  const end = (e: PointerEvent, cancelled: boolean) => {
+    if (!press || e.pointerId !== press.id) return;
+    const tap = !press.dragging && !cancelled && performance.now() - press.time < 600;
+    const { x, y } = press;
+    press = null;
+    if (tap) game.tap(x, y);
+  };
+  app.canvas.addEventListener("pointerup", (e) => end(e, false));
+  app.canvas.addEventListener("pointercancel", (e) => end(e, true));
   app.ticker.add((ticker) => game.update(Math.min(ticker.deltaMS, MAX_FRAME_MS)));
 }

@@ -159,6 +159,8 @@ export class BattleScene implements Scene {
   private showThreat = false;
   private camera = { x: 0, y: 0 };
   private cameraTarget = { x: 0, y: 0 };
+  /** The map was dragged: the camera stays put until the cursor moves by button. */
+  private panned = false;
 
   constructor(
     private readonly content: GameContent,
@@ -280,6 +282,7 @@ export class BattleScene implements Scene {
   private handleButton(button: Button): void {
     const mode = this.mode;
     const dir = DIRS[button];
+    if (dir) this.panned = false;
 
     if (button === "select" && (mode.kind === "browse" || mode.kind === "move-select")) {
       this.showThreat = !this.showThreat;
@@ -1257,6 +1260,86 @@ export class BattleScene implements Scene {
   }
 
   // -------------------------------------------------------------------------
+  // Touch / mouse
+  // -------------------------------------------------------------------------
+
+  /**
+   * A tap at screen position (x, y). On the map it moves the cursor to the tile, and a tap
+   * on the cursor's tile confirms (like A); in target selection the first tap on a target
+   * shows the forecast and the second confirms. Menus: tapping an option chooses it, and
+   * tapping outside cancels (like B). Elsewhere a tap counts as A.
+   */
+  tap(x: number, y: number): void {
+    const mode = this.mode;
+    const press = (b: Button) => {
+      audio.play(inputSound(b));
+      this.handleButton(b);
+    };
+    if ("menu" in mode) {
+      const i = mode.menu.indexAt(x, y);
+      if (i < 0) return press("b");
+      mode.menu.select(i);
+      return press("a");
+    }
+    const tile = this.tileAt(x, y);
+    switch (mode.kind) {
+      case "browse":
+      case "move-select":
+        if (!tile) return;
+        if (samePos(tile, this.cursor.tile)) return press("a");
+        audio.play("cursor");
+        this.cursor.setTile(tile);
+        if (mode.kind === "move-select") {
+          const { unit, range, path } = mode.move;
+          mode.move.path = extendPath(this.data, this.state, unit, range, path, tile);
+          this.redrawOverlay();
+        }
+        return;
+      case "target-select":
+      case "staff-select":
+      case "trade-select":
+      case "pick": {
+        const spots = mode.kind === "pick" ? mode.tiles : (mode.kind === "trade-select" ? mode.partners : mode.option.targets).map((u) => u.pos);
+        const i = tile ? spots.findIndex((p) => samePos(p, tile)) : -1;
+        if (i < 0) return;
+        if (i === mode.index) return press("a");
+        audio.play("cursor");
+        mode.index = i;
+        this.cursor.setTile(spots[i]!);
+        if (mode.kind === "target-select") this.showForecast(mode);
+        else if (mode.kind === "staff-select") this.showHealPreview(mode);
+        else if (mode.kind === "pick") this.redrawOverlay();
+        return;
+      }
+      case "stats":
+        return press("b");
+      case "objective":
+      case "ended":
+      case "playback":
+        return press("a");
+      default:
+        return; // banners, enemy turns and the trade screen use the buttons
+    }
+  }
+
+  /** Dragging scrolls the map (while browsing or choosing where to move). */
+  drag(dx: number, dy: number): void {
+    if (this.mode.kind !== "browse" && this.mode.kind !== "move-select") return;
+    const { width, height } = this.state.map;
+    const clamp = (v: number, view: number, mapPx: number) => (mapPx <= view ? Math.floor((mapPx - view) / 2) : Math.max(0, Math.min(mapPx - view, v)));
+    this.cameraTarget = { x: clamp(this.cameraTarget.x - dx, SCREEN_W, width * TILE), y: clamp(this.cameraTarget.y - dy, SCREEN_H, height * TILE) };
+    this.camera = { ...this.cameraTarget };
+    this.panned = true;
+  }
+
+  /** The map tile under screen position (x, y), if any. */
+  private tileAt(x: number, y: number): Pos | null {
+    const tx = Math.floor((x + this.camera.x) / TILE);
+    const ty = Math.floor((y + this.camera.y) / TILE);
+    return tx >= 0 && ty >= 0 && tx < this.state.map.width && ty < this.state.map.height ? { x: tx, y: ty } : null;
+  }
+
+  // -------------------------------------------------------------------------
   // Cursor & camera
   // -------------------------------------------------------------------------
 
@@ -1306,7 +1389,8 @@ export class BattleScene implements Scene {
   }
 
   private updateCamera(dtMs: number): void {
-    this.cameraTarget = this.computeCameraTarget(this.cameraTarget);
+    if (this.panned && this.mode.kind !== "browse" && this.mode.kind !== "move-select") this.panned = false;
+    if (!this.panned) this.cameraTarget = this.computeCameraTarget(this.cameraTarget);
     const step = CAMERA_PX_PER_MS * dtMs;
     const approach = (c: number, t: number) => (Math.abs(t - c) <= step ? t : c + Math.sign(t - c) * step);
     this.camera = { x: approach(this.camera.x, this.cameraTarget.x), y: approach(this.camera.y, this.cameraTarget.y) };
