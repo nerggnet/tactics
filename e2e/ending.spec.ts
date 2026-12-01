@@ -6,7 +6,7 @@ test("the epilogue cheat plays the ending through to The End", async ({ page }) 
   expect((await info(page)).scene).toBe("dialogue");
   let last = await info(page);
   for (let i = 0; i < 120 && !(last.scene === "message" && last.title === "The End"); i++) {
-    await press(page, "z");
+    await press(page, "x");
     last = await info(page);
   }
   expect(last).toMatchObject({ scene: "message", title: "The End" });

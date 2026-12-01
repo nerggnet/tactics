@@ -351,13 +351,13 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "Controls",
     text:
-      "A (Z, Enter, or tap): select, confirm\n" +
-      "B (X, Esc): cancel; hold to fast-forward\n" +
+      "A (X, or tap): select, confirm\n" +
+      "B (Z, Esc): cancel; hold to fast-forward\n" +
       "Arrows: move the cursor (or tap a tile)\n" +
       "L (A key): next ready unit\n" +
       "R (S key): unit info\n" +
-      "Start (Space): map menu\n" +
-      "Select (Tab): enemy danger zone\n" +
+      "Start (Enter): map menu\n" +
+      "Select (Backspace): enemy danger zone\n" +
       "Gamepads and the on-screen pad work too.",
   },
   {
@@ -384,7 +384,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "Tips",
     text:
-      "Select (Tab) shows every tile the enemies can reach; A on an enemy shows its range. Enemies face left " +
+      "Select (Backspace) shows every tile the enemies can reach; A on an enemy shows its range. Enemies face left " +
       "and have a dashed line under them (allies a dotted one). Keep healers and fliers behind the front line. " +
       "Options → Text size makes the text larger.",
   },

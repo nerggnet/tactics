@@ -41,15 +41,17 @@ npm run desktop:build   # build Tactics.app and a .dmg in src-tauri/target/relea
 
 ## Controls
 
+These are mGBA's default keys; change them under Options → Controls.
+
 | Key | GBA | Action |
 |---|---|---|
 | Arrow keys | D-pad | Move cursor / menu selection |
-| Z / Enter | A | Select unit, confirm destination, choose menu option, confirm attack target; on an enemy: show its move/attack range |
-| X / Esc | B | Cancel / back |
+| X | A | Select unit, confirm destination, choose menu option, confirm attack target; on an enemy: show its move/attack range |
+| Z / Esc | B | Cancel / back |
 | A | L | Jump to next ready unit |
-| Space | Start | Map menu (Objective, Suspend, End Turn) |
+| Enter | Start | Map menu (Objective, Suspend, End Turn) |
 | S | R | Stat screen for the unit under the cursor (↑↓ switches unit) |
-| Tab | Select | Toggle enemy threat zone (everything enemies can reach and attack) |
+| Backspace | Select | Toggle enemy threat zone (everything enemies can reach and attack) |
 
 When choosing an attack target, the arrow keys cycle between targets and the forecast window shows HP, damage (×2 = doubles; green/red = weapon triangle), hit and crit for both sides.
 

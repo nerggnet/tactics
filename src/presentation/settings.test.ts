@@ -33,16 +33,27 @@ describe("settings", () => {
     expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, devConsole: true }).devConsole).toBe(true);
   });
 
+  it("uses mGBA's default keys", () => {
+    expect(DEFAULT_KEYS).toMatchObject({ a: ["KeyX"], b: ["KeyZ", "Escape"], l: ["KeyA"], r: ["KeyS"], start: ["Enter"], select: ["Backspace"] });
+  });
+
+  it("moves settings still on the old default keys to the new ones, but keeps custom keys", () => {
+    const old = { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"], a: ["KeyZ", "Enter"], b: ["KeyX", "Escape"], l: ["KeyA"], r: ["KeyS"], start: ["Space"], select: ["Tab"] };
+    expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, keys: old }).keys).toEqual(DEFAULT_KEYS);
+    const custom = { ...old, a: ["KeyJ"] };
+    expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, keys: custom }).keys.a).toEqual(["KeyJ"]);
+  });
+
   it("rebinds a key, taking it away from its old button", () => {
-    const keys = rebind(DEFAULT_KEYS, "a", "KeyX");
-    expect(keys.a).toEqual(["KeyX"]);
+    const keys = rebind(DEFAULT_KEYS, "a", "KeyZ");
+    expect(keys.a).toEqual(["KeyZ"]);
     expect(keys.b).toEqual(["Escape"]);
   });
 
   it("swaps keys so no button is left without one", () => {
-    const keys = rebind(DEFAULT_KEYS, "a", "Space");
-    expect(keys.a).toEqual(["Space"]);
-    expect(keys.start).toEqual(["KeyZ"]); // start had only Space; it gets a's old key
+    const keys = rebind(DEFAULT_KEYS, "a", "Enter");
+    expect(keys.a).toEqual(["Enter"]);
+    expect(keys.start).toEqual(["KeyX"]); // start had only Enter; it gets a's old key
   });
 
   it("names keys readably", () => {

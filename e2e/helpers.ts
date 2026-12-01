@@ -54,15 +54,15 @@ export async function toPage(page: Page, x: number, y: number): Promise<{ x: num
 /** New game in slot 1 → skip the intro → Fight! Ends in the first battle. */
 export async function startFirstBattle(page: Page): Promise<Info> {
   await waitFor(page, "title");
-  await press(page, "z"); // New Game (the first option on a fresh profile)
+  await press(page, "x"); // New Game (the first option on a fresh profile)
   await waitFor(page, "slots");
-  await press(page, "z"); // slot 1
+  await press(page, "x"); // slot 1
   await waitFor(page, "mode");
-  await press(page, "z"); // Classic
+  await press(page, "x"); // Classic
   await waitFor(page, "dialogue");
-  await press(page, "Space"); // skip the intro
+  await press(page, "Enter"); // skip the intro
   await waitFor(page, "prep");
-  await press(page, "ArrowUp", "z"); // Fight! is the last option
+  await press(page, "ArrowUp", "x"); // Fight! is the last option
   return waitFor(page, "battle", "browse");
 }
 

@@ -34,7 +34,22 @@ export type Settings = {
   readonly largeText: boolean;
 };
 
+/** mGBA's default keyboard layout (plus Esc as a second B). */
 export const DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
+  up: ["ArrowUp"],
+  down: ["ArrowDown"],
+  left: ["ArrowLeft"],
+  right: ["ArrowRight"],
+  a: ["KeyX"],
+  b: ["KeyZ", "Escape"],
+  l: ["KeyA"],
+  r: ["KeyS"],
+  start: ["Enter"],
+  select: ["Backspace"],
+};
+
+/** The defaults before 0.34 (A on Z, Start on Space…): saved settings still on them move to the new ones. */
+const OLD_DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
   up: ["ArrowUp"],
   down: ["ArrowDown"],
   left: ["ArrowLeft"],
@@ -69,7 +84,9 @@ export function parseSettings(raw: unknown): Settings {
   const r = settingsSchema.safeParse(raw);
   if (!r.success) return DEFAULT_SETTINGS;
   const { version: _, ...settings } = r.data;
-  return settings;
+  // Keys never changed from the old defaults follow the new (mGBA) defaults.
+  const unchanged = BUTTONS.every((b) => JSON.stringify(settings.keys[b]) === JSON.stringify(OLD_DEFAULT_KEYS[b]));
+  return unchanged ? { ...settings, keys: DEFAULT_KEYS } : settings;
 }
 
 export async function loadSettings(store: SaveStore): Promise<Settings> {
