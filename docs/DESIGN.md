@@ -412,6 +412,12 @@ Each chapter has `intro` (before the battle) and `outro` (after a victory) lines
   `"unless": "<unit id>"` only while they are not (never recruited, or fallen). This is
   how a story beat changes with permadeath and optional recruits (chapter 12's reveal
   comes from Caius if he was talked into joining, otherwise from Liv reading his letters).
+- **Permadeath in dialogue:** a line spoken by a playable character who could be in the
+  army by then but isn't (fallen, or never recruited) is skipped, or spoken by the first
+  character in its `"fallback": ["bryn", "sela", "aren"]` who is still in the army (never
+  the speaker of the line right before or after). Story-carrying lines have a fallback
+  chain ending with Aren; personal lines have none. Characters who haven't joined yet
+  speak freely, as non-player characters. A test checks every chapter with only Aren left.
 - Richer branching (flags, choices) can later move to a scripting format such as Ink.
 
 ## 7. Campaign flow

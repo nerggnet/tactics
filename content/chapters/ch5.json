@@ -15,7 +15,7 @@
     {
       "speaker": "Hilde",
       "side": "right",
-      "text": "Aren! Veyra's soldiers are marching on Brenn. They mean to burn the granary, and with it the whole valley's winter grain."
+      "text": "Aren! Veyra's soldiers are marching on Brenn under General Kessler. They mean to burn the granary, and with it the whole valley's winter grain."
     },
     {
       "speaker": "Aren",
@@ -25,7 +25,14 @@
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "They'll cross the river at both bridges. If we hold the village square, they never reach the granary."
+      "text": "They'll cross the river at both bridges. If we hold the village square, they never reach the granary.",
+      "fallback": [
+        "tove",
+        "liv",
+        "ilse",
+        "sela",
+        "aren"
+      ]
     },
     {
       "speaker": "Hilde",
@@ -42,12 +49,25 @@
     {
       "speaker": "Hilde",
       "side": "right",
-      "text": "They're pulling back! The granary stands!"
+      "text": "They're pulling back! The granary stands!",
+      "fallback": [
+        "bryn",
+        "tove",
+        "dagny",
+        "sela"
+      ]
     },
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Kessler was Veyra's best general. With him gone, the road to the capital is open."
+      "text": "Kessler was Veyra's best general. With his army broken, the road to the capital is open.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "hilde",
+        "tove",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",

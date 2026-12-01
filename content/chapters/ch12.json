@@ -11,7 +11,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Varnhold. And that fortress at the city gate is Varn Keep. Whoever holds it holds the road to the palace."
+      "text": "Varnhold. And that fortress at the city gate is Varn Keep. Whoever holds it holds the road to the palace.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Rashid",
@@ -22,12 +29,26 @@
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "The outer wall has one gate, and it's guarded. There are doors on either side, if someone can open them."
+      "text": "The outer wall has one gate, and it's guarded. There are doors on either side, if someone can open them.",
+      "fallback": [
+        "tove",
+        "ilse",
+        "liv",
+        "corin",
+        "aren"
+      ]
     },
     {
       "speaker": "Sela",
       "side": "right",
-      "text": "Look at the courtyard... those robes. The same sorcerers who put Halvard's crew to sleep."
+      "text": "Look at the courtyard... those robes. The same sorcerers who put Halvard's crew to sleep.",
+      "fallback": [
+        "edda",
+        "aldo",
+        "liv",
+        "tove",
+        "bryn"
+      ]
     },
     {
       "speaker": "Aren",
@@ -58,29 +79,54 @@
       "speaker": "Liv",
       "side": "right",
       "text": "The prince's letters... he wrote to his father every week. Every answer came back in the Regent's hand.",
-      "unless": "caius"
+      "unless": "caius",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Bryn",
       "side": "right",
       "text": "Then the prince never knew who he was fighting for.",
-      "unless": "caius"
+      "unless": "caius",
+      "fallback": [
+        "tove",
+        "sela",
+        "ilse"
+      ]
     },
     {
       "speaker": "Liv",
       "side": "right",
       "text": "Regent Malachar. He keeps the old king in an enchanted sleep and rules with his seal.",
-      "unless": "caius"
+      "unless": "caius",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Sleep staves. The robed sorcerers at Port Hale were his. So was everything else."
+      "text": "Sleep staves. The robed sorcerers at Port Hale were his. So was everything else.",
+      "fallback": [
+        "sela",
+        "bryn",
+        "tove",
+        "ilse"
+      ]
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Veyra, the raiders, Quill, the warship... two kingdoms at war, both bleeding, and one man waiting to hold both crowns."
+      "text": "Grey robes, and a king who doesn't wake... just like King Aldric. Veyra, the raiders, Quill, the warship: two kingdoms at war, both bleeding, and one man waiting to hold both crowns."
     },
     {
       "speaker": "Caius",

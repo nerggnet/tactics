@@ -24,7 +24,12 @@
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "The fort is walled. The gate is the only way in, and Hald sits on the throne inside."
+      "text": "The fort is walled. The gate is the only way in, and Hald sits on the throne inside.",
+      "fallback": [
+        "tove",
+        "ilse",
+        "dagny"
+      ]
     },
     {
       "speaker": "Aren",
@@ -41,7 +46,14 @@
     {
       "speaker": "Sela",
       "side": "right",
-      "text": "These orders on his table... they carry a royal seal."
+      "text": "These orders on his table... they carry a royal seal.",
+      "fallback": [
+        "bryn",
+        "tove",
+        "ilse",
+        "dagny",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -51,7 +63,13 @@
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "Whatever it is, we face it together."
+      "text": "Whatever it is, we face it together.",
+      "fallback": [
+        "sela",
+        "tove",
+        "ilse",
+        "dagny"
+      ]
     }
   ],
   "convoy": [

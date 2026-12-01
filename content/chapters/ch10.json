@@ -19,7 +19,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "No colours means no rules. They mean to sink us before we ever reach land."
+      "text": "No colours means no rules. They mean to sink us before we ever reach land.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -46,12 +53,24 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Charts, and orders sealed with a crowned serpent. The court of Varnhold."
+      "text": "Charts, and orders sealed with a crowned serpent, signed 'for the king, by his Regent'. The court of Varnhold.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Halvard",
       "side": "right",
-      "text": "Varnhold... their coast is two days' sail. Push on, and we land before word of this reaches them."
+      "text": "Varnhold... their coast is two days' sail. Push on, and we land before word of this reaches them.",
+      "fallback": [
+        "maren",
+        "bryn",
+        "sela"
+      ]
     },
     {
       "speaker": "Aren",

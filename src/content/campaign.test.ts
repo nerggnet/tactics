@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, finishedCampaign, lastChapter, linesFor, newCampaign, prepareChapter, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, chapterLines, chapterOrder, finishedCampaign, lastChapter, newCampaign, prepareChapter, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -113,15 +113,33 @@ describe("campaign (milestone 6)", () => {
 describe("story", () => {
   const p = prepareChapter(content, newCampaign(content));
   const withDead = (id: string): CampaignState => ({ ...p, roster: p.roster.map((u) => (u.id === id ? { ...u, status: "dead" as const } : u)) });
-  const lines = [
-    { speaker: "A", side: "left" as const, text: "always" },
-    { speaker: "B", side: "left" as const, text: "with Bryn", if: "bryn" },
-    { speaker: "C", side: "left" as const, text: "without Bryn", unless: "bryn" },
-  ];
+  const say = (speaker: string, text: string, extra: object = {}) => ({ speaker, side: "left" as const, text, ...extra });
+  /** The real content with chapter `ch`'s outro replaced. */
+  const withOutro = (ch: string, outro: ReturnType<typeof say>[]) => ({ ...content, chapters: { ...content.chapters, [ch]: { ...content.chapters[ch]!, outro } } });
+  const texts = (c: typeof content, ch: string, campaign: CampaignState) => chapterLines(c, ch, "outro", campaign).map((l) => `${l.speaker}: ${l.text}`);
 
   it("shows conditional lines depending on who is alive", () => {
-    expect(linesFor(lines, p).map((l) => l.text)).toEqual(["always", "with Bryn"]);
-    expect(linesFor(lines, withDead("bryn")).map((l) => l.text)).toEqual(["always", "without Bryn"]);
+    const c = withOutro("ch1", [say("A", "always"), say("B", "with Bryn", { if: "bryn" }), say("C", "without Bryn", { unless: "bryn" })]);
+    expect(texts(c, "ch1", p)).toEqual(["A: always", "B: with Bryn"]);
+    expect(texts(c, "ch1", withDead("bryn"))).toEqual(["A: always", "C: without Bryn"]);
+  });
+
+  it("hands a fallen character's lines to a fallback, or skips them", () => {
+    const c = withOutro("ch1", [say("Bryn", "my horse"), say("Bryn", "the plan", { fallback: ["tove", "aren"] }), say("Varg", "enemy talk")]);
+    expect(texts(c, "ch1", p)).toEqual(["Bryn: my horse", "Bryn: the plan", "Varg: enemy talk"]);
+    expect(texts(c, "ch1", withDead("bryn"))).toEqual(["Tove: the plan", "Varg: enemy talk"]);
+    const bothGone: CampaignState = { ...withDead("bryn"), roster: withDead("bryn").roster.map((u) => (u.id === "tove" ? { ...u, status: "dead" as const } : u)) };
+    expect(texts(c, "ch1", bothGone)).toEqual(["Aren: the plan", "Varg: enemy talk"]);
+  });
+
+  it("lets characters speak before they can join, but not after they were passed over", () => {
+    // Hilde speaks in chapter 4 before joining in chapter 5; Rashid can only be recruited in chapter 11.
+    const ch4 = campaignAt(content, "ch4");
+    expect(chapterLines(content, "ch4", "intro", prepareChapter(content, ch4)).some((l) => l.speaker === "Hilde")).toBe(true);
+    const ch11 = prepareChapter(content, campaignAt(content, "ch11"));
+    expect(chapterLines(content, "ch11", "outro", ch11).some((l) => l.speaker === "Rashid")).toBe(false);
+    const rashid = finishedCampaign(content);
+    expect(chapterLines(content, "ch11", "outro", rashid).some((l) => l.speaker === "Rashid")).toBe(true);
   });
 
   it("gives every survivor with an ending a page and remembers the fallen", () => {
@@ -137,7 +155,25 @@ describe("story", () => {
     expect(c.completed.at(-1)).toBe(lastChapter(content));
     expect(c.roster.map((u) => u.id)).toEqual(expect.arrayContaining(["aren", "rook", "rashid", "caius"]));
     expect(epilogue(content, c).fallen).toEqual(["Bryn", "Caius"]); // the lord cannot fall
-    expect(linesFor(content.chapters[lastChapter(content)]!.outro, c).some((l) => l.unless === "caius")).toBe(true);
+    expect(chapterLines(content, lastChapter(content), "outro", c).some((l) => l.unless === "caius")).toBe(true);
+  });
+
+  it("never lets a fallen character speak, in any chapter", () => {
+    const all = finishedCampaign(content);
+    const onlyAren = finishedCampaign(content, all.roster.map((u) => u.id));
+    const fallen = new Set(onlyAren.roster.filter((u) => u.status === "dead").map((u) => u.name));
+    chapterOrder(content).forEach((ch, i) => {
+      for (const part of ["intro", "outro"] as const) {
+        const lines = chapterLines(content, ch, part, onlyAren);
+        // Characters who haven't joined yet may still speak (as non-player characters).
+        const joinedBefore = new Set(chapterOrder(content).slice(0, part === "outro" ? i + 1 : i).flatMap((c) => content.chapters[c]!.recruits));
+        for (const l of lines) {
+          const id = Object.values(content.units).find((u) => u.name === l.speaker)?.id;
+          if (id && joinedBefore.has(id)) expect(fallen.has(l.speaker), `${ch} ${part}: ${l.speaker}: ${l.text}`).toBe(false);
+        }
+        expect(lines.length, `${ch} ${part} still tells the story`).toBeGreaterThan(0);
+      }
+    });
   });
 
   it("has an ending for every playable character", () => {

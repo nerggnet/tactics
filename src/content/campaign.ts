@@ -152,10 +152,51 @@ export function chapterNumber(content: GameContent, chapterId: string): number {
   return n;
 }
 
-/** Dialogue lines whose `if` / `unless` conditions hold for the army in `campaign`. */
-export function linesFor(lines: readonly DialogueLine[], campaign: CampaignState): DialogueLine[] {
+/** The chapters in campaign order. */
+export function chapterOrder(content: GameContent): string[] {
+  const order: string[] = [];
+  for (let id: string | undefined = content.firstChapter; id && !order.includes(id); id = content.chapters[id]?.next) order.push(id);
+  return order;
+}
+
+/** For each playable character, the index (in campaign order) of the chapter where they can join. */
+function joinIndex(content: GameContent): Map<string, number> {
+  const joins = new Map<string, number>();
+  chapterOrder(content).forEach((id, i) => {
+    const ch = content.chapters[id]!;
+    const talked = ch.talks.flatMap((t) => (t.recruit ? [ch.enemies.find((e) => e.spawn === t.to)?.unit] : []));
+    for (const u of [...ch.recruits, ...talked]) if (u && !joins.has(u)) joins.set(u, i);
+  });
+  return joins;
+}
+
+/**
+ * A chapter's intro or outro as it plays for the army in `campaign`: `if` / `unless`
+ * conditions are applied, and a line spoken by a character who could be in the army by
+ * now but isn't (fallen, or never recruited) goes to its first `fallback` still in the
+ * army, or is skipped. Characters not met yet speak freely (as non-player characters).
+ */
+export function chapterLines(content: GameContent, chapterId: string, part: "intro" | "outro", campaign: CampaignState): DialogueLine[] {
+  const at = chapterOrder(content).indexOf(chapterId);
+  const joins = joinIndex(content);
   const alive = new Set(campaign.roster.filter((u) => u.status === "alive").map((u) => u.id));
-  return lines.filter((l) => (!l.if || alive.has(l.if)) && (!l.unless || !alive.has(l.unless)));
+  const idByName = new Map(Object.values(content.units).map((u) => [u.name, u.id]));
+  const missing = (id: string): boolean => {
+    const j = joins.get(id);
+    const met = j !== undefined && (at > j || (at === j && part === "outro"));
+    return met && !alive.has(id);
+  };
+  const shown = content.chapters[chapterId]![part].filter((l) => !(l.if && !alive.has(l.if)) && !(l.unless && alive.has(l.unless)));
+  const out: DialogueLine[] = [];
+  shown.forEach((l, i) => {
+    const id = idByName.get(l.speaker);
+    if (!id || !missing(id)) return void out.push(l);
+    // A stand-in shouldn't answer themselves: skip whoever speaks right before or after.
+    const neighbours = new Set([out.at(-1)?.speaker, shown[i + 1]?.speaker]);
+    const stand = l.fallback?.map((f) => content.units[f]!).find((u) => alive.has(u.id) && !neighbours.has(u.name));
+    if (stand) out.push({ ...l, speaker: stand.name });
+  });
+  return out;
 }
 
 /** The epilogue: an ending for every survivor who has one, and the names of the fallen. */

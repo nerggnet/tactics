@@ -12,7 +12,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Grell's ledger names a harbour: Saltmere. The money for the raids came through a man called Quill."
+      "text": "Grell's ledger names a harbour: Saltmere. The money for the raids came through a man called Quill.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -22,12 +29,23 @@
     {
       "speaker": "Tove",
       "side": "right",
-      "text": "Saltmere at night... I can't see the end of the street. Anything could be waiting out there."
+      "text": "Saltmere at night... I can't see the end of the street. Anything could be waiting out there.",
+      "fallback": [
+        "ilse",
+        "sela",
+        "bryn"
+      ]
     },
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "Stay together and use your eyes. Thieves see further in the dark than the rest of us."
+      "text": "Stay together and use your eyes. Thieves see further in the dark than the rest of us.",
+      "fallback": [
+        "liv",
+        "tove",
+        "sela",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -54,7 +72,24 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "A foreign crown. Veyra, the raiders, all of it paid for from abroad."
+      "text": "His letters are sealed with a crowned serpent. Whose crown, I don't know yet.",
+      "fallback": [
+        "wren",
+        "bryn",
+        "sela"
+      ]
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "A foreign crown. Veyra, the raiders, all of it paid for from abroad.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",

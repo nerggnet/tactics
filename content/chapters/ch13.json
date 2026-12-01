@@ -17,12 +17,25 @@
       "speaker": "Liv",
       "side": "right",
       "text": "The palace of Varnhold. Malachar will be waiting on the throne he stole.",
-      "unless": "caius"
+      "unless": "caius",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "He's a sorcerer before he's anything else. Expect sleep, and expect him to call more of his acolytes as long as he stands."
+      "text": "He's a sorcerer before he's anything else. Expect sleep, and expect him to call more of his acolytes as long as he stands.",
+      "fallback": [
+        "sela",
+        "bryn",
+        "tove",
+        "ilse"
+      ]
     },
     {
       "speaker": "Wren",
@@ -55,7 +68,14 @@
     {
       "speaker": "Sela",
       "side": "right",
-      "text": "Listen... the bells in the tower. The spell is broken."
+      "text": "Listen... the bells in the tower. The spell is broken.",
+      "fallback": [
+        "edda",
+        "aldo",
+        "liv",
+        "bryn",
+        "tove"
+      ]
     },
     {
       "speaker": "King Edmar",
@@ -78,8 +98,15 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Three years, Your Majesty. Your brother ruled in your name. Your son... fell at Varn Keep, believing he served you.",
-      "unless": "caius"
+      "text": "Three years, Your Majesty. Your brother ruled in your name. Your son... did not live to see you wake. He died believing he served you.",
+      "unless": "caius",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "King Edmar",
@@ -94,7 +121,13 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "And then?"
+      "text": "And then?",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse"
+      ]
     },
     {
       "speaker": "Aren",

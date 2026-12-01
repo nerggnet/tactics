@@ -12,7 +12,7 @@ import {
   finishChapter,
   finishedCampaign,
   lastChapter,
-  linesFor,
+  chapterLines,
   newCampaign,
   prepareChapter,
   type CampaignState,
@@ -215,7 +215,7 @@ export class Game {
       this.show(new PrepScene(this.content, prepared, slots, deployedUnits(prepared, slots).map((u) => u.id), fight));
     if (withIntro && chapter.intro.length > 0) {
       const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-      this.show(new DialogueScene(heading, linesFor(chapter.intro, prepared), this.allies(prepared), begin));
+      this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), begin));
     } else {
       begin();
     }
@@ -260,7 +260,7 @@ export class Game {
 
     if (chapter.outro.length > 0) {
       const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-      this.show(new DialogueScene(heading, linesFor(chapter.outro, next), this.allies(next), showSummary));
+      this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", next), this.allies(next), showSummary));
     } else {
       showSummary();
     }
@@ -270,7 +270,7 @@ export class Game {
   private showFinale(campaign: CampaignState): void {
     const chapter = this.content.chapters[lastChapter(this.content)]!;
     const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-    this.show(new DialogueScene(heading, linesFor(chapter.outro, campaign), this.allies(campaign), () => this.showEnding(campaign)));
+    this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign)));
   }
 
   /** After the final chapter: one page per surviving character, then the end. */

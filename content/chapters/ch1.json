@@ -54,7 +54,13 @@
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "Varg talked before the end. Someone paid him to close the road. Someone in the old fort to the north."
+      "text": "Varg talked before the end. Someone paid him to close the road. Someone in the old fort to the north.",
+      "fallback": [
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",

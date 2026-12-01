@@ -232,6 +232,11 @@ export type DialogueLine = {
   readonly if?: string | undefined;
   /** Only shown while this character is not (or no longer) in the army. */
   readonly unless?: string | undefined;
+  /**
+   * If the speaker is a character who has fallen (or was never recruited), the first of
+   * these characters still in the army says the line instead; without one it is skipped.
+   */
+  readonly fallback?: readonly string[] | undefined;
 };
 
 /** A village a player unit can visit once, for an item and/or some dialogue. */

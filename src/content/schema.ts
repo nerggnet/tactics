@@ -153,6 +153,8 @@ export const dialogueLineSchema = z.strictObject({
   if: idSchema.optional(),
   /** Only shown while this character is not (or no longer) in the army (intro/outro). */
   unless: idSchema.optional(),
+  /** If the speaker has fallen or was never recruited, the first of these still in the army speaks instead; otherwise the line is skipped. */
+  fallback: z.array(idSchema).min(1).optional(),
 });
 
 /**

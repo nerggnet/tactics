@@ -11,17 +11,33 @@
     {
       "speaker": "Halvard",
       "side": "right",
-      "text": "This is as close as the Gull can go. Beyond the beach it's sand all the way to Varnhold's walls."
+      "text": "This is as close as the Gull can go. Beyond the beach it's sand all the way to Varnhold's walls.",
+      "fallback": [
+        "maren",
+        "bryn",
+        "liv",
+        "aren"
+      ]
     },
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "Sand... my horse will sink to the knees. Armour fares no better."
+      "text": "Sand... my horse will sink to the knees. Armour fares no better.",
+      "fallback": [
+        "corin"
+      ]
     },
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "The desert tribes ride through it like it's a road. And they guard that camp to the east for Varnhold."
+      "text": "The desert tribes ride through it like it's a road. And they guard that camp to the east for Varnhold.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -31,7 +47,13 @@
     {
       "speaker": "Halvard",
       "side": "right",
-      "text": "Mind the oases. Stand in one and the water will keep you on your feet. Theirs too, mind you."
+      "text": "Mind the oases. Stand in one and the water will keep you on your feet. Theirs too, mind you.",
+      "fallback": [
+        "maren",
+        "liv",
+        "bryn",
+        "sela"
+      ]
     }
   ],
   "outro": [
@@ -50,7 +72,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Draven's orders: hold the coast, and send word to Varn Keep. The crown prince himself is waiting there."
+      "text": "Draven's orders: hold the coast, and send word to Varn Keep. The crown prince himself is waiting there.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",

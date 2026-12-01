@@ -11,7 +11,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "The capital. Veyra holds the palace, and the king with it. Nobody has seen him in months."
+      "text": "The capital. Veyra holds the palace, and the king with it. Nobody has seen him in months.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -21,12 +28,24 @@
     {
       "speaker": "Hilde",
       "side": "right",
-      "text": "The people here are hiding behind their shutters. They know what's coming."
+      "text": "The people here are hiding behind their shutters. They know what's coming.",
+      "fallback": [
+        "tove",
+        "dagny",
+        "sela"
+      ]
     },
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "Through the streets, over the moat, across the courtyard, into the throne room. One step at a time."
+      "text": "Through the streets, over the moat, across the courtyard, into the throne room. One step at a time.",
+      "fallback": [
+        "tove",
+        "liv",
+        "ilse",
+        "hilde",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -38,17 +57,32 @@
     {
       "speaker": "Veyra",
       "side": "right",
-      "text": "You think removing me changes anything? This kingdom was rotting long before I..."
+      "text": "You think removing me changes anything? My friends across the sea have only just begun..."
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then we'll help it heal."
+      "text": "Then they'll find us waiting."
     },
     {
       "speaker": "King Aldric",
       "side": "right",
-      "text": "Aren of Velden... I owe you my throne. My people owe you far more."
+      "text": "Aren of Velden... I feel as though I have slept for months. A man in grey robes came to my chamber, and then... nothing."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "A sleep spell, cast for months on end? Veyra had no magic like that. Someone lent it to her.",
+      "fallback": [
+        "sela",
+        "bryn",
+        "tove"
+      ]
+    },
+    {
+      "speaker": "King Aldric",
+      "side": "right",
+      "text": "I owe you my throne, Aren. My people owe you far more."
     },
     {
       "speaker": "Aren",
@@ -58,7 +92,13 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "And then?"
+      "text": "And then?",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse"
+      ]
     },
     {
       "speaker": "Aren",

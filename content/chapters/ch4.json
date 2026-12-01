@@ -11,7 +11,12 @@
     {
       "speaker": "Tove",
       "side": "right",
-      "text": "Duskwood. The road to the capital runs straight through it, and I don't like how quiet it is."
+      "text": "Duskwood. The road to the capital runs straight through it, and I don't like how quiet it is.",
+      "fallback": [
+        "bryn",
+        "ilse",
+        "liv"
+      ]
     },
     {
       "speaker": "Aren",
@@ -31,7 +36,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "If we take Ostrom, we take whatever orders he carries. That's our proof."
+      "text": "If we take Ostrom, we take whatever orders he carries. That's our proof.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     }
   ],
   "outro": [
@@ -48,7 +60,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "She has the king's ear and the king's seal. And soon she'll know we're coming."
+      "text": "She has the king's ear and the king's seal. And soon she'll know we're coming.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",

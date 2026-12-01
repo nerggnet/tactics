@@ -228,7 +228,7 @@ export function loadContent(files: ContentFiles): GameContent {
     });
     for (const [part, lines] of [["intro", ch.intro], ["outro", ch.outro]] as const) {
       lines.forEach((l, i) => {
-        for (const id of [l.if, l.unless]) if (id && !units[id]) report(file, `${part}[${i}]: unknown unit '${id}'`);
+        for (const id of [l.if, l.unless, ...(l.fallback ?? [])]) if (id && !units[id]) report(file, `${part}[${i}]: unknown unit '${id}'`);
       });
     }
     ch.talks.forEach((t, i) => {

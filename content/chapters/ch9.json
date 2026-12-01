@@ -16,7 +16,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "If Quill's letters reached them, they'll know that too. They'll try to stop us at the harbour."
+      "text": "If Quill's letters reached them, they'll know that too. They'll try to stop us at the harbour.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Halvard",
@@ -26,7 +33,14 @@
     {
       "speaker": "Sela",
       "side": "right",
-      "text": "Sleep staves. A sleeping soldier can't fight back. Keep your best fighters out of their reach."
+      "text": "Sleep staves. A sleeping soldier can't fight back. Keep your best fighters out of their reach.",
+      "fallback": [
+        "edda",
+        "aldo",
+        "liv",
+        "bryn",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -46,9 +60,31 @@
       "text": "Whoever sent those sorcerers knew exactly where we'd be."
     },
     {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "Did you see their robes? Grey, with a crowned serpent stitched on the sleeve.",
+      "fallback": [
+        "edda",
+        "aldo",
+        "tove",
+        "bryn"
+      ]
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Grey robes... King Aldric spoke of a man in grey. The same hand, again."
+    },
+    {
       "speaker": "Liv",
       "side": "right",
-      "text": "Then we'll have to be faster than their letters. Across the sea, Aren."
+      "text": "Then we'll have to be faster than their letters. Across the sea, Aren.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse"
+      ]
     },
     {
       "speaker": "Aren",

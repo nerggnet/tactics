@@ -10,12 +10,25 @@
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "Velden at last. ...Is that smoke over the coast?"
+      "text": "Velden at last. ...Is that smoke over the coast?",
+      "fallback": [
+        "tove",
+        "sela",
+        "ilse",
+        "dagny"
+      ]
     },
     {
       "speaker": "Tove",
       "side": "right",
-      "text": "Raiders from across the sea. They come every few winters, but never this many."
+      "text": "Raiders from across the sea, under a captain called Grell. They come every few winters, but never this many.",
+      "fallback": [
+        "bryn",
+        "ilse",
+        "liv",
+        "sela",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
@@ -25,7 +38,13 @@
     {
       "speaker": "Ilse",
       "side": "right",
-      "text": "They're making for the fishing villages. If they get there first, they'll burn them."
+      "text": "They're making for the fishing villages. If they get there first, they'll burn them.",
+      "fallback": [
+        "tove",
+        "bryn",
+        "liv",
+        "sela"
+      ]
     },
     {
       "speaker": "Aren",
@@ -42,7 +61,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Grell said someone paid them to strike while the kingdom was weak. That sounds familiar."
+      "text": "Grell said someone paid them to strike while the kingdom was weak. That sounds familiar.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
     },
     {
       "speaker": "Aren",
