@@ -458,5 +458,40 @@
       "axe": "C",
       "sword": "D"
     }
+  },
+  {
+    "id": "maren",
+    "name": "Maren",
+    "classId": "pirate",
+    "level": 8,
+    "stats": {
+      "hp": 30,
+      "str": 11,
+      "mag": 0,
+      "skl": 9,
+      "spd": 10,
+      "lck": 6,
+      "def": 7,
+      "res": 1,
+      "con": 11
+    },
+    "growths": {
+      "hp": 80,
+      "str": 45,
+      "mag": 0,
+      "skl": 40,
+      "spd": 45,
+      "lck": 40,
+      "def": 20,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "steel_axe",
+      "hand_axe"
+    ],
+    "ranks": {
+      "axe": "B"
+    }
   }
 ]

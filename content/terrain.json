@@ -8,7 +8,8 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
+      "flier": 1,
+      "pirate": 1
     }
   },
   {
@@ -20,7 +21,8 @@
       "foot": 2,
       "armor": 2,
       "horse": 3,
-      "flier": 1
+      "flier": 1,
+      "pirate": 2
     }
   },
   {
@@ -32,7 +34,8 @@
       "foot": 4,
       "armor": null,
       "horse": null,
-      "flier": 1
+      "flier": 1,
+      "pirate": 3
     }
   },
   {
@@ -44,7 +47,8 @@
       "foot": null,
       "armor": null,
       "horse": null,
-      "flier": 1
+      "flier": 1,
+      "pirate": null
     }
   },
   {
@@ -56,7 +60,8 @@
       "foot": null,
       "armor": null,
       "horse": null,
-      "flier": 1
+      "flier": 1,
+      "pirate": 2
     }
   },
   {
@@ -68,7 +73,8 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
+      "flier": 1,
+      "pirate": 1
     }
   },
   {
@@ -80,7 +86,8 @@
       "foot": null,
       "armor": null,
       "horse": null,
-      "flier": null
+      "flier": null,
+      "pirate": null
     }
   },
   {
@@ -92,7 +99,8 @@
       "foot": 2,
       "armor": 2,
       "horse": 2,
-      "flier": 2
+      "flier": 2,
+      "pirate": 2
     }
   },
   {
@@ -104,8 +112,10 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
-    }
+      "flier": 1,
+      "pirate": 1
+    },
+    "razesTo": "ruins"
   },
   {
     "id": "throne",
@@ -116,7 +126,8 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
+      "flier": 1,
+      "pirate": 1
     }
   },
   {
@@ -128,7 +139,8 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
+      "flier": 1,
+      "pirate": 1
     }
   },
   {
@@ -140,7 +152,8 @@
       "foot": 2,
       "armor": 2,
       "horse": 3,
-      "flier": null
+      "flier": null,
+      "pirate": 2
     }
   },
   {
@@ -152,7 +165,8 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
+      "flier": 1,
+      "pirate": 1
     }
   },
   {
@@ -164,7 +178,8 @@
       "foot": null,
       "armor": null,
       "horse": null,
-      "flier": null
+      "flier": null,
+      "pirate": null
     },
     "lock": "door",
     "opensTo": "floor"
@@ -178,7 +193,8 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
+      "flier": 1,
+      "pirate": 1
     },
     "lock": "chest",
     "opensTo": "chest_empty"
@@ -192,7 +208,34 @@
       "foot": 1,
       "armor": 1,
       "horse": 1,
-      "flier": 1
+      "flier": 1,
+      "pirate": 1
+    }
+  },
+  {
+    "id": "sea",
+    "name": "Sea",
+    "avoid": 10,
+    "def": 0,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": 1,
+      "pirate": 2
+    }
+  },
+  {
+    "id": "ruins",
+    "name": "Ruins",
+    "avoid": 5,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1,
+      "pirate": 1
     }
   }
 ]

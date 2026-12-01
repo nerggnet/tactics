@@ -44,9 +44,10 @@ export function applyVisit(data: GameData, state: GameState, action: Extract<Act
   const acting = actingUnit(data, state, action.unitId, action.path);
   if ("error" in acting) return fail(acting.error);
   const { unit, end, moved } = acting;
-  if (unit.faction !== "player") return fail("Only player units visit villages");
   const village = villageAt(state, end);
   if (!village) return fail("There is no village to visit here");
+  if (unit.faction === "enemy") return razeVillage(data, state, unit, end, village, moved);
+  if (unit.faction !== "player") return fail("Only player units visit villages");
 
   let next: GameState = { ...state, villages: state.villages.map((v) => (v === village ? { ...v, visited: true } : v)) };
   let visitor: UnitState = { ...unit, pos: end, hasActed: true };
@@ -59,6 +60,23 @@ export function applyVisit(data: GameData, state: GameState, action: Extract<Act
     events.push({ type: "item-gained", unitId: unit.id, itemId: village.item, toConvoy: g.toConvoy });
   }
   return done({ ...next, units: replaceUnits(next, [visitor]) }, events);
+}
+
+/** Whether `unit` is an enemy that burns villages. */
+export const razes = (data: GameData, unit: UnitState): boolean =>
+  unit.faction === "enemy" && getClass(data, unit.classId).razesVillages === true;
+
+/** Raiders "visit" a village by burning it: its reward is lost and the tile becomes ruins. */
+function razeVillage(data: GameData, state: GameState, unit: UnitState, at: Pos, village: Village, moved: GameEvent[]): ApplyResult {
+  if (!razes(data, unit)) return fail(`${unit.name} does not raze villages`);
+  const ruins = terrainAt(data, state.map, at).razesTo;
+  let next: GameState = { ...state, villages: state.villages.map((v) => (v === village ? { ...v, visited: true } : v)) };
+  const events: GameEvent[] = [...moved, { type: "village-razed", at }];
+  if (ruins) {
+    next = setTerrain(next, at, ruins);
+    events.push({ type: "terrain-changed", at, terrain: ruins });
+  }
+  return done({ ...next, units: replaceUnits(next, [{ ...unit, pos: at, hasActed: true }]) }, events);
 }
 
 export function applyOpen(data: GameData, state: GameState, action: Extract<Action, { type: "open" }>): ApplyResult {

@@ -1,0 +1,270 @@
+{
+  "id": "ch7",
+  "title": "The Ashen Coast",
+  "map": "ch7",
+  "objective": {
+    "type": "rout"
+  },
+  "intro": [
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Velden at last. ...Is that smoke over the coast?"
+    },
+    {
+      "speaker": "Tove",
+      "side": "right",
+      "text": "Raiders from across the sea. They come every few winters, but never this many."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "With the king's army scattered after Veyra, nobody has been watching the coast."
+    },
+    {
+      "speaker": "Ilse",
+      "side": "right",
+      "text": "They're making for the fishing villages. If they get there first, they'll burn them."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we race them. Save every village we can, and drive them back into the sea."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The coast is clear. For now."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Grell said someone paid them to strike while the kingdom was weak. That sounds familiar."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then this isn't over. But tonight, Velden sleeps safe."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary"
+  ],
+  "enemies": [
+    {
+      "spawn": "pirate1",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "pirate2",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "pirate3",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "pirate4",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "brigand1",
+      "classId": "brigand",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "brigand2",
+      "classId": "brigand",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "maren",
+      "unit": "maren"
+    },
+    {
+      "spawn": "boss",
+      "name": "Grell",
+      "classId": "corsair",
+      "level": 6,
+      "items": [
+        "steel_axe",
+        "hand_axe"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 8,
+        "str": 3,
+        "skl": 3,
+        "spd": 2,
+        "def": 3,
+        "res": 1
+      }
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "pirate",
+      "level": 7,
+      "items": [
+        "hand_axe"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Fisherman",
+          "side": "right",
+          "text": "You beat them here! Take this, and our thanks."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "master_seal",
+      "lines": [
+        {
+          "speaker": "Old sailor",
+          "side": "right",
+          "text": "My captain's seal, from when I still had a ship. It's yours."
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "silver_sword",
+      "lines": [
+        {
+          "speaker": "Smith",
+          "side": "right",
+          "text": "I was hiding this from the raiders. Better in your hands than theirs."
+        }
+      ]
+    },
+    {
+      "at": "village4",
+      "item": "steel_lance",
+      "lines": [
+        {
+          "speaker": "Guard",
+          "side": "right",
+          "text": "I couldn't hold them alone. Use my lance."
+        }
+      ]
+    },
+    {
+      "at": "village5",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Healer",
+          "side": "right",
+          "text": "Bless you. Here, for your wounded."
+        }
+      ]
+    }
+  ],
+  "talks": [
+    {
+      "from": "tove",
+      "to": "maren",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Tove",
+          "side": "left",
+          "text": "Maren? From Saltmere? You used to sell us fish!"
+        },
+        {
+          "speaker": "Maren",
+          "side": "right",
+          "text": "And now I sail with Grell. Fish don't pay much these days."
+        },
+        {
+          "speaker": "Tove",
+          "side": "left",
+          "text": "These are your neighbours you're burning."
+        },
+        {
+          "speaker": "Maren",
+          "side": "right",
+          "text": "...Gods. You're right. Point me at Grell."
+        }
+      ]
+    }
+  ]
+}

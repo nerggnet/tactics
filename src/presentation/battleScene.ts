@@ -938,6 +938,9 @@ export class BattleScene implements Scene {
         case "terrain-changed":
           anims.push(new Call(() => this.drawTerrain()));
           break;
+        case "village-razed":
+          anims.push(this.sound("crit"), ...this.toastAnims("A village was burned!"));
+          break;
         case "recruited": {
           const name = getUnit(this.state, ev.unitId)?.name ?? "";
           anims.push(...this.toastAnims(`${name} joined the army!`));

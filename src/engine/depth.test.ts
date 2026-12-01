@@ -4,6 +4,7 @@ import { decideAction } from "./ai";
 import { aid, canRescue } from "./carry";
 import { forecast } from "./combat";
 import { getUnit, terrainIdAt } from "./grid";
+import { computeMoveRange } from "./movement";
 import { apply } from "./reducer";
 import { makeState, makeUnit, testData } from "./testUtils";
 import type { GameState, Stats, Talk } from "./types";
@@ -271,5 +272,40 @@ describe("defend objective", () => {
     const action = decideAction(testData, blocked, "raider");
     expect(action.type).toBe("attack");
     expect(ok(blocked, action).state.outcome).toBe("ongoing");
+  });
+});
+
+describe("pirates and razing", () => {
+  it("lets pirates cross water that stops walkers", () => {
+    const rows = [".~..", "####"];
+    const pirate = makeUnit("p", "raider", "enemy", 0, 0);
+    const walker = makeUnit("w", "walker", "enemy", 0, 0);
+    const range = computeMoveRange(testData, makeState(rows, [pirate]), pirate);
+    expect(range.nodes.get("1,0")?.cost).toBe(2);
+    expect(range.nodes.has("2,0")).toBe(true);
+    expect(computeMoveRange(testData, makeState(rows, [walker]), walker).nodes.has("2,0")).toBe(false);
+  });
+
+  const rows = ["....v", "....."];
+  const village = { at: { x: 4, y: 0 }, item: "vulnerary", lines: [], visited: false };
+
+  it("makes raiders go for villages and burn them", () => {
+    const raider = makeUnit("r", "raider", "enemy", 1, 0, { items: ["axe"] });
+    const p = makeUnit("p", "walker", "player", 0, 1, { items: ["sword"] });
+    const s: GameState = { ...makeState(rows, [p, raider]), villages: [village], phase: "enemy" };
+    const action = decideAction(testData, s, "r");
+    expect(action).toMatchObject({ type: "visit" });
+    const r = ok(s, action);
+    expect(types(r.events)).toContain("village-razed");
+    expect(terrainIdAt(r.state.map, village.at)).toBe("ruins");
+    expect(r.state.villages[0]!.visited).toBe(true);
+  });
+
+  it("does not let other enemies or razed villages be visited", () => {
+    const soldier = makeUnit("s", "walker", "enemy", 4, 1, { items: ["lance"] });
+    const s: GameState = { ...makeState(rows, [soldier]), villages: [village], phase: "enemy" };
+    rejects(s, { type: "visit", unitId: "s", path: [{ x: 4, y: 1 }, { x: 4, y: 0 }] });
+    const razed: GameState = { ...makeState(rows, [makeUnit("p", "walker", "player", 4, 1)]), villages: [{ ...village, visited: true }] };
+    rejects(razed, { type: "visit", unitId: "p", path: [{ x: 4, y: 1 }, { x: 4, y: 0 }] });
   });
 });

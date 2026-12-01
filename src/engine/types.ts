@@ -7,7 +7,8 @@ export type Rect = { readonly x: number; readonly y: number; readonly w: number;
 
 export type Faction = "player" | "enemy" | "ally";
 
-export const MOVE_TYPES = ["foot", "armor", "horse", "flier"] as const;
+/** pirate: like foot, but can also cross rivers and the sea. */
+export const MOVE_TYPES = ["foot", "armor", "horse", "flier", "pirate"] as const;
 export type MoveType = (typeof MOVE_TYPES)[number];
 
 export const WEAPON_TYPES = ["sword", "lance", "axe", "bow", "anima", "light", "dark"] as const;
@@ -50,6 +51,8 @@ export type TerrainDef = {
   readonly lock?: "door" | "chest";
   /** Terrain that replaces this one once opened. */
   readonly opensTo?: string;
+  /** Terrain left behind when raiders raze this tile (villages). */
+  readonly razesTo?: string;
 };
 
 export type ClassDef = {
@@ -75,6 +78,8 @@ export type ClassDef = {
   readonly promotionGains?: Stats;
   /** Thieves: open doors and chests without a key. */
   readonly picksLocks?: boolean;
+  /** Brigands and pirates: as enemies, they raze villages they reach. */
+  readonly razesVillages?: boolean;
 };
 
 export type WeaponDef = {

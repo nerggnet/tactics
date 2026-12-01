@@ -97,6 +97,8 @@ export type GameEvent =
   | { readonly type: "dialogue"; readonly lines: readonly DialogueLine[] }
   | { readonly type: "item-gained"; readonly unitId: string; readonly itemId: string; readonly toConvoy: boolean }
   | { readonly type: "terrain-changed"; readonly at: Pos; readonly terrain: string }
+  /** Raiders burned the village at `at`; its reward is lost. */
+  | { readonly type: "village-razed"; readonly at: Pos }
   /** A unit changed sides; it now has id `unitId` (it was `fromId`). */
   | { readonly type: "recruited"; readonly unitId: string; readonly fromId: string }
   | {

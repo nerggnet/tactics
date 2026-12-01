@@ -23,11 +23,13 @@ export const terrainFileSchema = z.array(
     name: z.string().min(1),
     avoid: z.int(),
     def: z.int(),
-    moveCost: z.strictObject({ foot: moveCost, armor: moveCost, horse: moveCost, flier: moveCost }),
+    moveCost: z.strictObject(Object.fromEntries(MOVE_TYPES.map((t) => [t, moveCost])) as Record<(typeof MOVE_TYPES)[number], typeof moveCost>),
     /** Doors are opened from an adjacent tile, chests by standing on them; both need a key. */
     lock: z.enum(["door", "chest"]).optional(),
     /** Terrain that replaces this one once opened. */
     opensTo: idSchema.optional(),
+    /** Terrain left behind when raiders raze this tile. */
+    razesTo: idSchema.optional(),
   }),
 );
 
@@ -49,6 +51,8 @@ export const classFileSchema = z.array(
     promotionGains: statsShape(z.int().min(0)).partial().optional(),
     /** Thieves: open doors and chests without a key. */
     picksLocks: z.boolean().optional(),
+    /** As enemies, units of this class raze villages they reach. */
+    razesVillages: z.boolean().optional(),
   }),
 );
 

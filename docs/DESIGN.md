@@ -237,7 +237,9 @@ The forecast is computed by the same engine function as the resolution, so it ne
 ### 5.5c Map events
 
 - **Villages:** a player unit ending on a village may Visit once: dialogue and an item
-  (to the convoy if the inventory is full).
+  (to the convoy if the inventory is full). Enemies of a class with `razesVillages`
+  (brigands, pirates) burn villages they reach instead: the reward is lost and the tile
+  becomes its terrain's `razesTo` (ruins). Raiders head for the nearest village first.
 - **Doors and chests:** terrain with `lock: "door"|"chest"` and `opensTo`. A Door Key
   opens an adjacent door; a Chest Key opens the chest the unit stands on (and gives its
   item). Keys are used up.
@@ -349,7 +351,9 @@ All problems are collected and reported together, each prefixed with file and pa
   (`{ at, item?, lines }`), `chests` (`{ at, item }`), `talks`
   (`{ from, to, lines, recruit }`), and `ai: "zone"` + `zone` on enemies.
 - Classes: `tier`, `promotesTo`, `promotionGains`, `picksLocks` (thieves open doors and
-  chests without keys). Consumables have exactly one of
+  chests without keys), `razesVillages` (enemy brigands and pirates burn villages).
+- Move types: `foot`, `armor`, `horse`, `flier`, and `pirate` (like foot, but crosses
+  rivers and the sea at cost 2). Consumables have exactly one of
   `heal`, `opens` (keys) or `promotes` (Master Seal). Terrain may have `lock` + `opensTo`.
 - **Later additions** (as their milestones arrive): promotion, reinforcements, events,
   dialogue ids.

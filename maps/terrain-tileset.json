@@ -5,12 +5,12 @@
   "name": "terrain",
   "tilewidth": 16,
   "tileheight": 16,
-  "tilecount": 16,
-  "columns": 16,
+  "tilecount": 18,
+  "columns": 18,
   "margin": 0,
   "spacing": 0,
   "image": "terrain.png",
-  "imagewidth": 256,
+  "imagewidth": 288,
   "imageheight": 16,
   "tiles": [
     {
@@ -170,6 +170,26 @@
           "name": "terrain",
           "type": "string",
           "value": "chest_empty"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "sea"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "ruins"
         }
       ]
     }

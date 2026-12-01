@@ -3,6 +3,7 @@
 
 import type { Action } from "./actions";
 import { forecast, type Forecast } from "./combat";
+import { razes } from "./field";
 import { areAllied, getUnit, manhattan, posKey } from "./grid";
 import { equip, getItem, usableStaffSlots, usableWeaponSlots, weaponInSlot, weaponReaches } from "./items";
 import { computeMoveRange, shortestPath, unitMov } from "./movement";
@@ -30,6 +31,14 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   if (target && range.stoppable.has(posKey(target))) {
     const path = shortestPath(range, target);
     if (path) return { type: "wait", unitId: unit.id, path };
+  }
+
+  // Raiders burn any village they can reach this turn, and otherwise head for the nearest one.
+  const villages = razes(data, unit) && !stationary ? state.villages.filter((v) => !v.visited) : [];
+  for (const v of villages) {
+    if (!range.stoppable.has(posKey(v.at))) continue;
+    const path = shortestPath(range, v.at);
+    if (path) return { type: "visit", unitId: unit.id, path };
   }
 
   // 0. Healers mend the most wounded ally they can reach.
@@ -65,7 +74,10 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   //    weapon, such as healers, stay with their allies instead).
   const unarmed = usableWeaponSlots(data, unit).length === 0;
   const allies = state.units.filter((u) => u.id !== unit.id && u.faction === unit.faction);
-  const toTarget = target && !unarmed ? pathToward(data, state, unit, target) : null;
+  const nearestVillage = [...villages].sort((a, b) => manhattan(a.at, unit.pos) - manhattan(b.at, unit.pos))[0];
+  const toTarget =
+    (target && !unarmed ? pathToward(data, state, unit, target) : null) ??
+    (nearestVillage ? pathToward(data, state, unit, nearestVillage.at) : null);
   const path = stationary ? [unit.pos] : (toTarget ?? approachPath(data, state, unit, unarmed ? allies : hostiles));
   return { type: "wait", unitId: unit.id, path };
 }

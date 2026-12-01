@@ -2,6 +2,7 @@
   "id": "ch6",
   "title": "The Capital",
   "map": "ch6",
+  "next": "ch7",
   "objective": {
     "type": "seize",
     "at": "throne"

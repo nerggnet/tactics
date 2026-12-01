@@ -11,15 +11,19 @@ function generic(): { baseStats: Stats; growths: Stats; caps: Stats; tier: 1 } {
 
 export const testData: GameData = {
   terrain: {
-    plains: { id: "plains", name: "Plains", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1 } },
-    forest: { id: "forest", name: "Forest", avoid: 20, def: 1, moveCost: { foot: 2, armor: 2, horse: 3, flier: 1 } },
-    water: { id: "water", name: "Water", avoid: 0, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: 1 } },
-    wall: { id: "wall", name: "Wall", avoid: 0, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: null } },
+    plains: { id: "plains", name: "Plains", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 } },
+    forest: { id: "forest", name: "Forest", avoid: 20, def: 1, moveCost: { foot: 2, armor: 2, horse: 3, flier: 1, pirate: 2 } },
+    water: { id: "water", name: "Water", avoid: 0, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: 1, pirate: 2 } },
+    wall: { id: "wall", name: "Wall", avoid: 0, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: null, pirate: null } },
     door: {
-      id: "door", name: "Door", avoid: 0, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: null },
+      id: "door", name: "Door", avoid: 0, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: null, pirate: null },
       lock: "door", opensTo: "plains",
     },
-    chest: { id: "chest", name: "Chest", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1 }, lock: "chest", opensTo: "plains" },
+    village: {
+      id: "village", name: "Village", avoid: 10, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, razesTo: "ruins",
+    },
+    ruins: { id: "ruins", name: "Ruins", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 } },
+    chest: { id: "chest", name: "Chest", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, lock: "chest", opensTo: "plains" },
   },
   classes: {
     walker: {
@@ -29,6 +33,9 @@ export const testData: GameData = {
     hero: {
       id: "hero", name: "Hero", letter: "H", moveType: "foot", mov: 4, weaponTypes: ["sword", "lance", "axe", "bow", "staff", "anima"],
       ...generic(), tier: 2, caps: { ...flat(25), hp: 60 }, promotionGains: { ...flat(2), hp: 4, con: 1 },
+    },
+    raider: {
+      id: "raider", name: "Raider", letter: "R", moveType: "pirate", mov: 3, weaponTypes: ["axe"], ...generic(), razesVillages: true,
     },
     thief: { id: "thief", name: "Thief", letter: "T", moveType: "foot", mov: 3, weaponTypes: ["sword"], ...generic(), picksLocks: true },
     rider: { id: "rider", name: "Rider", letter: "R", moveType: "horse", mov: 3, weaponTypes: ["lance"], ...generic() },
@@ -52,7 +59,7 @@ export const testData: GameData = {
   },
 };
 
-const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest" };
+const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village" };
 
 export const baseStats: Stats = { hp: 20, str: 5, mag: 0, skl: 0, spd: 5, lck: 0, def: 0, res: 0, con: 10 };
 

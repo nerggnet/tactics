@@ -105,6 +105,7 @@ export function loadContent(files: ContentFiles): GameContent {
   for (const t of Object.values(terrain)) {
     if (t.opensTo && !terrain[t.opensTo]) report("content/terrain.json", `${t.id}: opensTo unknown terrain '${t.opensTo}'`);
     if (t.lock && !t.opensTo) report("content/terrain.json", `${t.id}: a locked terrain needs opensTo`);
+    if (t.razesTo && !terrain[t.razesTo]) report("content/terrain.json", `${t.id}: razesTo unknown terrain '${t.razesTo}'`);
   }
   for (const c of Object.values(classes)) {
     const to = c.promotesTo ? classes[c.promotesTo] : undefined;
