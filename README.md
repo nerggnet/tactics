@@ -2,6 +2,8 @@
 
 A Fire Emblem-style turn-based tactics game in TypeScript. See [docs/DESIGN.md](docs/DESIGN.md).
 
+**Play it:** https://nerggnet.github.io/tactics/ (deployed automatically on every push to `main`)
+
 ## Development
 
 ```sh
