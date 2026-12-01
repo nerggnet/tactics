@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import { chapterBattle } from "../content/battle";
+import { content } from "../content";
+import type { GameState } from "../engine/types";
+import { completions, runCommand, type BattleHandle, type ConsoleHost } from "./commands";
+
+function setup(chapter = "ch1") {
+  let state: GameState = chapterBattle(content, chapter, 1);
+  const calls: string[] = [];
+  const battle = (): BattleHandle => ({
+    state,
+    cursorUnitId: "aren",
+    busy: null,
+    update: (s) => {
+      state = s;
+    },
+  });
+  const host: ConsoleHost = {
+    content,
+    battle,
+    restart: () => (calls.push("restart"), true),
+    jumpTo: (id) => void calls.push(`jump ${id}`),
+    epilogue: (f) => void calls.push(`epilogue ${f.join(",")}`),
+    setSpeed: (s) => void calls.push(`speed ${s}`),
+  };
+  const run = (line: string) => runCommand(host, line);
+  return { run, calls, get state() { return state; } };
+}
+
+describe("console commands", () => {
+  it("lists commands and explains one", () => {
+    const { run } = setup();
+    expect(run("help").join("\n")).toContain("heal");
+    expect(run("help kill")[0]).toBe("kill <unit|enemies|boss>");
+    expect(run("nonsense")[0]).toContain("Unknown command");
+  });
+
+  it("shows stats for the unit under the cursor or a named one", () => {
+    const { run } = setup();
+    expect(run("stats")[0]).toContain("Aren");
+    expect(run("stats bry")[0]).toContain("Bryn"); // prefixes work
+    expect(run("units enemies").every((l) => l.startsWith("enemy"))).toBe(true);
+  });
+
+  it("heals, sets stats and levels up", () => {
+    const t = setup();
+    t.run("set aren hp 3");
+    expect(t.state.units.find((u) => u.id === "aren")!.hp).toBe(3);
+    t.run("heal all");
+    expect(t.state.units.filter((u) => u.faction === "player").every((u) => u.hp === u.stats.hp)).toBe(true);
+    const before = t.state.units.find((u) => u.id === "aren")!.level;
+    t.run("level aren 3");
+    expect(t.state.units.find((u) => u.id === "aren")!.level).toBe(before + 3);
+    t.run("set str 30");
+    expect(t.state.units.find((u) => u.id === "aren")!.stats.str).toBe(30);
+  });
+
+  it("gives items by id or name, to the convoy when the unit is full", () => {
+    const t = setup();
+    expect(t.run("give aren silver sword")[0]).toBe("Aren received Silver Sword");
+    for (let i = 0; i < 5; i++) t.run("give aren vulnerary");
+    expect(t.state.units.find((u) => u.id === "aren")!.inventory).toHaveLength(5);
+    expect(t.state.convoy.some((s) => s.itemId === "vulnerary")).toBe(true);
+    expect(t.run("give aren excalibur")[0]).toContain("No item");
+  });
+
+  it("wins by killing all enemies on a rout map, or with 'win'", () => {
+    const t = setup("ch1");
+    t.run("kill enemies");
+    expect(t.state.outcome).toBe("victory");
+    expect(t.run("heal")[0]).toBe("The battle is already over");
+    const u = setup("ch2");
+    u.run("win");
+    expect(u.state.outcome).toBe("victory");
+  });
+
+  it("moves units, refreshes them and toggles fog", () => {
+    const t = setup();
+    expect(t.run("move aren 99 99")[0]).toContain("off the map");
+    t.run("move aren 0 0");
+    expect(t.state.units.find((u) => u.id === "aren")!.pos).toEqual({ x: 0, y: 0 });
+    t.run("fog on");
+    expect(t.state.fog).toBe(true);
+  });
+
+  it("passes chapter jumps, the ending and speed to the host", () => {
+    const t = setup();
+    expect(t.run("chapter").length).toBeGreaterThanOrEqual(13);
+    t.run("chapter 3");
+    t.run("epilogue bryn liv");
+    t.run("speed fast");
+    t.run("restart");
+    expect(t.calls).toEqual(["jump ch3", "epilogue bryn,liv", "speed fast", "restart"]);
+  });
+
+  it("completes command names", () => {
+    expect(completions("he")).toEqual(["help", "heal"]);
+  });
+});

@@ -31,6 +31,7 @@ import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
 import type { Track } from "./songs";
+import type { ConsoleHost } from "./commands";
 
 export type GameOptions = {
   /** Fixed RNG seed for every battle (reproducible runs); random when undefined. */
@@ -119,6 +120,31 @@ export class Game {
     if (!scene) return;
     if (!scene.ownsSounds) for (const b of buttons) audio.play(menuSound(b));
     scene.update(dtMs, buttons, (b) => this.input.isHeld(b));
+  }
+
+  /** What the ":" developer console works with (see commands.ts). */
+  consoleHost(): ConsoleHost {
+    return {
+      content: this.content,
+      battle: () => (this.scene instanceof BattleScene ? this.scene.consoleHandle() : null),
+      restart: () => {
+        if (!(this.scene instanceof BattleScene) || !this.campaign?.chapterId) return false;
+        this.playChapter(this.campaign, false);
+        return true;
+      },
+      jumpTo: (chapterId) => {
+        this.slot = null;
+        this.playChapter(campaignAt(this.content, chapterId));
+      },
+      epilogue: (fallen) => {
+        this.slot = null;
+        this.showFinale(finishedCampaign(this.content, fallen));
+      },
+      setSpeed: (speed) => {
+        this.applySettings({ ...this.settings, animationSpeed: speed });
+        void saveSettings(this.store, this.settings);
+      },
+    };
   }
 
   /** A tap or click in screen pixels: the scene's own handling, or A in dialogue and messages. */

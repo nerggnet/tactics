@@ -6,6 +6,7 @@ import { Game } from "./game";
 import { Input } from "./input";
 import { SCREEN_H, SCREEN_W } from "./theme";
 import { PANEL_HEIGHT, SIDE_WIDTH, TouchControls } from "./touchControls";
+import { DevConsole } from "./devConsole";
 
 /** Longest frame we simulate, so a backgrounded tab doesn't cause a huge jump. */
 const MAX_FRAME_MS = 100;
@@ -60,6 +61,7 @@ export async function startApp(mount: HTMLElement): Promise<void> {
     ...(epilogue ? { epilogue } : {}),
   });
   game.start();
+  new DevConsole(game.consoleHost());
 
   // Taps and drags on the game itself (touch or mouse): a short press without much
   // movement is a tap; moving further turns it into a drag (e.g. scrolling the map).

@@ -39,6 +39,7 @@ import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } 
 import { art } from "./art";
 import { audio, type Sfx } from "./audio";
 import { isTrack, type Track } from "./songs";
+import type { BattleHandle } from "./commands";
 import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed } from "./settings";
 import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
@@ -1257,6 +1258,27 @@ export class BattleScene implements Scene {
       const { panelWidth: w, panelHeight: h } = this.terrainWindow;
       this.terrainWindow.position.set(onLeft ? SCREEN_W - w - SIDE_MARGIN : SIDE_MARGIN, SCREEN_H - h - SIDE_MARGIN);
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Developer console
+  // -------------------------------------------------------------------------
+
+  /** The battle as the ":" console sees it (see commands.ts). */
+  consoleHandle(): BattleHandle {
+    const idle = ["browse", "move-select", "map-menu", "objective", "stats"].includes(this.mode.kind);
+    return {
+      state: this.state,
+      cursorUnitId: unitAt(this.state, this.cursor.tile)?.id ?? null,
+      busy: idle ? null : this.state.phase !== "player" ? "Not now: wait for the player phase" : "Not now: finish the current action first",
+      update: (state) => {
+        this.state = state;
+        this.syncUnits();
+        this.redrawOverlay();
+        if (state.outcome !== "ongoing") this.enterMode({ kind: "ended", outcome: state.outcome });
+        else if (this.mode.kind !== "browse") this.enterMode(BROWSE);
+      },
+    };
   }
 
   // -------------------------------------------------------------------------

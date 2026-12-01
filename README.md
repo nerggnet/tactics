@@ -72,6 +72,24 @@ the convoy or another unit), Trade/Supply on the map, and Options (tap a value t
 it, or a spot on a volume bar to set the level). Tapping outside a list goes back. *Options → Touch controls* switches them between Auto (shown on
 touch screens), On and Off. Saves are kept in the browser.
 
+## Console
+
+Press **`:`** (on a keyboard) to open the developer console, a command line at the bottom
+of the screen. Enter runs a command, Esc closes it, ↑/↓ recall earlier commands and Tab
+completes names. `help` lists everything; units are named by name or id (prefixes work)
+and default to the unit under the cursor.
+
+| Command | |
+|---|---|
+| `units [player\|enemy\|ally]`, `stats [unit]`, `objective` | Inspect the battle: units, stats/items/growths, objective, turn and RNG |
+| `heal [unit\|all]`, `refresh [unit\|all]` | Full HP; let units act again |
+| `level [unit] [n]`, `set [unit] <stat> <n>`, `give [unit] <item>` | Level up (rolling growths), set a stat, give an item |
+| `move [unit] <x> <y>`, `kill <unit\|enemies\|boss>`, `win`, `fog [on\|off]` | Teleport, remove units, win now, toggle fog of war |
+| `restart` | Back to the chapter's preparations |
+| `chapter [n]`, `epilogue [fallen…]`, `speed <normal\|fast\|instant>` | Jump to a chapter or the ending (not saved); animation speed |
+
+Cheats change the battle in progress; a battle won this way is saved like any other.
+
 ## Playing
 
 The title screen offers **New Game** and **Continue** with three save slots, plus

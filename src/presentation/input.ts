@@ -39,7 +39,13 @@ export class Input {
 
   constructor(target: Window) {
     this.setBindings(DEFAULT_KEYS);
+    // Typing in a text field (the ":" console) is not game input.
+    const typing = (e: Event) => {
+      const tag = (e.target as { tagName?: string } | null)?.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA";
+    };
     target.addEventListener("keydown", (e) => {
+      if (typing(e)) return;
       this.onAnyKey?.();
       if (this.capture && !e.repeat) {
         e.preventDefault();
