@@ -5,39 +5,35 @@
 // never needs to undo engine state. Engine events are then played back as
 // animations before the scene syncs to the new state.
 
-import { Container, Graphics, Sprite } from "pixi.js";
-import type { Action, GameEvent } from "../engine/actions";
+import { Container } from "pixi.js";
+import type { Action } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { dropTiles, rescueTargets } from "../engine/carry";
 import { keySlots, openableFrom, picksLocks, talksFrom, villageAt } from "../engine/field";
 import { canPromote } from "../engine/promotion";
-import { canSee, visibleTiles } from "../engine/vision";
+import { canSee } from "../engine/vision";
 import { armedAt, SIEGE_SLOT, weaponChoices } from "../engine/siege";
 import { canSeize, describeObjective } from "../engine/objectives";
 import { forecast, statusHitRate } from "../engine/combat";
 import { areAllied, getClass, getUnit, manhattan, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
 import {
   canWield,
-  equip,
   equippedWeapon,
   getItem,
   isConsumable,
   MAX_INVENTORY,
   tilesInRange,
   usableStaffSlots,
-  usableWeaponSlots,
-  weaponInSlot,
   weaponReaches,
 } from "../engine/items";
-import { computeMoveRange, extendPath, shortestPath, type MoveRange } from "../engine/movement";
+import { computeMoveRange, extendPath, shortestPath } from "../engine/movement";
 import { apply, canSupply, CONVOY_SIZE, isPhaseComplete } from "../engine/reducer";
-import { unitThreat, type Threat } from "../engine/threat";
+import { unitThreat } from "../engine/threat";
 import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState, WeaponDef } from "../engine/types";
 import { chapterNumber } from "../content/campaign";
 import type { GameContent } from "../content/load";
-import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } from "./animations";
-import { art } from "./art";
-import { audio, type Sfx } from "./audio";
+import { MoveAlong } from "./animations";
+import { audio } from "./audio";
 import { isTrack, type Track } from "./songs";
 import type { BattleHandle } from "./commands";
 import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed } from "./settings";
@@ -45,63 +41,30 @@ import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
-import { DialogueAnim } from "./dialogueScene";
 import { ExpPanel, HealPreview, LevelUpWindow, Toast } from "./progressUi";
-import { drawTerrainTile, UnitSprite } from "./sprites";
 import { StatScreen } from "./statScreen";
-import { PALETTE, SCREEN_H, SCREEN_W, TILE } from "./theme";
+import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { TransferSession } from "./transfer";
 import { TransferScreen } from "./transferScreen";
 import { Menu } from "./ui";
-
-/**
- * A unit's tentative move, carried through the action menus. After a trade or
- * supply the move is committed and `locked`: the unit may still act, but not move.
- */
-type PendingMove = { unit: UnitState; range: MoveRange; threat: Threat; path: Pos[]; locked: boolean };
-
-/** A weapon or staff slot and the units it can target from the destination. */
-type TargetOption = { readonly slot: number; readonly targets: readonly UnitState[] };
-
-type Mode =
-  | { kind: "title"; remaining: number }
-  | { kind: "banner"; remaining: number; phase: Faction }
-  | { kind: "browse"; inspect: Threat | null; inspectId: string | null }
-  | { kind: "move-select"; move: PendingMove }
-  | { kind: "action-menu"; move: PendingMove; menu: Menu }
-  | { kind: "weapon-menu"; move: PendingMove; menu: Menu; options: readonly TargetOption[] }
-  | { kind: "target-select"; move: PendingMove; option: TargetOption; index: number; viaWeaponMenu: boolean }
-  | { kind: "staff-menu"; move: PendingMove; menu: Menu; options: readonly TargetOption[] }
-  | { kind: "staff-select"; move: PendingMove; option: TargetOption; index: number; viaStaffMenu: boolean }
-  | { kind: "item-menu"; move: PendingMove; menu: Menu }
-  | { kind: "item-action"; move: PendingMove; slot: number; menu: Menu; enabled: readonly boolean[] }
-  | { kind: "trade-select"; move: PendingMove; partners: readonly UnitState[]; index: number }
-  | { kind: "transfer"; move: PendingMove; session: TransferSession; partnerId: string | null }
-  /** Choose one of several tiles (talk partner, rescue target, drop tile, door/chest). */
-  | { kind: "pick"; move: PendingMove; tiles: readonly Pos[]; index: number; onPick: (p: Pos) => void }
-  | { kind: "map-menu"; menu: Menu }
-  | { kind: "objective" }
-  | { kind: "stats"; unitIds: readonly string[]; index: number; returnTo: Mode }
-  | { kind: "playback"; anims: Anim[]; then: () => void }
-  | { kind: "ai"; pending: string[]; delay: number; queued: Action | null }
-  | { kind: "ended"; outcome: "victory" | "defeat" };
-
-const BANNER_MS = 1100;
-const TITLE_MS = 1800;
-const AI_FOCUS_MS = 300;
-const AI_GAP_MS = 150;
-const CAMERA_MARGIN_TILES = 2;
-const CAMERA_PX_PER_MS = 0.4;
-const SIDE_MARGIN = 3;
-
-const DIRS: Partial<Record<Button, Pos>> = {
-  up: { x: 0, y: -1 },
-  down: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
-};
-
-const BROWSE: Mode = { kind: "browse", inspect: null, inspectId: null };
+import { Camera } from "./battle/camera";
+import { MapView, type Highlights } from "./battle/mapView";
+import {
+  AI_FOCUS_MS,
+  AI_GAP_MS,
+  BANNER_MS,
+  BROWSE,
+  DIRS,
+  inputSound,
+  onMap,
+  SIDE_MARGIN,
+  TITLE_MS,
+  WATCHING,
+  type Mode,
+  type PendingMove,
+  type TargetOption,
+} from "./battle/modes";
+import { eventAnimations } from "./battle/playback";
 
 export type BattleCallbacks = {
   /** Current animation speed setting. */
@@ -116,27 +79,13 @@ export type BattleCallbacks = {
   readonly onSuspend: ((state: GameState) => void) | null;
 };
 
-/** Modes in which the player only watches (animations, enemy turns, banners). */
-const WATCHING: ReadonlySet<Mode["kind"]> = new Set(["title", "banner", "playback", "ai"]);
-
 export class BattleScene implements Scene {
   readonly root = new Container();
   readonly ownsSounds = true;
 
-  private readonly world = new Container();
-  private readonly terrainLayer = new Graphics();
-  /** Terrain tiles that have artwork (drawn over the procedural tiles). */
-  private readonly terrainArt = new Container();
-  private readonly markerLayer = new Graphics();
-  /** Darkens tiles the player can't see (fog of war). */
-  private readonly fogLayer = new Graphics();
-  /** Tiles the player can see; null = no fog. Updated whenever units are synced. */
-  private visible: ReadonlySet<string> | null = null;
-  private readonly overlay = new Graphics();
-  private readonly pathLayer = new Graphics();
-  private readonly unitLayer = new Container();
-  private readonly fxLayer = new Container();
   private readonly cursor = new Cursor();
+  private readonly map: MapView;
+  private readonly camera: Camera;
 
   private readonly hud = new Container();
   private readonly unitWindow = new UnitInfoWindow();
@@ -153,15 +102,10 @@ export class BattleScene implements Scene {
   private readonly transferScreen = new TransferScreen();
   private readonly toast = new Toast();
 
-  private readonly sprites = new Map<string, UnitSprite>();
   private readonly data: GameData;
   private state: GameState;
   private mode: Mode = BROWSE;
   private showThreat = false;
-  private camera = { x: 0, y: 0 };
-  private cameraTarget = { x: 0, y: 0 };
-  /** The map was dragged: the camera stays put until the cursor moves by button. */
-  private panned = false;
 
   constructor(
     private readonly content: GameContent,
@@ -171,7 +115,8 @@ export class BattleScene implements Scene {
   ) {
     this.data = content.data;
     this.state = initial;
-    this.world.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.fogLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
+    this.map = new MapView(this.data, this.cursor);
+    this.camera = new Camera(this.map);
     this.hud.addChild(
       this.unitWindow,
       this.terrainWindow,
@@ -187,7 +132,7 @@ export class BattleScene implements Scene {
       this.toast,
       this.endScreen,
     );
-    this.root.addChild(this.world, this.hud);
+    this.root.addChild(this.map, this.hud);
     this.startBattle();
   }
 
@@ -206,18 +151,14 @@ export class BattleScene implements Scene {
     this.tick(dtMs * speed);
 
     this.cursor.update(dtMs);
-    for (const sprite of this.sprites.values()) sprite.animate(dtMs);
-    this.updateCamera(dtMs);
+    this.map.animate(dtMs);
+    this.camera.follow(this.cursor.tile, this.state.map, dtMs, onMap(this.mode));
     this.updateHud();
   }
 
   private startBattle(): void {
-    for (const sprite of this.sprites.values()) sprite.destroy({ children: true });
-    this.sprites.clear();
     this.showThreat = false;
-    this.drawTerrain();
-    this.drawMarkers();
-    this.syncUnits();
+    this.map.reset(this.state);
     this.focusFirstReadyUnit(true);
     this.enterMode({ kind: "title", remaining: TITLE_MS });
     audio.music(this.phaseMusic(this.state.phase));
@@ -259,7 +200,7 @@ export class BattleScene implements Scene {
     const menu = this.menuOf(mode);
     if (menu) {
       this.hud.addChild(menu);
-      const onLeft = this.cursorScreenX() < SCREEN_W / 2;
+      const onLeft = this.camera.onLeft(this.cursor.tile);
       menu.position.set(onLeft ? SCREEN_W - menu.panelWidth - SIDE_MARGIN : SIDE_MARGIN, SIDE_MARGIN);
     }
 
@@ -283,7 +224,7 @@ export class BattleScene implements Scene {
   private handleButton(button: Button): void {
     const mode = this.mode;
     const dir = DIRS[button];
-    if (dir) this.panned = false;
+    if (dir) this.camera.panned = false;
 
     if (button === "select" && (mode.kind === "browse" || mode.kind === "move-select")) {
       this.showThreat = !this.showThreat;
@@ -320,7 +261,7 @@ export class BattleScene implements Scene {
         else if (button === "a") this.chooseUnitAction(mode.move, mode.menu.selected);
         else if (button === "b" && !mode.move.locked) {
           // Undo the tentative move.
-          this.placeSprite(mode.move.unit.id, mode.move.unit.pos);
+          this.map.placeSprite(mode.move.unit.id, mode.move.unit.pos);
           this.cursor.setTile(this.destination(mode.move));
           this.enterMode({ kind: "move-select", move: mode.move });
         }
@@ -523,7 +464,7 @@ export class BattleScene implements Scene {
 
     const action = decideAction(this.data, this.state, id);
     const end = "path" in action ? action.path[action.path.length - 1]! : unit.pos;
-    const unseen = !canSee(this.visible, unit.pos) && !canSee(this.visible, end) && action.type !== "attack";
+    const unseen = !canSee(this.map.seen, unit.pos) && !canSee(this.map.seen, end) && action.type !== "attack";
     if ((action.type === "wait" && action.path.length === 1) || unseen) {
       this.perform(action, null, resume(0)); // standing still, or moving in the dark: nothing to look at
       return;
@@ -559,7 +500,7 @@ export class BattleScene implements Scene {
     if (!path) return;
     move.path = path;
 
-    const sprite = this.sprites.get(move.unit.id);
+    const sprite = this.map.sprites.get(move.unit.id);
     if (path.length === 1 || !sprite) this.openActionMenu(move);
     else this.enterMode({ kind: "playback", anims: [new MoveAlong(sprite, path)], then: () => this.openActionMenu(move) });
   }
@@ -573,7 +514,7 @@ export class BattleScene implements Scene {
     const from = this.destination(move);
     const hostiles = this.state.units.filter((u) => !areAllied(u.faction, move.unit.faction));
     return weaponChoices(this.data, this.state.map, move.unit, from).flatMap(({ slot, weapon }) => {
-      const targets = hostiles.filter((h) => weaponReaches(weapon, from, h.pos) && canSee(this.visible, h.pos));
+      const targets = hostiles.filter((h) => weaponReaches(weapon, from, h.pos) && canSee(this.map.seen, h.pos));
       return targets.length > 0 ? [{ slot, targets }] : [];
     });
   }
@@ -585,7 +526,7 @@ export class BattleScene implements Scene {
       (u) => u.id !== move.unit.id && areAllied(u.faction, move.unit.faction) && u.hp < u.stats.hp,
     );
     const awakeFoes = this.state.units.filter(
-      (u) => !areAllied(u.faction, move.unit.faction) && !u.sleep && canSee(this.visible, u.pos),
+      (u) => !areAllied(u.faction, move.unit.faction) && !u.sleep && canSee(this.map.seen, u.pos),
     );
     return usableStaffSlots(this.data, move.unit).flatMap((slot) => {
       const staff = getItem(this.data, move.unit.inventory[slot]!.itemId) as StaffDef;
@@ -611,7 +552,7 @@ export class BattleScene implements Scene {
     `${equipped ? "E" : " "} ${getItem(this.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
 
   private openActionMenu(move: PendingMove): void {
-    this.placeSprite(move.unit.id, this.destination(move));
+    this.map.placeSprite(move.unit.id, this.destination(move));
     const dest = this.destination(move);
     const unit = move.unit;
     const options = [
@@ -861,7 +802,7 @@ export class BattleScene implements Scene {
     this.state = result.state;
 
     const finish = () => {
-      this.syncUnits();
+      this.map.syncUnits(this.state);
       const ended = result.events.find((e) => e.type === "battle-ended");
       const phase = result.events.find((e) => e.type === "phase-started");
       if (ended) this.enterMode({ kind: "ended", outcome: ended.outcome });
@@ -869,7 +810,25 @@ export class BattleScene implements Scene {
       else then();
     };
 
-    const anims = this.animationsFor(result.events, before, alreadyMoved);
+    const anims = eventAnimations(
+      {
+        data: this.data,
+        state: this.state,
+        before,
+        sprites: this.map.sprites,
+        fxLayer: this.map.fxLayer,
+        hud: this.hud,
+        combatPanel: this.combatPanel,
+        expPanel: this.expPanel,
+        levelUpWindow: this.levelUpWindow,
+        toast: this.toast,
+        screenY: (p) => this.camera.screenY(p),
+        moveCursor: (p) => this.cursor.setTile(p),
+        redrawTerrain: () => this.map.drawTerrain(this.state),
+      },
+      result.events,
+      alreadyMoved,
+    );
     if (anims.length === 0) finish();
     else this.enterMode({ kind: "playback", anims, then: finish });
   }
@@ -889,339 +848,49 @@ export class BattleScene implements Scene {
     this.enterMode({ kind: "banner", remaining: BANNER_MS, phase });
   }
 
-  private animationsFor(events: readonly GameEvent[], before: GameState, alreadyMoved: string | null): Anim[] {
-    const anims: Anim[] = [];
-    for (const ev of events) {
-      switch (ev.type) {
-        case "unit-moved": {
-          const sprite = this.sprites.get(ev.unitId);
-          if (sprite && sprite.visible && ev.unitId !== alreadyMoved) {
-            anims.push(new Call(() => this.cursor.setTile(ev.path[ev.path.length - 1]!)), new MoveAlong(sprite, ev.path));
-          }
-          break;
-        }
-        case "combat":
-          anims.push(...this.combatAnimations(ev, before));
-          break;
-        case "unit-died": {
-          const sprite = this.sprites.get(ev.unitId);
-          if (sprite) anims.push(this.sound("death"), new FadeOut(sprite));
-          break;
-        }
-        case "healed": {
-          const sprite = this.sprites.get(ev.unitId);
-          const unit = getUnit(this.state, ev.unitId);
-          if (!sprite || !unit) break;
-          anims.push(
-            new Delay(150),
-            new Call(() => {
-              sprite.setHp(ev.hpAfter, unit.stats.hp);
-              audio.play("heal");
-            }),
-            new Popup(this.fxLayer, `+${ev.amount}`, PALETTE.hpFill, unit.pos),
-          );
-          break;
-        }
-        case "item-broke": {
-          const unit = getUnit(this.state, ev.unitId);
-          const item = getItem(this.data, ev.itemId);
-          const text = `${item.name} ${isConsumable(item) ? "used up" : "broke!"}`;
-          if (unit) anims.push(new Popup(this.fxLayer, text, isConsumable(item) ? PALETTE.textDim : PALETTE.disadvantage, unit.pos, 900));
-          break;
-        }
-        case "exp-gained": {
-          const name = getUnit(before, ev.unitId)?.name ?? "";
-          const from = ev.expBefore;
-          const to = Math.min(100, from + ev.amount);
-          anims.push(
-            new Call(() => this.expPanel.show(name, from)),
-            new Tween(Math.min(900, 250 + ev.amount * 12), (t) => this.expPanel.setExp(from + (to - from) * t)),
-            new Delay(350),
-            new Call(() => this.expPanel.hide()),
-          );
-          break;
-        }
-        case "level-up": {
-          const unit = getUnit(this.state, ev.unitId) ?? getUnit(before, ev.unitId);
-          if (!unit) break;
-          anims.push(
-            this.sound("levelup"),
-            new Call(() => this.levelUpWindow.show(unit, ev.level, ev.stats, ev.gains)),
-            new Delay(2200),
-            new Call(() => this.levelUpWindow.hide()),
-          );
-          break;
-        }
-        case "promoted": {
-          const unit = getUnit(this.state, ev.unitId);
-          if (!unit) break;
-          const header = `Promotion!  ${unit.name}: ${getClass(this.data, ev.classTo).name}`;
-          anims.push(
-            this.sound("levelup"),
-            new Call(() => this.levelUpWindow.show(unit, 1, ev.stats, ev.gains, header)),
-            new Delay(2600),
-            new Call(() => this.levelUpWindow.hide()),
-          );
-          break;
-        }
-        case "dialogue": {
-          const allies = new Set(this.state.units.filter((u) => u.faction === "player").map((u) => u.name));
-          anims.push(new DialogueAnim(this.hud, ev.lines, allies));
-          break;
-        }
-        case "item-gained":
-          anims.push(...this.toastAnims(`${ev.toConvoy ? "Sent to convoy" : "Got"}: ${getItem(this.data, ev.itemId).name}`));
-          break;
-        case "terrain-changed":
-          anims.push(new Call(() => this.drawTerrain()));
-          break;
-        case "status": {
-          const unit = getUnit(this.state, ev.unitId);
-          if (!unit) break;
-          anims.push(
-            this.sound(ev.hit ? "heal" : "miss"),
-            new Popup(this.fxLayer, ev.hit ? "Asleep!" : "Resisted", ev.hit ? PALETTE.staffRange : PALETTE.textDim, unit.pos),
-          );
-          break;
-        }
-        case "stat-boosted": {
-          const unit = getUnit(this.state, ev.unitId);
-          const label = { hp: "HP", str: "Str", mag: "Mag", skl: "Skl", spd: "Spd", lck: "Lck", def: "Def", res: "Res", con: "Con" }[ev.stat] ?? ev.stat;
-          if (unit) anims.push(this.sound("levelup"), new Popup(this.fxLayer, `+${ev.amount} ${label}`, PALETTE.advantage, unit.pos, 1000));
-          break;
-        }
-        case "village-razed":
-          anims.push(this.sound("crit"), ...this.toastAnims("A village was burned!"));
-          break;
-        case "recruited": {
-          const name = getUnit(this.state, ev.unitId)?.name ?? "";
-          anims.push(...this.toastAnims(`${name} joined the army!`));
-          break;
-        }
-        case "rescued": {
-          const sprite = this.sprites.get(ev.targetId);
-          if (sprite) anims.push(new FadeOut(sprite, 250));
-          break;
-        }
-        default:
-          break;
-      }
-    }
-    return anims;
-  }
-
-  private toastAnims(message: string): Anim[] {
-    return [new Call(() => this.toast.show(message)), this.sound("item"), new Delay(1300), new Call(() => this.toast.hide())];
-  }
-
-  private sound(sfx: Sfx): Anim {
-    return new Call(() => audio.play(sfx));
-  }
-
-  private combatAnimations(ev: Extract<GameEvent, { type: "combat" }>, before: GameState): Anim[] {
-    const attacker = getUnit(before, ev.attackerId);
-    const defender = getUnit(before, ev.defenderId);
-    const aSprite = this.sprites.get(ev.attackerId);
-    const dSprite = this.sprites.get(ev.defenderId);
-    if (!attacker || !defender || !aSprite || !dSprite) return [];
-
-    const anims: Anim[] = [
-      new Call(() => {
-        // Keep the panel away from the fight.
-        const fightY = (defender.pos.y * TILE - this.camera.y + TILE / 2) / SCREEN_H;
-        this.combatPanel.show(attacker, defender, ev.attackerHp, ev.defenderHp, fightY > 0.5);
-      }),
-      new Delay(180),
-    ];
-    for (const strike of ev.strikes) {
-      const attackerStrikes = strike.strikerId === attacker.id;
-      const [striker, target] = attackerStrikes ? [aSprite, dSprite] : [dSprite, aSprite];
-      const targetUnit = attackerStrikes ? defender : attacker;
-      anims.push(
-        new StrikeAnim(striker, target, strike, this.fxLayer, () => {
-          audio.play(!strike.hit ? "miss" : strike.crit ? "crit" : "hit");
-          this.combatPanel.setHp(attackerStrikes ? 1 : 0, strike.targetHpAfter);
-          target.setHp(strike.targetHpAfter, targetUnit.stats.hp);
-        }),
-        new Delay(60),
-      );
-    }
-    anims.push(new Delay(250), new Call(() => this.combatPanel.hide()));
-    return anims;
-  }
-
   // -------------------------------------------------------------------------
   // Rendering
   // -------------------------------------------------------------------------
 
-  private drawTerrain(): void {
-    const { map } = this.state;
-    const g = this.terrainLayer.clear();
-    for (const child of this.terrainArt.removeChildren()) child.destroy();
-    for (let y = 0; y < map.height; y++) {
-      for (let x = 0; x < map.width; x++) {
-        const id = terrainAt(this.data, map, { x, y }).id;
-        const texture = art.tile(id);
-        if (texture) {
-          const tile = new Sprite(texture);
-          tile.position.set(x * TILE, y * TILE);
-          this.terrainArt.addChild(tile);
-        } else {
-          drawTerrainTile(g, id, x * TILE, y * TILE);
-        }
-      }
-    }
-    // Faint grid lines make tile counting easier.
-    for (let x = 1; x < map.width; x++) g.rect(x * TILE, 0, 1, map.height * TILE).fill({ color: 0x000000, alpha: 0.1 });
-    for (let y = 1; y < map.height; y++) g.rect(0, y * TILE, map.width * TILE, 1).fill({ color: 0x000000, alpha: 0.1 });
-  }
-
-  /** Static map markers, e.g. the seize point. */
-  private drawMarkers(): void {
-    const g = this.markerLayer.clear();
-    const o = this.state.objective;
-    if (o.type !== "seize" && o.type !== "defend" && o.type !== "arrive") return;
-    const color = o.type === "defend" ? PALETTE.enemy : PALETTE.crit;
-    const x = o.at.x * TILE;
-    const y = o.at.y * TILE;
-    for (const [dx, dy, w, h] of [
-      [0, 0, TILE, 2],
-      [0, TILE - 2, TILE, 2],
-      [0, 0, 2, TILE],
-      [TILE - 2, 0, 2, TILE],
-    ] as const) {
-      g.rect(x + dx, y + dy, w, h).fill(color);
-    }
-  }
-
   /** The unit on `p`, unless it is an enemy hidden by fog. */
   private visibleUnitAt(p: Pos): UnitState | undefined {
-    const u = unitAt(this.state, p);
-    return u && (u.faction !== "enemy" || canSee(this.visible, p)) ? u : undefined;
+    return this.map.visibleUnitAt(this.state, p);
   }
 
-  private drawFog(): void {
-    const g = this.fogLayer.clear();
-    if (!this.visible) return;
-    const { width, height } = this.state.map;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        if (!this.visible.has(`${x},${y}`)) g.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: 0x050a1a, alpha: 0.55 });
-      }
-    }
-  }
-
-  private syncUnits(): void {
-    this.visible = visibleTiles(this.data, this.state);
-    this.drawFog();
-    const alive = new Set(this.state.units.map((u) => u.id));
-    for (const [id, sprite] of this.sprites) {
-      if (!alive.has(id)) {
-        sprite.destroy({ children: true });
-        this.sprites.delete(id);
-      }
-    }
-    for (const unit of this.state.units) {
-      const key = `${unit.classId}:${unit.faction}`;
-      let sprite = this.sprites.get(unit.id);
-      if (sprite && sprite.key !== key) {
-        // Promoted or changed sides: draw it anew.
-        sprite.destroy({ children: true });
-        sprite = undefined;
-      }
-      if (!sprite) {
-        sprite = new UnitSprite(getClass(this.data, unit.classId).letter, art.unit(unit.classId, unit.faction), key);
-        this.sprites.set(unit.id, sprite);
-        this.unitLayer.addChild(sprite);
-      }
-      sprite.update(unit);
-      sprite.alpha = 1;
-      sprite.visible = unit.faction !== "enemy" || canSee(this.visible, unit.pos);
-      sprite.position.set(unit.pos.x * TILE, unit.pos.y * TILE);
-    }
-  }
-
-  private placeSprite(unitId: string, p: Pos): void {
-    this.sprites.get(unitId)?.position.set(p.x * TILE, p.y * TILE);
-  }
-
+  /** Highlights for the current mode: ranges, danger zone, targets and the move path. */
   private redrawOverlay(): void {
-    const g = this.overlay.clear();
     const mode = this.mode;
-    const tile = (key: string, color: number, alpha: number) => {
-      const [x, y] = key.split(",").map(Number) as [number, number];
-      g.rect(x * TILE, y * TILE, TILE - 1, TILE - 1).fill({ color, alpha });
-    };
-    const drawThreat = (t: Threat) => {
-      for (const key of t.move) tile(key, PALETTE.moveRange, 0.5);
-      for (const key of t.attack) tile(key, PALETTE.attackRange, 0.45);
-    };
-
-    if (this.showThreat && (mode.kind === "browse" || mode.kind === "move-select")) {
+    const h: { -readonly [K in keyof Highlights]: Highlights[K] } = {};
+    if (this.showThreat && onMap(mode)) {
       const danger = new Set<string>();
-      for (const enemy of this.state.units.filter((u) => u.faction === "enemy" && canSee(this.visible, u.pos))) {
+      for (const enemy of this.state.units.filter((u) => u.faction === "enemy" && canSee(this.map.seen, u.pos))) {
         const t = unitThreat(this.data, this.state, enemy);
         for (const key of [...t.move, ...t.attack]) danger.add(key);
       }
-      for (const key of danger) tile(key, PALETTE.threat, 0.22);
+      h.danger = danger;
     }
-
-    if (mode.kind === "browse" && mode.inspect) drawThreat(mode.inspect);
-    if (mode.kind === "move-select") drawThreat(mode.move.threat);
+    if (mode.kind === "browse") h.threat = mode.inspect;
+    if (mode.kind === "move-select") {
+      h.threat = mode.move.threat;
+      h.path = mode.move.path;
+    }
     if (mode.kind === "target-select") {
       const item = this.weaponFor(mode.move, mode.option.slot);
-      for (const p of tilesInRange(this.state.map, this.destination(mode.move), item.range)) {
-        tile(posKey(p), PALETTE.attackRange, 0.45);
-      }
+      h.tiles = { at: tilesInRange(this.state.map, this.destination(mode.move), item.range), color: PALETTE.attackRange };
     }
-    if (mode.kind === "pick") {
-      for (const p of mode.tiles) tile(posKey(p), PALETTE.crit, 0.45);
-    }
+    if (mode.kind === "pick") h.tiles = { at: mode.tiles, color: PALETTE.crit };
     if (mode.kind === "staff-select") {
       const staff = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId) as StaffDef;
-      for (const p of tilesInRange(this.state.map, this.destination(mode.move), staff.range)) {
-        tile(posKey(p), PALETTE.staffRange, 0.45);
-      }
+      h.tiles = { at: tilesInRange(this.state.map, this.destination(mode.move), staff.range), color: PALETTE.staffRange };
     }
-
-    this.drawPath(mode.kind === "move-select" ? mode.move.path : []);
-  }
-
-  private drawPath(path: readonly Pos[]): void {
-    const g = this.pathLayer.clear();
-    if (path.length < 2) return;
-    const c = (p: Pos) => ({ x: p.x * TILE + TILE / 2, y: p.y * TILE + TILE / 2 });
-
-    for (const [width, color] of [
-      [6, PALETTE.pathEdge],
-      [4, PALETTE.path],
-    ] as const) {
-      for (let i = 1; i < path.length; i++) {
-        const a = c(path[i - 1]!);
-        const b = c(path[i]!);
-        const half = width / 2;
-        const x = Math.min(a.x, b.x) - half;
-        const y = Math.min(a.y, b.y) - half;
-        g.rect(x, y, Math.abs(a.x - b.x) + width, Math.abs(a.y - b.y) + width).fill(color);
-      }
-    }
-
-    // Arrowhead pointing along the last step.
-    const end = c(path[path.length - 1]!);
-    const prev = c(path[path.length - 2]!);
-    const dx = Math.sign(end.x - prev.x);
-    const dy = Math.sign(end.y - prev.y);
-    const tip = { x: end.x + dx * 6, y: end.y + dy * 6 };
-    const l = { x: end.x - dy * 6, y: end.y + dx * 6 };
-    const r = { x: end.x + dy * 6, y: end.y - dx * 6 };
-    g.poly([tip.x, tip.y, l.x, l.y, r.x, r.y]).fill(PALETTE.path).stroke({ width: 1, color: PALETTE.pathEdge });
+    this.map.highlight(h);
   }
 
   private showForecast(mode: Extract<Mode, { kind: "target-select" }>): void {
     const target = mode.option.targets[mode.index]!;
     const attacker = armedAt(this.data, this.state.map, mode.move.unit, this.destination(mode.move), mode.option.slot);
     this.forecastWindow.show(forecast(this.data, this.state, attacker, target), attacker, target);
-    const targetOnLeft = target.pos.x * TILE - this.cameraTarget.x < SCREEN_W / 2;
+    const targetOnLeft = this.camera.onLeft(target.pos, true);
     const w = this.forecastWindow.panelWidth;
     this.forecastWindow.position.set(targetOnLeft ? SCREEN_W - w - SIDE_MARGIN : SIDE_MARGIN, SIDE_MARGIN);
   }
@@ -1235,14 +904,14 @@ export class BattleScene implements Scene {
       const amount = Math.min(target.stats.hp - target.hp, mode.move.unit.stats.mag + (staff.heal ?? 0));
       this.healPreview.show(staff.name, target, amount);
     }
-    const targetOnLeft = target.pos.x * TILE - this.cameraTarget.x < SCREEN_W / 2;
+    const targetOnLeft = this.camera.onLeft(target.pos, true);
     this.healPreview.position.set(targetOnLeft ? SCREEN_W - this.healPreview.panelWidth - SIDE_MARGIN : SIDE_MARGIN, SIDE_MARGIN);
   }
 
   private updateHud(): void {
     const mode = this.mode;
     const mapHud = mode.kind === "browse" || mode.kind === "move-select";
-    const onLeft = this.cursorScreenX() < SCREEN_W / 2;
+    const onLeft = this.camera.onLeft(this.cursor.tile);
 
     const hovered = mapHud ? this.visibleUnitAt(this.cursor.tile) : undefined;
     this.unitWindow.visible = hovered !== undefined;
@@ -1272,7 +941,7 @@ export class BattleScene implements Scene {
       turn: this.state.turn,
       outcome: this.state.outcome,
       cursor: { ...this.cursor.tile },
-      camera: { x: Math.round(this.camera.x), y: Math.round(this.camera.y) },
+      camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },
       units: this.state.units.map((u) => ({ id: u.id, name: u.name, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed })),
     };
   }
@@ -1286,7 +955,7 @@ export class BattleScene implements Scene {
       busy: idle ? null : this.state.phase !== "player" ? "Not now: wait for the player phase" : "Not now: finish the current action first",
       update: (state) => {
         this.state = state;
-        this.syncUnits();
+        this.map.syncUnits(this.state);
         this.redrawOverlay();
         if (state.outcome !== "ongoing") this.enterMode({ kind: "ended", outcome: state.outcome });
         else if (this.mode.kind !== "browse") this.enterMode(BROWSE);
@@ -1316,7 +985,7 @@ export class BattleScene implements Scene {
       mode.menu.select(i);
       return press("a");
     }
-    const tile = this.tileAt(x, y);
+    const tile = this.camera.tileAt(x, y, this.state.map);
     switch (mode.kind) {
       case "browse":
       case "move-select":
@@ -1365,18 +1034,7 @@ export class BattleScene implements Scene {
   /** Dragging scrolls the map (while browsing or choosing where to move). */
   drag(dx: number, dy: number): void {
     if (this.mode.kind !== "browse" && this.mode.kind !== "move-select") return;
-    const { width, height } = this.state.map;
-    const clamp = (v: number, view: number, mapPx: number) => (mapPx <= view ? Math.floor((mapPx - view) / 2) : Math.max(0, Math.min(mapPx - view, v)));
-    this.cameraTarget = { x: clamp(this.cameraTarget.x - dx, SCREEN_W, width * TILE), y: clamp(this.cameraTarget.y - dy, SCREEN_H, height * TILE) };
-    this.camera = { ...this.cameraTarget };
-    this.panned = true;
-  }
-
-  /** The map tile under screen position (x, y), if any. */
-  private tileAt(x: number, y: number): Pos | null {
-    const tx = Math.floor((x + this.camera.x) / TILE);
-    const ty = Math.floor((y + this.camera.y) / TILE);
-    return tx >= 0 && ty >= 0 && tx < this.state.map.width && ty < this.state.map.height ? { x: tx, y: ty } : null;
+    this.camera.pan(dx, dy, this.state.map);
   }
 
   // -------------------------------------------------------------------------
@@ -1394,10 +1052,7 @@ export class BattleScene implements Scene {
     const ready = this.state.units.filter((u) => u.faction === "player" && !u.hasActed);
     const unit = ready.find((u) => u.isLord) ?? ready[0];
     if (unit) this.cursor.setTile(unit.pos, instant);
-    if (instant) {
-      this.cameraTarget = this.computeCameraTarget(this.cameraTarget);
-      this.camera = { ...this.cameraTarget };
-    }
+    if (instant) this.camera.snap(this.cursor.tile, this.state.map);
   }
 
   private cycleReadyUnit(): void {
@@ -1408,38 +1063,5 @@ export class BattleScene implements Scene {
     this.cursor.setTile(ready[(idx + 1) % ready.length]!.pos);
   }
 
-  private cursorScreenX(): number {
-    return this.cursor.tile.x * TILE - this.camera.x;
-  }
-
-  private computeCameraTarget(prev: { x: number; y: number }): { x: number; y: number } {
-    const margin = CAMERA_MARGIN_TILES * TILE;
-    const axis = (cursorPx: number, cam: number, view: number, mapPx: number) => {
-      if (mapPx <= view) return Math.floor((mapPx - view) / 2);
-      let c = cam;
-      if (cursorPx - c < margin) c = cursorPx - margin;
-      if (cursorPx + TILE - c > view - margin) c = cursorPx + TILE - view + margin;
-      return Math.max(0, Math.min(mapPx - view, c));
-    };
-    const { width, height } = this.state.map;
-    return {
-      x: axis(this.cursor.tile.x * TILE, prev.x, SCREEN_W, width * TILE),
-      y: axis(this.cursor.tile.y * TILE, prev.y, SCREEN_H, height * TILE),
-    };
-  }
-
-  private updateCamera(dtMs: number): void {
-    if (this.panned && this.mode.kind !== "browse" && this.mode.kind !== "move-select") this.panned = false;
-    if (!this.panned) this.cameraTarget = this.computeCameraTarget(this.cameraTarget);
-    const step = CAMERA_PX_PER_MS * dtMs;
-    const approach = (c: number, t: number) => (Math.abs(t - c) <= step ? t : c + Math.sign(t - c) * step);
-    this.camera = { x: approach(this.camera.x, this.cameraTarget.x), y: approach(this.camera.y, this.cameraTarget.y) };
-    this.world.position.set(-Math.round(this.camera.x), -Math.round(this.camera.y));
-  }
 }
 
-function inputSound(b: Button): Sfx {
-  if (b === "a" || b === "start") return "select";
-  if (b === "b") return "cancel";
-  return "cursor";
-}

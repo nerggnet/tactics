@@ -1,0 +1,201 @@
+// The battle map: terrain (art or procedural tiles), objective markers, fog of war,
+// highlighted ranges, the move path and the unit sprites, in that drawing order. The
+// scene decides what to highlight; this only draws.
+
+import { Container, Graphics, Sprite } from "pixi.js";
+import { getClass, posKey, terrainAt, unitAt } from "../../engine/grid";
+import { canSee, visibleTiles } from "../../engine/vision";
+import type { Threat } from "../../engine/threat";
+import type { GameData, GameState, Pos, UnitState } from "../../engine/types";
+import { art } from "../art";
+import { drawTerrainTile, UnitSprite } from "../sprites";
+import { PALETTE, TILE } from "../theme";
+
+/** What to highlight on the map. */
+export type Highlights = {
+  /** Every enemy's reach, faintly (the "danger zone"). */
+  readonly danger?: ReadonlySet<string>;
+  /** Movement (blue) and attack (red) ranges. */
+  readonly threat?: Threat | null;
+  /** Extra tiles in one colour (attack range of a weapon, staff range, tiles to pick). */
+  readonly tiles?: { readonly at: readonly Pos[]; readonly color: number };
+  /** The planned move. */
+  readonly path?: readonly Pos[];
+};
+
+export class MapView extends Container {
+  private readonly terrainLayer = new Graphics();
+  /** Terrain tiles that have artwork (drawn over the procedural tiles). */
+  private readonly terrainArt = new Container();
+  private readonly markerLayer = new Graphics();
+  /** Darkens tiles the player can't see (fog of war). */
+  private readonly fogLayer = new Graphics();
+  private readonly overlay = new Graphics();
+  private readonly pathLayer = new Graphics();
+  private readonly unitLayer = new Container();
+  /** Floating effects (damage numbers, popups), above the units. */
+  readonly fxLayer = new Container();
+  readonly sprites = new Map<string, UnitSprite>();
+  /** Tiles the player can see; null = no fog. Updated whenever units are synced. */
+  seen: ReadonlySet<string> | null = null;
+
+  constructor(
+    private readonly data: GameData,
+    /** Drawn between the units and the effects (the map cursor). */
+    cursor: Container,
+  ) {
+    super();
+    this.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.fogLayer, this.overlay, this.pathLayer, this.unitLayer, cursor, this.fxLayer);
+  }
+
+  /** Redraws everything for a new battle. */
+  reset(state: GameState): void {
+    for (const sprite of this.sprites.values()) sprite.destroy({ children: true });
+    this.sprites.clear();
+    this.drawTerrain(state);
+    this.drawMarkers(state);
+    this.syncUnits(state);
+  }
+
+  drawTerrain(state: GameState): void {
+    const { map } = state;
+    const g = this.terrainLayer.clear();
+    for (const child of this.terrainArt.removeChildren()) child.destroy();
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const id = terrainAt(this.data, map, { x, y }).id;
+        const texture = art.tile(id);
+        if (texture) {
+          const tile = new Sprite(texture);
+          tile.position.set(x * TILE, y * TILE);
+          this.terrainArt.addChild(tile);
+        } else {
+          drawTerrainTile(g, id, x * TILE, y * TILE);
+        }
+      }
+    }
+    // Faint grid lines make tile counting easier.
+    for (let x = 1; x < map.width; x++) g.rect(x * TILE, 0, 1, map.height * TILE).fill({ color: 0x000000, alpha: 0.1 });
+    for (let y = 1; y < map.height; y++) g.rect(0, y * TILE, map.width * TILE, 1).fill({ color: 0x000000, alpha: 0.1 });
+  }
+
+  /** Static map markers, e.g. the seize point. */
+  private drawMarkers(state: GameState): void {
+    const g = this.markerLayer.clear();
+    const o = state.objective;
+    if (o.type !== "seize" && o.type !== "defend" && o.type !== "arrive") return;
+    const color = o.type === "defend" ? PALETTE.enemy : PALETTE.crit;
+    const x = o.at.x * TILE;
+    const y = o.at.y * TILE;
+    for (const [dx, dy, w, h] of [
+      [0, 0, TILE, 2],
+      [0, TILE - 2, TILE, 2],
+      [0, 0, 2, TILE],
+      [TILE - 2, 0, 2, TILE],
+    ] as const) {
+      g.rect(x + dx, y + dy, w, h).fill(color);
+    }
+  }
+
+  /** The unit on `p`, unless it is an enemy hidden by fog. */
+  visibleUnitAt(state: GameState, p: Pos): UnitState | undefined {
+    const u = unitAt(state, p);
+    return u && (u.faction !== "enemy" || canSee(this.seen, p)) ? u : undefined;
+  }
+
+  private drawFog(state: GameState): void {
+    const g = this.fogLayer.clear();
+    if (!this.seen) return;
+    const { width, height } = state.map;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!this.seen.has(`${x},${y}`)) g.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: 0x050a1a, alpha: 0.55 });
+      }
+    }
+  }
+
+  /** Brings sprites (and fog) in line with the state: new units, deaths, promotions, positions. */
+  syncUnits(state: GameState): void {
+    this.seen = visibleTiles(this.data, state);
+    this.drawFog(state);
+    const alive = new Set(state.units.map((u) => u.id));
+    for (const [id, sprite] of this.sprites) {
+      if (!alive.has(id)) {
+        sprite.destroy({ children: true });
+        this.sprites.delete(id);
+      }
+    }
+    for (const unit of state.units) {
+      const key = `${unit.classId}:${unit.faction}`;
+      let sprite = this.sprites.get(unit.id);
+      if (sprite && sprite.key !== key) {
+        // Promoted or changed sides: draw it anew.
+        sprite.destroy({ children: true });
+        sprite = undefined;
+      }
+      if (!sprite) {
+        sprite = new UnitSprite(getClass(this.data, unit.classId).letter, art.unit(unit.classId, unit.faction), key);
+        this.sprites.set(unit.id, sprite);
+        this.unitLayer.addChild(sprite);
+      }
+      sprite.update(unit);
+      sprite.alpha = 1;
+      sprite.visible = unit.faction !== "enemy" || canSee(this.seen, unit.pos);
+      sprite.position.set(unit.pos.x * TILE, unit.pos.y * TILE);
+    }
+  }
+
+  placeSprite(unitId: string, p: Pos): void {
+    this.sprites.get(unitId)?.position.set(p.x * TILE, p.y * TILE);
+  }
+
+  animate(dtMs: number): void {
+    for (const sprite of this.sprites.values()) sprite.animate(dtMs);
+  }
+
+  /** Draws the highlights (replacing the previous ones). */
+  highlight(h: Highlights): void {
+    const g = this.overlay.clear();
+    const tile = (key: string, color: number, alpha: number) => {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      g.rect(x * TILE, y * TILE, TILE - 1, TILE - 1).fill({ color, alpha });
+    };
+    for (const key of h.danger ?? []) tile(key, PALETTE.threat, 0.22);
+    if (h.threat) {
+      for (const key of h.threat.move) tile(key, PALETTE.moveRange, 0.5);
+      for (const key of h.threat.attack) tile(key, PALETTE.attackRange, 0.45);
+    }
+    for (const p of h.tiles?.at ?? []) tile(posKey(p), h.tiles!.color, 0.45);
+    this.drawPath(h.path ?? []);
+  }
+
+  private drawPath(path: readonly Pos[]): void {
+    const g = this.pathLayer.clear();
+    if (path.length < 2) return;
+    const c = (p: Pos) => ({ x: p.x * TILE + TILE / 2, y: p.y * TILE + TILE / 2 });
+
+    for (const [width, color] of [
+      [6, PALETTE.pathEdge],
+      [4, PALETTE.path],
+    ] as const) {
+      for (let i = 1; i < path.length; i++) {
+        const a = c(path[i - 1]!);
+        const b = c(path[i]!);
+        const half = width / 2;
+        const x = Math.min(a.x, b.x) - half;
+        const y = Math.min(a.y, b.y) - half;
+        g.rect(x, y, Math.abs(a.x - b.x) + width, Math.abs(a.y - b.y) + width).fill(color);
+      }
+    }
+
+    // Arrowhead pointing along the last step.
+    const end = c(path[path.length - 1]!);
+    const prev = c(path[path.length - 2]!);
+    const dx = Math.sign(end.x - prev.x);
+    const dy = Math.sign(end.y - prev.y);
+    const tip = { x: end.x + dx * 6, y: end.y + dy * 6 };
+    const l = { x: end.x - dy * 6, y: end.y + dx * 6 };
+    const r = { x: end.x + dy * 6, y: end.y - dx * 6 };
+    g.poly([tip.x, tip.y, l.x, l.y, r.x, r.y]).fill(PALETTE.path).stroke({ width: 1, color: PALETTE.pathEdge });
+  }
+}
