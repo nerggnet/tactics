@@ -1,0 +1,113 @@
+// Keyboard + gamepad input mapped onto GBA-style buttons, with key repeat for directions.
+
+export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "l" | "r" | "start" | "select";
+
+const KEYMAP: Readonly<Record<string, Button>> = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  KeyZ: "a",
+  Enter: "a",
+  KeyX: "b",
+  Escape: "b",
+  KeyA: "l",
+  KeyS: "r",
+  Space: "start",
+  Tab: "select",
+};
+
+// Standard gamepad mapping (https://w3c.github.io/gamepad/#remapping).
+const PAD_BUTTONS: ReadonlyArray<[number, Button]> = [
+  [0, "a"],
+  [1, "b"],
+  [4, "l"],
+  [5, "r"],
+  [8, "select"],
+  [9, "start"],
+  [12, "up"],
+  [13, "down"],
+  [14, "left"],
+  [15, "right"],
+];
+
+const DIRECTIONS: ReadonlySet<Button> = new Set(["up", "down", "left", "right"]);
+const REPEAT_DELAY_MS = 220;
+const REPEAT_INTERVAL_MS = 60;
+const STICK_THRESHOLD = 0.5;
+
+export class Input {
+  private readonly keysDown = new Set<Button>();
+  /** Keys pressed since the last update — catches taps shorter than a frame. */
+  private readonly keysTapped = new Set<Button>();
+  private held = new Set<Button>();
+  private readonly repeatTimers = new Map<Button, number>();
+  private queue: Button[] = [];
+
+  constructor(target: Window) {
+    target.addEventListener("keydown", (e) => {
+      const b = KEYMAP[e.code];
+      if (!b) return;
+      e.preventDefault();
+      if (e.repeat) return; // we do our own repeat
+      this.keysDown.add(b);
+      this.keysTapped.add(b);
+    });
+    target.addEventListener("keyup", (e) => {
+      const b = KEYMAP[e.code];
+      if (b) this.keysDown.delete(b);
+    });
+    target.addEventListener("blur", () => this.keysDown.clear());
+  }
+
+  /** Call once per frame before draining. */
+  update(dtMs: number): void {
+    const now = new Set<Button>([...this.keysDown, ...readGamepads()]);
+
+    for (const b of new Set([...now, ...this.keysTapped])) {
+      if (!this.held.has(b) || this.keysTapped.has(b)) {
+        this.queue.push(b);
+        this.repeatTimers.set(b, -REPEAT_DELAY_MS);
+      } else if (DIRECTIONS.has(b)) {
+        let t = (this.repeatTimers.get(b) ?? 0) + dtMs;
+        while (t >= REPEAT_INTERVAL_MS) {
+          this.queue.push(b);
+          t -= REPEAT_INTERVAL_MS;
+        }
+        this.repeatTimers.set(b, t);
+      }
+    }
+    for (const b of this.held) if (!now.has(b)) this.repeatTimers.delete(b);
+
+    this.held = now;
+    this.keysTapped.clear();
+  }
+
+  isHeld(b: Button): boolean {
+    return this.held.has(b);
+  }
+
+  /** Returns and clears the presses (including repeats) collected so far. */
+  drain(): Button[] {
+    const q = this.queue;
+    this.queue = [];
+    return q;
+  }
+}
+
+function readGamepads(): Button[] {
+  if (typeof navigator === "undefined" || !navigator.getGamepads) return [];
+  const out: Button[] = [];
+  for (const pad of navigator.getGamepads()) {
+    if (!pad) continue;
+    for (const [index, button] of PAD_BUTTONS) {
+      if (pad.buttons[index]?.pressed) out.push(button);
+    }
+    const [ax = 0, ay = 0] = pad.axes;
+    if (ax < -STICK_THRESHOLD) out.push("left");
+    if (ax > STICK_THRESHOLD) out.push("right");
+    if (ay < -STICK_THRESHOLD) out.push("up");
+    if (ay > STICK_THRESHOLD) out.push("down");
+  }
+  return out;
+}

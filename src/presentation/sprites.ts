@@ -1,0 +1,105 @@
+// Sprite registry: the only place that knows what things look like.
+// Milestone 1 draws everything procedurally as placeholders; real art replaces this module.
+
+import { Container, Graphics, Text } from "pixi.js";
+import type { Faction, UnitState } from "../engine/types";
+import { FONT, PALETTE, TERRAIN_COLORS, TILE } from "./theme";
+
+const FALLBACK: readonly [number, number] = [0xff00ff, 0x000000];
+
+/** Draws one terrain tile with its top-left corner at (px, py). */
+export function drawTerrainTile(g: Graphics, terrainId: string, px: number, py: number): void {
+  const [base, detail] = TERRAIN_COLORS[terrainId] ?? FALLBACK;
+  g.rect(px, py, TILE, TILE).fill(base);
+
+  const r = (x: number, y: number, w: number, h: number, color = detail) => g.rect(px + x, py + y, w, h).fill(color);
+  const tri = (x: number, y: number, w: number, h: number, color = detail) =>
+    g.poly([px + x, py + y + h, px + x + w / 2, py + y, px + x + w, py + y + h]).fill(color);
+
+  switch (terrainId) {
+    case "plains":
+      r(3, 4, 1, 1);
+      r(11, 10, 1, 1);
+      break;
+    case "forest":
+      tri(1, 2, 7, 7);
+      tri(8, 6, 7, 8);
+      r(4, 9, 1, 2, 0x5a3a1a);
+      r(11, 14, 1, 2, 0x5a3a1a);
+      break;
+    case "mountain":
+      tri(1, 3, 14, 12);
+      break;
+    case "peak":
+      tri(1, 1, 14, 14, 0x5a4634);
+      tri(5, 1, 6, 5);
+      break;
+    case "water":
+      r(2, 4, 5, 1);
+      r(9, 10, 5, 1);
+      break;
+    case "bridge":
+      for (let y = 1; y < TILE; y += 4) r(0, y, TILE, 1);
+      break;
+    case "wall":
+      for (let y = 0; y < TILE; y += 4) r(0, y, TILE, 1);
+      r(4, 1, 1, 3);
+      r(12, 5, 1, 3);
+      r(4, 9, 1, 3);
+      r(12, 13, 1, 3);
+      break;
+    case "fort":
+      r(3, 3, 10, 10);
+      r(5, 5, 6, 6, base);
+      r(7, 9, 2, 4);
+      break;
+    case "village":
+      tri(2, 2, 12, 6, 0xb04030);
+      r(4, 8, 8, 6);
+      r(7, 11, 2, 3, 0x5a3a1a);
+      break;
+    case "throne":
+      r(4, 2, 8, 12);
+      r(6, 4, 4, 6, base);
+      break;
+  }
+}
+
+const FACTION_COLORS: Readonly<Record<Faction, number>> = {
+  player: PALETTE.player,
+  enemy: PALETTE.enemy,
+  ally: PALETTE.ally,
+};
+
+/** Placeholder unit: a coloured box with the class letter and a tiny HP bar. */
+export class UnitSprite extends Container {
+  private readonly box = new Graphics();
+  private readonly letter: Text;
+
+  constructor(letter: string) {
+    super();
+    this.letter = new Text({
+      text: letter,
+      style: { fontFamily: FONT, fontSize: 9, fontWeight: "bold", fill: PALETTE.letter },
+    });
+    this.letter.anchor.set(0.5);
+    this.letter.position.set(TILE / 2, 7);
+    this.addChild(this.box, this.letter);
+  }
+
+  update(unit: UnitState): void {
+    const fill = unit.hasActed ? PALETTE.acted : FACTION_COLORS[unit.faction];
+    const ratio = unit.stats.hp > 0 ? Math.max(0, unit.hp / unit.stats.hp) : 0;
+    this.box
+      .clear()
+      .rect(1, 1, 14, 14)
+      .fill(PALETTE.unitBorder)
+      .rect(2, 2, 12, 12)
+      .fill(fill)
+      .rect(2, 12, 12, 2)
+      .fill(PALETTE.hpBack)
+      .rect(2, 12, Math.round(12 * ratio), 2)
+      .fill(PALETTE.hpFill);
+    this.letter.alpha = unit.hasActed ? 0.7 : 1;
+  }
+}

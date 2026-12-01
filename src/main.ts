@@ -1,3 +1,8 @@
-// Entry point. Intentionally empty until Milestone 1 (see docs/DESIGN.md).
-const app = document.querySelector<HTMLDivElement>("#app");
-if (app) app.textContent = "Tactics — nothing here yet. See docs/DESIGN.md.";
+import { startApp } from "./presentation/app";
+
+const mount = document.querySelector<HTMLElement>("#app");
+if (!mount) throw new Error("Missing #app element");
+startApp(mount).catch((err: unknown) => {
+  console.error(err);
+  mount.textContent = `Failed to start: ${String(err)}`;
+});

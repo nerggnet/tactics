@@ -78,9 +78,10 @@ The single most important rule: **the engine is pure and knows nothing about ren
 ```
 /src
   /engine         pure TS — no Pixi, no DOM
-    state.ts        GameState, UnitInstance, MapState types
-    actions.ts      action union: Move, Attack, Staff, UseItem, Trade, Wait, EndTurn, …
-    events.ts       event union produced by the reducer
+    types.ts        GameState, UnitState, MapState, definitions
+    actions.ts      Action union (Wait, EndPhase; later Attack, Staff, Item, Trade, …)
+                    and the GameEvent union produced by the reducer
+    grid.ts         positions, neighbours, terrain/unit lookups
     reducer.ts      apply(state, action)
     movement.ts     reachable tiles (Dijkstra over terrain costs), paths, ZOC rules
     combat.ts       forecast + resolution
@@ -379,7 +380,7 @@ Every save file has `{ version: number }`. Loading runs a chain of migration fun
 
 Each milestone ends with something runnable.
 
-### M1 — Walking skeleton
+### M1 — Walking skeleton ✅
 - Add PixiJS. Fixed 240×160 canvas, integer scaling.
 - Hardcoded small map (e.g. 15×10) and 3 player + 3 enemy units, placeholder graphics.
 - Cursor movement, select unit, show movement range, move along path, Wait.
@@ -426,7 +427,7 @@ Proposed defaults are in **bold**; revisit before the milestone that needs them.
 |---|---|---|---|
 | 1 | Hit RNG | **2RN true hit** / 1RN honest | M2 |
 | 2 | Casual mode | **Classic only at first, casual as an option later** / both from start | M5 |
-| 3 | Resolution | **240×160, 16 px tiles (GBA)** / 320×180 widescreen | M1 |
+| 3 | Resolution | ~~Open~~ **Decided: 240×160, 16 px tiles (GBA)** | M1 |
 | 4 | Fog of war | **Not in v1** / some chapters | M6 |
 | 5 | Str/Mag | **Separate stats** / merged "Pow" (GBA) | M2 |
 | 6 | Dead unit's items | **Lost (GBA)** / sent to convoy | M5 |

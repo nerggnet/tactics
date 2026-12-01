@@ -1,0 +1,44 @@
+// Visual constants. The game renders at a fixed GBA resolution and is scaled up by integer factors.
+
+export const SCREEN_W = 240;
+export const SCREEN_H = 160;
+export const TILE = 16;
+
+export const FONT = "Menlo, Consolas, monospace";
+
+export const PALETTE = {
+  player: 0x2f5fd0,
+  enemy: 0xc8323c,
+  ally: 0x2e9e4a,
+  acted: 0x6a6a72,
+  unitBorder: 0x101018,
+  letter: 0xffffff,
+  hpBack: 0x202020,
+  hpFill: 0x68e068,
+  moveRange: 0x3a78ff,
+  threat: 0xff3030,
+  path: 0xfff4b0,
+  pathEdge: 0x7a5a10,
+  cursor: 0xffe040,
+  cursorShadow: 0x403000,
+  panelFill: 0x1c2c6c,
+  panelBorder: 0xd8e0f8,
+  panelShadow: 0x0a1030,
+  highlight: 0x3c64c8,
+  text: 0xffffff,
+  textDim: 0xa8b4d8,
+} as const;
+
+/** Placeholder terrain colours: [base, detail]. */
+export const TERRAIN_COLORS: Readonly<Record<string, readonly [number, number]>> = {
+  plains: [0x8cc46c, 0x7ab25c],
+  forest: [0x5a9a48, 0x2f6a2c],
+  mountain: [0xa8865a, 0x6e5434],
+  peak: [0x7a6248, 0xeeeeee],
+  water: [0x3a74c8, 0x8cb8f0],
+  bridge: [0xb08048, 0x6e4a24],
+  wall: [0x5c5c68, 0x3c3c46],
+  fort: [0x9a9aa4, 0x5c5c68],
+  village: [0x8cc46c, 0xd09858],
+  throne: [0x8a6aa8, 0xe0c040],
+};

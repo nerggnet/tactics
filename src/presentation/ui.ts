@@ -1,0 +1,88 @@
+// Generic UI building blocks: text, framed panels, and vertical menus.
+
+import { Container, Graphics, Text } from "pixi.js";
+import { FONT, PALETTE } from "./theme";
+
+export type LabelOptions = { size?: number; color?: number; bold?: boolean };
+
+export function label(text: string, opts: LabelOptions = {}): Text {
+  return new Text({
+    text,
+    style: {
+      fontFamily: FONT,
+      fontSize: opts.size ?? 8,
+      fill: opts.color ?? PALETTE.text,
+      fontWeight: opts.bold ? "bold" : "normal",
+    },
+  });
+}
+
+/** A GBA-style framed window. Add content as children after construction. */
+export class Panel extends Container {
+  private readonly frame = new Graphics();
+  panelWidth = 0;
+  panelHeight = 0;
+
+  constructor(width: number, height: number) {
+    super();
+    this.addChild(this.frame);
+    this.resize(width, height);
+  }
+
+  resize(width: number, height: number): void {
+    this.panelWidth = width;
+    this.panelHeight = height;
+    this.frame
+      .clear()
+      .rect(1, 1, width, height)
+      .fill({ color: PALETTE.panelShadow, alpha: 0.6 })
+      .rect(0, 0, width, height)
+      .fill(PALETTE.panelBorder)
+      .rect(1, 1, width - 2, height - 2)
+      .fill(PALETTE.panelFill);
+  }
+}
+
+const ROW_H = 11;
+const PAD = 4;
+
+/** Vertical list of options with a highlighted selection. */
+export class Menu extends Panel {
+  private readonly highlight = new Graphics();
+  private readonly pointer = new Graphics();
+  private index = 0;
+
+  constructor(readonly options: readonly string[]) {
+    super(1, 1);
+    if (options.length === 0) throw new Error("Menu needs at least one option");
+    this.addChild(this.highlight);
+    const texts = options.map((o, i) => {
+      const t = label(o);
+      t.position.set(PAD + 6, PAD + i * ROW_H + 1);
+      return t;
+    });
+    this.addChild(...texts, this.pointer);
+    const width = Math.ceil(Math.max(...texts.map((t) => t.width))) + PAD * 2 + 8;
+    this.resize(width, options.length * ROW_H + PAD * 2);
+    this.redrawSelection();
+  }
+
+  get selected(): string {
+    return this.options[this.index]!;
+  }
+
+  move(delta: number): void {
+    const n = this.options.length;
+    this.index = (this.index + delta + n) % n;
+    this.redrawSelection();
+  }
+
+  private redrawSelection(): void {
+    const y = PAD + this.index * ROW_H;
+    this.highlight.clear().rect(2, y, this.panelWidth - 4, ROW_H).fill(PALETTE.highlight);
+    this.pointer
+      .clear()
+      .poly([PAD, y + 3, PAD + 4, y + 5.5, PAD, y + 8])
+      .fill(PALETTE.cursor);
+  }
+}
