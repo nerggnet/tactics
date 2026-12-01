@@ -147,6 +147,7 @@ export class SlotScene implements Scene {
         b.text = camp.chapterId
           ? `Chapter ${chapterNumber(this.content, camp.chapterId)}: ${this.content.chapters[camp.chapterId]?.title ?? "?"}`
           : "Campaign complete";
+        if (camp.mode === "casual") b.text += "  · Casual";
         if (camp.cheated) b.text += "  · cheats used";
         const army = camp.roster.length === 0 ? "New campaign" : `${lord ? `${lord.name} Lv ${lord.level}  ·  ` : ""}${alive.length} units`;
         c.text = `${army}  ·  ${new Date(s.save.savedAt).toLocaleString()}`;
@@ -433,5 +434,54 @@ export class HelpScene implements Scene {
   /** Tapping the right half turns forward, the left half back. */
   tap(x: number): void {
     this.turn(x >= SCREEN_W / 2 ? 1 : -1);
+  }
+}
+
+/** New Game: Classic (permadeath) or Casual (fallen units return after the chapter). */
+export class ModeScene implements Scene {
+  readonly root = new Container();
+  private readonly menu = new Menu(["Classic", "Casual"]);
+  private readonly about = label("", { color: PALETTE.text, size: readingSize(9) });
+  private static readonly ABOUT = [
+    "Fallen units are lost for good — the way the genre was meant to be played. Every decision counts.",
+    "Fallen units leave the battle but return after the chapter, with the stats and items they had before it. " +
+      "If Aren falls, the battle is still lost.",
+  ];
+
+  constructor(
+    private readonly onChoose: (mode: "classic" | "casual") => void,
+    private readonly onBack: () => void,
+  ) {
+    const title = label("New Game: choose a mode", { bold: true });
+    title.position.set(8, 6);
+    this.menu.position.set(8, 26);
+    this.about.style.wordWrap = true;
+    this.about.style.wordWrapWidth = SCREEN_W - 24;
+    this.about.position.set(12, 64);
+    const hint = label("You can't change it later.   A: choose   B: back", { size: 7, color: PALETTE.textDim });
+    hint.anchor.set(0.5, 1);
+    hint.position.set(SCREEN_W / 2, SCREEN_H - 3);
+    this.root.addChild(backdrop(), title, this.menu, this.about, hint);
+    this.render();
+  }
+
+  private render(): void {
+    this.about.text = ModeScene.ABOUT[this.menu.selectedIndex]!;
+  }
+
+  update(_dt: number, buttons: readonly Button[]): void {
+    for (const b of buttons) {
+      if (b === "up" || b === "down") this.menu.move(b === "up" ? -1 : 1);
+      else if (b === "a") return this.onChoose(this.menu.selectedIndex === 1 ? "casual" : "classic");
+      else if (b === "b") return this.onBack();
+    }
+    this.render();
+  }
+
+  tap(x: number, y: number): void {
+    const i = this.menu.indexAt(x, y);
+    if (i < 0) return;
+    this.menu.select(i);
+    this.onChoose(i === 1 ? "casual" : "classic");
   }
 }

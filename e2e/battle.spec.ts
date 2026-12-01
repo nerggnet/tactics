@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { info, openGame, press, startFirstBattle, waitFor } from "./helpers";
+import { info, openGame, press, readSave, startFirstBattle, waitFor } from "./helpers";
 
 test("plays a turn with the keyboard: select, move, wait", async ({ page }) => {
   const errors = await openGame(page);
@@ -26,4 +26,13 @@ test("the chapter's slot is saved when a new game starts", async ({ page }) => {
   await waitFor(page, "title");
   await press(page, "z"); // Continue is now the first option
   expect((await info(page)).scene).toBe("slots");
+});
+
+test("a Casual game is marked on its save slot", async ({ page }) => {
+  await openGame(page);
+  await press(page, "z", "z"); // New Game → slot 1
+  await waitFor(page, "mode");
+  await press(page, "ArrowDown", "z"); // Casual
+  await waitFor(page, "dialogue");
+  expect((await readSave(page, "slot1"))?.campaign).toMatchObject({ mode: "casual" });
 });

@@ -112,6 +112,12 @@ good: the save slot shows "· cheats used", and so do the chapter summary and th
 
 ## Playing
 
+A new game starts with a choice of mode: **Classic** (fallen units are lost for good) or
+**Casual** (fallen units leave the battle but rejoin after the chapter, with the stats and
+items they had before it; if Aren falls, the battle is still lost). The save slot shows
+"Casual"; the mode can't be changed later.
+
+
 **Options → Text size: Large** enlarges dialogue, messages, tips and the help pages
 (handy on phones). Enemies are told apart by more than colour: they face left and have a
 dashed line under them (allies a dotted one).

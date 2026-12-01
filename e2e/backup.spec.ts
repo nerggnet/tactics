@@ -3,7 +3,7 @@ import { info, openGame, press, readSave, waitFor } from "./helpers";
 
 test("exports the saves and restores them in a fresh browser profile", async ({ page, browser }, testInfo) => {
   await openGame(page);
-  await press(page, "z", "z"); // New Game → slot 1 (saved right away)
+  await press(page, "z", "z", "z"); // New Game → slot 1 → Classic (saved right away)
   await waitFor(page, "dialogue");
   await page.reload();
   await waitFor(page, "title");

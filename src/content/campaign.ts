@@ -35,6 +35,11 @@ export type CampaignState = {
   readonly convoy: readonly ItemStack[];
   /** Chapters won, in order. */
   readonly completed: readonly string[];
+  /**
+   * Casual mode: units who fall rejoin after the chapter (with the stats and items they
+   * had before it). Absent means Classic: fallen units are gone for good.
+   */
+  readonly mode?: "casual";
   /** True once a battle in this campaign was changed with the developer console. */
   readonly cheated?: boolean;
   /** Units chosen in the preparations screen, in deploy order (only while preparing a chapter). */
@@ -43,8 +48,8 @@ export type CampaignState = {
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
 
-export function newCampaign(content: GameContent): CampaignState {
-  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [] };
+export function newCampaign(content: GameContent, mode: "classic" | "casual" = "classic"): CampaignState {
+  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], ...(mode === "casual" ? { mode: "casual" as const } : {}) };
 }
 
 function recruit(content: GameContent, unitId: string): RosterUnit {
@@ -123,7 +128,7 @@ export function finishChapter(
   const roster = prepared.roster.map((u): RosterUnit => {
     if (!deployed.has(u.id)) return u;
     const s = survivors.get(u.id);
-    if (!s) return { ...u, status: "dead", diedIn: chapterId, inventory: [] };
+    if (!s) return prepared.mode === "casual" ? u : { ...u, status: "dead", diedIn: chapterId, inventory: [] };
     return grown(u, s);
   });
   // Characters recruited during the battle (e.g. by talking) join the roster.
@@ -136,7 +141,14 @@ export function finishChapter(
     convoy: final.convoy,
     completed: [...prepared.completed, chapterId],
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
+    ...(prepared.mode ? { mode: prepared.mode } : {}),
   };
+}
+
+/** Deployed units who fell in the battle (in Casual mode they return after the chapter). */
+export function fallenInBattle(content: GameContent, prepared: CampaignState, final: { readonly units: readonly UnitState[] }): RosterUnit[] {
+  const onField = new Set(final.units.flatMap((u) => (u.carrying ? [u.id, u.carrying.id] : [u.id])));
+  return deployedUnits(prepared, deploySlotCount(content, prepared.chapterId!)).filter((u) => !onField.has(u.id));
 }
 
 /**

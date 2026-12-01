@@ -9,6 +9,7 @@ import {
   deployedUnits,
   deploySlotCount,
   epilogue,
+  fallenInBattle,
   finishChapter,
   finishedCampaign,
   lastChapter,
@@ -26,7 +27,7 @@ import { BattleScene } from "./battleScene";
 import { DialogueScene } from "./dialogueScene";
 import type { Button, Input } from "./input";
 import { OptionsScene } from "./optionsScene";
-import { BackupScene, HelpScene, MessageScene, SlotScene, TitleScene } from "./menuScenes";
+import { BackupScene, HelpScene, MessageScene, ModeScene, SlotScene, TitleScene } from "./menuScenes";
 import { backupFileName, pickBackupFile, requestPersistentStorage, saveBackupFile, storageStatus } from "../platform/backupFile";
 import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
@@ -182,6 +183,7 @@ export class Game {
       : s instanceof SlotScene ? "slots"
       : s instanceof BackupScene ? "backup"
       : s instanceof HelpScene ? "help"
+      : s instanceof ModeScene ? "mode"
       : s instanceof OptionsScene ? "options"
       : s instanceof MessageScene ? "message"
       : s ? "other" : "none";
@@ -296,15 +298,18 @@ export class Game {
         this.content,
         purpose,
         slots,
-        (slot) => this.run(() => (purpose === "new" ? this.newGame(slot) : this.continueGame(slot))),
+        (slot) =>
+          purpose === "new"
+            ? this.show(new ModeScene((mode) => this.run(() => this.newGame(slot, mode)), () => void this.pickSlot("new")))
+            : this.run(() => this.continueGame(slot)),
         () => void this.showTitle(),
       ),
     );
   }
 
-  private async newGame(slot: SlotId): Promise<void> {
+  private async newGame(slot: SlotId, mode: "classic" | "casual"): Promise<void> {
     this.slot = slot;
-    const campaign = newCampaign(this.content);
+    const campaign = newCampaign(this.content, mode);
     await this.saves.saveCampaign(slot, campaign);
     void requestPersistentStorage(); // ask the browser to keep the saves
     this.playChapter(campaign);
@@ -399,10 +404,14 @@ export class Game {
       void requestPersistentStorage();
     }
 
-    const fallen = next.roster.filter((u) => u.diedIn === chapter.id).map((u) => u.name);
+    const fallen = fallenInBattle(this.content, prepared, final).map((u) => u.name);
     const summary = [
       this.slot ? `Progress saved to slot ${this.slot.slice(-1)}.` : "Progress is not saved in this run.",
-      fallen.length > 0 ? `Fallen: ${fallen.join(", ")}.` : "Everyone made it through.",
+      fallen.length === 0
+        ? "Everyone made it through."
+        : next.mode === "casual"
+          ? `${fallen.join(", ")} fell, and will rejoin for the next chapter.`
+          : `Fallen: ${fallen.join(", ")}.`,
       ...(final.cheated ? ["Cheats were used in this battle; the save is marked."] : []),
     ].join("\n");
 

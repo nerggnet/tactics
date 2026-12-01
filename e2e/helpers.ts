@@ -57,6 +57,8 @@ export async function startFirstBattle(page: Page): Promise<Info> {
   await press(page, "z"); // New Game (the first option on a fresh profile)
   await waitFor(page, "slots");
   await press(page, "z"); // slot 1
+  await waitFor(page, "mode");
+  await press(page, "z"); // Classic
   await waitFor(page, "dialogue");
   await press(page, "Space"); // skip the intro
   await waitFor(page, "prep");
@@ -65,7 +67,7 @@ export async function startFirstBattle(page: Page): Promise<Info> {
 }
 
 /** The campaign save in a slot, read straight from IndexedDB. */
-export const readSave = (page: Page, key: string): Promise<{ campaign?: { chapterId: string | null; cheated?: boolean } } | undefined> =>
+export const readSave = (page: Page, key: string): Promise<{ campaign?: { chapterId: string | null; cheated?: boolean; mode?: string } } | undefined> =>
   page.evaluate(
     (k) =>
       new Promise((resolve, reject) => {

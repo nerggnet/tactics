@@ -21,6 +21,8 @@ test("plays with the on-screen controls and tap-to-move", async ({ page }) => {
   await tapButton(page, ".btn.a"); // New Game
   await waitFor(page, "slots");
   await tapButton(page, ".btn.a"); // slot 1
+  await waitFor(page, "mode");
+  await tapButton(page, ".btn.a"); // Classic
   await waitFor(page, "dialogue");
   await tapButton(page, ".btn.start"); // skip the intro
   await waitFor(page, "prep");

@@ -65,6 +65,7 @@ const campaign = z.strictObject({
   completed: z.array(z.string()),
   deployment: z.array(z.string()).optional(),
   cheated: z.boolean().optional(),
+  mode: z.literal("casual").optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });

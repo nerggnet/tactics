@@ -209,3 +209,23 @@ describe("armory", () => {
     expect(takeFromArmory(content, p, "tove", "iron_sword")).toBe("Tove can't use that");
   });
 });
+
+describe("casual mode", () => {
+  it("brings fallen units back after the chapter, unchanged; Classic loses them", () => {
+    for (const mode of ["classic", "casual"] as const) {
+      const prepared = prepareChapter(content, newCampaign(content, mode));
+      const battle = createBattle(content, prepared, 1);
+      const final = ending(battle, { dead: ["bryn"], tweak: (u) => (u.id === "aren" ? { ...u, level: 9 } : u) });
+      const next = finishChapter(content, prepared, final);
+      const bryn = next.roster.find((u) => u.id === "bryn")!;
+      if (mode === "casual") {
+        expect(next.mode).toBe("casual");
+        expect(bryn).toEqual(prepared.roster.find((u) => u.id === "bryn"));
+      } else {
+        expect(next.mode).toBeUndefined();
+        expect(bryn.status).toBe("dead");
+      }
+      expect(next.roster.find((u) => u.id === "aren")!.level).toBe(9); // survivors still grow
+    }
+  });
+});
