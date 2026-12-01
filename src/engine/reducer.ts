@@ -29,6 +29,17 @@ const PHASE_ORDER: readonly Faction[] = ["player", "enemy", "ally"];
 /** The single entry point for changing game state. Pure: never mutates `state`. */
 export function apply(data: GameData, state: GameState, action: Action): ApplyResult {
   if (state.outcome !== "ongoing") return fail("The battle is over");
+  const result = applyAction(data, state, action);
+  // Defend: the chapter is lost the moment an enemy stands on the defended tile.
+  if (result.ok && result.state.outcome === "ongoing" && state.objective.type === "defend") {
+    if (evaluateOutcome(result.state, []) === "defeat") {
+      return done({ ...result.state, outcome: "defeat" }, [...result.events, { type: "battle-ended", outcome: "defeat" }]);
+    }
+  }
+  return result;
+}
+
+function applyAction(data: GameData, state: GameState, action: Action): ApplyResult {
   switch (action.type) {
     case "wait":
       return applyWait(data, state, action);
@@ -306,8 +317,8 @@ function applyEndPhase(state: GameState): ApplyResult {
     });
   }
 
-  // Survive: the chapter is won once the last required turn is over.
-  if (state.objective.type === "survive" && turn > state.objective.turns) {
+  // Survive / Defend: the chapter is won once the last required turn is over.
+  if ((state.objective.type === "survive" || state.objective.type === "defend") && turn > state.objective.turns) {
     return done({ ...state, units, outcome: "victory" }, [{ type: "battle-ended", outcome: "victory" }]);
   }
   return done({ ...state, units, phase, turn, reinforcements }, [{ type: "phase-started", phase, turn }, ...events]);

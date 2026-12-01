@@ -1025,7 +1025,8 @@ export class BattleScene implements Scene {
   private drawMarkers(): void {
     const g = this.markerLayer.clear();
     const o = this.state.objective;
-    if (o.type !== "seize") return;
+    if (o.type !== "seize" && o.type !== "defend") return;
+    const color = o.type === "seize" ? PALETTE.crit : PALETTE.enemy;
     const x = o.at.x * TILE;
     const y = o.at.y * TILE;
     for (const [dx, dy, w, h] of [
@@ -1034,7 +1035,7 @@ export class BattleScene implements Scene {
       [0, 0, 2, TILE],
       [TILE - 2, 0, 2, TILE],
     ] as const) {
-      g.rect(x + dx, y + dy, w, h).fill(PALETTE.crit);
+      g.rect(x + dx, y + dy, w, h).fill(color);
     }
   }
 

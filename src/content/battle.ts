@@ -138,6 +138,8 @@ function resolveObjective(chapter: ChapterDef, content: GameContent): Objective 
       return { type: "seize", at: content.maps[chapter.map]!.objects.get(o.at)!.pos };
     case "defeat":
       return { type: "defeat", targetId: enemyId(o.target) };
+    case "defend":
+      return { type: "defend", at: content.maps[chapter.map]!.objects.get(o.at)!.pos, turns: o.turns };
   }
 }
 

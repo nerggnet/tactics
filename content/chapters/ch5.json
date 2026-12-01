@@ -1,0 +1,232 @@
+{
+  "id": "ch5",
+  "title": "Brenn",
+  "map": "ch5",
+  "objective": {
+    "type": "defend",
+    "at": "granary",
+    "turns": 7
+  },
+  "recruits": [
+    "hilde"
+  ],
+  "intro": [
+    {
+      "speaker": "Hilde",
+      "side": "right",
+      "text": "Aren! Veyra's soldiers are marching on Brenn. They mean to burn the granary, and with it the whole valley's winter grain."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then they'll have to go through us."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "They'll cross the river at both bridges. If we hold the village square, they never reach the granary."
+    },
+    {
+      "speaker": "Hilde",
+      "side": "right",
+      "text": "Brenn fought beside you in Duskwood. Let me fight beside you now, properly this time."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Welcome to the army, Hilde. Nobody touches that granary."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Hilde",
+      "side": "right",
+      "text": "They're pulling back! The granary stands!"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Kessler was Veyra's best general. With him gone, the road to the capital is open."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we go. And this time, we bring Brenn's voice with us."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary"
+  ],
+  "enemies": [
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 5,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 5,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 5,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 5,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "corin",
+      "unit": "corin"
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 5,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 5,
+      "items": [
+        "heal"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r2a",
+      "classId": "brigand",
+      "level": 4,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 2,
+      "spawn": "r2b",
+      "classId": "soldier",
+      "level": 4,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "cavalier",
+      "level": 4,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "cavalier",
+      "level": 4,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "boss",
+      "name": "Kessler",
+      "classId": "general",
+      "level": 5,
+      "items": [
+        "silver_lance"
+      ],
+      "boss": true,
+      "bonus": {
+        "hp": 6,
+        "str": 3,
+        "skl": 3,
+        "spd": 2,
+        "def": 2,
+        "res": 2
+      }
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "brigand",
+      "level": 4,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "fighter",
+      "level": 4,
+      "items": [
+        "hand_axe"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Baker",
+          "side": "right",
+          "text": "You're defending the granary? Then take this, and give them a beating from me."
+        }
+      ]
+    }
+  ],
+  "talks": [
+    {
+      "from": "bryn",
+      "to": "corin",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Bryn",
+          "side": "left",
+          "text": "Corin? We trained together under Lord Velden. Since when do you burn granaries?"
+        },
+        {
+          "speaker": "Corin",
+          "side": "right",
+          "text": "Since the Chancellor started paying our wages instead of the king, it seems."
+        },
+        {
+          "speaker": "Bryn",
+          "side": "left",
+          "text": "Lord Velden's heir is right here. Ride with us, like we used to."
+        },
+        {
+          "speaker": "Corin",
+          "side": "right",
+          "text": "...I always did ride better beside you. All right."
+        }
+      ]
+    }
+  ]
+}

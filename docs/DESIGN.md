@@ -276,7 +276,8 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Defeat boss.**
 - **Survive** — for N turns.
 - **Defeat** — the named target (usually the boss) falls; other enemies may remain.
-- **Defend** — no enemy reaches a tile for N turns (not implemented yet).
+- **Defend** — keep enemies off a marked tile until N turns have passed; lost the moment an
+  enemy stands on it. Enemies go for the tile whenever they can reach it.
 
 Loss conditions: lord dies; defended tile captured; optional turn limit.
 
@@ -326,7 +327,7 @@ All problems are collected and reported together, each prefixed with file and pa
   "id": "ch2", "title": "The Old Fort",
   "map": "ch2",                                   // maps/ch2.json
   "next": "ch3",                                  // optional; omitted on the last chapter
-  "objective": { "type": "seize", "at": "throne" }, // or rout / {"type":"survive","turns":8} / {"type":"defeat","target":"boss"}
+  "objective": { "type": "seize", "at": "throne" }, // or rout / {"type":"survive","turns":8} / {"type":"defeat","target":"boss"} / {"type":"defend","at":"granary","turns":7}
   "party": ["aren", "bryn", "ilse", "tove"],      // placed on deploy slots in order
   "convoy": ["elixir", "steel_lance"],            // items added to the convoy at chapter start
   "enemies": [

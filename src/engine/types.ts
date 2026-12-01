@@ -195,7 +195,9 @@ export type Objective =
   /** Win when enemy phase of turn `turns` ends with the lord alive. */
   | { readonly type: "survive"; readonly turns: number }
   /** Win as soon as the unit `targetId` (usually the boss) falls. */
-  | { readonly type: "defeat"; readonly targetId: string };
+  | { readonly type: "defeat"; readonly targetId: string }
+  /** Keep enemies off the tile `at` until enemy phase of turn `turns` is over. */
+  | { readonly type: "defend"; readonly at: Pos; readonly turns: number };
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 

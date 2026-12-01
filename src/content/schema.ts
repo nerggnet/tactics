@@ -176,6 +176,8 @@ export const chapterFileSchema = z.strictObject({
     z.strictObject({ type: z.literal("survive"), turns: z.int().min(1) }),
     /** `target` is the spawn name of the enemy to defeat. */
     z.strictObject({ type: z.literal("defeat"), target: z.string().min(1) }),
+    /** `at` names a map object; lost if an enemy ever stands there. */
+    z.strictObject({ type: z.literal("defend"), at: z.string().min(1), turns: z.int().min(1) }),
   ]),
   /** Units (from units.json) that join the army at the start of this chapter. */
   recruits: z.array(idSchema).default([]),

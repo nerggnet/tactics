@@ -103,6 +103,7 @@ const gameState = z.strictObject({
     z.strictObject({ type: z.literal("seize"), at: pos }),
     z.strictObject({ type: z.literal("survive"), turns: int }),
     z.strictObject({ type: z.literal("defeat"), targetId: z.string() }),
+    z.strictObject({ type: z.literal("defend"), at: pos, turns: int }),
   ]),
   outcome: z.enum(["ongoing", "victory", "defeat"]),
   rng: int,

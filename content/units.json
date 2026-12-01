@@ -349,5 +349,77 @@
     "ranks": {
       "sword": "D"
     }
+  },
+  {
+    "id": "hilde",
+    "name": "Hilde",
+    "classId": "fighter",
+    "level": 6,
+    "stats": {
+      "hp": 28,
+      "str": 9,
+      "mag": 0,
+      "skl": 7,
+      "spd": 7,
+      "lck": 6,
+      "def": 6,
+      "res": 1,
+      "con": 12
+    },
+    "growths": {
+      "hp": 80,
+      "str": 50,
+      "mag": 0,
+      "skl": 35,
+      "spd": 35,
+      "lck": 40,
+      "def": 25,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "steel_axe",
+      "hand_axe",
+      "vulnerary"
+    ],
+    "ranks": {
+      "axe": "C"
+    }
+  },
+  {
+    "id": "corin",
+    "name": "Corin",
+    "classId": "cavalier",
+    "level": 7,
+    "stats": {
+      "hp": 27,
+      "str": 9,
+      "mag": 0,
+      "skl": 8,
+      "spd": 9,
+      "lck": 5,
+      "def": 8,
+      "res": 2,
+      "con": 10
+    },
+    "growths": {
+      "hp": 75,
+      "str": 40,
+      "mag": 0,
+      "skl": 40,
+      "spd": 45,
+      "lck": 30,
+      "def": 30,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "steel_lance",
+      "iron_sword"
+    ],
+    "ranks": {
+      "lance": "C",
+      "sword": "D"
+    }
   }
 ]

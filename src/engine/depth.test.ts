@@ -241,3 +241,35 @@ describe("lock picking", () => {
     rejects(makeState(rows, [u]), { type: "open", unitId: "u", path: [{ x: 1, y: 0 }], keySlot: null, at: { x: 2, y: 0 } });
   });
 });
+
+describe("defend objective", () => {
+  const rows = ["......", "......", "......"];
+  const at = { x: 5, y: 1 };
+  const lord = makeUnit("lord", "walker", "player", 0, 1, { isLord: true });
+  const raider = makeUnit("raider", "walker", "enemy", 3, 1, { items: ["axe"] });
+  const s: GameState = { ...makeState(rows, [lord, raider]), objective: { type: "defend", at, turns: 2 }, phase: "enemy" };
+
+  it("makes enemies go for the tile and loses when one stands on it", () => {
+    const action = decideAction(testData, s, "raider");
+    expect(action).toMatchObject({ type: "wait" });
+    if (action.type !== "wait") return;
+    expect(action.path.at(-1)).toEqual(at);
+    const r = ok(s, action);
+    expect(r.state.outcome).toBe("defeat");
+    expect(types(r.events)).toContain("battle-ended");
+  });
+
+  it("is won once the last turn is over", () => {
+    let st: GameState = { ...s, phase: "player", units: [lord, { ...raider, pos: { x: 0, y: 2 }, ai: "stationary" as const }] };
+    for (let i = 0; i < 3; i++) st = ok(st, { type: "end-phase" }).state;
+    const r = ok(st, { type: "end-phase" });
+    expect(r.state.outcome).toBe("victory");
+  });
+
+  it("holds while a player unit blocks the tile", () => {
+    const blocked: GameState = { ...s, units: [lord, { ...makeUnit("guard", "walker", "player", 5, 1, { stats: { hp: 99 } }) }, raider] };
+    const action = decideAction(testData, blocked, "raider");
+    expect(action.type).toBe("attack");
+    expect(ok(blocked, action).state.outcome).toBe("ongoing");
+  });
+});

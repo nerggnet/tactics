@@ -25,6 +25,13 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   const stationary = unit.ai === "stationary" || (unit.ai === "zone" && !zoneActive(state, unit));
   const range = computeMoveRange(data, state, unit);
 
+  // Defend chapters: enemies win by standing on the defended tile, so they take it if they can.
+  const target = state.objective.type === "defend" && unit.faction === "enemy" && !stationary ? state.objective.at : null;
+  if (target && range.stoppable.has(posKey(target))) {
+    const path = shortestPath(range, target);
+    if (path) return { type: "wait", unitId: unit.id, path };
+  }
+
   // 0. Healers mend the most wounded ally they can reach.
   const heal = bestHeal(data, state, unit, range, stationary);
   if (heal) return heal;
@@ -58,7 +65,8 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   //    weapon, such as healers, stay with their allies instead).
   const unarmed = usableWeaponSlots(data, unit).length === 0;
   const allies = state.units.filter((u) => u.id !== unit.id && u.faction === unit.faction);
-  const path = stationary ? [unit.pos] : approachPath(data, state, unit, unarmed ? allies : hostiles);
+  const toTarget = target && !unarmed ? pathToward(data, state, unit, target) : null;
+  const path = stationary ? [unit.pos] : (toTarget ?? approachPath(data, state, unit, unarmed ? allies : hostiles));
   return { type: "wait", unitId: unit.id, path };
 }
 
@@ -153,7 +161,11 @@ function approachPath(data: GameData, state: GameState, unit: UnitState, hostile
     }, null);
   if (!goal || hostiles.length === 0) return [unit.pos];
 
-  const full = shortestPath(far, goal.pos) ?? [unit.pos];
+  return cutToMov(data, unit, far, shortestPath(far, goal.pos) ?? [unit.pos]);
+}
+
+/** The part of a long path the unit can walk this turn, ending on a tile it may stop on. */
+function cutToMov(data: GameData, unit: UnitState, far: ReturnType<typeof computeMoveRange>, full: Pos[]): Pos[] {
   const mov = unitMov(data, unit);
   let end = 0;
   for (let i = 0; i < full.length; i++) {
@@ -162,4 +174,13 @@ function approachPath(data: GameData, state: GameState, unit: UnitState, hostile
     if (far.stoppable.has(key)) end = i;
   }
   return full.slice(0, end + 1);
+}
+
+/** This turn's leg of the way to `goal`, or null if the goal can't be reached (e.g. it is occupied by a hostile). */
+function pathToward(data: GameData, state: GameState, unit: UnitState, goal: Pos): Pos[] | null {
+  const far = computeMoveRange(data, state, unit, Infinity);
+  const full = shortestPath(far, goal);
+  if (!full) return null;
+  const path = cutToMov(data, unit, far, full);
+  return path.length > 1 ? path : null;
 }

@@ -2,6 +2,7 @@
   "id": "ch4",
   "title": "Duskwood",
   "map": "ch4",
+  "next": "ch5",
   "objective": {
     "type": "defeat",
     "target": "boss"
