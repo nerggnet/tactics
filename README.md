@@ -55,6 +55,12 @@ When choosing an attack target, the arrow keys cycle between targets and the for
 
 A standard gamepad also works (A/B, shoulders, Start/Select, D-pad or left stick).
 
+**Phones and tablets:** on a touch screen the browser version shows on-screen controls — a
+D-pad, A/B, L/R and Start/Select. In portrait the game sits above them; in landscape they
+run down both sides. Slide your thumb across the D-pad to change direction, and hold B to
+fast-forward as usual. *Options → Touch controls* switches them between Auto (shown on
+touch screens), On and Off. Saves are kept in the browser.
+
 ## Playing
 
 The title screen offers **New Game** and **Continue** with three save slots, plus

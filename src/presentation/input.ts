@@ -29,6 +29,8 @@ export class Input {
   /** Called on every key press (e.g. to unlock audio, which browsers allow only after a gesture). */
   onAnyKey: (() => void) | null = null;
   private readonly keysDown = new Set<Button>();
+  /** Buttons held on the on-screen (touch) controls. */
+  private readonly virtualDown = new Set<Button>();
   /** Keys pressed since the last update — catches taps shorter than a frame. */
   private readonly keysTapped = new Set<Button>();
   private held = new Set<Button>();
@@ -57,7 +59,23 @@ export class Input {
       const b = this.keymap.get(e.code);
       if (b) this.keysDown.delete(b);
     });
-    target.addEventListener("blur", () => this.keysDown.clear());
+    target.addEventListener("blur", () => {
+      this.keysDown.clear();
+      this.virtualDown.clear();
+    });
+    // Any tap also counts as a gesture (audio unlock on touch screens).
+    target.addEventListener("pointerdown", () => this.onAnyKey?.());
+  }
+
+  /** Presses a button from the on-screen controls (held until `release`). */
+  press(b: Button): void {
+    this.onAnyKey?.();
+    this.virtualDown.add(b);
+    this.keysTapped.add(b);
+  }
+
+  release(b: Button): void {
+    this.virtualDown.delete(b);
   }
 
   setBindings(keys: Readonly<Record<Button, readonly string[]>>): void {
@@ -72,7 +90,7 @@ export class Input {
 
   /** Call once per frame before draining. */
   update(dtMs: number): void {
-    const now = new Set<Button>([...this.keysDown, ...readGamepads()]);
+    const now = new Set<Button>([...this.keysDown, ...this.virtualDown, ...readGamepads()]);
 
     for (const b of new Set([...now, ...this.keysTapped])) {
       if (!this.held.has(b) || this.keysTapped.has(b)) {

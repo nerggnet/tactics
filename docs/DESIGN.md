@@ -20,9 +20,10 @@ pixel-perfect scaling, tile-based maps, chunky menu windows, short skippable ani
 
 ### Non-goals (for now)
 
-- Mobile/touch, multiplayer, online features, cloud saves.
+- Multiplayer, online features, cloud saves.
 - Advance Wars-style production/economy.
-- Final art and audio — placeholders until the game is proven fun.
+- Native mobile apps (the browser version has on-screen touch controls; see
+  `src/presentation/touchControls.ts`).
 
 ## 2. Platform & technology
 

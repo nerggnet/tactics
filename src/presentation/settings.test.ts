@@ -16,6 +16,12 @@ describe("settings", () => {
     expect(parseSettings("nonsense")).toEqual(DEFAULT_SETTINGS);
   });
 
+  it("reads settings saved before touch controls existed as 'auto'", () => {
+    const { touchControls: _, ...old } = DEFAULT_SETTINGS;
+    expect(parseSettings({ version: 1, ...old, musicVolume: 3 })).toEqual({ ...DEFAULT_SETTINGS, musicVolume: 3, touchControls: "auto" });
+    expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, touchControls: "off" }).touchControls).toBe("off");
+  });
+
   it("rebinds a key, taking it away from its old button", () => {
     const keys = rebind(DEFAULT_KEYS, "a", "KeyX");
     expect(keys.a).toEqual(["KeyX"]);

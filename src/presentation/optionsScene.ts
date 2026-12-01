@@ -3,7 +3,7 @@
 import { Container, Graphics, type Text } from "pixi.js";
 import type { Button, Input } from "./input";
 import type { Scene } from "./scene";
-import { ANIMATION_SPEEDS, BUTTONS, DEFAULT_KEYS, keyName, rebind, type Settings } from "./settings";
+import { ANIMATION_SPEEDS, BUTTONS, DEFAULT_KEYS, keyName, rebind, TOUCH_MODES, type Settings } from "./settings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { label } from "./ui";
 
@@ -24,6 +24,7 @@ const BUTTON_LABELS: Readonly<Record<Button, string>> = {
 };
 
 const SPEED_NAMES = { normal: "Normal", fast: "Fast", instant: "Instant" } as const;
+const TOUCH_NAMES = { auto: "Auto", on: "On", off: "Off" } as const;
 
 export class OptionsScene implements Scene {
   readonly root = new Container();
@@ -63,7 +64,7 @@ export class OptionsScene implements Scene {
   }
 
   private rowCount(): number {
-    return this.view === "main" ? 5 : BUTTONS.length + 1;
+    return this.view === "main" ? 6 : BUTTONS.length + 1;
   }
 
   update(_dt: number, buttons: readonly Button[]): void {
@@ -76,7 +77,7 @@ export class OptionsScene implements Scene {
         this.handleMain(b);
       } else if (b === "b") {
         this.view = "main";
-        this.index = 3;
+        this.index = 4;
       } else if (b === "a") {
         this.handleControls();
       }
@@ -100,13 +101,19 @@ export class OptionsScene implements Scene {
       case 2:
         if (step) this.change({ ...s, sfxVolume: Math.max(0, Math.min(10, s.sfxVolume + step)) });
         break;
-      case 3:
+      case 3: {
+        const i = TOUCH_MODES.indexOf(s.touchControls);
+        const next = TOUCH_MODES[(i + (step || (b === "a" ? 1 : 0)) + TOUCH_MODES.length) % TOUCH_MODES.length]!;
+        if (next !== s.touchControls) this.change({ ...s, touchControls: next });
+        break;
+      }
+      case 4:
         if (b === "a") {
           this.view = "controls";
           this.index = 0;
         }
         break;
-      case 4:
+      case 5:
         if (b === "a") this.onClose();
         break;
     }
@@ -137,6 +144,7 @@ export class OptionsScene implements Scene {
         ["Animation speed", `◀ ${SPEED_NAMES[s.animationSpeed]} ▶`],
         ["Music", bar(s.musicVolume)],
         ["Sound effects", bar(s.sfxVolume)],
+        ["Touch controls", `◀ ${TOUCH_NAMES[s.touchControls]} ▶`],
         ["Controls…", ""],
         ["Back", ""],
       ];

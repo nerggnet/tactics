@@ -37,6 +37,8 @@ export type GameOptions = {
   readonly seed?: number;
   /** Jump straight into this chapter without saving (development). */
   readonly startChapter?: string;
+  /** On-screen touch controls, shown or hidden by the Options setting. */
+  readonly touch?: { setMode(mode: Settings["touchControls"]): void };
   /** Jump to the final outro and epilogue with these characters fallen (development). */
   readonly epilogue?: readonly string[];
 };
@@ -72,6 +74,7 @@ export class Game {
     this.settings = s;
     this.input.setBindings(s.keys);
     audio.setVolumes(s.musicVolume, s.sfxVolume);
+    this.options.touch?.setMode(s.touchControls);
   }
 
   /** Shows Options on top of the current scene and returns to it afterwards. */

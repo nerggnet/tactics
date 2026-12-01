@@ -15,6 +15,9 @@ export const SPEED_FACTOR: Readonly<Record<AnimationSpeed, number>> = { normal: 
 /** Extra factor while B is held during animations. */
 export const HOLD_B_FACTOR = 4;
 
+export const TOUCH_MODES = ["auto", "on", "off"] as const;
+export type TouchMode = (typeof TOUCH_MODES)[number];
+
 export type Settings = {
   readonly animationSpeed: AnimationSpeed;
   /** 0–10. */
@@ -23,6 +26,8 @@ export type Settings = {
   readonly sfxVolume: number;
   /** KeyboardEvent.code values per button. */
   readonly keys: Readonly<Record<Button, readonly string[]>>;
+  /** On-screen controls: "auto" shows them on touch screens. */
+  readonly touchControls: TouchMode;
 };
 
 export const DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
@@ -38,7 +43,7 @@ export const DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
   select: ["Tab"],
 };
 
-export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS };
+export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto" };
 
 const volume = z.int().min(0).max(10);
 const keyList = z.array(z.string().min(1)).min(1);
@@ -48,6 +53,7 @@ const settingsSchema = z.object({
   musicVolume: volume,
   sfxVolume: volume,
   keys: z.object(Object.fromEntries(BUTTONS.map((b) => [b, keyList])) as Record<Button, typeof keyList>),
+  touchControls: z.enum(TOUCH_MODES).default("auto"),
 });
 
 const SETTINGS_KEY = "settings";
