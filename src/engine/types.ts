@@ -53,6 +53,8 @@ export type TerrainDef = {
   readonly opensTo?: string;
   /** Terrain left behind when raiders raze this tile (villages). */
   readonly razesTo?: string;
+  /** A fixed siege weapon (item id) that units able to use it can fire from this tile. */
+  readonly siege?: string;
 };
 
 export type ClassDef = {
@@ -131,6 +133,8 @@ export type ConsumableDef = {
   readonly opens?: readonly ("door" | "chest")[];
   /** A Master Seal: promotes a unit of level 10 or more. */
   readonly promotes?: boolean;
+  /** A tonic: permanently raises one stat (within the class cap). */
+  readonly boost?: { readonly stat: keyof Stats; readonly amount: number };
 };
 
 export type ItemDef = WeaponDef | StaffDef | ConsumableDef;

@@ -106,6 +106,10 @@ export function loadContent(files: ContentFiles): GameContent {
     if (t.opensTo && !terrain[t.opensTo]) report("content/terrain.json", `${t.id}: opensTo unknown terrain '${t.opensTo}'`);
     if (t.lock && !t.opensTo) report("content/terrain.json", `${t.id}: a locked terrain needs opensTo`);
     if (t.razesTo && !terrain[t.razesTo]) report("content/terrain.json", `${t.id}: razesTo unknown terrain '${t.razesTo}'`);
+    if (t.siege) {
+      const w = items[t.siege];
+      if (!w || w.kind === "staff" || w.kind === "consumable") report("content/terrain.json", `${t.id}: siege '${t.siege}' is not a weapon in items.json`);
+    }
   }
   for (const c of Object.values(classes)) {
     const to = c.promotesTo ? classes[c.promotesTo] : undefined;

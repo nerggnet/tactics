@@ -4,6 +4,7 @@
 import type { Action } from "./actions";
 import { forecast, statusHitRate, type Forecast } from "./combat";
 import { razes } from "./field";
+import { armedAt, weaponChoices } from "./siege";
 import { areAllied, getUnit, manhattan, posKey } from "./grid";
 import { equip, getItem, usableStaffSlots, usableWeaponSlots, weaponInSlot, weaponReaches } from "./items";
 import { computeMoveRange, shortestPath, unitMov } from "./movement";
@@ -55,11 +56,10 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
 
   let best: { score: number; origin: Pos; slot: number; targetId: string } | null = null;
   for (const origin of origins) {
-    for (const slot of usableWeaponSlots(data, unit)) {
-      const item = weaponInSlot(data, unit, slot);
+    for (const { slot, weapon: item } of weaponChoices(data, state.map, unit, origin)) {
       for (const target of hostiles) {
         if (!weaponReaches(item, origin, target.pos)) continue;
-        const attacker = equip({ ...unit, pos: origin }, slot);
+        const attacker = armedAt(data, state.map, unit, origin, slot);
         const score = scoreAttack(forecast(data, state, attacker, target)) + (target.isLord ? 8 : 0);
         if (!best || score > best.score) best = { score, origin, slot, targetId: target.id };
       }

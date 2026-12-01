@@ -12,6 +12,7 @@ import { dropTiles, rescueTargets } from "../engine/carry";
 import { keySlots, openableFrom, picksLocks, talksFrom, villageAt } from "../engine/field";
 import { canPromote } from "../engine/promotion";
 import { canSee, visibleTiles } from "../engine/vision";
+import { armedAt, SIEGE_SLOT, weaponChoices } from "../engine/siege";
 import { canSeize, describeObjective } from "../engine/objectives";
 import { forecast, statusHitRate } from "../engine/combat";
 import { areAllied, getClass, getUnit, manhattan, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
@@ -31,7 +32,7 @@ import {
 import { computeMoveRange, extendPath, shortestPath, type MoveRange } from "../engine/movement";
 import { apply, canSupply, CONVOY_SIZE, isPhaseComplete } from "../engine/reducer";
 import { unitThreat, type Threat } from "../engine/threat";
-import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState } from "../engine/types";
+import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState, WeaponDef } from "../engine/types";
 import { chapterNumber } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } from "./animations";
@@ -566,9 +567,8 @@ export class BattleScene implements Scene {
   private attackOptions(move: PendingMove): TargetOption[] {
     const from = this.destination(move);
     const hostiles = this.state.units.filter((u) => !areAllied(u.faction, move.unit.faction));
-    return usableWeaponSlots(this.data, move.unit).flatMap((slot) => {
-      const item = weaponInSlot(this.data, move.unit, slot);
-      const targets = hostiles.filter((h) => weaponReaches(item, from, h.pos));
+    return weaponChoices(this.data, this.state.map, move.unit, from).flatMap(({ slot, weapon }) => {
+      const targets = hostiles.filter((h) => weaponReaches(weapon, from, h.pos) && canSee(this.visible, h.pos));
       return targets.length > 0 ? [{ slot, targets }] : [];
     });
   }
@@ -588,6 +588,13 @@ export class BattleScene implements Scene {
       const targets = pool.filter((u) => weaponReaches(staff, from, u.pos));
       return targets.length > 0 ? [{ slot, targets }] : [];
     });
+  }
+
+  /** The weapon behind an attack option (an inventory weapon or the siege weapon on the tile). */
+  private weaponFor(move: PendingMove, slot: number): WeaponDef {
+    const choice = weaponChoices(this.data, this.state.map, move.unit, this.destination(move)).find((c) => c.slot === slot);
+    if (!choice) throw new Error(`No weapon for slot ${slot}`);
+    return choice.weapon;
   }
 
   private tradePartners(move: PendingMove): UnitState[] {
@@ -627,6 +634,7 @@ export class BattleScene implements Scene {
   private openWeaponMenu(move: PendingMove): void {
     const options = this.attackOptions(move);
     const labels = options.map(({ slot }) => {
+      if (slot === SIEGE_SLOT) return "Ballista";
       const stack = move.unit.inventory[slot]!;
       return `${getItem(this.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
     });
@@ -661,7 +669,13 @@ export class BattleScene implements Scene {
     const enabled: boolean[] = [];
     if (isConsumable(item)) {
       options.push("Use");
-      enabled.push(item.heal !== undefined ? move.unit.hp < move.unit.stats.hp : item.promotes === true && canPromote(this.data, move.unit));
+      enabled.push(
+        item.heal !== undefined
+          ? move.unit.hp < move.unit.stats.hp
+          : item.boost !== undefined
+            ? move.unit.stats[item.boost.stat] < getClass(this.data, move.unit.classId).caps[item.boost.stat]
+            : item.promotes === true && canPromote(this.data, move.unit),
+      );
     } else if (item.kind !== "staff") {
       options.push("Equip");
       enabled.push(canWield(this.data, move.unit, stack) && equippedWeapon(this.data, move.unit)?.slot !== slot);
@@ -958,6 +972,12 @@ export class BattleScene implements Scene {
           );
           break;
         }
+        case "stat-boosted": {
+          const unit = getUnit(this.state, ev.unitId);
+          const label = { hp: "HP", str: "Str", mag: "Mag", skl: "Skl", spd: "Spd", lck: "Lck", def: "Def", res: "Res", con: "Con" }[ev.stat] ?? ev.stat;
+          if (unit) anims.push(this.sound("levelup"), new Popup(this.fxLayer, `+${ev.amount} ${label}`, PALETTE.advantage, unit.pos, 1000));
+          break;
+        }
         case "village-razed":
           anims.push(this.sound("crit"), ...this.toastAnims("A village was burned!"));
           break;
@@ -1137,7 +1157,7 @@ export class BattleScene implements Scene {
     if (mode.kind === "browse" && mode.inspect) drawThreat(mode.inspect);
     if (mode.kind === "move-select") drawThreat(mode.move.threat);
     if (mode.kind === "target-select") {
-      const item = weaponInSlot(this.data, mode.move.unit, mode.option.slot);
+      const item = this.weaponFor(mode.move, mode.option.slot);
       for (const p of tilesInRange(this.state.map, this.destination(mode.move), item.range)) {
         tile(posKey(p), PALETTE.attackRange, 0.45);
       }
@@ -1187,7 +1207,7 @@ export class BattleScene implements Scene {
 
   private showForecast(mode: Extract<Mode, { kind: "target-select" }>): void {
     const target = mode.option.targets[mode.index]!;
-    const attacker = equip({ ...mode.move.unit, pos: this.destination(mode.move) }, mode.option.slot);
+    const attacker = armedAt(this.data, this.state.map, mode.move.unit, this.destination(mode.move), mode.option.slot);
     this.forecastWindow.show(forecast(this.data, this.state, attacker, target), attacker, target);
     const targetOnLeft = target.pos.x * TILE - this.cameraTarget.x < SCREEN_W / 2;
     const w = this.forecastWindow.panelWidth;

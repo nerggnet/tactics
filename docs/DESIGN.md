@@ -247,6 +247,10 @@ The forecast is computed by the same engine function as the resolution, so it ne
   with `recruit`, the enemy (a named character) joins the army and the roster for good.
 - **Reinforcements** appear at the start of enemy phase on their turn, or later if their
   tile is occupied.
+- **Ballistae / siege weapons:** terrain with `siege: <item id>`; a unit standing there
+  whose class can use that weapon type (bows) can attack with it (range 3–10 for the
+  ballista) without carrying it — the weapon is lent for the attack only (`weaponSlot`
+  −1). Enemy archers on ballistae use them too.
 - **Fog of war** (`"fog": true` on a chapter, a night map): the player only sees tiles
   within vision range (default 3, class `vision` overrides — thieves 6) of their own and
   allied units; unseen tiles are darkened and enemies on them are hidden (also from the
@@ -271,6 +275,7 @@ The forecast is computed by the same engine function as the resolution, so it ne
   skips its next N phases and cannot counter-attack; enemy casters target the most
   dangerous awake unit they have ≥ 40% against), **consumables** (Vulnerary heals 10, Elixir heals fully). Keys, stat
   boosters and promotion items come later.
+- **Tonics** (consumables with `boost`) permanently raise one stat, within the class cap.
 - **Items menu** (after moving): Use (consumables, ends the turn), Equip (doesn't), Discard.
 - **Trade** with an adjacent ally: pick an item, then a slot on the other side (swap or
   move). **Supply** (the convoy, 100 items): available to the lord and to units adjacent

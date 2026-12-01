@@ -2,9 +2,10 @@ import { actingUnit, CONVOY_SIZE, done, fail, readyUnit, replaceUnits, type Appl
 import type { Action, GameEvent } from "./actions";
 import { applyDrop, applyRescue } from "./carry";
 import { resolveCombat, statusHitRate } from "./combat";
+import { armedAt, returnSiegeWeapon, weaponChoices } from "./siege";
 import { rollPercent } from "./rng";
 import { applyOpen, applyTalk, applyVisit } from "./field";
-import { areAllied, getUnit, manhattan, unitAt } from "./grid";
+import { areAllied, getClass, getUnit, manhattan, unitAt } from "./grid";
 import {
   canUseStaff,
   canWield,
@@ -89,9 +90,9 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   if ("error" in acting) return fail(acting.error);
   const { unit, end, moved } = acting;
 
-  const stack = unit.inventory[action.weaponSlot];
-  if (!stack || !canWield(data, unit, stack)) return fail(`${unit.name} cannot attack with slot ${action.weaponSlot}`);
-  const weapon = weaponInSlot(data, unit, action.weaponSlot);
+  const choice = weaponChoices(data, state.map, unit, end).find((c) => c.slot === action.weaponSlot);
+  if (!choice) return fail(`${unit.name} cannot attack with slot ${action.weaponSlot}`);
+  const weapon = choice.weapon;
 
   const target = getUnit(state, action.targetId);
   if (!target) return fail(`No unit '${action.targetId}'`);
@@ -99,10 +100,10 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   if (!weaponReaches(weapon, end, target.pos)) return fail(`${target.name} is out of range`);
   const targetWeapon = equippedWeapon(data, target)?.item ?? null;
 
-  const attacker = equip({ ...unit, pos: end }, action.weaponSlot);
+  const attacker = armedAt(data, state.map, unit, end, action.weaponSlot);
   const result = resolveCombat(data, state, attacker, target, state.rng);
   let rng = result.rng;
-  let a: UnitState = { ...result.attacker, hasActed: true };
+  let a: UnitState = { ...returnSiegeWeapon(result.attacker, action.weaponSlot, weapon.id), hasActed: true };
   let d: UnitState = result.defender;
 
   const events: GameEvent[] = [
@@ -219,6 +220,22 @@ function applyUseItem(data: GameData, state: GameState, action: Extract<Action, 
       { type: "promoted", unitId: unit.id, classFrom: unit.classId, classTo: promoted.classId, gains: p.gains, stats: promoted.stats },
     ];
     return done({ ...state, units: replaceUnits(state, [promoted]) }, events);
+  }
+  if (item.boost) {
+    const { stat, amount } = item.boost;
+    const cap = getClass(data, unit.classId).caps[stat];
+    const gain = Math.max(0, Math.min(amount, cap - unit.stats[stat]));
+    if (gain === 0) return fail(`${unit.name}'s ${stat} is already at its limit`);
+    const spent = spendUse(unit.inventory, action.slot);
+    const boosted: UnitState = {
+      ...unit,
+      pos: end,
+      stats: { ...unit.stats, [stat]: unit.stats[stat] + gain },
+      hp: stat === "hp" ? unit.hp + gain : unit.hp,
+      inventory: spent.inventory,
+      hasActed: true,
+    };
+    return done({ ...state, units: replaceUnits(state, [boosted]) }, [...moved, { type: "stat-boosted", unitId: unit.id, stat, amount: gain }]);
   }
   if (item.heal === undefined) return fail(`${item.name} cannot be used like that`);
   if (unit.hp >= unit.stats.hp) return fail(`${unit.name} is not hurt`);

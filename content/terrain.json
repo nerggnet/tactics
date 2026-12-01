@@ -237,5 +237,19 @@
       "flier": 1,
       "pirate": 1
     }
+  },
+  {
+    "id": "ballista",
+    "name": "Ballista",
+    "avoid": 0,
+    "def": 1,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1,
+      "pirate": 1
+    },
+    "siege": "ballista_bolt"
   }
 ]

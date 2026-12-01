@@ -30,6 +30,8 @@ export const terrainFileSchema = z.array(
     opensTo: idSchema.optional(),
     /** Terrain left behind when raiders raze this tile. */
     razesTo: idSchema.optional(),
+    /** A fixed siege weapon (item id) units able to use it can fire from this tile. */
+    siege: idSchema.optional(),
   }),
 );
 
@@ -107,9 +109,11 @@ export const itemFileSchema = z.array(
         opens: z.array(z.enum(["door", "chest"])).min(1).optional(),
         /** A Master Seal. */
         promotes: z.literal(true).optional(),
+        /** A tonic: permanently raises a stat. */
+        boost: z.strictObject({ stat: z.enum(["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"]), amount: z.int().min(1) }).optional(),
       })
-      .refine((c) => [c.heal, c.opens, c.promotes].filter((v) => v !== undefined).length === 1, {
-        message: "a consumable needs exactly one of heal, opens, promotes",
+      .refine((c) => [c.heal, c.opens, c.promotes, c.boost].filter((v) => v !== undefined).length === 1, {
+        message: "a consumable needs exactly one of heal, opens, promotes, boost",
       }),
   ]),
 );

@@ -119,10 +119,12 @@ export function tilesInRange(map: MapState, from: Pos, [min, max]: readonly [num
 /** Keys of all tiles the unit could hit from `from` with any usable weapon. */
 export function attackTilesFrom(data: GameData, map: MapState, unit: UnitState, from: Pos): Set<string> {
   const out = new Set<string>();
-  for (const slot of usableWeaponSlots(data, unit)) {
-    const item = weaponInSlot(data, unit, slot);
-    for (const p of tilesInRange(map, from, item.range)) out.add(posKey(p));
-  }
+  const ranges = usableWeaponSlots(data, unit).map((slot) => weaponInSlot(data, unit, slot).range);
+  // A siege weapon on the tile (see siege.ts) adds its range.
+  const siegeId = data.terrain[map.terrain[from.y * map.width + from.x] ?? ""]?.siege;
+  const siege = siegeId ? data.items[siegeId] : undefined;
+  if (siege && isWeapon(siege) && getClass(data, unit.classId).weaponTypes.includes(siege.kind)) ranges.push(siege.range);
+  for (const range of ranges) for (const p of tilesInRange(map, from, range)) out.add(posKey(p));
   return out;
 }
 

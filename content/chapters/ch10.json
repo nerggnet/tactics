@@ -1,0 +1,256 @@
+{
+  "id": "ch10",
+  "title": "The Gray Sea",
+  "map": "ch10",
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "recruits": [
+    "halvard"
+  ],
+  "intro": [
+    {
+      "speaker": "Halvard",
+      "side": "right",
+      "text": "Sails on the horizon! A warship, flying no colours at all."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "No colours means no rules. They mean to sink us before we ever reach land."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we don't wait for them. Halvard, bring us alongside!"
+    },
+    {
+      "speaker": "Halvard",
+      "side": "right",
+      "text": "Ha! Boarding planks ready! And mind their ballistae: those bolts go clean through a hull."
+    },
+    {
+      "speaker": "Tove",
+      "side": "right",
+      "text": "Put me on one of ours and I'll return the favour."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The ship is ours. What was their admiral carrying?"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Charts, and orders sealed with a crowned serpent. The court of Varnhold."
+    },
+    {
+      "speaker": "Halvard",
+      "side": "right",
+      "text": "Varnhold... their coast is two days' sail. Push on, and we land before word of this reaches them."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then push on."
+    }
+  ],
+  "convoy": [
+    "vulnerary",
+    "vulnerary",
+    "power_tonic"
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "name": "Corvane",
+      "classId": "general",
+      "level": 8,
+      "items": [
+        "silver_lance",
+        "javelin"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 8,
+        "str": 3,
+        "skl": 3,
+        "spd": 2,
+        "def": 3,
+        "res": 3
+      }
+    },
+    {
+      "spawn": "ysolde",
+      "unit": "ysolde",
+      "ai": "stationary"
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 11,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 11,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "knight2",
+      "classId": "knight",
+      "level": 11,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 11,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "merc2",
+      "classId": "mercenary",
+      "level": 11,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 5,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 11,
+      "items": [
+        "heal"
+      ]
+    },
+    {
+      "spawn": "pirate1",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "pirate2",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "pirate3",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "pirate4",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "pirate",
+      "level": 11,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "vigor_tonic"
+    }
+  ],
+  "talks": [
+    {
+      "from": "tove",
+      "to": "ysolde",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Tove",
+          "side": "left",
+          "text": "That's a fine shot you have. Wasted on a ship with no flag."
+        },
+        {
+          "speaker": "Ysolde",
+          "side": "right",
+          "text": "Pirates pay better than Varnhold's army. Barely."
+        },
+        {
+          "speaker": "Tove",
+          "side": "left",
+          "text": "We pay in honest work and a cause worth the aim. Join us."
+        },
+        {
+          "speaker": "Ysolde",
+          "side": "right",
+          "text": "...A cause. Haven't had one of those in years. Fine."
+        }
+      ]
+    }
+  ]
+}

@@ -22,6 +22,9 @@ export const testData: GameData = {
     village: {
       id: "village", name: "Village", avoid: 10, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, razesTo: "ruins",
     },
+    ballista: {
+      id: "ballista", name: "Ballista", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, siege: "bolt",
+    },
     ruins: { id: "ruins", name: "Ruins", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 } },
     chest: { id: "chest", name: "Chest", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, lock: "chest", opensTo: "plains" },
   },
@@ -56,11 +59,13 @@ export const testData: GameData = {
     vulnerary: { id: "vulnerary", name: "Vulnerary", kind: "consumable", heal: 10, uses: 3 },
     door_key: { id: "door_key", name: "Door Key", kind: "consumable", opens: ["door"], uses: 1 },
     chest_key: { id: "chest_key", name: "Chest Key", kind: "consumable", opens: ["chest"], uses: 1 },
+    bolt: { id: "bolt", name: "Ballista", kind: "bow", might: 8, hit: 100, crit: 0, weight: 0, range: [3, 10], uses: 99, rank: "E", wexp: 1 },
+    tonic: { id: "tonic", name: "Power Tonic", kind: "consumable", boost: { stat: "str", amount: 2 }, uses: 1 },
     seal: { id: "seal", name: "Master Seal", kind: "consumable", promotes: true, uses: 1 },
   },
 };
 
-const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village" };
+const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village", B: "ballista" };
 
 export const baseStats: Stats = { hp: 20, str: 5, mag: 0, skl: 0, spd: 5, lck: 0, def: 0, res: 0, con: 10 };
 

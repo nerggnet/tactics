@@ -6,6 +6,7 @@ import { forecast } from "./combat";
 import { getUnit, terrainIdAt } from "./grid";
 import { computeMoveRange } from "./movement";
 import { canSee, visibleTiles } from "./vision";
+import { SIEGE_SLOT } from "./siege";
 import { apply } from "./reducer";
 import { makeState, makeUnit, testData } from "./testUtils";
 import type { GameState, Stats, Talk } from "./types";
@@ -390,5 +391,46 @@ describe("arrive objective", () => {
     const r = ok(s, { type: "wait", unitId: "lord", path: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }] });
     expect(r.state.outcome).toBe("victory");
     expect(types(r.events)).toContain("battle-ended");
+  });
+});
+
+describe("ballistae", () => {
+  const rows = ["B.......", "........"];
+  const archer = makeUnit("a", "walker", "player", 0, 0, { items: ["bow"], stats: { skl: 20 } });
+  const foe = makeUnit("e", "walker", "enemy", 6, 0, { items: ["sword"], stats: { hp: 99 } });
+
+  it("lets a bow user fire the ballista at long range without a counter", () => {
+    const s = makeState(rows, [archer, foe]);
+    const r = ok(s, { type: "attack", unitId: "a", path: [{ x: 0, y: 0 }], weaponSlot: SIEGE_SLOT, targetId: "e" });
+    const combat = r.events.find((e) => e.type === "combat");
+    expect(combat && "strikes" in combat ? combat.strikes.map((x) => x.strikerId) : []).toEqual(["a"]);
+    expect(getUnit(r.state, "e")!.hp).toBe(99 - 13); // Str 5 + bolt 8
+    // The ballista stays on the ship: the archer's inventory is unchanged.
+    expect(getUnit(r.state, "a")!.inventory.map((i) => i.itemId)).toEqual(["bow"]);
+  });
+
+  it("can't be fired by classes without bows, or from elsewhere", () => {
+    const rider = makeUnit("r", "rider", "player", 0, 0, { items: ["lance"] });
+    rejects(makeState(rows, [rider, foe]), { type: "attack", unitId: "r", path: [{ x: 0, y: 0 }], weaponSlot: SIEGE_SLOT, targetId: "e" });
+    const offTile = makeState(rows, [{ ...archer, pos: { x: 1, y: 0 } }, foe]);
+    rejects(offTile, { type: "attack", unitId: "a", path: [{ x: 1, y: 0 }], weaponSlot: SIEGE_SLOT, targetId: "e" });
+  });
+
+  it("is used by enemy archers", () => {
+    const enemyArcher = { ...archer, id: "ea", faction: "enemy" as const, ai: "stationary" as const };
+    const target = makeUnit("p", "walker", "player", 6, 0, { items: ["sword"] });
+    const s: GameState = { ...makeState(rows, [target, enemyArcher]), phase: "enemy" };
+    expect(decideAction(testData, s, "ea")).toMatchObject({ type: "attack", weaponSlot: SIEGE_SLOT, targetId: "p" });
+  });
+});
+
+describe("tonics", () => {
+  it("raise a stat permanently, within the cap", () => {
+    const u = makeUnit("u", "walker", "player", 0, 0, { items: ["tonic", "tonic"] });
+    const r = ok(makeState(["..."], [u]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
+    expect(getUnit(r.state, "u")!.stats.str).toBe(7);
+    expect(types(r.events)).toEqual(["stat-boosted"]);
+    const capped = { ...u, stats: { ...u.stats, str: 20 } };
+    rejects(makeState(["..."], [capped]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
   });
 });

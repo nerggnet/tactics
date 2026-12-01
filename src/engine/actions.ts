@@ -9,7 +9,7 @@ import type { DialogueLine, Faction, Pos, Stats } from "./types";
 export type Action =
   /** Move and end the unit's turn. */
   | { readonly type: "wait"; readonly unitId: string; readonly path: readonly Pos[] }
-  /** Move, equip the weapon in `weaponSlot`, and attack `targetId`. */
+  /** Move, equip the weapon in `weaponSlot` (-1 = the siege weapon on the tile), and attack `targetId`. */
   | {
       readonly type: "attack";
       readonly unitId: string;
@@ -111,6 +111,7 @@ export type GameEvent =
       readonly gains: Stats;
       readonly stats: Stats;
     }
+  | { readonly type: "stat-boosted"; readonly unitId: string; readonly stat: string; readonly amount: number }
   | { readonly type: "rescued"; readonly unitId: string; readonly targetId: string }
   | { readonly type: "dropped"; readonly unitId: string; readonly targetId: string; readonly at: Pos }
   | { readonly type: "unit-spawned"; readonly unitId: string }

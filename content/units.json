@@ -528,5 +528,78 @@
     "ranks": {
       "light": "C"
     }
+  },
+  {
+    "id": "halvard",
+    "name": "Halvard",
+    "classId": "corsair",
+    "level": 3,
+    "stats": {
+      "hp": 34,
+      "str": 13,
+      "mag": 0,
+      "skl": 11,
+      "spd": 11,
+      "lck": 7,
+      "def": 10,
+      "res": 3,
+      "con": 12
+    },
+    "growths": {
+      "hp": 80,
+      "str": 45,
+      "mag": 0,
+      "skl": 35,
+      "spd": 40,
+      "lck": 30,
+      "def": 25,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "steel_axe",
+      "hand_axe",
+      "chest_key",
+      "swift_tonic"
+    ],
+    "ranks": {
+      "axe": "B",
+      "sword": "D"
+    }
+  },
+  {
+    "id": "ysolde",
+    "name": "Ysolde",
+    "classId": "archer",
+    "level": 12,
+    "stats": {
+      "hp": 28,
+      "str": 12,
+      "mag": 0,
+      "skl": 15,
+      "spd": 13,
+      "lck": 8,
+      "def": 7,
+      "res": 4,
+      "con": 8
+    },
+    "growths": {
+      "hp": 65,
+      "str": 45,
+      "mag": 0,
+      "skl": 55,
+      "spd": 45,
+      "lck": 35,
+      "def": 20,
+      "res": 20,
+      "con": 0
+    },
+    "items": [
+      "silver_bow",
+      "vulnerary"
+    ],
+    "ranks": {
+      "bow": "A"
+    }
   }
 ]

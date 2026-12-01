@@ -347,5 +347,60 @@
     "rank": "D",
     "wexp": 3,
     "exp": 15
+  },
+  {
+    "id": "ballista_bolt",
+    "name": "Ballista",
+    "kind": "bow",
+    "might": 8,
+    "hit": 60,
+    "crit": 0,
+    "weight": 0,
+    "range": [
+      3,
+      10
+    ],
+    "uses": 99,
+    "rank": "E"
+  },
+  {
+    "id": "power_tonic",
+    "name": "Power Tonic",
+    "kind": "consumable",
+    "boost": {
+      "stat": "str",
+      "amount": 2
+    },
+    "uses": 1
+  },
+  {
+    "id": "swift_tonic",
+    "name": "Swift Tonic",
+    "kind": "consumable",
+    "boost": {
+      "stat": "spd",
+      "amount": 2
+    },
+    "uses": 1
+  },
+  {
+    "id": "iron_tonic",
+    "name": "Iron Tonic",
+    "kind": "consumable",
+    "boost": {
+      "stat": "def",
+      "amount": 2
+    },
+    "uses": 1
+  },
+  {
+    "id": "vigor_tonic",
+    "name": "Vigor Tonic",
+    "kind": "consumable",
+    "boost": {
+      "stat": "hp",
+      "amount": 7
+    },
+    "uses": 1
   }
 ]
