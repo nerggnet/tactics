@@ -335,6 +335,53 @@
     ]
   },
   {
+    "id": "brave_sword",
+    "name": "Brave Sword",
+    "kind": "sword",
+    "might": 9,
+    "hit": 75,
+    "crit": 0,
+    "weight": 12,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30,
+    "rank": "B",
+    "brave": true
+  },
+  {
+    "id": "brave_axe",
+    "name": "Brave Axe",
+    "kind": "axe",
+    "might": 10,
+    "hit": 65,
+    "crit": 0,
+    "weight": 16,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 30,
+    "rank": "B",
+    "brave": true
+  },
+  {
+    "id": "keen_blade",
+    "name": "Keen Blade",
+    "kind": "sword",
+    "might": 9,
+    "hit": 75,
+    "crit": 30,
+    "weight": 7,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 20,
+    "rank": "C"
+  },
+  {
     "id": "sleep",
     "name": "Sleep",
     "kind": "staff",

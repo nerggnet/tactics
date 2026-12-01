@@ -1,0 +1,257 @@
+{
+  "id": "ch11",
+  "title": "The Glass Desert",
+  "map": "ch11",
+  "objective": {
+    "type": "seize",
+    "at": "throne"
+  },
+  "intro": [
+    {
+      "speaker": "Halvard",
+      "side": "right",
+      "text": "This is as close as the Gull can go. Beyond the beach it's sand all the way to Varnhold's walls."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Sand... my horse will sink to the knees. Armour fares no better."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "The desert tribes ride through it like it's a road. And they guard that camp to the east for Varnhold."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then the camp is our foothold. Take the throne, and we hold the coast."
+    },
+    {
+      "speaker": "Halvard",
+      "side": "right",
+      "text": "Mind the oases. Stand in one and the water will keep you on your feet. Theirs too, mind you."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The camp is ours. Rashid, will your people stand with us?"
+    },
+    {
+      "speaker": "Rashid",
+      "side": "right",
+      "text": "Some will. Most will wait to see who wins. That's how the desert stays alive."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Draven's orders: hold the coast, and send word to Varn Keep. The crown prince himself is waiting there."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we go to Varn Keep, before that word arrives."
+    }
+  ],
+  "convoy": [
+    "brave_sword",
+    "keen_blade",
+    "vulnerary"
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "name": "Draven",
+      "classId": "warrior",
+      "level": 10,
+      "items": [
+        "brave_axe",
+        "hand_axe"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 10,
+        "str": 4,
+        "skl": 5,
+        "spd": 4,
+        "def": 5,
+        "res": 3
+      }
+    },
+    {
+      "spawn": "rashid",
+      "unit": "rashid",
+      "ai": "stationary"
+    },
+    {
+      "spawn": "guard1",
+      "classId": "knight",
+      "level": 12,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "guard2",
+      "classId": "archer",
+      "level": 12,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "guard3",
+      "classId": "mercenary",
+      "level": 12,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "nomad1",
+      "classId": "nomad",
+      "level": 12,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "nomad2",
+      "classId": "nomad",
+      "level": 12,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "nomad3",
+      "classId": "nomad",
+      "level": 12,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 12,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "fighter2",
+      "classId": "fighter",
+      "level": 12,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 12,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 12,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 12,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 12,
+      "items": [
+        "heal"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "nomad",
+      "level": 12,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "nomad",
+      "level": 12,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "fighter",
+      "level": 12,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "fighter",
+      "level": 12,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "talks": [
+    {
+      "from": "ilse",
+      "to": "rashid",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Ilse",
+          "side": "left",
+          "text": "You've been watching us since we landed, and you haven't fired once."
+        },
+        {
+          "speaker": "Rashid",
+          "side": "right",
+          "text": "Varnhold pays my tribe to watch. My tribe pays their tax in sons. I have not decided which debt I mean to settle."
+        },
+        {
+          "speaker": "Ilse",
+          "side": "left",
+          "text": "Then settle the one that frees your tribe. Ride with us."
+        },
+        {
+          "speaker": "Rashid",
+          "side": "right",
+          "text": "...You fly well, for someone who's never seen a desert. Very well. Show me what your prince can do."
+        }
+      ]
+    }
+  ]
+}

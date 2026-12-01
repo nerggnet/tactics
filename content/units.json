@@ -601,5 +601,40 @@
     "ranks": {
       "bow": "A"
     }
+  },
+  {
+    "id": "rashid",
+    "name": "Rashid",
+    "classId": "nomad",
+    "level": 11,
+    "stats": {
+      "hp": 27,
+      "str": 10,
+      "mag": 0,
+      "skl": 13,
+      "spd": 15,
+      "lck": 9,
+      "def": 7,
+      "res": 4,
+      "con": 8
+    },
+    "growths": {
+      "hp": 70,
+      "str": 40,
+      "mag": 0,
+      "skl": 50,
+      "spd": 55,
+      "lck": 40,
+      "def": 20,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "iron_bow",
+      "vulnerary"
+    ],
+    "ranks": {
+      "bow": "B"
+    }
   }
 ]

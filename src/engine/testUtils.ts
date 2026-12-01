@@ -26,6 +26,8 @@ export const testData: GameData = {
       id: "ballista", name: "Ballista", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, siege: "bolt",
     },
     ruins: { id: "ruins", name: "Ruins", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 } },
+    sand: { id: "sand", name: "Sand", avoid: 5, def: 0, moveCost: { foot: 2, armor: 3, horse: 3, flier: 1, pirate: 2 } },
+    oasis: { id: "oasis", name: "Oasis", avoid: 10, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, heal: 20 },
     chest: { id: "chest", name: "Chest", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, lock: "chest", opensTo: "plains" },
   },
   classes: {
@@ -42,6 +44,7 @@ export const testData: GameData = {
     },
     thief: { id: "thief", name: "Thief", letter: "T", moveType: "foot", mov: 3, weaponTypes: ["sword"], ...generic(), picksLocks: true },
     rider: { id: "rider", name: "Rider", letter: "R", moveType: "horse", mov: 3, weaponTypes: ["lance"], ...generic() },
+    nomad: { id: "nomad", name: "Nomad", letter: "N", moveType: "horse", mov: 3, weaponTypes: ["bow"], ...generic(), terrainCosts: { sand: 1 } },
     flyer: { id: "flyer", name: "Flyer", letter: "F", moveType: "flier", mov: 3, weaponTypes: ["lance"], ...generic() },
   },
   items: {
@@ -54,6 +57,9 @@ export const testData: GameData = {
       effective: ["flier"],
     },
     silver: { id: "silver", name: "Silver Sword", kind: "sword", might: 13, hit: 80, crit: 0, weight: 8, range: [1, 1], uses: 20, rank: "A", wexp: 1 },
+    brave_sword: {
+      id: "brave_sword", name: "Brave Sword", kind: "sword", might: 5, hit: 100, crit: 0, weight: 5, range: [1, 1], uses: 30, rank: "E", wexp: 1, brave: true,
+    },
     sleep: { id: "sleep", name: "Sleep", kind: "staff", sleep: 2, range: [1, 5], uses: 3, rank: "E", wexp: 2, exp: 12 },
     heal: { id: "heal", name: "Heal", kind: "staff", heal: 10, range: [1, 1], uses: 2, rank: "E", wexp: 1, exp: 11 },
     vulnerary: { id: "vulnerary", name: "Vulnerary", kind: "consumable", heal: 10, uses: 3 },
@@ -65,7 +71,7 @@ export const testData: GameData = {
   },
 };
 
-const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village", B: "ballista" };
+const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village", B: "ballista", d: "sand", o: "oasis" };
 
 export const baseStats: Stats = { hp: 20, str: 5, mag: 0, skl: 0, spd: 5, lck: 0, def: 0, res: 0, con: 10 };
 

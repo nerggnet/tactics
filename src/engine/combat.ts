@@ -61,8 +61,12 @@ export type CombatantStats = {
   readonly hit: number;
   /** Displayed crit rate, 0–100. */
   readonly crit: number;
-  /** Number of strikes this side gets: 0, 1 or 2. */
+  /** Total strikes this side gets: 0–4 (doubling × brave). */
   readonly strikes: number;
+  /** Strikes again after the opponent's counter (attack speed lead of 4+). */
+  readonly doubles: boolean;
+  /** Each of this side's turns is two consecutive strikes (brave weapon, when initiating). */
+  readonly brave: boolean;
   readonly triangle: -1 | 0 | 1;
   readonly effective: boolean;
 };
@@ -94,12 +98,14 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
     opp: UnitState,
     oppWeapon: WeaponDef | null,
     oppAS: number,
+    initiator: boolean,
   ): CombatantStats => {
     const tri = triangleBonus(weapon?.kind, oppWeapon?.kind);
     const oppTerrain = terrainBonus(data, state, opp);
     const oppMoveType = getClass(data, opp.classId).moveType;
     const effective = weapon?.effective?.includes(oppMoveType) ?? false;
     const magic = weapon !== null && MAGIC.has(weapon.kind);
+    const brave = initiator && weapon?.brave === true;
 
     const might = (weapon?.might ?? 0) * (effective ? EFFECTIVE_MULTIPLIER : 1);
     const atk = (magic ? me.stats.mag : me.stats.str) + might + tri;
@@ -117,15 +123,17 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
       damage: can ? Math.max(0, atk - defense) : 0,
       hit: can ? clampRate(hitRate - avoid) : 0,
       crit: can ? clampRate(critRate - opp.stats.lck) : 0,
-      strikes: can ? (myAS - oppAS >= DOUBLING_THRESHOLD ? 2 : 1) : 0,
+      strikes: can ? (myAS - oppAS >= DOUBLING_THRESHOLD ? 2 : 1) * (brave ? 2 : 1) : 0,
+      doubles: can && myAS - oppAS >= DOUBLING_THRESHOLD,
+      brave: can && brave,
       triangle: tri,
       effective,
     };
   };
 
   return {
-    attacker: side(attacker, aw, aCan, aAS, defender, dw, dAS),
-    defender: side(defender, dw, dCan, dAS, attacker, aw, aAS),
+    attacker: side(attacker, aw, aCan, aAS, defender, dw, dAS, true),
+    defender: side(defender, dw, dCan, dAS, attacker, aw, aAS, false),
   };
 }
 
@@ -184,10 +192,11 @@ export function statusHitRate(user: UnitState, target: UnitState): number {
 
 /** Strike order: attacker, defender, then whoever doubles. */
 export function strikeOrder(f: Forecast): Array<"attacker" | "defender"> {
-  const order: Array<"attacker" | "defender"> = ["attacker"];
+  const attackerTurn: Array<"attacker"> = f.attacker.brave ? ["attacker", "attacker"] : ["attacker"];
+  const order: Array<"attacker" | "defender"> = [...attackerTurn];
   if (f.defender.canStrike) order.push("defender");
-  if (f.attacker.strikes === 2) order.push("attacker");
-  else if (f.defender.strikes === 2) order.push("defender");
+  if (f.attacker.doubles) order.push(...attackerTurn);
+  else if (f.defender.doubles) order.push("defender");
   return order;
 }
 

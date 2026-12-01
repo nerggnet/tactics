@@ -251,5 +251,32 @@
       "pirate": 1
     },
     "siege": "ballista_bolt"
+  },
+  {
+    "id": "sand",
+    "name": "Sand",
+    "avoid": 5,
+    "def": 0,
+    "moveCost": {
+      "foot": 2,
+      "armor": 3,
+      "horse": 3,
+      "flier": 1,
+      "pirate": 2
+    }
+  },
+  {
+    "id": "oasis",
+    "name": "Oasis",
+    "avoid": 10,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1,
+      "pirate": 1
+    },
+    "heal": 20
   }
 ]

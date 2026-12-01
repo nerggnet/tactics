@@ -161,12 +161,18 @@ function bestHeal(
   return { type: "staff", unitId: unit.id, path, slot: best.slot, targetId: best.targetId };
 }
 
-/** Probability of landing at least `needed` of `strikes` hits with chance `p` each. */
+/** Probability of landing at least `needed` of `strikes` hits with chance `p` each (binomial). */
 function chanceOfHits(p: number, strikes: number, needed: number): number {
   if (needed <= 0) return 1;
   if (needed > strikes) return 0;
-  if (strikes === 1) return p;
-  return needed === 1 ? 1 - (1 - p) ** 2 : p * p;
+  const choose = (n: number, k: number) => {
+    let r = 1;
+    for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+    return r;
+  };
+  let total = 0;
+  for (let k = needed; k <= strikes; k++) total += choose(strikes, k) * p ** k * (1 - p) ** (strikes - k);
+  return total;
 }
 
 /**

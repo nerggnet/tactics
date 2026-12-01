@@ -5,7 +5,7 @@ import { resolveCombat, statusHitRate } from "./combat";
 import { armedAt, returnSiegeWeapon, weaponChoices } from "./siege";
 import { rollPercent } from "./rng";
 import { applyOpen, applyTalk, applyVisit } from "./field";
-import { areAllied, getClass, getUnit, manhattan, unitAt } from "./grid";
+import { areAllied, getClass, getUnit, manhattan, terrainAt, unitAt } from "./grid";
 import {
   canUseStaff,
   canWield,
@@ -73,7 +73,7 @@ function applyAction(data: GameData, state: GameState, action: Action): ApplyRes
     case "seize":
       return applySeize(data, state, action);
     case "end-phase":
-      return applyEndPhase(state);
+      return applyEndPhase(data, state);
   }
 }
 
@@ -332,18 +332,26 @@ export function nextPhase(state: GameState): { phase: Faction; turn: number } {
 
 const inRect = (r: Rect, p: Pos) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
 
-function applyEndPhase(state: GameState): ApplyResult {
+function applyEndPhase(data: GameData, state: GameState): ApplyResult {
   const { phase, turn } = nextPhase(state);
+  const events: GameEvent[] = [];
   // At every phase change all units return to their ready state (GBA behaviour:
   // player units un-grey when the enemy phase begins).
   let units = state.units.map((u) => (u.hasActed || u.hasMoved ? { ...u, hasActed: false, hasMoved: false } : u));
+  // Healing terrain (oases) restores units of the faction whose phase begins.
+  units = units.map((u) => {
+    const heal = u.faction === phase ? terrainAt(data, state.map, u.pos).heal : undefined;
+    if (!heal || u.hp >= u.stats.hp) return u;
+    const amount = Math.min(u.stats.hp - u.hp, Math.ceil((u.stats.hp * heal) / 100));
+    events.push({ type: "healed", unitId: u.id, byId: u.id, amount, hpAfter: u.hp + amount });
+    return { ...u, hp: u.hp + amount };
+  });
   // Sleepers of the faction whose phase begins spend it asleep.
   units = units.map((u) => {
     if (u.faction !== phase || !u.sleep) return u;
     const { sleep, ...rest } = u;
     return sleep > 1 ? { ...rest, sleep: sleep - 1, hasActed: true } : { ...rest, hasActed: true };
   });
-  const events: GameEvent[] = [];
   let reinforcements = state.reinforcements;
 
   if (phase === "enemy") {

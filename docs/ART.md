@@ -17,7 +17,8 @@ file at a time. Restart `npm run dev` after adding the first file to a new folde
 16×16, opaque. Terrain ids:
 
 `plains`, `forest`, `mountain`, `peak`, `water`, `bridge`, `wall`, `fort`, `village`,
-`throne`, `floor`, `pillar`, `gate`, `door`, `chest`, `chest_empty`
+`throne`, `floor`, `pillar`, `gate`, `door`, `chest`, `chest_empty`, `sea`, `ruins`,
+`ballista`, `sand`, `oasis`
 
 (the list in `content/terrain.json` is authoritative). `chest` / `chest_empty` and `door`
 / `floor` are swapped when opened, so draw them as matching pairs.
@@ -38,8 +39,9 @@ paste your final tiles into it so maps look right in Tiled too.
   palette.
 
 Class ids — base: `lord`, `cavalier`, `pegasus`, `archer`, `fighter`, `brigand`,
-`soldier`, `knight`, `mage`, `cleric`, `mercenary`; promoted: `great_lord`, `paladin`,
-`falcon_knight`, `sniper`, `warrior`, `hero`, `bishop`, `general`, `sage`.
+`soldier`, `knight`, `mage`, `cleric`, `mercenary`, `thief`, `shaman`, `pirate`, `monk`,
+`nomad`; promoted: `great_lord`, `paladin`, `falcon_knight`, `sniper`, `warrior`, `hero`,
+`bishop`, `general`, `sage`, `rogue`, `druid`, `corsair`, `nomad_trooper`.
 
 ## Portraits — `assets/portraits/<unitId>.png`
 

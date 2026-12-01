@@ -251,6 +251,10 @@ The forecast is computed by the same engine function as the resolution, so it ne
   whose class can use that weapon type (bows) can attack with it (range 3–10 for the
   ballista) without carrying it — the weapon is lent for the attack only (`weaponSlot`
   −1). Enemy archers on ballistae use them too.
+- **Healing terrain** (`heal: <percent>` on a terrain, the oasis): units standing there
+  regain that share of their max HP at the start of their own phase — enemies too.
+- **Class terrain costs** (`terrainCosts` on a class) override the move type's cost for
+  specific terrain: nomads ride over sand at plains cost while other horses wade (3).
 - **Fog of war** (`"fog": true` on a chapter, a night map): the player only sees tiles
   within vision range (default 3, class `vision` overrides — thieves 6) of their own and
   allied units; unseen tiles are darkened and enemies on them are hidden (also from the
@@ -276,6 +280,9 @@ The forecast is computed by the same engine function as the resolution, so it ne
   dangerous awake unit they have ≥ 40% against), **consumables** (Vulnerary heals 10, Elixir heals fully). Keys, stat
   boosters and promotion items come later.
 - **Tonics** (consumables with `boost`) permanently raise one stat, within the class cap.
+- **Brave weapons** (`brave: true`) strike twice in a row when the wielder initiates
+  combat (four times if it also doubles); counters are single strikes as usual. The
+  forecast shows `×2` / `×4`.
 - **Items menu** (after moving): Use (consumables, ends the turn), Equip (doesn't), Discard.
 - **Trade** with an adjacent ally: pick an item, then a slot on the other side (swap or
   move). **Supply** (the convoy, 100 items): available to the lord and to units adjacent

@@ -434,3 +434,62 @@ describe("tonics", () => {
     rejects(makeState(["..."], [capped]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
   });
 });
+
+describe("brave weapons", () => {
+  const data = testData;
+  const rows = ["....", "...."];
+
+  it("strike twice in a row when the wielder attacks", () => {
+    const a = makeUnit("a", "walker", "player", 0, 0, { items: ["brave_sword"], stats: { skl: 30 } });
+    const d = makeUnit("d", "walker", "enemy", 1, 0, { items: ["axe"], stats: { hp: 60 } });
+    const s = makeState(rows, [a, d]);
+    expect(forecast(data, s, a, d).attacker.strikes).toBe(2);
+    const r = ok(s, { type: "attack", unitId: "a", path: [{ x: 0, y: 0 }], targetId: "d", weaponSlot: 0 });
+    const combat = r.events.find((e): e is Extract<GameEvent, { type: "combat" }> => e.type === "combat")!;
+    expect(combat.strikes.map((e) => e.strikerId)).toEqual(["a", "a", "d"]);
+  });
+
+  it("strike four times when the wielder also doubles", () => {
+    const a = makeUnit("a", "walker", "player", 0, 0, { items: ["brave_sword"], stats: { spd: 15 } });
+    const d = makeUnit("d", "walker", "enemy", 1, 0, { items: ["axe"], stats: { hp: 60 } });
+    expect(forecast(data, makeState(rows, [a, d]), a, d).attacker.strikes).toBe(4);
+  });
+
+  it("strike only once when countering", () => {
+    const a = makeUnit("a", "walker", "player", 0, 0, { items: ["axe"] });
+    const d = makeUnit("d", "walker", "enemy", 1, 0, { items: ["brave_sword"] });
+    expect(forecast(data, makeState(rows, [a, d]), a, d).defender.strikes).toBe(1);
+  });
+});
+
+describe("healing terrain", () => {
+  it("restores units of the faction whose phase begins", () => {
+    const p = makeUnit("p", "walker", "player", 0, 0, { hp: 5 });
+    const e = makeUnit("e", "walker", "enemy", 3, 0, { hp: 5 });
+    let s = makeState(["o..o"], [p, e]);
+    let r = ok(s, { type: "end-phase" });
+    expect(getUnit(r.state, "e")!.hp).toBe(9); // ceil(20 × 20%) = 4
+    expect(getUnit(r.state, "p")!.hp).toBe(5);
+    expect(r.events).toContainEqual(expect.objectContaining({ type: "healed", unitId: "e", amount: 4 }));
+    s = r.state;
+    r = ok(s, { type: "end-phase" });
+    expect(getUnit(r.state, "p")!.hp).toBe(9);
+  });
+
+  it("never heals above max HP", () => {
+    const e = makeUnit("e", "walker", "enemy", 0, 0, { hp: 19 });
+    const r = ok(makeState(["o."], [makeUnit("p", "walker", "player", 1, 0), e]), { type: "end-phase" });
+    expect(getUnit(r.state, "e")!.hp).toBe(20);
+  });
+});
+
+describe("class terrain costs", () => {
+  it("let nomads cross sand at plains cost while other horses wade", () => {
+    const rows = ["dddd"];
+    const nomad = makeUnit("n", "nomad", "player", 0, 0);
+    const rider = makeUnit("r", "rider", "player", 0, 0);
+    const reach = (u: typeof nomad) => computeMoveRange(testData, makeState(rows, [u]), u).stoppable.size;
+    expect(reach(nomad)).toBe(4);
+    expect(reach(rider)).toBe(2);
+  });
+});

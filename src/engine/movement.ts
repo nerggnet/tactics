@@ -32,7 +32,9 @@ export function enterCost(data: GameData, state: GameState, unit: UnitState, p: 
   const occupant = unitAt(state, p);
   if (occupant && occupant.id !== unit.id && !areAllied(occupant.faction, unit.faction)) return null;
   const moveType = getClass(data, unit.classId).moveType;
-  return terrainAt(data, state.map, p).moveCost[moveType];
+  const terrain = terrainAt(data, state.map, p);
+  const override = getClass(data, unit.classId).terrainCosts?.[terrain.id];
+  return override !== undefined ? override : terrain.moveCost[moveType];
 }
 
 /**

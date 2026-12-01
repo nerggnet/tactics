@@ -115,6 +115,9 @@ export function loadContent(files: ContentFiles): GameContent {
     const to = c.promotesTo ? classes[c.promotesTo] : undefined;
     if (c.promotesTo && !to) report("content/classes.json", `${c.id}: promotesTo unknown class '${c.promotesTo}'`);
     else if (to && to.tier !== 2) report("content/classes.json", `${c.id}: promotes to '${to.id}', which is not tier 2`);
+    for (const t of Object.keys(c.terrainCosts ?? {})) {
+      if (!terrain[t]) report("content/classes.json", `${c.id}: terrainCosts names unknown terrain '${t}'`);
+    }
   }
   const data: GameData = { terrain, classes, items };
 

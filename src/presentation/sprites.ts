@@ -90,6 +90,18 @@ export function drawTerrainTile(g: Graphics, terrainId: string, px: number, py: 
       r(7, 3, 2, 10);
       r(12, 6, 3, 4, 0x8a6a40);
       break;
+    case "sand":
+      r(2, 3, 3, 1);
+      r(9, 7, 4, 1);
+      r(4, 12, 3, 1);
+      break;
+    case "oasis":
+      r(3, 4, 10, 8);
+      r(2, 6, 12, 4);
+      r(5, 6, 3, 1, 0x8cc8f0);
+      r(2, 2, 2, 3, 0x3a8a3a);
+      r(12, 11, 2, 3, 0x3a8a3a);
+      break;
     case "ruins":
       r(2, 9, 5, 5);
       r(9, 6, 4, 8);

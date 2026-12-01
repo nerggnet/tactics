@@ -51,6 +51,8 @@ export type TerrainDef = {
   readonly lock?: "door" | "chest";
   /** Terrain that replaces this one once opened. */
   readonly opensTo?: string;
+  /** Restores this % of max HP to a unit standing here at the start of its side's phase. */
+  readonly heal?: number;
   /** Terrain left behind when raiders raze this tile (villages). */
   readonly razesTo?: string;
   /** A fixed siege weapon (item id) that units able to use it can fire from this tile. */
@@ -84,6 +86,8 @@ export type ClassDef = {
   readonly razesVillages?: boolean;
   /** How far units of this class see in fog of war (default 3). */
   readonly vision?: number;
+  /** Per-terrain movement costs that override the move type's (e.g. nomads on sand). */
+  readonly terrainCosts?: Readonly<Record<string, number | null>>;
 };
 
 export type WeaponDef = {
@@ -103,6 +107,8 @@ export type WeaponDef = {
   readonly wexp: number;
   /** Move types this weapon is effective against (triple might). */
   readonly effective?: readonly MoveType[];
+  /** Brave weapons strike twice in a row whenever the wielder initiates combat. */
+  readonly brave?: boolean;
 };
 
 export type StaffDef = {

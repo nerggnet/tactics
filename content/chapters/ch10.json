@@ -2,6 +2,7 @@
   "id": "ch10",
   "title": "The Gray Sea",
   "map": "ch10",
+  "next": "ch11",
   "objective": {
     "type": "defeat",
     "target": "boss"

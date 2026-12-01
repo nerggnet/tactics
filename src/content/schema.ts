@@ -32,6 +32,8 @@ export const terrainFileSchema = z.array(
     razesTo: idSchema.optional(),
     /** A fixed siege weapon (item id) units able to use it can fire from this tile. */
     siege: idSchema.optional(),
+    /** Units standing here regain this % of max HP at the start of their phase. */
+    heal: z.int().min(1).max(100).optional(),
   }),
 );
 
@@ -57,6 +59,8 @@ export const classFileSchema = z.array(
     razesVillages: z.boolean().optional(),
     /** Vision range in fog of war (default 3). */
     vision: z.int().min(1).max(15).optional(),
+    /** Per-terrain move costs overriding the move type's (null = impassable). */
+    terrainCosts: z.record(idSchema, z.int().min(1).nullable()).optional(),
   }),
 );
 
@@ -79,6 +83,8 @@ export const itemFileSchema = z.array(
         rank: rankSchema.default("E"),
         wexp: z.int().min(0).default(1),
         effective: z.array(z.enum(MOVE_TYPES)).optional(),
+        /** Strikes twice in a row when the wielder initiates combat. */
+        brave: z.boolean().optional(),
       })
       .refine((i) => i.range[0] <= i.range[1], { message: "range must be [min, max]", path: ["range"] }),
     z

@@ -5,12 +5,12 @@
   "name": "terrain",
   "tilewidth": 16,
   "tileheight": 16,
-  "tilecount": 19,
-  "columns": 19,
+  "tilecount": 21,
+  "columns": 21,
   "margin": 0,
   "spacing": 0,
   "image": "terrain.png",
-  "imagewidth": 304,
+  "imagewidth": 336,
   "imageheight": 16,
   "tiles": [
     {
@@ -200,6 +200,26 @@
           "name": "terrain",
           "type": "string",
           "value": "ballista"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "sand"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "oasis"
         }
       ]
     }

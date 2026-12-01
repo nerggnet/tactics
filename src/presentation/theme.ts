@@ -55,4 +55,6 @@ export const TERRAIN_COLORS: Readonly<Record<string, readonly [number, number]>>
   sea: [0x2a5aa8, 0x6a9ad8],
   ruins: [0x8a8a70, 0x4a4438],
   ballista: [0xb8a07a, 0x5a3a10],
+  sand: [0xe0c888, 0xc8a860],
+  oasis: [0xe0c888, 0x3a8ad0],
 };
