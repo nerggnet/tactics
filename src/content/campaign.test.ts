@@ -211,7 +211,7 @@ describe("armory", () => {
 });
 
 describe("casual mode", () => {
-  it("brings fallen units back after the chapter, unchanged; Classic loses them", () => {
+  it("brings fallen units back after the chapter (their items in the convoy); Classic loses them", () => {
     for (const mode of ["classic", "casual"] as const) {
       const prepared = prepareChapter(content, newCampaign(content, mode));
       const battle = createBattle(content, prepared, 1);
@@ -220,7 +220,7 @@ describe("casual mode", () => {
       const bryn = next.roster.find((u) => u.id === "bryn")!;
       if (mode === "casual") {
         expect(next.mode).toBe("casual");
-        expect(bryn).toEqual(prepared.roster.find((u) => u.id === "bryn"));
+        expect(bryn).toEqual({ ...prepared.roster.find((u) => u.id === "bryn")!, inventory: [] }); // the items wait in the convoy
       } else {
         expect(next.mode).toBeUndefined();
         expect(bryn.status).toBe("dead");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getUnit } from "./grid";
-import { apply, isPhaseComplete, nextPhase } from "./reducer";
+import { apply, CONVOY_SIZE, isPhaseComplete, nextPhase } from "./reducer";
 import { makeState, makeUnit, testData } from "./testUtils";
 import type { GameState } from "./types";
 
@@ -93,6 +93,30 @@ describe("attack", () => {
     expect(r.state.outcome).toBe("victory");
     expect(getUnit(r.state, "a")).toMatchObject({ pos: { x: 1, y: 0 }, hasActed: true });
     expect(r.state.rng).not.toBe(s.rng);
+  });
+
+  it("sends a fallen player unit's items, as they are, to the convoy (as far as it has room)", () => {
+    const p = makeUnit("p", "walker", "player", 0, 0, { items: ["sword", "lance"], hp: 1 });
+    const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], stats: { hp: 99, skl: 20 } });
+    const lord = makeUnit("lord", "walker", "player", 3, 2, { isLord: true });
+    const r = ok(apply(testData, makeState(map, [p, e, lord]), { type: "attack", unitId: "p", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "e" }));
+    expect(getUnit(r.state, "p")).toBeUndefined();
+    const used = p.inventory[0]!.uses - 1; // the sword struck once
+    expect(r.state.convoy).toEqual([{ itemId: "sword", uses: used }, p.inventory[1]]);
+    expect(r.events).toContainEqual({ type: "items-to-convoy", unitId: "p", itemIds: ["sword", "lance"], lost: [] });
+
+    const full = { ...makeState(map, [p, e, lord]), convoy: Array.from({ length: CONVOY_SIZE - 1 }, () => ({ itemId: "axe", uses: 1 })) };
+    const r2 = ok(apply(testData, full, { type: "attack", unitId: "p", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "e" }));
+    expect(r2.state.convoy.length).toBe(CONVOY_SIZE);
+    expect(r2.events).toContainEqual({ type: "items-to-convoy", unitId: "p", itemIds: ["sword"], lost: ["lance"] });
+  });
+
+  it("does not send enemies' items to the convoy", () => {
+    const a = makeUnit("a", "walker", "player", 0, 0, { items: ["sword"], stats: sure });
+    const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], hp: 1 });
+    const e2 = makeUnit("e2", "walker", "enemy", 3, 2, { items: ["axe"] });
+    const r = ok(apply(testData, makeState(map, [a, e, e2]), { type: "attack", unitId: "a", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "e" }));
+    expect(r.state.convoy).toEqual([]);
   });
 
   it("equips the chosen weapon", () => {

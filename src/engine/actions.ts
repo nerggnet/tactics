@@ -88,6 +88,8 @@ export type GameEvent =
   /** A status staff was used on `unitId`; `hit` tells whether it took effect. */
   | { readonly type: "status"; readonly unitId: string; readonly byId: string; readonly status: "sleep"; readonly hit: boolean }
   | { readonly type: "unit-died"; readonly unitId: string }
+  /** A fallen player unit's items went to the convoy; `lost` didn't fit (convoy full). */
+  | { readonly type: "items-to-convoy"; readonly unitId: string; readonly itemIds: readonly string[]; readonly lost: readonly string[] }
   | {
       readonly type: "exp-gained";
       readonly unitId: string;

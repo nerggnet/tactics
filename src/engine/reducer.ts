@@ -119,6 +119,14 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   ];
   const died = [a, d].filter((u) => u.hp <= 0);
   for (const u of died) events.push({ type: "unit-died", unitId: u.id });
+  // A fallen player unit's items (as they are now) go to the convoy, as far as it has room.
+  let convoy = state.convoy;
+  for (const u of died.filter((x) => x.faction === "player" && x.inventory.length > 0)) {
+    const room = Math.max(0, CONVOY_SIZE - convoy.length);
+    const kept = u.inventory.slice(0, room);
+    convoy = [...convoy, ...kept];
+    events.push({ type: "items-to-convoy", unitId: u.id, itemIds: kept.map((s) => s.itemId), lost: u.inventory.slice(room).map((s) => s.itemId) });
+  }
 
   // Weapon and character experience for survivors.
   const struck = (id: string) => result.strikes.some((s) => s.strikerId === id);
@@ -135,7 +143,7 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   const aFinal = award(a, d);
   const dFinal = award(d, a);
 
-  let next: GameState = { ...state, units: replaceUnits(state, [aFinal, dFinal]), rng };
+  let next: GameState = { ...state, units: replaceUnits(state, [aFinal, dFinal]), rng, convoy };
   const outcome = evaluateOutcome(next, died);
   if (outcome !== "ongoing") {
     next = { ...next, outcome };

@@ -362,7 +362,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     text:
       "Lead Aren's army through 13 chapters. Each chapter is a battle with an objective: rout every enemy, " +
       "defeat a boss, seize a throne, survive or defend for some turns, or reach a spot (Start → Objective). " +
-      "If Aren falls the battle is lost; anyone else who falls is gone for good.",
+      "If Aren falls the battle is lost; anyone else who falls is gone for good, and their items go to the convoy.",
   },
   {
     title: "Controls",
@@ -460,7 +460,7 @@ export class ModeScene implements Scene {
   private readonly about = label("", { color: PALETTE.text, size: readingSize(9) });
   private static readonly ABOUT = [
     "Fallen units are lost for good — the way the genre was meant to be played. Every decision counts.",
-    "Fallen units leave the battle but return after the chapter, with the stats and items they had before it. " +
+    "Fallen units leave the battle but return after the chapter, with the stats they had before it (their items wait in the convoy). " +
       "If Aren falls, the battle is still lost.",
     "Classic, against tougher enemies: they are a level or two higher and their commanders are stronger. " +
       "For players who know the genre.",

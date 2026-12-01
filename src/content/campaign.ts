@@ -105,8 +105,9 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 
 /**
  * After a victory: survivors keep their growth and items, deployed units that are
- * no longer on the field have fallen for good (their items are lost), and the
- * convoy is taken from the battle.
+ * no longer on the field have fallen for good (in Casual mode they return as they were
+ * before the chapter), and the convoy is taken from the battle — it holds the fallen
+ * units' items.
  */
 export function finishChapter(
   content: GameContent,
@@ -131,7 +132,8 @@ export function finishChapter(
   const roster = prepared.roster.map((u): RosterUnit => {
     if (!deployed.has(u.id)) return u;
     const s = survivors.get(u.id);
-    if (!s) return prepared.mode === "casual" ? u : { ...u, status: "dead", diedIn: chapterId, inventory: [] };
+    // A fallen unit's items went to the convoy when it fell (see the engine's attack).
+    if (!s) return prepared.mode === "casual" ? { ...u, inventory: [] } : { ...u, status: "dead", diedIn: chapterId, inventory: [] };
     return grown(u, s);
   });
   // Characters recruited during the battle (e.g. by talking) join the roster.

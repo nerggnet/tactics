@@ -64,6 +64,12 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         if (sprite) anims.push(sound("death"), new FadeOut(sprite));
         break;
       }
+      case "items-to-convoy": {
+        const name = getUnit(before, ev.unitId)?.name ?? "";
+        const lost = ev.lost.length > 0 ? ` (convoy full: ${ev.lost.length} lost)` : "";
+        if (ev.itemIds.length > 0 || ev.lost.length > 0) anims.push(...toastAnims(ctx, `${name}'s items went to the convoy${lost}`));
+        break;
+      }
       case "healed": {
         const sprite = sprites.get(ev.unitId);
         const unit = getUnit(state, ev.unitId);

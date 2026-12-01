@@ -268,7 +268,8 @@ The forecast is computed by the same engine function as the resolution, so it ne
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
-  roster, their items are lost (GBA) or sent to the convoy *(tune later)*.
+  roster. **Decided:** their items (with the uses left) go to the convoy as they fall, as far
+  as it has room.
 - Death of a **lord** (story-critical unit) is an immediate Game Over.
 - Some story units may instead "retreat" (wounded, cannot be fielded again) — content-level flag.
 - **Casual mode** (fallen units return after the chapter) and **Hard mode** (stronger enemies) are chosen at New Game.
@@ -459,7 +460,7 @@ and `alive`/`dead` status), the convoy, and the chapters completed.
 - **Deployment:** chosen in the preparations screen (lords always deploy); by default
   living units, lords first, then roster order, up to the map's deploy slots.
 - **After a victory:** survivors keep their growth and items; deployed units missing at the
-  end have **fallen permanently** and their items are lost; the convoy carries over.
+  end have **fallen permanently** (their items went to the convoy); the convoy carries over.
   Units start every chapter at full HP.
 
 ## 8. Persistence
