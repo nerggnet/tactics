@@ -4,16 +4,30 @@
 import type { Action } from "./actions";
 import { forecast, type Forecast } from "./combat";
 import { areAllied, getUnit, manhattan, posKey } from "./grid";
-import { equip, usableWeaponSlots, weaponInSlot, weaponReaches } from "./items";
+import { equip, getItem, usableStaffSlots, usableWeaponSlots, weaponInSlot, weaponReaches } from "./items";
 import { computeMoveRange, shortestPath, unitMov } from "./movement";
-import type { GameData, GameState, Pos, UnitState } from "./types";
+import type { GameData, GameState, Pos, Rect, StaffDef, UnitState } from "./types";
+
+const inRect = (r: Rect, p: Pos) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
+
+/** A zone unit acts once triggered, once hurt, or as soon as a hostile is inside its zone. */
+function zoneActive(state: GameState, unit: UnitState): boolean {
+  if (unit.aiTriggered || unit.hp < unit.stats.hp || !unit.aiZone) return true;
+  const zone = unit.aiZone;
+  return state.units.some((u) => !areAllied(u.faction, unit.faction) && inRect(zone, u.pos));
+}
 
 /** Chooses the action for a computer-controlled unit whose turn it is. */
 export function decideAction(data: GameData, state: GameState, unitId: string): Action {
   const unit = getUnit(state, unitId);
   if (!unit) throw new Error(`No unit '${unitId}'`);
-  const stationary = unit.ai === "stationary";
+  // An untriggered zone unit behaves as stationary: it only hits what is already in reach.
+  const stationary = unit.ai === "stationary" || (unit.ai === "zone" && !zoneActive(state, unit));
   const range = computeMoveRange(data, state, unit);
+
+  // 0. Healers mend the most wounded ally they can reach.
+  const heal = bestHeal(data, state, unit, range, stationary);
+  if (heal) return heal;
 
   // 1. Best attack from any tile we can stop on (or from where we stand, if stationary).
   const origins: Pos[] = stationary
@@ -28,7 +42,7 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
       for (const target of hostiles) {
         if (!weaponReaches(item, origin, target.pos)) continue;
         const attacker = equip({ ...unit, pos: origin }, slot);
-        const score = scoreAttack(forecast(data, state, attacker, target));
+        const score = scoreAttack(forecast(data, state, attacker, target)) + (target.isLord ? 8 : 0);
         if (!best || score > best.score) best = { score, origin, slot, targetId: target.id };
       }
     }
@@ -40,9 +54,54 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
     return { type: "attack", unitId: unit.id, path, weaponSlot: best.slot, targetId: best.targetId };
   }
 
-  // 2. Nothing to attack: advance toward the nearest hostile unit.
-  const path = stationary ? [unit.pos] : approachPath(data, state, unit, hostiles);
+  // 2. Nothing to attack: advance toward the nearest hostile unit (units without a
+  //    weapon, such as healers, stay with their allies instead).
+  const unarmed = usableWeaponSlots(data, unit).length === 0;
+  const allies = state.units.filter((u) => u.id !== unit.id && u.faction === unit.faction);
+  const path = stationary ? [unit.pos] : approachPath(data, state, unit, unarmed ? allies : hostiles);
   return { type: "wait", unitId: unit.id, path };
+}
+
+/**
+ * Best staff use: the ally missing the most HP (at least 30% or 8 HP), healed from
+ * the reachable tile farthest from hostile units.
+ */
+function bestHeal(
+  data: GameData,
+  state: GameState,
+  unit: UnitState,
+  range: ReturnType<typeof computeMoveRange>,
+  stationary: boolean,
+): Action | null {
+  const staffSlots = usableStaffSlots(data, unit);
+  if (staffSlots.length === 0) return null;
+  const hurt = state.units.filter((u) => {
+    const missing = u.stats.hp - u.hp;
+    return u.id !== unit.id && u.faction === unit.faction && (missing >= 8 || missing >= u.stats.hp * 0.3);
+  });
+  if (hurt.length === 0) return null;
+
+  const hostiles = state.units.filter((u) => !areAllied(u.faction, unit.faction));
+  const safety = (p: Pos) => (hostiles.length === 0 ? 0 : Math.min(...hostiles.map((h) => manhattan(h.pos, p))));
+  const origins: Pos[] = stationary
+    ? [unit.pos]
+    : [...range.nodes.values()].filter((n) => range.stoppable.has(posKey(n.pos))).map((n) => n.pos);
+
+  let best: { score: number; origin: Pos; slot: number; targetId: string } | null = null;
+  for (const slot of staffSlots) {
+    const staff = getItem(data, unit.inventory[slot]!.itemId) as StaffDef;
+    for (const target of hurt) {
+      for (const origin of origins) {
+        if (!weaponReaches(staff, origin, target.pos)) continue;
+        const score = (target.stats.hp - target.hp) * 10 + Math.min(safety(origin), 10);
+        if (!best || score > best.score) best = { score, origin, slot, targetId: target.id };
+      }
+    }
+  }
+  if (!best) return null;
+  const path = stationary ? [unit.pos] : shortestPath(range, best.origin);
+  if (!path) return null;
+  return { type: "staff", unitId: unit.id, path, slot: best.slot, targetId: best.targetId };
 }
 
 /** Probability of landing at least `needed` of `strikes` hits with chance `p` each. */

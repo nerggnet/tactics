@@ -75,8 +75,8 @@ export class LevelUpWindow extends Panel {
     this.visible = false;
   }
 
-  show(unit: UnitState, level: number, stats: Stats, gains: Stats): void {
-    this.header.text = `Level Up!  ${unit.name}  Lv ${level}`;
+  show(unit: UnitState, level: number, stats: Stats, gains: Stats, header?: string): void {
+    this.header.text = header ?? `Level Up!  ${unit.name}  Lv ${level}`;
     STAT_KEYS.forEach((k, i) => {
       const cell = this.cells[i]!;
       const gained = gains[k] > 0;
@@ -113,6 +113,30 @@ export class HealPreview extends Container {
   show(staffName: string, target: UnitState, amount: number): void {
     this.title.text = `${staffName} → ${target.name}`;
     this.body.text = `HP ${target.hp} → ${target.hp + amount} / ${target.stats.hp}`;
+    this.visible = true;
+  }
+
+  hide(): void {
+    this.visible = false;
+  }
+}
+
+/** A short centred message ("Got Elixir", "Rook joined!"). */
+export class Toast extends Panel {
+  private readonly text = label("", { bold: true });
+
+  constructor() {
+    super(10, 20);
+    this.text.position.set(8, 5);
+    this.addChild(this.text);
+    this.visible = false;
+  }
+
+  show(message: string): void {
+    this.text.text = message;
+    const w = Math.ceil(this.text.width) + 16;
+    this.resize(w, 20);
+    this.position.set(Math.round((SCREEN_W - w) / 2), Math.round(SCREEN_H / 2 - 30));
     this.visible = true;
   }
 

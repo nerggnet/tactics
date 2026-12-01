@@ -1,9 +1,18 @@
-// Top-level flow: title → slot → (intro → battle → outro → save)* → the end.
+// Top-level flow: title → slot → (intro → preparations → battle → outro → save)* → the end.
 // Owns the campaign, the save slot in use and the current scene.
 
 import type { Container } from "pixi.js";
 import { createBattle } from "../content/battle";
-import { campaignAt, chapterNumber, finishChapter, newCampaign, prepareChapter, type CampaignState } from "../content/campaign";
+import {
+  campaignAt,
+  chapterNumber,
+  deployedUnits,
+  deploySlotCount,
+  finishChapter,
+  newCampaign,
+  prepareChapter,
+  type CampaignState,
+} from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
@@ -12,6 +21,7 @@ import { BattleScene } from "./battleScene";
 import { DialogueScene } from "./dialogueScene";
 import type { Input } from "./input";
 import { MessageScene, SlotScene, TitleScene } from "./menuScenes";
+import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
 
 export type GameOptions = {
@@ -128,7 +138,7 @@ export class Game {
     await this.saves.clearSuspend(); // a suspend save is used once
     this.slot = s.slot;
     this.campaign = s.campaign;
-    this.showBattle(prepareChapter(this.content, s.campaign), s.battle);
+    this.showBattle(s.prepared ?? prepareChapter(this.content, s.campaign), s.battle);
   }
 
   // --- Chapters ------------------------------------------------------------------
@@ -141,7 +151,10 @@ export class Game {
     this.campaign = campaign;
     const prepared = prepareChapter(this.content, campaign);
     const chapter = this.content.chapters[prepared.chapterId!]!;
-    const begin = () => this.showBattle(prepared, createBattle(this.content, prepared, this.options.seed));
+    const slots = deploySlotCount(this.content, chapter.id);
+    const fight = (p: CampaignState) => this.showBattle(p, createBattle(this.content, p, this.options.seed));
+    const begin = () =>
+      this.show(new PrepScene(this.content, prepared, slots, deployedUnits(prepared, slots).map((u) => u.id), fight));
     if (withIntro && chapter.intro.length > 0) {
       const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
       this.show(new DialogueScene(heading, chapter.intro, this.allies(prepared), begin));
@@ -159,7 +172,7 @@ export class Game {
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {
-                await this.saves.suspend(this.slot, this.campaign!, state);
+                await this.saves.suspend(this.slot, this.campaign!, prepared, state);
                 await this.showTitle();
               })
           : null,

@@ -2,7 +2,9 @@
 // A finishes the current line or advances; Start skips the whole scene.
 
 import { Container, Graphics, type Text } from "pixi.js";
-import type { DialogueLine } from "../content/schema";
+import type { Container as PixiContainer } from "pixi.js";
+import type { DialogueLine } from "../engine/types";
+import type { Anim } from "./animations";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
@@ -124,5 +126,37 @@ export class DialogueScene implements Scene {
     this.text.text = line.text.slice(0, Math.floor(this.shown));
     this.blink += dtMs;
     this.more.visible = this.shown >= full && Math.floor(this.blink / 400) % 2 === 0;
+  }
+}
+
+/** Plays a conversation on top of the battle; finishes when the player has read it. */
+export class DialogueAnim implements Anim {
+  private scene: DialogueScene | null = null;
+  private finished = false;
+  private pending: Button[] = [];
+
+  constructor(
+    private readonly layer: PixiContainer,
+    private readonly lines: readonly DialogueLine[],
+    private readonly allies: ReadonlySet<string>,
+  ) {}
+
+  handle(button: Button): void {
+    this.pending.push(button);
+  }
+
+  update(dtMs: number): boolean {
+    if (!this.scene) {
+      this.scene = new DialogueScene("", this.lines, this.allies, () => (this.finished = true));
+      this.layer.addChild(this.scene.root);
+    }
+    const buttons = this.pending;
+    this.pending = [];
+    this.scene.update(dtMs, buttons);
+    if (this.finished) {
+      this.scene.root.destroy({ children: true });
+      return true;
+    }
+    return false;
   }
 }

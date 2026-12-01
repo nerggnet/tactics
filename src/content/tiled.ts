@@ -9,7 +9,7 @@
 //   other named object a chapter refers to (e.g. a seize point).
 
 import { z } from "zod";
-import type { MapState, Pos } from "../engine/types";
+import type { MapState, Pos, Rect } from "../engine/types";
 
 const TILE = 16;
 /** Tiled stores flip/rotation flags in the top bits of a gid. */
@@ -43,6 +43,8 @@ const objectSchema = z.object({
   class: z.string().optional(),
   x: z.number(),
   y: z.number(),
+  width: z.number().optional(),
+  height: z.number().optional(),
   /** Tile objects are anchored bottom-left instead of top-left. */
   gid: z.int().optional(),
 });
@@ -72,7 +74,14 @@ export const tiledMapSchema = z.object({
 export type TiledMap = z.infer<typeof tiledMapSchema>;
 export type TiledTileset = z.infer<typeof tiledTilesetSchema>;
 
-export type MapObject = { readonly name: string; readonly type: string; readonly pos: Pos };
+export type MapObject = {
+  readonly name: string;
+  readonly type: string;
+  /** The tile under the object's top-left corner. */
+  readonly pos: Pos;
+  /** Tiles covered by a rectangle object (1×1 for points). */
+  readonly rect: Rect;
+};
 
 export type ParsedMap = {
   readonly map: MapState;
@@ -138,7 +147,12 @@ export function parseTiledMap(
       if (pos.x < 0 || pos.y < 0 || pos.x >= tiled.width || pos.y >= tiled.height) {
         errors.push(`object '${o.name}' is outside the map`);
       }
-      objects.set(o.name, { name: o.name, type: o.type ?? o.class ?? "", pos });
+      const rect = {
+        ...pos,
+        w: Math.max(1, Math.round((o.width ?? 0) / TILE)),
+        h: Math.max(1, Math.round((o.height ?? 0) / TILE)),
+      };
+      objects.set(o.name, { name: o.name, type: o.type ?? o.class ?? "", pos, rect });
     }
   }
 

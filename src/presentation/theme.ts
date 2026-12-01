@@ -49,4 +49,7 @@ export const TERRAIN_COLORS: Readonly<Record<string, readonly [number, number]>>
   floor: [0xb8a07a, 0xa48c66],
   pillar: [0xb8a07a, 0x6e6a60],
   gate: [0x7a5a3a, 0x3c2c1c],
+  door: [0x6a4424, 0x3a2410],
+  chest: [0xb8a07a, 0xc8901c],
+  chest_empty: [0xb8a07a, 0x7a5a30],
 };

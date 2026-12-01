@@ -215,5 +215,30 @@
     "kind": "consumable",
     "heal": 99,
     "uses": 3
+  },
+  {
+    "id": "door_key",
+    "name": "Door Key",
+    "kind": "consumable",
+    "opens": [
+      "door"
+    ],
+    "uses": 1
+  },
+  {
+    "id": "chest_key",
+    "name": "Chest Key",
+    "kind": "consumable",
+    "opens": [
+      "chest"
+    ],
+    "uses": 1
+  },
+  {
+    "id": "master_seal",
+    "name": "Master Seal",
+    "kind": "consumable",
+    "promotes": true,
+    "uses": 1
   }
 ]

@@ -116,5 +116,18 @@
       },
       "boss": true
     }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "vulnerary",
+      "lines": [
+        {
+          "speaker": "Villager",
+          "side": "right",
+          "text": "You're here to deal with those brigands? Bless you. Take this, it's all we have."
+        }
+      ]
+    }
   ]
 }

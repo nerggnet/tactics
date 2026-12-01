@@ -1,6 +1,6 @@
 # Tactics — Design Document
 
-*Working title. Status: in development — milestones 1–5 done. Last updated 2026-12-01.*
+*Working title. Status: in development — milestones 1–6 done. Last updated 2026-12-01.*
 
 ## 1. Vision
 
@@ -88,6 +88,10 @@ The single most important rule: **the engine is pure and knows nothing about ren
     combat.ts       forecast + resolution
     threat.ts       move + attack ranges for overlays and the AI
     progression.ts  EXP, level-ups, weapon ranks
+    promotion.ts    Master Seal promotion
+    carry.ts        rescue and drop
+    field.ts        villages, doors, chests, talk
+    act.ts          helpers shared by the action handlers
     rng.ts          seeded PRNG, 1RN/2RN rolls
     objectives.ts   win/lose evaluation
     ai.ts           enemy behaviors (aggressive, stationary)
@@ -218,7 +222,29 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Weapon ranks:** weapon experience per type, thresholds E 1, D 31, C 71, B 121, A 181,
   S 251 (GBA). Using a weapon in a combat adds its `wexp` (usually 1); a staff use adds the
   staff's `wexp`. Units never learn a new weapon type from scratch.
-- **Promotion** (tier 1 → tier 2 with a promotion item at level 10+) is a later milestone.
+- **Promotion:** using a Master Seal at level 10+ turns a tier-1 class into its
+  `promotesTo` class: level 1, EXP 0, the new class's `promotionGains` (within its caps),
+  and rank E in any weapon type the new class adds.
+
+### 5.5b Rescue and drop
+
+- **Rescue** an adjacent ally whose Con is at most the rescuer's **Aid** (infantry and
+  armour: Con − 1; mounted and fliers: 25 − Con). The rescued unit leaves the map and
+  rides along; the carrier's Skl and Spd are halved in combat while carrying.
+- **Drop** puts the ally on a free adjacent tile it could stand on. Both end the turn.
+- If the carrier falls, the carried unit is put down on its tile.
+
+### 5.5c Map events
+
+- **Villages:** a player unit ending on a village may Visit once: dialogue and an item
+  (to the convoy if the inventory is full).
+- **Doors and chests:** terrain with `lock: "door"|"chest"` and `opensTo`. A Door Key
+  opens an adjacent door; a Chest Key opens the chest the unit stands on (and gives its
+  item). Keys are used up.
+- **Talk:** scripted conversations a specific unit can start next to a specific enemy;
+  with `recruit`, the enemy (a named character) joins the army and the roster for good.
+- **Reinforcements** appear at the start of enemy phase on their turn, or later if their
+  tile is occupied.
 
 ### 5.6 Permadeath
 
@@ -255,15 +281,22 @@ Loss conditions: lord dies; defended tile captured; optional turn limit.
 
 ### 5.9 Enemy AI
 
-Built incrementally:
+Profiles (`ai` on a chapter enemy):
 
-1. **Aggressive:** attack the best target in reach this turn, otherwise move toward
-   the nearest player unit.
-2. **Stationary / guard:** never move (bosses on thrones) or only attack in range.
-3. **Zone-triggered:** idle until a player unit enters a region, then aggressive.
-4. **Target scoring:** prefer kills, high damage, low counter-damage, weak units, and
-   healers/lords; weighting tuned per AI profile.
-5. **Healers** heal wounded allies; **thieves** go for chests and escape points.
+1. **aggressive** (default): the best attack from any reachable tile; otherwise move toward
+   the nearest tile it could attack from (or simply closer, if allies block the way).
+2. **stationary:** never moves (bosses on thrones); attacks only what is already in reach.
+3. **zone:** behaves as stationary until a hostile enters its `zone` (a rectangle object in
+   the map) or it gets hurt; from then on it is aggressive for good.
+
+Behaviour on top of the profiles:
+
+- **Target scoring:** expected damage, a strong preference for likely kills, discounted by
+  expected counter-damage; small bonus for targeting the lord; bosses aside, ties go to
+  unit order.
+- **Healers:** a unit with a usable staff heals the ally missing the most HP (at least 30%
+  or 8 HP) from the reachable tile farthest from hostiles. Unarmed units stay with allies.
+- Later: thieves (chests, escape points), retreating to heal, item use.
 
 AI is deterministic given state (ties broken by unit order), so its turns are replayable.
 
@@ -294,7 +327,7 @@ All problems are collected and reported together, each prefixed with file and pa
   "next": "ch3",                                  // optional; omitted on the last chapter
   "objective": { "type": "seize", "at": "throne" }, // or {"type":"rout"} / {"type":"survive","turns":8}
   "party": ["aren", "bryn", "ilse", "tove"],      // placed on deploy slots in order
-  "convoy": ["elixir", "steel_lance"],            // starting convoy (until M5 persists it)
+  "convoy": ["elixir", "steel_lance"],            // items added to the convoy at chapter start
   "enemies": [
     { "spawn": "boss", "name": "Hald", "classId": "knight", "level": 6,
       "items": ["javelin"], "ai": "stationary", "boss": true, "bonus": { "hp": 5, "str": 2 } }
@@ -306,6 +339,13 @@ All problems are collected and reported together, each prefixed with file and pa
   (rounded), plus an optional `bonus` for bosses. Named player units use their own stats.
 - **Campaign order** follows `next`; the first chapter is the one no other chapter points to.
 - Generic enemies get exactly the weapon ranks their items require.
+- An enemy can instead be a **named character**: `{ "spawn": "rook", "unit": "rook" }` uses
+  that character's stats and items (needed for Talk recruits).
+- More chapter fields: `reinforcements` (enemies plus `turn`), `villages`
+  (`{ at, item?, lines }`), `chests` (`{ at, item }`), `talks`
+  (`{ from, to, lines, recruit }`), and `ai: "zone"` + `zone` on enemies.
+- Classes: `tier`, `promotesTo`, `promotionGains`. Consumables have exactly one of
+  `heal`, `opens` (keys) or `promotes` (Master Seal). Terrain may have `lock` + `opensTo`.
 - **Later additions** (as their milestones arrive): promotion, reinforcements, events,
   dialogue ids.
 
@@ -345,7 +385,7 @@ Each chapter has `intro` (before the battle) and `outro` (after a victory) lines
 ```
 Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
   → Chapter intro dialogue
-  → Preparations (pick units, trade, convoy, view map)   [M6]
+  → Preparations (pick units; items with the convoy and between units)
   → Battle (player/enemy phases until win or loss)
        loss → Game Over → retry the chapter from its start
        Suspend (map menu) → save mid-battle → title
@@ -359,8 +399,8 @@ the **roster** (every recruited unit with level, EXP, stats, growths, items, wea
 and `alive`/`dead` status), the convoy, and the chapters completed.
 
 - Units join through a chapter's `recruits` list. Each unit is recruited exactly once.
-- **Deployment:** living units, lords first, then roster order, up to the map's deploy
-  slots (choosing units comes with the preparations screen in M6).
+- **Deployment:** chosen in the preparations screen (lords always deploy); by default
+  living units, lords first, then roster order, up to the map's deploy slots.
 - **After a victory:** survivors keep their growth and items; deployed units missing at the
   end have **fallen permanently** and their items are lost; the convoy carries over.
   Units start every chapter at full HP.
@@ -392,13 +432,14 @@ interface SaveStore {            // raw key → JSON value storage
 | Key | When | Contents |
 |---|---|---|
 | `slot1`–`slot3` (**campaign**) | New game, and automatically after each victory | `{ version, kind, savedAt, campaign }` |
-| `suspend` (one) | Map menu → Suspend | `{ version, kind, savedAt, slot, campaign, battle }` — the campaign as it was at chapter start plus a full `GameState` snapshot (RNG state included, so the battle continues exactly). Deleted when resumed, to keep permadeath meaningful. |
+| `suspend` (one) | Map menu → Suspend | `{ version, kind, savedAt, slot, campaign, prepared, battle }` — the campaign as it was at chapter start plus a full `GameState` snapshot (RNG state included, so the battle continues exactly). Deleted when resumed, to keep permadeath meaningful. |
 
 Development runs started with `?chapter=` are not saved and cannot suspend.
 
 ### 8.3 Versioning and validation
 
-Every save has `version` (currently 1). Loading runs migrations `v1 → v2 → … → current`
+Every save has `version` (currently 2; v1 → v2 adds the battle's reinforcements and map
+events and the suspend save's `prepared` campaign). Loading runs migrations `v1 → v2 → … → current`
 (`MIGRATIONS` in `src/platform/saveFormat.ts`), then validates the whole file with Zod and
 checks that every chapter, class, item and terrain it mentions still exists. A save from a
 newer game version or a damaged/incompatible save is shown as "unreadable" instead of
@@ -447,10 +488,10 @@ Each milestone ends with something runnable.
 - Permadeath carried across chapters.
 - Tauri desktop shell; `TauriFileStore`; first desktop build (macOS `.app` + `.dmg`).
 
-### M6 — Depth
+### M6 — Depth ✅
 - AI profiles (stationary, zone-triggered, target scoring, healers).
 - Reinforcements, scripted events (talk, visit, villages, doors, chests).
-- Preparations screen; rescue/drop; promotion.
+- Preparations screen (pick units, items with convoy and between units); rescue/drop; promotion.
 
 ### M7 — Polish
 - Real art (map sprites, tiles, portraits, UI skin), sound and music.

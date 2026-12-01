@@ -1,0 +1,219 @@
+// Preparations before a battle: choose who deploys, and move items between units
+// and the convoy. Works on the prepared campaign and hands back the adjusted one.
+
+import { Container, Graphics, type Text } from "pixi.js";
+import { chapterNumber, type CampaignState, type RosterUnit } from "../content/campaign";
+import type { GameContent } from "../content/load";
+import { CONVOY_SIZE } from "../engine/act";
+import { getItem, MAX_INVENTORY, partitionItems } from "../engine/items";
+import type { ItemStack } from "../engine/types";
+import type { Button } from "./input";
+import type { Scene } from "./scene";
+import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
+import { TransferSession } from "./transfer";
+import { TransferScreen } from "./transferScreen";
+import { label, Menu } from "./ui";
+
+const ROW_H = 11;
+const LIST_TOP = 24;
+const VISIBLE = 11;
+
+type View =
+  | { kind: "menu" }
+  | { kind: "units"; index: number }
+  | { kind: "item-unit"; index: number }
+  | { kind: "item-partner"; unitId: string; index: number }
+  | { kind: "transfer"; unitId: string; partnerId: string | null; session: TransferSession };
+
+export class PrepScene implements Scene {
+  readonly root = new Container();
+  private readonly bg = new Graphics();
+  private readonly title = label("", { bold: true });
+  private readonly info = label("", { size: 7, color: PALETTE.textDim });
+  private readonly rows: Text[] = [];
+  private readonly listBg = new Graphics();
+  private readonly transferScreen = new TransferScreen();
+  private menu: Menu;
+  private view: View = { kind: "menu" };
+  private campaign: CampaignState;
+  private deployment: string[];
+
+  constructor(
+    private readonly content: GameContent,
+    prepared: CampaignState,
+    private readonly slots: number,
+    initialDeployment: readonly string[],
+    private readonly onFight: (prepared: CampaignState) => void,
+  ) {
+    this.campaign = prepared;
+    this.deployment = [...initialDeployment];
+    const chapterId = prepared.chapterId!;
+    this.title.text = `Preparations · Chapter ${chapterNumber(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
+    this.title.position.set(6, 5);
+    this.info.anchor.set(0.5, 1);
+    this.info.position.set(SCREEN_W / 2, SCREEN_H - 3);
+    this.bg.rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430).rect(0, 18, SCREEN_W, 1).fill(PALETTE.panelBorder);
+    this.root.addChild(this.bg, this.title, this.listBg);
+    for (let i = 0; i < VISIBLE; i++) {
+      const t = label("");
+      t.position.set(14, LIST_TOP + i * ROW_H + 1);
+      this.rows.push(t);
+      this.root.addChild(t);
+    }
+    this.menu = this.makeMenu();
+    this.root.addChild(this.menu, this.info, this.transferScreen);
+    this.render();
+  }
+
+  private alive(): RosterUnit[] {
+    return this.campaign.roster.filter((u) => u.status === "alive");
+  }
+
+  private makeMenu(): Menu {
+    const m = new Menu(["Pick Units", "Items", "Fight!"]);
+    m.position.set((SCREEN_W - m.panelWidth) / 2, 56);
+    return m;
+  }
+
+  update(_dt: number, buttons: readonly Button[]): void {
+    for (const b of buttons) this.handle(b);
+  }
+
+  private handle(b: Button): void {
+    const v = this.view;
+    switch (v.kind) {
+      case "menu":
+        if (b === "up" || b === "down") this.menu.move(b === "up" ? -1 : 1);
+        else if (b === "start") return this.fight();
+        else if (b === "a") {
+          const choice = this.menu.selected;
+          if (choice === "Fight!") return this.fight();
+          this.view = choice === "Pick Units" ? { kind: "units", index: 0 } : { kind: "item-unit", index: 0 };
+        }
+        break;
+
+      case "units": {
+        const units = this.alive();
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + units.length) % units.length;
+        else if (b === "a") this.toggle(units[v.index]!);
+        else if (b === "b" || b === "start") this.view = { kind: "menu" };
+        break;
+      }
+
+      case "item-unit": {
+        const units = this.alive();
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + units.length) % units.length;
+        else if (b === "a") this.view = { kind: "item-partner", unitId: units[v.index]!.id, index: 0 };
+        else if (b === "b") this.view = { kind: "menu" };
+        break;
+      }
+
+      case "item-partner": {
+        const partners = this.partners(v.unitId);
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + partners.length) % partners.length;
+        else if (b === "a") this.openTransfer(v.unitId, partners[v.index]!.id);
+        else if (b === "b") this.view = { kind: "item-unit", index: Math.max(0, this.alive().findIndex((u) => u.id === v.unitId)) };
+        break;
+      }
+
+      case "transfer": {
+        const result = v.session.handle(b);
+        if (result === "commit") this.applyTransfer(v);
+        if (result !== "continue") this.view = { kind: "item-partner", unitId: v.unitId, index: 0 };
+        break;
+      }
+    }
+    this.render();
+  }
+
+  /** Convoy first, then the other living units. */
+  private partners(unitId: string): Array<{ id: string | null; name: string }> {
+    return [{ id: null, name: "Convoy" }, ...this.alive().filter((u) => u.id !== unitId).map((u) => ({ id: u.id, name: u.name }))];
+  }
+
+  private toggle(u: RosterUnit): void {
+    if (u.isLord) return; // lords always fight
+    if (this.deployment.includes(u.id)) this.deployment = this.deployment.filter((id) => id !== u.id);
+    else if (this.deployment.length < this.slots) this.deployment = [...this.deployment, u.id];
+  }
+
+  private unitById(id: string): RosterUnit {
+    return this.campaign.roster.find((u) => u.id === id)!;
+  }
+
+  private openTransfer(unitId: string, partnerId: string | null): void {
+    const unit = this.unitById(unitId);
+    const right = partnerId ? this.unitById(partnerId).inventory : this.campaign.convoy;
+    const session = new TransferSession(unit.inventory, right, {
+      mode: partnerId ? "swap" : "move",
+      capacity: [MAX_INVENTORY, partnerId ? MAX_INVENTORY : CONVOY_SIZE],
+    });
+    this.view = { kind: "transfer", unitId, partnerId, session };
+  }
+
+  private applyTransfer(v: Extract<View, { kind: "transfer" }>): void {
+    const unit = this.unitById(v.unitId);
+    const right = v.partnerId ? this.unitById(v.partnerId).inventory : this.campaign.convoy;
+    const split = partitionItems(unit.inventory, right, v.session.keep, MAX_INVENTORY, v.partnerId ? MAX_INVENTORY : CONVOY_SIZE);
+    if ("error" in split) return;
+    const roster = this.campaign.roster.map((u) =>
+      u.id === v.unitId ? { ...u, inventory: split.a } : u.id === v.partnerId ? { ...u, inventory: split.b } : u,
+    );
+    this.campaign = { ...this.campaign, roster, ...(v.partnerId ? {} : { convoy: split.b }) };
+  }
+
+  private fight(): void {
+    // Lords first, then the chosen units in roster order.
+    const alive = this.alive();
+    const order = [...alive.filter((u) => u.isLord), ...alive.filter((u) => !u.isLord)].filter((u) => this.deployment.includes(u.id));
+    this.onFight({ ...this.campaign, deployment: order.map((u) => u.id) });
+  }
+
+  private itemLabel = (s: ItemStack) => `${getItem(this.content.data, s.itemId).name.padEnd(11)} ${String(s.uses).padStart(2)}`;
+
+  private render(): void {
+    const v = this.view;
+    this.menu.visible = v.kind === "menu";
+    if (v.kind === "transfer") {
+      const titles = [this.unitById(v.unitId).name, v.partnerId ? this.unitById(v.partnerId).name : "Convoy"] as const;
+      this.transferScreen.show(v.session, titles, this.itemLabel, v.session.options.capacity, v.partnerId ? "A pick / place   B done" : "A send / take   B done");
+      return;
+    }
+    this.transferScreen.hide();
+
+    let lines: string[] = [];
+    let index = -1;
+    let hint = "";
+    if (v.kind === "menu") {
+      hint = `${this.deployment.length}/${this.slots} units deployed  ·  Start: fight`;
+    } else if (v.kind === "units") {
+      lines = this.alive().map((u) => {
+        const mark = this.deployment.includes(u.id) ? "✓" : " ";
+        const cls = this.content.data.classes[u.classId]!.name;
+        return `${mark} ${u.name.padEnd(7)} ${cls.padEnd(11)} Lv${String(u.level).padStart(2)}${u.isLord ? "  (lord)" : ""}`;
+      });
+      index = v.index;
+      hint = `Deploy ${this.deployment.length}/${this.slots}  ·  A: toggle  ·  B: back`;
+    } else if (v.kind === "item-unit") {
+      lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
+      index = v.index;
+      hint = "Whose items?  ·  A: choose  ·  B: back";
+    } else if (v.kind === "item-partner") {
+      lines = this.partners(v.unitId).map((p) => (p.id ? `Trade with ${p.name}` : `Convoy (${this.campaign.convoy.length} items)`));
+      index = v.index;
+      hint = `${this.unitById(v.unitId).name}: exchange items with…  ·  B: back`;
+    }
+
+    const scroll = Math.max(0, index - VISIBLE + 1);
+    this.listBg.clear();
+    this.rows.forEach((t, i) => {
+      const line = lines[scroll + i];
+      t.text = line === undefined ? "" : line.slice(0, 40);
+      if (scroll + i === index) {
+        const y = LIST_TOP + i * ROW_H;
+        this.listBg.rect(4, y, SCREEN_W - 8, ROW_H).fill(PALETTE.highlight).poly([6, y + 3, 10, y + 5.5, 6, y + 8]).fill(PALETTE.cursor);
+      }
+    });
+    this.info.text = hint;
+  }
+}

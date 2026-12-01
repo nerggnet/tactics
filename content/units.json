@@ -210,5 +210,40 @@
     "ranks": {
       "axe": "D"
     }
+  },
+  {
+    "id": "rook",
+    "name": "Rook",
+    "classId": "mercenary",
+    "level": 3,
+    "stats": {
+      "hp": 22,
+      "str": 6,
+      "mag": 0,
+      "skl": 9,
+      "spd": 10,
+      "lck": 4,
+      "def": 5,
+      "res": 1,
+      "con": 9
+    },
+    "growths": {
+      "hp": 80,
+      "str": 40,
+      "mag": 0,
+      "skl": 45,
+      "spd": 50,
+      "lck": 30,
+      "def": 20,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "iron_sword",
+      "steel_sword"
+    ],
+    "ranks": {
+      "sword": "C"
+    }
   }
 ]

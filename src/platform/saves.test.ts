@@ -30,9 +30,9 @@ describe.each<[string, () => SaveStore]>([
 
   it("round-trips a suspended battle exactly", async () => {
     const saves = new Saves(makeStore(), content);
-    await saves.suspend("slot1", prepared, battle);
+    await saves.suspend("slot1", prepared, prepared, battle);
     const s = await saves.loadSuspend();
-    expect(s).toMatchObject({ slot: "slot1", campaign: prepared, battle });
+    expect(s).toMatchObject({ slot: "slot1", campaign: prepared, prepared, battle });
     await saves.clearSuspend();
     expect(await saves.loadSuspend()).toBeNull();
   });
@@ -49,7 +49,7 @@ describe.each<[string, () => SaveStore]>([
 describe("save format", () => {
   it("accepts what it writes", () => {
     expect(parseCampaignSave(content, makeCampaignSave(prepared)).campaign).toEqual(prepared);
-    expect(parseSuspendSave(content, makeSuspendSave(null, prepared, battle)).battle).toEqual(battle);
+    expect(parseSuspendSave(content, makeSuspendSave(null, prepared, prepared, battle)).battle).toEqual(battle);
   });
 
   it("rejects garbage, future versions and damaged data", () => {
@@ -58,6 +58,17 @@ describe("save format", () => {
     expect(() => migrate({ version: SAVE_VERSION + 1 })).toThrow(/newer/);
     const damaged = { ...makeCampaignSave(prepared), campaign: { ...prepared, roster: "lots" } };
     expect(() => parseCampaignSave(content, damaged)).toThrow(/damaged save \(campaign\.roster/);
+  });
+
+  it("upgrades a version 1 suspend save", () => {
+    const { reinforcements: _r, villages: _v, chests: _c, talks: _t, ...v1Battle } = battle;
+    const { prepared: _p, ...v2 } = makeSuspendSave("slot1", prepared, prepared, battle);
+    const v1 = { ...v2, version: 1, battle: v1Battle };
+    const upgraded = parseSuspendSave(content, v1);
+    expect(upgraded.version).toBe(2);
+    expect(upgraded.prepared).toBeNull();
+    expect(upgraded.battle).toEqual({ ...battle, reinforcements: [], villages: [], chests: [], talks: [] });
+    expect(parseCampaignSave(content, { ...makeCampaignSave(prepared), version: 1 }).campaign).toEqual(prepared);
   });
 
   it("rejects saves that refer to content which no longer exists", () => {

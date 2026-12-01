@@ -118,8 +118,8 @@ export class Saves {
     await this.store.remove(slot);
   }
 
-  async suspend(slot: SlotId | null, campaign: CampaignState, battle: GameState): Promise<void> {
-    await this.store.save(SUSPEND_KEY, makeSuspendSave(slot, campaign, battle));
+  async suspend(slot: SlotId | null, campaign: CampaignState, prepared: CampaignState, battle: GameState): Promise<void> {
+    await this.store.save(SUSPEND_KEY, makeSuspendSave(slot, campaign, prepared, battle));
   }
 
   /** The suspend save, or null if there is none. Throws SaveError if it is unusable. */

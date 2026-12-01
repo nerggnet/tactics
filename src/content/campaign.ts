@@ -34,6 +34,8 @@ export type CampaignState = {
   readonly convoy: readonly ItemStack[];
   /** Chapters won, in order. */
   readonly completed: readonly string[];
+  /** Units chosen in the preparations screen, in deploy order (only while preparing a chapter). */
+  readonly deployment?: readonly string[];
 };
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
@@ -73,9 +75,15 @@ export function prepareChapter(content: GameContent, campaign: CampaignState): C
   };
 }
 
-/** Living units that take the field: lords first, then roster order, up to `slots`. */
+/**
+ * Living units that take the field, up to `slots`: the preparations screen's choice
+ * if there is one, otherwise lords first, then roster order.
+ */
 export function deployedUnits(campaign: CampaignState, slots: number): RosterUnit[] {
   const alive = campaign.roster.filter((u) => u.status === "alive");
+  if (campaign.deployment) {
+    return campaign.deployment.flatMap((id) => alive.filter((u) => u.id === id)).slice(0, slots);
+  }
   return [...alive.filter((u) => u.isLord), ...alive.filter((u) => !u.isLord)].slice(0, slots);
 }
 
@@ -92,18 +100,32 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 export function finishChapter(content: GameContent, prepared: CampaignState, final: { readonly units: readonly UnitState[]; readonly convoy: readonly ItemStack[] }): CampaignState {
   const chapterId = prepared.chapterId!;
   const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
-  const survivors = new Map(final.units.filter((u) => u.faction === "player").map((u) => [u.id, u]));
+  // Units being carried when the chapter ends are survivors too.
+  const onField = final.units.flatMap((u) => (u.carrying ? [u, u.carrying] : [u]));
+  const survivors = new Map(onField.filter((u) => u.faction === "player").map((u) => [u.id, u]));
+  const grown = (u: RosterUnit, s: UnitState): RosterUnit => ({
+    ...u,
+    classId: s.classId,
+    level: s.level,
+    exp: s.exp,
+    stats: s.stats,
+    inventory: s.inventory,
+    weaponRanks: s.weaponRanks,
+  });
 
   const roster = prepared.roster.map((u): RosterUnit => {
     if (!deployed.has(u.id)) return u;
     const s = survivors.get(u.id);
     if (!s) return { ...u, status: "dead", diedIn: chapterId, inventory: [] };
-    return { ...u, level: s.level, exp: s.exp, stats: s.stats, inventory: s.inventory, weaponRanks: s.weaponRanks };
+    return grown(u, s);
   });
+  // Characters recruited during the battle (e.g. by talking) join the roster.
+  const known = new Set(roster.map((u) => u.id));
+  const joined = [...survivors.values()].filter((s) => !known.has(s.id) && content.units[s.id]).map((s) => grown(recruit(content, s.id), s));
 
   return {
     chapterId: content.chapters[chapterId]!.next ?? null,
-    roster,
+    roster: [...roster, ...joined],
     convoy: final.convoy,
     completed: [...prepared.completed, chapterId],
   };

@@ -24,6 +24,10 @@ export const terrainFileSchema = z.array(
     avoid: z.int(),
     def: z.int(),
     moveCost: z.strictObject({ foot: moveCost, armor: moveCost, horse: moveCost, flier: moveCost }),
+    /** Doors are opened from an adjacent tile, chests by standing on them; both need a key. */
+    lock: z.enum(["door", "chest"]).optional(),
+    /** Terrain that replaces this one once opened. */
+    opensTo: idSchema.optional(),
   }),
 );
 
@@ -38,6 +42,11 @@ export const classFileSchema = z.array(
     baseStats: statsSchema,
     growths: growthsSchema,
     caps: statsSchema,
+    tier: z.union([z.literal(1), z.literal(2)]).default(1),
+    /** Class a Master Seal promotes this class to (level 10+). */
+    promotesTo: idSchema.optional(),
+    /** Stat bonuses when promoting into this class. */
+    promotionGains: statsShape(z.int().min(0)).partial().optional(),
   }),
 );
 
@@ -73,13 +82,22 @@ export const itemFileSchema = z.array(
       wexp: z.int().min(0).default(1),
       exp: z.int().min(0).max(100),
     }),
-    z.strictObject({
-      id: idSchema,
-      name: z.string().min(1),
-      kind: z.literal("consumable"),
-      heal: z.int().min(1),
-      uses: z.int().min(1),
-    }),
+    z
+      .strictObject({
+        id: idSchema,
+        name: z.string().min(1),
+        kind: z.literal("consumable"),
+        uses: z.int().min(1),
+        /** HP restored (99 = full). */
+        heal: z.int().min(1).optional(),
+        /** A key for doors and/or chests. */
+        opens: z.array(z.enum(["door", "chest"])).min(1).optional(),
+        /** A Master Seal. */
+        promotes: z.literal(true).optional(),
+      })
+      .refine((c) => [c.heal, c.opens, c.promotes].filter((v) => v !== undefined).length === 1, {
+        message: "a consumable needs exactly one of heal, opens, promotes",
+      }),
   ]),
 );
 
@@ -108,6 +126,40 @@ export const dialogueLineSchema = z.strictObject({
   text: z.string().min(1),
 });
 
+/**
+ * An enemy on the map: either a generic unit (`classId` + `level`, stats from the class)
+ * or a named character from units.json (`unit`; its own stats and, by default, items).
+ */
+const enemyShape = z.strictObject({
+  /** Name of a spawn object in the map. */
+  spawn: z.string().min(1),
+  classId: idSchema.optional(),
+  level: z.int().min(1).max(20).optional(),
+  unit: idSchema.optional(),
+  /** Defaults to the class (or character) name. */
+  name: z.string().min(1).optional(),
+  items: inventorySchema.optional(),
+  ai: z.enum(["aggressive", "stationary", "zone"]).optional(),
+  /** For ai "zone": a rectangle object in the map; the unit waits until a hostile enters it. */
+  zone: z.string().min(1).optional(),
+  /** Bosses give extra experience. */
+  boss: z.boolean().optional(),
+  /** Added on top of the class's stats at this level (bosses). */
+  bonus: statsShape(z.int()).partial().optional(),
+});
+
+const enemyRules = <T extends z.ZodType<z.infer<typeof enemyShape>>>(schema: T) =>
+  schema
+    .refine((e) => (e.unit ? !e.classId && !e.level : Boolean(e.classId && e.level)), {
+      message: "an enemy needs either `unit`, or `classId` and `level`",
+    })
+    .refine((e) => (e.ai === "zone") === (e.zone !== undefined), { message: 'ai "zone" and `zone` go together' });
+
+const enemySchema = enemyRules(enemyShape);
+const reinforcementSchema = enemyRules(enemyShape.extend({ turn: z.int().min(1) }));
+
+export type EnemySpec = z.infer<typeof enemyShape>;
+
 export const chapterFileSchema = z.strictObject({
   id: idSchema,
   title: z.string().min(1),
@@ -129,22 +181,27 @@ export const chapterFileSchema = z.strictObject({
   outro: z.array(dialogueLineSchema).default([]),
   /** Items in the convoy at the start of the chapter. */
   convoy: z.array(idSchema).default([]),
-  enemies: z.array(
-    z.strictObject({
-      /** Name of a spawn object in the map. */
-      spawn: z.string().min(1),
-      classId: idSchema,
-      level: z.int().min(1).max(20),
-      /** Defaults to the class name. */
-      name: z.string().min(1).optional(),
-      items: inventorySchema,
-      ai: z.enum(["aggressive", "stationary"]).optional(),
-      /** Bosses give extra experience. */
-      boss: z.boolean().optional(),
-      /** Added on top of the class's stats at this level (bosses). */
-      bonus: statsShape(z.int()).partial().optional(),
-    }),
-  ),
+  enemies: z.array(enemySchema),
+  /** Enemies that arrive at the start of enemy phase on `turn` (later if their tile is occupied). */
+  reinforcements: z.array(reinforcementSchema).default([]),
+  /** Villages a player unit can visit once. `at` names a map object on a village tile. */
+  villages: z
+    .array(z.strictObject({ at: z.string().min(1), item: idSchema.optional(), lines: z.array(dialogueLineSchema).default([]) }))
+    .default([]),
+  /** Contents of chests. `at` names a map object on a chest tile. */
+  chests: z.array(z.strictObject({ at: z.string().min(1), item: idSchema })).default([]),
+  /** Conversations a player unit (`from`) can start next to an enemy (`to`, its spawn name). */
+  talks: z
+    .array(
+      z.strictObject({
+        from: idSchema,
+        to: z.string().min(1),
+        lines: z.array(dialogueLineSchema).min(1),
+        /** The enemy (which must be a named `unit`) joins the army. */
+        recruit: z.boolean().default(false),
+      }),
+    )
+    .default([]),
 });
 
 export type TerrainFile = z.infer<typeof terrainFileSchema>;

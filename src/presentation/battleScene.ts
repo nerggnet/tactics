@@ -8,6 +8,9 @@
 import { Container, Graphics } from "pixi.js";
 import type { Action, GameEvent } from "../engine/actions";
 import { decideAction } from "../engine/ai";
+import { dropTiles, rescueTargets } from "../engine/carry";
+import { keySlots, openableFrom, talksFrom, villageAt } from "../engine/field";
+import { canPromote } from "../engine/promotion";
 import { canSeize, describeObjective } from "../engine/objectives";
 import { forecast } from "../engine/combat";
 import { areAllied, getClass, getUnit, manhattan, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
@@ -35,7 +38,8 @@ import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
-import { ExpPanel, HealPreview, LevelUpWindow } from "./progressUi";
+import { DialogueAnim } from "./dialogueScene";
+import { ExpPanel, HealPreview, LevelUpWindow, Toast } from "./progressUi";
 import { drawTerrainTile, UnitSprite } from "./sprites";
 import { StatScreen } from "./statScreen";
 import { PALETTE, SCREEN_H, SCREEN_W, TILE } from "./theme";
@@ -66,6 +70,8 @@ type Mode =
   | { kind: "item-action"; move: PendingMove; slot: number; menu: Menu; enabled: readonly boolean[] }
   | { kind: "trade-select"; move: PendingMove; partners: readonly UnitState[]; index: number }
   | { kind: "transfer"; move: PendingMove; session: TransferSession; partnerId: string | null }
+  /** Choose one of several tiles (talk partner, rescue target, drop tile, door/chest). */
+  | { kind: "pick"; move: PendingMove; tiles: readonly Pos[]; index: number; onPick: (p: Pos) => void }
   | { kind: "map-menu"; menu: Menu }
   | { kind: "objective" }
   | { kind: "stats"; unitIds: readonly string[]; index: number; returnTo: Mode }
@@ -124,6 +130,7 @@ export class BattleScene implements Scene {
   private readonly levelUpWindow = new LevelUpWindow();
   private readonly healPreview = new HealPreview();
   private readonly transferScreen = new TransferScreen();
+  private readonly toast = new Toast();
 
   private readonly sprites = new Map<string, UnitSprite>();
   private readonly data: GameData;
@@ -154,6 +161,7 @@ export class BattleScene implements Scene {
       this.objectivePanel,
       this.statScreen,
       this.transferScreen,
+      this.toast,
       this.endScreen,
     );
     this.root.addChild(this.world, this.hud);
@@ -193,7 +201,7 @@ export class BattleScene implements Scene {
     if (previousMenu && previousMenu !== this.menuOf(mode)) previousMenu.destroy({ children: true });
     this.mode = mode;
 
-    const cursorModes: readonly Mode["kind"][] = ["browse", "move-select", "target-select", "staff-select", "trade-select"];
+    const cursorModes: readonly Mode["kind"][] = ["browse", "move-select", "target-select", "staff-select", "trade-select", "pick"];
     this.cursor.visible = cursorModes.includes(mode.kind);
     this.banner.hide();
     if (mode.kind === "banner") this.banner.show(mode.phase, this.state.turn);
@@ -364,6 +372,22 @@ export class BattleScene implements Scene {
         this.handleTransfer(mode, button);
         return;
 
+      case "pick":
+        if (dir) {
+          const n = mode.tiles.length;
+          mode.index = (mode.index + (dir.x + dir.y > 0 ? 1 : -1) + n) % n;
+          this.cursor.setTile(mode.tiles[mode.index]!);
+          this.redrawOverlay();
+        } else if (button === "a") {
+          const tile = mode.tiles[mode.index]!;
+          this.cursor.setTile(this.destination(mode.move));
+          mode.onPick(tile);
+        } else if (button === "b") {
+          this.cursor.setTile(this.destination(mode.move));
+          this.openActionMenu(mode.move);
+        }
+        return;
+
       case "map-menu":
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
         else if (button === "b") this.enterMode(BROWSE);
@@ -390,9 +414,12 @@ export class BattleScene implements Scene {
         }
         return;
 
+      case "playback":
+        mode.anims[0]?.handle?.(button); // e.g. advancing a dialogue
+        return;
+
       case "title":
       case "banner":
-      case "playback":
       case "ai":
         return; // input is blocked
     }
@@ -537,10 +564,21 @@ export class BattleScene implements Scene {
   private openActionMenu(move: PendingMove): void {
     this.placeSprite(move.unit.id, this.destination(move));
     const dest = this.destination(move);
+    const unit = move.unit;
     const options = [
-      ...(canSeize(this.state.objective, move.unit, dest) ? ["Seize"] : []),
+      ...(canSeize(this.state.objective, unit, dest) ? ["Seize"] : []),
+      ...(talksFrom(this.state, unit, dest).length > 0 ? ["Talk"] : []),
       ...(this.attackOptions(move).length > 0 ? ["Attack"] : []),
       ...(this.staffOptions(move).length > 0 ? ["Staff"] : []),
+      ...(villageAt(this.state, dest) ? ["Visit"] : []),
+      ...(openableFrom(this.data, this.state, unit, dest).length > 0 ? ["Open"] : []),
+      ...(unit.carrying
+        ? dropTiles(this.data, this.state, unit, dest).length > 0
+          ? ["Drop"]
+          : []
+        : rescueTargets(this.data, this.state, unit, dest).length > 0
+          ? ["Rescue"]
+          : []),
       ...(move.unit.inventory.length > 0 ? ["Item"] : []),
       ...(this.tradePartners(move).length > 0 ? ["Trade"] : []),
       ...(canSupply(this.state, move.unit, dest) ? ["Supply"] : []),
@@ -586,7 +624,7 @@ export class BattleScene implements Scene {
     const enabled: boolean[] = [];
     if (isConsumable(item)) {
       options.push("Use");
-      enabled.push(move.unit.hp < move.unit.stats.hp);
+      enabled.push(item.heal !== undefined ? move.unit.hp < move.unit.stats.hp : item.promotes === true && canPromote(this.data, move.unit));
     } else if (item.kind !== "staff") {
       options.push("Equip");
       enabled.push(canWield(this.data, move.unit, stack) && equippedWeapon(this.data, move.unit)?.slot !== slot);
@@ -671,7 +709,18 @@ export class BattleScene implements Scene {
     this.enterMode({ kind: "map-menu", menu: new Menu(options) });
   }
 
+  /** Runs `onPick` right away for a single choice, otherwise lets the player pick a tile. */
+  private pickTile(move: PendingMove, tiles: readonly Pos[], onPick: (p: Pos) => void): void {
+    if (tiles.length === 1) {
+      onPick(tiles[0]!);
+      return;
+    }
+    this.cursor.setTile(tiles[0]!);
+    this.enterMode({ kind: "pick", move, tiles, index: 0, onPick });
+  }
+
   private chooseUnitAction(move: PendingMove, choice: string): void {
+    const dest = this.destination(move);
     if (choice === "Attack") {
       const options = this.attackOptions(move);
       if (options.length === 1) this.selectTarget(move, options[0]!, false);
@@ -682,6 +731,30 @@ export class BattleScene implements Scene {
       else this.openStaffMenu(move);
     } else if (choice === "Item") {
       this.openItemMenu(move);
+    } else if (choice === "Talk") {
+      const targets = talksFrom(this.state, move.unit, dest).map((t) => getUnit(this.state, t.toId)!);
+      this.pickTile(move, targets.map((t) => t.pos), (p) => {
+        const target = targets.find((t) => samePos(t.pos, p))!;
+        this.perform({ type: "talk", unitId: move.unit.id, path: move.path, targetId: target.id }, move.unit.id, () => this.afterPlayerAction());
+      });
+    } else if (choice === "Visit") {
+      this.perform({ type: "visit", unitId: move.unit.id, path: move.path }, move.unit.id, () => this.afterPlayerAction());
+    } else if (choice === "Open") {
+      this.pickTile(move, openableFrom(this.data, this.state, move.unit, dest), (p) => {
+        const lock = terrainAt(this.data, this.state.map, p).lock!;
+        const keySlot = keySlots(this.data, move.unit, lock)[0]!;
+        this.perform({ type: "open", unitId: move.unit.id, path: move.path, keySlot, at: p }, move.unit.id, () => this.afterPlayerAction());
+      });
+    } else if (choice === "Rescue") {
+      const targets = rescueTargets(this.data, this.state, move.unit, dest);
+      this.pickTile(move, targets.map((t) => t.pos), (p) => {
+        const target = targets.find((t) => samePos(t.pos, p))!;
+        this.perform({ type: "rescue", unitId: move.unit.id, path: move.path, targetId: target.id }, move.unit.id, () => this.afterPlayerAction());
+      });
+    } else if (choice === "Drop") {
+      this.pickTile(move, dropTiles(this.data, this.state, move.unit, dest), (at) =>
+        this.perform({ type: "drop", unitId: move.unit.id, path: move.path, at }, move.unit.id, () => this.afterPlayerAction()),
+      );
     } else if (choice === "Trade") {
       const partners = this.tradePartners(move);
       if (partners.length === 1) this.openTrade(move, partners[0]!);
@@ -782,7 +855,9 @@ export class BattleScene implements Scene {
         }
         case "item-broke": {
           const unit = getUnit(this.state, ev.unitId);
-          if (unit) anims.push(new Popup(this.fxLayer, `${getItem(this.data, ev.itemId).name} broke!`, PALETTE.disadvantage, unit.pos, 900));
+          const item = getItem(this.data, ev.itemId);
+          const text = `${item.name} ${isConsumable(item) ? "used up" : "broke!"}`;
+          if (unit) anims.push(new Popup(this.fxLayer, text, isConsumable(item) ? PALETTE.textDim : PALETTE.disadvantage, unit.pos, 900));
           break;
         }
         case "exp-gained": {
@@ -807,11 +882,47 @@ export class BattleScene implements Scene {
           );
           break;
         }
+        case "promoted": {
+          const unit = getUnit(this.state, ev.unitId);
+          if (!unit) break;
+          const header = `Promotion!  ${unit.name}: ${getClass(this.data, ev.classTo).name}`;
+          anims.push(
+            new Call(() => this.levelUpWindow.show(unit, 1, ev.stats, ev.gains, header)),
+            new Delay(2600),
+            new Call(() => this.levelUpWindow.hide()),
+          );
+          break;
+        }
+        case "dialogue": {
+          const allies = new Set(this.state.units.filter((u) => u.faction === "player").map((u) => u.name));
+          anims.push(new DialogueAnim(this.hud, ev.lines, allies));
+          break;
+        }
+        case "item-gained":
+          anims.push(...this.toastAnims(`${ev.toConvoy ? "Sent to convoy" : "Got"}: ${getItem(this.data, ev.itemId).name}`));
+          break;
+        case "terrain-changed":
+          anims.push(new Call(() => this.drawTerrain()));
+          break;
+        case "recruited": {
+          const name = getUnit(this.state, ev.unitId)?.name ?? "";
+          anims.push(...this.toastAnims(`${name} joined the army!`));
+          break;
+        }
+        case "rescued": {
+          const sprite = this.sprites.get(ev.targetId);
+          if (sprite) anims.push(new FadeOut(sprite, 250));
+          break;
+        }
         default:
           break;
       }
     }
     return anims;
+  }
+
+  private toastAnims(message: string): Anim[] {
+    return [new Call(() => this.toast.show(message)), new Delay(1300), new Call(() => this.toast.hide())];
   }
 
   private combatAnimations(ev: Extract<GameEvent, { type: "combat" }>, before: GameState): Anim[] {
@@ -932,6 +1043,9 @@ export class BattleScene implements Scene {
       for (const p of tilesInRange(this.state.map, this.destination(mode.move), item.range)) {
         tile(posKey(p), PALETTE.attackRange, 0.45);
       }
+    }
+    if (mode.kind === "pick") {
+      for (const p of mode.tiles) tile(posKey(p), PALETTE.crit, 0.45);
     }
     if (mode.kind === "staff-select") {
       const staff = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId) as StaffDef;

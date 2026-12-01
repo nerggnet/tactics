@@ -51,6 +51,13 @@ The title screen offers **New Game** and **Continue** with three save slots, plu
 each victory. Fallen units are gone for good. In the browser, saves live in that browser's
 storage for the site.
 
+Before each battle, the **preparations** screen lets you choose who deploys and move
+items between units and the convoy.
+
+Unit commands appear when they apply: Attack, Staff, Talk (recruit some enemies), Visit
+(villages), Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use,
+equip, discard; a Master Seal promotes at level 10+), Trade, Supply (convoy), Seize, Wait.
+
 In dialogue, A advances and Start skips the scene.
 
 URL parameters for development: `?chapter=ch2` jumps straight into a chapter (nothing is

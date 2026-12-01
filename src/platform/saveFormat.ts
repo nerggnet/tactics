@@ -11,13 +11,21 @@ import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
 import { RANK_TYPES } from "../engine/types";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SLOTS = ["slot1", "slot2", "slot3"] as const;
 export type SlotId = (typeof SLOTS)[number];
 export const SUSPEND_KEY = "suspend";
 
 /** Migrations by the version they produce: MIGRATIONS[2] upgrades a v1 save to v2. */
-const MIGRATIONS: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {
+  // v2 (milestone 6): battles gained reinforcements and map events; suspend saves keep the
+  // campaign as adjusted in the preparations screen (null = recompute from the chapter).
+  2: (old) => {
+    if (old.kind !== "suspend") return old;
+    const battle = old.battle as Record<string, unknown>;
+    return { ...old, prepared: null, battle: { reinforcements: [], villages: [], chests: [], talks: [], ...battle } };
+  },
+};
 
 export class SaveError extends Error {
   constructor(message: string) {
@@ -55,9 +63,14 @@ const campaign = z.strictObject({
   roster: z.array(rosterUnit),
   convoy: z.array(stack),
   completed: z.array(z.string()),
+  deployment: z.array(z.string()).optional(),
 });
 
-const unitState = z.strictObject({
+const rect = z.strictObject({ x: int, y: int, w: int, h: int });
+const dialogueLine = z.strictObject({ speaker: z.string(), side: z.enum(["left", "right"]), text: z.string() });
+
+type UnitStateShape = z.infer<typeof unitStateBase> & { carrying?: UnitStateShape | undefined };
+const unitStateBase = z.strictObject({
   id: z.string(),
   name: z.string(),
   classId: z.string(),
@@ -74,8 +87,11 @@ const unitState = z.strictObject({
   growths: stats.optional(),
   isLord: z.boolean().optional(),
   isBoss: z.boolean().optional(),
-  ai: z.enum(["aggressive", "stationary"]).optional(),
+  ai: z.enum(["aggressive", "stationary", "zone"]).optional(),
+  aiZone: rect.optional(),
+  aiTriggered: z.boolean().optional(),
 });
+const unitState: z.ZodType<UnitStateShape> = unitStateBase.extend({ carrying: z.lazy(() => unitState).optional() });
 
 const gameState = z.strictObject({
   map: z.strictObject({ width: int, height: int, terrain: z.array(z.string()) }),
@@ -90,6 +106,17 @@ const gameState = z.strictObject({
   outcome: z.enum(["ongoing", "victory", "defeat"]),
   rng: int,
   convoy: z.array(stack),
+  reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
+  villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), lines: z.array(dialogueLine), visited: z.boolean() })),
+  chests: z.array(z.strictObject({ at: pos, item: z.string() })),
+  talks: z.array(
+    z.strictObject({
+      fromId: z.string(),
+      toId: z.string(),
+      lines: z.array(dialogueLine),
+      recruitAs: z.strictObject({ id: z.string(), growths: stats, weaponRanks: ranks }).nullable(),
+    }),
+  ),
 });
 
 const campaignSave = z.strictObject({
@@ -107,6 +134,8 @@ const suspendSave = z.strictObject({
   slot: z.enum(SLOTS).nullable(),
   /** The campaign at the start of the chapter in progress (before prepareChapter). */
   campaign,
+  /** The campaign as prepared for this chapter (preparations screen choices); null = recompute. */
+  prepared: campaign.nullable(),
   battle: gameState,
 });
 
@@ -118,6 +147,7 @@ export type SuspendSave = {
   savedAt: string;
   slot: SlotId | null;
   campaign: CampaignState;
+  prepared: CampaignState | null;
   battle: GameState;
 };
 
@@ -130,12 +160,19 @@ export const makeCampaignSave = (c: CampaignState, now = new Date()): CampaignSa
   campaign: c,
 });
 
-export const makeSuspendSave = (slot: SlotId | null, c: CampaignState, battle: GameState, now = new Date()): SuspendSave => ({
+export const makeSuspendSave = (
+  slot: SlotId | null,
+  c: CampaignState,
+  prepared: CampaignState,
+  battle: GameState,
+  now = new Date(),
+): SuspendSave => ({
   version: SAVE_VERSION,
   kind: "suspend",
   savedAt: now.toISOString(),
   slot,
   campaign: c,
+  prepared,
   battle,
 });
 
@@ -176,7 +213,8 @@ function checkReferences(content: GameContent, c: CampaignState, battle?: GameSt
     u.inventory.forEach((s) => item(s.itemId));
   }
   c.convoy.forEach((s) => item(s.itemId));
-  for (const u of battle?.units ?? []) {
+  const battleUnits = [...(battle?.units ?? []), ...(battle?.reinforcements.map((r) => r.unit) ?? [])];
+  for (const u of battleUnits.flatMap((u) => (u.carrying ? [u, u.carrying] : [u]))) {
     cls(u.classId);
     u.inventory.forEach((s) => item(s.itemId));
   }

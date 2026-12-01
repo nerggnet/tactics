@@ -154,5 +154,45 @@
       "horse": 1,
       "flier": 1
     }
+  },
+  {
+    "id": "door",
+    "name": "Door",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": null
+    },
+    "lock": "door",
+    "opensTo": "floor"
+  },
+  {
+    "id": "chest",
+    "name": "Chest",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    },
+    "lock": "chest",
+    "opensTo": "chest_empty"
+  },
+  {
+    "id": "chest_empty",
+    "name": "Chest",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1
+    }
   }
 ]

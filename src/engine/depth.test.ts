@@ -1,0 +1,206 @@
+import { describe, expect, it } from "vitest";
+import type { Action, GameEvent } from "./actions";
+import { decideAction } from "./ai";
+import { aid, canRescue } from "./carry";
+import { forecast } from "./combat";
+import { getUnit, terrainIdAt } from "./grid";
+import { apply } from "./reducer";
+import { makeState, makeUnit, testData } from "./testUtils";
+import type { GameState, Stats, Talk } from "./types";
+
+const flat = (n: number): Stats => ({ hp: n, str: n, mag: n, skl: n, spd: n, lck: n, def: n, res: n, con: n });
+const open6 = ["......", "......", "......", "......"];
+
+function ok(state: GameState, action: Action): { state: GameState; events: readonly GameEvent[] } {
+  const r = apply(testData, state, action);
+  if (!r.ok) throw new Error(`Expected success, got: ${r.error}`);
+  return r;
+}
+const rejects = (state: GameState, action: Action) => expect(apply(testData, state, action).ok).toBe(false);
+const types = (events: readonly GameEvent[]) => events.map((e) => e.type);
+
+describe("zone AI", () => {
+  const zone = { x: 0, y: 0, w: 3, h: 4 };
+  const guard = makeUnit("g", "walker", "enemy", 0, 0, { items: ["sword"], ai: "zone", aiZone: zone });
+
+  it("waits while nobody is in its zone, even if a target is within its move range", () => {
+    const p = makeUnit("p", "walker", "player", 4, 0, { items: ["sword"] });
+    const s = { ...makeState(open6, [p, guard]), phase: "enemy" as const };
+    expect(decideAction(testData, s, "g")).toEqual({ type: "wait", unitId: "g", path: [{ x: 0, y: 0 }] });
+  });
+
+  it("attacks once a hostile enters the zone, and stays triggered", () => {
+    const p = makeUnit("p", "walker", "player", 2, 1, { items: ["sword"], stats: { hp: 99 } });
+    let s: GameState = makeState(open6, [p, guard]);
+    s = ok(s, { type: "end-phase" }).state; // enemy phase begins with the intruder inside
+    expect(getUnit(s, "g")!.aiTriggered).toBe(true);
+    expect(decideAction(testData, s, "g").type).toBe("attack");
+  });
+});
+
+describe("healer AI", () => {
+  it("heals the most wounded ally in reach instead of idling", () => {
+    const cleric = makeUnit("c", "walker", "enemy", 0, 0, { items: ["heal"] });
+    const hurt = makeUnit("h", "walker", "enemy", 2, 0, { items: ["axe"], hp: 5 });
+    const scratched = makeUnit("s", "walker", "enemy", 0, 2, { items: ["axe"], hp: 18 });
+    const p = makeUnit("p", "walker", "player", 5, 3, { items: ["sword"] });
+    const s = { ...makeState(open6, [cleric, hurt, scratched, p]), phase: "enemy" as const };
+    const action = decideAction(testData, s, "c");
+    expect(action).toMatchObject({ type: "staff", targetId: "h" });
+    expect(apply(testData, s, action).ok).toBe(true);
+  });
+});
+
+describe("reinforcements", () => {
+  const p = makeUnit("p", "walker", "player", 0, 0);
+  const e = makeUnit("e", "walker", "enemy", 5, 3);
+  const arrival = makeUnit("r", "walker", "enemy", 5, 0, { items: ["axe"] });
+
+  it("arrive at the start of enemy phase on their turn", () => {
+    let s: GameState = { ...makeState(open6, [p, e]), reinforcements: [{ turn: 2, unit: arrival }] };
+    s = ok(s, { type: "end-phase" }).state; // T1 enemy: too early
+    expect(getUnit(s, "r")).toBeUndefined();
+    s = ok(s, { type: "end-phase" }).state; // T2 player
+    const r = ok(s, { type: "end-phase" }); // T2 enemy
+    expect(getUnit(r.state, "r")).toBeDefined();
+    expect(r.state.reinforcements).toEqual([]);
+    expect(types(r.events)).toEqual(["phase-started", "unit-spawned"]);
+  });
+
+  it("wait while their tile is occupied", () => {
+    const blocker = { ...p, pos: { x: 5, y: 0 } };
+    const s: GameState = { ...makeState(open6, [blocker, e]), reinforcements: [{ turn: 1, unit: arrival }] };
+    const r = ok(s, { type: "end-phase" });
+    expect(getUnit(r.state, "r")).toBeUndefined();
+    expect(r.state.reinforcements).toHaveLength(1);
+  });
+});
+
+describe("villages", () => {
+  const u = makeUnit("u", "walker", "player", 0, 0);
+  const lines = [{ speaker: "Elder", side: "right" as const, text: "Take this." }];
+  const s: GameState = { ...makeState(open6, [u]), villages: [{ at: { x: 1, y: 0 }, item: "vulnerary", lines, visited: false }] };
+  const visit: Action = { type: "visit", unitId: "u", path: [{ x: 0, y: 0 }, { x: 1, y: 0 }] };
+
+  it("gives the item and dialogue once", () => {
+    const r = ok(s, visit);
+    expect(types(r.events)).toEqual(["unit-moved", "dialogue", "item-gained"]);
+    expect(getUnit(r.state, "u")!.inventory.map((i) => i.itemId)).toEqual(["vulnerary"]);
+    expect(r.state.villages[0]!.visited).toBe(true);
+    const again = ok(r.state, { type: "end-phase" }).state;
+    rejects(ok(again, { type: "end-phase" }).state, { type: "visit", unitId: "u", path: [{ x: 1, y: 0 }] });
+  });
+
+  it("sends the item to the convoy when the inventory is full", () => {
+    const full = { ...u, inventory: Array.from({ length: 5 }, () => ({ itemId: "sword", uses: 1 })) };
+    const r = ok({ ...s, units: [full] }, visit);
+    expect(r.state.convoy.map((i) => i.itemId)).toEqual(["vulnerary"]);
+    expect(r.events.find((e) => e.type === "item-gained")).toMatchObject({ toConvoy: true });
+  });
+});
+
+describe("doors and chests", () => {
+  const rows = ["..D...", "C.....", "......", "......"];
+
+  it("opens an adjacent door with a door key, which is used up", () => {
+    const u = makeUnit("u", "walker", "player", 1, 0, { items: ["door_key"] });
+    const r = ok(makeState(rows, [u]), { type: "open", unitId: "u", path: [{ x: 1, y: 0 }], keySlot: 0, at: { x: 2, y: 0 } });
+    expect(terrainIdAt(r.state.map, { x: 2, y: 0 })).toBe("plains");
+    expect(getUnit(r.state, "u")!.inventory).toEqual([]);
+    expect(types(r.events)).toContain("terrain-changed");
+  });
+
+  it("opens a chest it stands on and takes the contents", () => {
+    const u = makeUnit("u", "walker", "player", 0, 0, { items: ["chest_key"] });
+    const s: GameState = { ...makeState(rows, [u]), chests: [{ at: { x: 0, y: 1 }, item: "silver" }] };
+    const r = ok(s, { type: "open", unitId: "u", path: [{ x: 0, y: 0 }, { x: 0, y: 1 }], keySlot: 0, at: { x: 0, y: 1 } });
+    expect(getUnit(r.state, "u")!.inventory.map((i) => i.itemId)).toEqual(["silver"]);
+    expect(r.state.chests).toEqual([]);
+  });
+
+  it("needs the right key", () => {
+    const u = makeUnit("u", "walker", "player", 1, 0, { items: ["chest_key"] });
+    rejects(makeState(rows, [u]), { type: "open", unitId: "u", path: [{ x: 1, y: 0 }], keySlot: 0, at: { x: 2, y: 0 } });
+  });
+});
+
+describe("talk", () => {
+  const lord = makeUnit("lord", "walker", "player", 0, 0, { isLord: true });
+  const merc = makeUnit("enemy_merc", "walker", "enemy", 2, 0, { items: ["sword"], ai: "zone", aiZone: { x: 0, y: 0, w: 1, h: 1 } });
+  const lines = [{ speaker: "Merc", side: "right" as const, text: "Fine, I'm with you." }];
+  const talk: Talk = { fromId: "lord", toId: "enemy_merc", lines, recruitAs: { id: "merc", growths: flat(50), weaponRanks: { sword: 31 } } };
+  const s: GameState = { ...makeState(open6, [lord, merc]), talks: [talk] };
+
+  it("recruits the target under its character id", () => {
+    const r = ok(s, { type: "talk", unitId: "lord", path: [{ x: 0, y: 0 }, { x: 1, y: 0 }], targetId: "enemy_merc" });
+    expect(types(r.events)).toEqual(["unit-moved", "dialogue", "recruited"]);
+    const recruit = getUnit(r.state, "merc")!;
+    expect(recruit).toMatchObject({ faction: "player", hasActed: true, growths: flat(50) });
+    expect(recruit.ai).toBeUndefined();
+    expect(getUnit(r.state, "enemy_merc")).toBeUndefined();
+    expect(r.state.talks).toEqual([]);
+  });
+
+  it("needs the right speaker and adjacency", () => {
+    rejects(s, { type: "talk", unitId: "lord", path: [{ x: 0, y: 0 }], targetId: "enemy_merc" });
+    const other = makeUnit("other", "walker", "player", 1, 1);
+    rejects({ ...s, units: [lord, merc, other] }, { type: "talk", unitId: "other", path: [{ x: 1, y: 1 }, { x: 1, y: 0 }], targetId: "enemy_merc" });
+  });
+});
+
+describe("rescue and drop", () => {
+  const big = makeUnit("big", "walker", "player", 0, 0, { stats: { con: 10 } }); // aid 9
+  const small = makeUnit("small", "walker", "player", 1, 0, { stats: { con: 6 } });
+  const heavy = makeUnit("heavy", "walker", "player", 0, 1, { stats: { con: 12 } });
+
+  it("follows the aid rules", () => {
+    expect(aid(testData, big)).toBe(9);
+    expect(aid(testData, makeUnit("r", "rider", "player", 0, 0, { stats: { con: 10 } }))).toBe(15);
+    expect(canRescue(testData, big, small)).toBe(true);
+    expect(canRescue(testData, big, heavy)).toBe(false);
+  });
+
+  it("carries the ally off the map, halves Skl and Spd, and drops it again", () => {
+    const enemy = makeUnit("e", "walker", "enemy", 3, 3, { items: ["axe"] });
+    let s = makeState(open6, [{ ...big, inventory: [{ itemId: "sword", uses: 40 }], stats: { ...big.stats, skl: 10, spd: 10 } }, small, enemy]);
+    s = ok(s, { type: "rescue", unitId: "big", path: [{ x: 0, y: 0 }], targetId: "small" }).state;
+    expect(getUnit(s, "small")).toBeUndefined();
+    const carrier = getUnit(s, "big")!;
+    expect(carrier.carrying?.id).toBe("small");
+    const f = forecast(testData, s, { ...carrier, pos: { x: 3, y: 2 } }, enemy);
+    const fFree = forecast(testData, s, { ...carrier, carrying: undefined as never, pos: { x: 3, y: 2 } }, enemy);
+    expect(f.attacker.crit).toBe(2); // Skl 10 → 5 while carrying: crit ⌊5/2⌋
+    expect(fFree.attacker.crit).toBe(5);
+
+    s = ok(ok(ok(s, { type: "end-phase" }).state, { type: "end-phase" }).state, { type: "drop", unitId: "big", path: [{ x: 0, y: 0 }], at: { x: 0, y: 1 } }).state;
+    expect(getUnit(s, "small")).toMatchObject({ pos: { x: 0, y: 1 }, hasActed: true });
+    expect(getUnit(s, "big")!.carrying).toBeUndefined();
+  });
+
+  it("puts the carried unit down when the carrier falls", () => {
+    const carrier = { ...big, hp: 1, carrying: small, inventory: [{ itemId: "sword", uses: 40 }] };
+    const killer = makeUnit("k", "walker", "enemy", 1, 0, { items: ["axe"], stats: { skl: 30 } });
+    const s = { ...makeState(open6, [carrier, killer]), phase: "enemy" as const };
+    const r = ok(s, { type: "attack", unitId: "k", path: [{ x: 1, y: 0 }], weaponSlot: 0, targetId: "big" });
+    expect(getUnit(r.state, "big")).toBeUndefined();
+    expect(getUnit(r.state, "small")).toMatchObject({ pos: { x: 0, y: 0 } });
+  });
+});
+
+describe("promotion", () => {
+  const u = makeUnit("u", "walker", "player", 0, 0, { level: 10, exp: 50, items: ["seal"], hp: 15, growths: flat(50) });
+
+  it("promotes with a Master Seal at level 10", () => {
+    const r = ok(makeState(open6, [u]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
+    const p = getUnit(r.state, "u")!;
+    expect(p).toMatchObject({ classId: "hero", level: 1, exp: 0, hp: 19, inventory: [], hasActed: true });
+    expect(p.stats).toMatchObject({ hp: 24, str: 7, con: 11 });
+    expect(p.weaponRanks.anima).toBe(1); // new weapon type starts at E
+    expect(types(r.events)).toEqual(["promoted"]);
+  });
+
+  it("is refused below level 10 or for classes without a promotion", () => {
+    rejects(makeState(open6, [{ ...u, level: 9 }]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
+    rejects(makeState(open6, [{ ...u, classId: "rider" }]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
+  });
+});

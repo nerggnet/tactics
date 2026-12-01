@@ -78,6 +78,20 @@ export function drawTerrainTile(g: Graphics, terrainId: string, px: number, py: 
       r(3, 3, 4, 12, base);
       r(9, 3, 4, 12, base);
       break;
+    case "door":
+      r(0, 0, TILE, TILE, 0x3a2410);
+      r(2, 1, 12, 15);
+      for (let x = 4; x < 14; x += 3) r(x, 1, 1, 15, 0x4a2c14);
+      r(10, 8, 2, 2, 0xe0c040);
+      break;
+    case "chest":
+    case "chest_empty":
+      r(0, 0, TILE, 1, 0xa48c66);
+      r(0, 0, 1, TILE, 0xa48c66);
+      r(3, 6, 10, 7, terrainId === "chest" ? detail : 0x5a4020);
+      r(3, 6, 10, 1, 0x5a3a10);
+      if (terrainId === "chest") r(7, 8, 2, 2, 0xfff0a0);
+      break;
   }
 }
 
@@ -95,6 +109,7 @@ export class UnitSprite extends Container {
   private fill: number = PALETTE.player;
   private hp = 1;
   private maxHp = 1;
+  private carrying = false;
 
   constructor(letter: string) {
     super();
@@ -110,6 +125,7 @@ export class UnitSprite extends Container {
   }
 
   update(unit: UnitState): void {
+    this.carrying = unit.carrying !== undefined;
     this.fill = unit.hasActed ? PALETTE.acted : FACTION_COLORS[unit.faction];
     this.letter.alpha = unit.hasActed ? 0.7 : 1;
     this.setHp(unit.hp, unit.stats.hp);
@@ -139,6 +155,8 @@ export class UnitSprite extends Container {
       .fill(PALETTE.hpBack)
       .rect(2, 12, Math.round(12 * ratio), 2)
       .fill(PALETTE.hpFill);
+    // Carrying a rescued ally: a small badge in the top-right corner.
+    if (this.carrying) this.box.rect(10, 0, 6, 6).fill(PALETTE.unitBorder).rect(11, 1, 4, 4).fill(PALETTE.crit);
   }
 }
 

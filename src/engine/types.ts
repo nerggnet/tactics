@@ -2,6 +2,9 @@
 
 export type Pos = { readonly x: number; readonly y: number };
 
+/** A rectangle of tiles: x, y is the top-left tile; w × h tiles. */
+export type Rect = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+
 export type Faction = "player" | "enemy" | "ally";
 
 export const MOVE_TYPES = ["foot", "armor", "horse", "flier"] as const;
@@ -43,6 +46,10 @@ export type TerrainDef = {
   readonly def: number;
   /** Movement cost per move type; null = impassable. */
   readonly moveCost: Readonly<Record<MoveType, number | null>>;
+  /** Locked terrain: a door (opened from an adjacent tile) or a chest (opened standing on it). */
+  readonly lock?: "door" | "chest";
+  /** Terrain that replaces this one once opened. */
+  readonly opensTo?: string;
 };
 
 export type ClassDef = {
@@ -60,6 +67,12 @@ export type ClassDef = {
   readonly growths: Stats;
   /** Maximum value of each stat for units of this class. */
   readonly caps: Stats;
+  /** 1 = base class, 2 = promoted. */
+  readonly tier: 1 | 2;
+  /** Class a Master Seal promotes this class to. */
+  readonly promotesTo?: string;
+  /** Stat bonuses gained when promoting into this class. */
+  readonly promotionGains?: Stats;
 };
 
 export type WeaponDef = {
@@ -95,13 +108,18 @@ export type StaffDef = {
   readonly exp: number;
 };
 
+/** Exactly one effect is set. */
 export type ConsumableDef = {
   readonly id: string;
   readonly name: string;
   readonly kind: "consumable";
-  /** HP restored when used (99 = full). */
-  readonly heal: number;
   readonly uses: number;
+  /** HP restored when used (99 = full). */
+  readonly heal?: number;
+  /** A key: what kind of lock it opens. */
+  readonly opens?: readonly ("door" | "chest")[];
+  /** A Master Seal: promotes a unit of level 10 or more. */
+  readonly promotes?: boolean;
 };
 
 export type ItemDef = WeaponDef | StaffDef | ConsumableDef;
@@ -120,7 +138,11 @@ export type GameData = {
 export type ItemStack = { readonly itemId: string; readonly uses: number };
 
 /** How a computer-controlled unit behaves. */
-export type AiProfile = "aggressive" | "stationary";
+/**
+ * aggressive: always goes for the player. stationary: never moves, attacks what is in reach.
+ * zone: waits until a hostile enters `aiZone` (or it is attacked), then aggressive.
+ */
+export type AiProfile = "aggressive" | "stationary" | "zone";
 
 export type UnitState = {
   readonly id: string;
@@ -148,6 +170,12 @@ export type UnitState = {
   readonly isBoss?: boolean;
   /** Defaults to "aggressive" for computer-controlled units. */
   readonly ai?: AiProfile;
+  /** Trigger area for the "zone" profile. */
+  readonly aiZone?: Rect;
+  /** A zone unit that has been triggered stays aggressive. */
+  readonly aiTriggered?: boolean;
+  /** An ally this unit has rescued and is carrying (off the map while carried). */
+  readonly carrying?: UnitState;
 };
 
 export type MapState = {
@@ -167,6 +195,34 @@ export type Objective =
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 
+export type DialogueLine = { readonly speaker: string; readonly side: "left" | "right"; readonly text: string };
+
+/** A village a player unit can visit once, for an item and/or some dialogue. */
+export type Village = {
+  readonly at: Pos;
+  readonly item: string | null;
+  readonly lines: readonly DialogueLine[];
+  readonly visited: boolean;
+};
+
+export type Chest = { readonly at: Pos; readonly item: string };
+
+/** A conversation `fromId` can start next to `toId`; may recruit the target. */
+export type Talk = {
+  readonly fromId: string;
+  readonly toId: string;
+  readonly lines: readonly DialogueLine[];
+  /** If set, the target joins the player as this character. */
+  readonly recruitAs: {
+    readonly id: string;
+    readonly growths: Stats;
+    readonly weaponRanks: Readonly<Partial<Record<RankType, number>>>;
+  } | null;
+};
+
+/** A unit that arrives at the start of enemy phase on `turn` (later if its tile is occupied). */
+export type Reinforcement = { readonly turn: number; readonly unit: UnitState };
+
 export type GameState = {
   readonly map: MapState;
   /** Living units, in a stable order (used for deterministic tie-breaking). */
@@ -179,4 +235,8 @@ export type GameState = {
   readonly rng: number;
   /** Shared item storage, reached through the lord's Supply command. */
   readonly convoy: readonly ItemStack[];
+  readonly reinforcements: readonly Reinforcement[];
+  readonly villages: readonly Village[];
+  readonly chests: readonly Chest[];
+  readonly talks: readonly Talk[];
 };

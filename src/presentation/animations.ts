@@ -4,6 +4,7 @@
 import type { Container, Text } from "pixi.js";
 import type { Strike } from "../engine/combat";
 import type { Pos } from "../engine/types";
+import type { Button } from "./input";
 import type { UnitSprite } from "./sprites";
 import { PALETTE, TILE } from "./theme";
 import { label } from "./ui";
@@ -11,6 +12,8 @@ import { label } from "./ui";
 export interface Anim {
   /** Advances the animation; returns true once it has finished. */
   update(dtMs: number): boolean;
+  /** Interactive animations (e.g. dialogue) receive button presses during playback. */
+  handle?(button: Button): void;
 }
 
 export const MOVE_MS_PER_TILE = 70;

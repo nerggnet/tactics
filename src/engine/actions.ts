@@ -1,5 +1,5 @@
 import type { Strike } from "./combat";
-import type { Faction, Pos, Stats } from "./types";
+import type { DialogueLine, Faction, Pos, Stats } from "./types";
 
 /**
  * Everything a player (or the AI) can ask the engine to do.
@@ -25,7 +25,7 @@ export type Action =
       readonly slot: number;
       readonly targetId: string;
     }
-  /** Move and use the consumable in `slot`. Ends the turn. */
+  /** Move and use the consumable in `slot` (heal, or promote with a Master Seal). Ends the turn. */
   | { readonly type: "use-item"; readonly unitId: string; readonly path: readonly Pos[]; readonly slot: number }
   /** Make the weapon in `slot` the equipped one. Does not end the turn. */
   | { readonly type: "equip"; readonly unitId: string; readonly slot: number }
@@ -46,6 +46,22 @@ export type Action =
     }
   /** Like trade, but with the convoy: `keep` indexes into [...unit.inventory, ...convoy]. */
   | { readonly type: "supply"; readonly unitId: string; readonly path: readonly Pos[]; readonly keep: readonly number[] }
+  /** Move onto an unvisited village and visit it. Ends the turn. */
+  | { readonly type: "visit"; readonly unitId: string; readonly path: readonly Pos[] }
+  /** Move and open the door or chest at `at` with the key in `keySlot`. Ends the turn. */
+  | {
+      readonly type: "open";
+      readonly unitId: string;
+      readonly path: readonly Pos[];
+      readonly keySlot: number;
+      readonly at: Pos;
+    }
+  /** Move and talk to `targetId` (a scripted conversation; may recruit). Ends the turn. */
+  | { readonly type: "talk"; readonly unitId: string; readonly path: readonly Pos[]; readonly targetId: string }
+  /** Move and pick up an adjacent ally. Ends the turn. */
+  | { readonly type: "rescue"; readonly unitId: string; readonly path: readonly Pos[]; readonly targetId: string }
+  /** Move and put the carried ally down on `at`. Ends the turn. */
+  | { readonly type: "drop"; readonly unitId: string; readonly path: readonly Pos[]; readonly at: Pos }
   /** Move onto the seize point and seize it (lords only). */
   | { readonly type: "seize"; readonly unitId: string; readonly path: readonly Pos[] }
   /** End the current faction's phase. */
@@ -75,5 +91,21 @@ export type GameEvent =
       readonly levelBefore: number;
     }
   | { readonly type: "level-up"; readonly unitId: string; readonly level: number; readonly gains: Stats; readonly stats: Stats }
+  | { readonly type: "dialogue"; readonly lines: readonly DialogueLine[] }
+  | { readonly type: "item-gained"; readonly unitId: string; readonly itemId: string; readonly toConvoy: boolean }
+  | { readonly type: "terrain-changed"; readonly at: Pos; readonly terrain: string }
+  /** A unit changed sides; it now has id `unitId` (it was `fromId`). */
+  | { readonly type: "recruited"; readonly unitId: string; readonly fromId: string }
+  | {
+      readonly type: "promoted";
+      readonly unitId: string;
+      readonly classFrom: string;
+      readonly classTo: string;
+      readonly gains: Stats;
+      readonly stats: Stats;
+    }
+  | { readonly type: "rescued"; readonly unitId: string; readonly targetId: string }
+  | { readonly type: "dropped"; readonly unitId: string; readonly targetId: string; readonly at: Pos }
+  | { readonly type: "unit-spawned"; readonly unitId: string }
   | { readonly type: "phase-started"; readonly phase: Faction; readonly turn: number }
   | { readonly type: "battle-ended"; readonly outcome: "victory" | "defeat" };

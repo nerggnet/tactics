@@ -30,6 +30,12 @@ export function triangleBonus(mine: WeaponType | undefined, theirs: WeaponType |
   return 0;
 }
 
+/** Combat view of a unit: carrying a rescued ally halves Skl and Spd (GBA). */
+export function effective(unit: UnitState): UnitState {
+  if (!unit.carrying) return unit;
+  return { ...unit, stats: { ...unit.stats, skl: Math.floor(unit.stats.skl / 2), spd: Math.floor(unit.stats.spd / 2) } };
+}
+
 export function attackSpeed(unit: UnitState, weapon: WeaponDef | null): number {
   return unit.stats.spd - Math.max(0, (weapon?.weight ?? 0) - unit.stats.con);
 }
@@ -68,7 +74,9 @@ export type Forecast = { readonly attacker: CombatantStats; readonly defender: C
  * initiating against `defender`. To forecast a hypothetical move, pass an
  * attacker with the new pos / equipped weapon already applied.
  */
-export function forecast(data: GameData, state: GameState, attacker: UnitState, defender: UnitState): Forecast {
+export function forecast(data: GameData, state: GameState, attackerUnit: UnitState, defenderUnit: UnitState): Forecast {
+  const attacker = effective(attackerUnit);
+  const defender = effective(defenderUnit);
   const distance = manhattan(attacker.pos, defender.pos);
   const aw = equippedWeapon(data, attacker)?.item ?? null;
   const dw = equippedWeapon(data, defender)?.item ?? null;
@@ -131,7 +139,8 @@ export type BattleStats = {
 };
 
 /** Combat numbers before any opponent or terrain is considered (for the stat screen). */
-export function battleStats(data: GameData, unit: UnitState): BattleStats {
+export function battleStats(data: GameData, unitState: UnitState): BattleStats {
+  const unit = effective(unitState);
   const weapon = equippedWeapon(data, unit)?.item ?? null;
   const as = attackSpeed(unit, weapon);
   const avoid = as * 2 + unit.stats.lck;

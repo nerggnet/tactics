@@ -60,12 +60,8 @@
   ],
   "enemies": [
     {
-      "spawn": "fighter1",
-      "classId": "fighter",
-      "level": 2,
-      "items": [
-        "hand_axe"
-      ]
+      "spawn": "rook",
+      "unit": "rook"
     },
     {
       "spawn": "soldier1",
@@ -97,7 +93,9 @@
       "level": 2,
       "items": [
         "iron_lance"
-      ]
+      ],
+      "ai": "zone",
+      "zone": "fort"
     },
     {
       "spawn": "mage2",
@@ -123,6 +121,99 @@
         "def": 1
       },
       "boss": true
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 3,
+      "items": [
+        "heal"
+      ],
+      "ai": "zone",
+      "zone": "fort"
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r1",
+      "classId": "soldier",
+      "level": 2,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r2",
+      "classId": "fighter",
+      "level": 2,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "door_key",
+      "lines": [
+        {
+          "speaker": "Old man",
+          "side": "right",
+          "text": "The fort's west door has been locked since Hald came. Here, this key still fits it."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "chest_key",
+      "lines": [
+        {
+          "speaker": "Girl",
+          "side": "right",
+          "text": "Hald hid treasure in the fort. This key opens his chests. Don't tell him I took it!"
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "master_seal"
+    },
+    {
+      "at": "chest2",
+      "item": "steel_axe"
+    }
+  ],
+  "talks": [
+    {
+      "from": "aren",
+      "to": "rook",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "You fight like someone who would rather not be here."
+        },
+        {
+          "speaker": "Rook",
+          "side": "right",
+          "text": "Hald pays, I fight. ...Except he never paid me last month."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "Then fight for something better. Join us."
+        },
+        {
+          "speaker": "Rook",
+          "side": "right",
+          "text": "Ha. Fine. My sword is yours, for now."
+        }
+      ]
     }
   ]
 }

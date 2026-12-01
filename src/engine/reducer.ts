@@ -1,6 +1,9 @@
+import { actingUnit, CONVOY_SIZE, done, fail, readyUnit, replaceUnits, type ApplyResult } from "./act";
 import type { Action, GameEvent } from "./actions";
+import { applyDrop, applyRescue } from "./carry";
 import { resolveCombat } from "./combat";
-import { areAllied, getUnit, manhattan } from "./grid";
+import { applyOpen, applyTalk, applyVisit } from "./field";
+import { areAllied, getUnit, manhattan, unitAt } from "./grid";
 import {
   canUseStaff,
   canWield,
@@ -14,20 +17,14 @@ import {
   weaponInSlot,
   weaponReaches,
 } from "./items";
-import { validatePath } from "./movement";
 import { canSeize, evaluateOutcome } from "./objectives";
 import { combatExp, gainExp, gainWeaponExp } from "./progression";
-import type { Faction, GameData, GameState, Pos, StaffDef, UnitState } from "./types";
+import { canPromote, promote } from "./promotion";
+import type { Faction, GameData, GameState, Pos, Rect, StaffDef, UnitState } from "./types";
 
-export type ApplyResult =
-  | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }
-  | { readonly ok: false; readonly error: string };
+export { CONVOY_SIZE, type ApplyResult };
 
 const PHASE_ORDER: readonly Faction[] = ["player", "enemy", "ally"];
-export const CONVOY_SIZE = 100;
-
-const fail = (error: string): ApplyResult => ({ ok: false, error });
-const done = (state: GameState, events: GameEvent[]): ApplyResult => ({ ok: true, state, events });
 
 /** The single entry point for changing game state. Pure: never mutates `state`. */
 export function apply(data: GameData, state: GameState, action: Action): ApplyResult {
@@ -49,45 +46,21 @@ export function apply(data: GameData, state: GameState, action: Action): ApplyRe
       return applyTrade(data, state, action);
     case "supply":
       return applySupply(data, state, action);
+    case "visit":
+      return applyVisit(data, state, action);
+    case "open":
+      return applyOpen(data, state, action);
+    case "talk":
+      return applyTalk(data, state, action);
+    case "rescue":
+      return applyRescue(data, state, action);
+    case "drop":
+      return applyDrop(data, state, action);
     case "seize":
       return applySeize(data, state, action);
     case "end-phase":
       return applyEndPhase(state);
   }
-}
-
-/** A unit of the current phase that has not acted yet. */
-function readyUnit(state: GameState, unitId: string): UnitState | { error: string } {
-  const unit = getUnit(state, unitId);
-  if (!unit) return { error: `No unit '${unitId}'` };
-  if (unit.faction !== state.phase) return { error: `It is not ${unit.faction} phase` };
-  if (unit.hasActed) return { error: `${unit.name} has already acted` };
-  return unit;
-}
-
-/** Common checks for a unit moving along `path` before acting. */
-function actingUnit(
-  data: GameData,
-  state: GameState,
-  unitId: string,
-  path: readonly Pos[],
-): { unit: UnitState; end: Pos; moved: GameEvent[] } | { error: string } {
-  const unit = readyUnit(state, unitId);
-  if ("error" in unit) return unit;
-  if (unit.hasMoved && path.length > 1) return { error: `${unit.name} has already moved` };
-  const problem = validatePath(data, state, unit, path);
-  if (problem) return { error: problem };
-  const moved: GameEvent[] = path.length > 1 ? [{ type: "unit-moved", unitId: unit.id, path }] : [];
-  return { unit, end: path[path.length - 1]!, moved };
-}
-
-/** Replaces the given units by id and drops any that died. */
-function replaceUnits(state: GameState, updated: readonly UnitState[]): UnitState[] {
-  const byId = new Map(updated.map((u) => [u.id, u]));
-  return state.units.flatMap((u) => {
-    const next = byId.get(u.id) ?? u;
-    return next.hp > 0 ? [next] : [];
-  });
 }
 
 function applyWait(data: GameData, state: GameState, action: Extract<Action, { type: "wait" }>): ApplyResult {
@@ -195,6 +168,19 @@ function applyUseItem(data: GameData, state: GameState, action: Extract<Action, 
   const stack = unit.inventory[action.slot];
   const item = stack ? getItem(data, stack.itemId) : undefined;
   if (!item || !isConsumable(item)) return fail(`${unit.name} has nothing usable in slot ${action.slot}`);
+
+  if (item.promotes) {
+    if (!canPromote(data, unit)) return fail(`${unit.name} cannot promote yet`);
+    const spent = spendUse(unit.inventory, action.slot);
+    const p = promote(data, { ...unit, inventory: spent.inventory });
+    const promoted: UnitState = { ...p.unit, pos: end, hasActed: true };
+    const events: GameEvent[] = [
+      ...moved,
+      { type: "promoted", unitId: unit.id, classFrom: unit.classId, classTo: promoted.classId, gains: p.gains, stats: promoted.stats },
+    ];
+    return done({ ...state, units: replaceUnits(state, [promoted]) }, events);
+  }
+  if (item.heal === undefined) return fail(`${item.name} cannot be used like that`);
   if (unit.hp >= unit.stats.hp) return fail(`${unit.name} is not hurt`);
 
   const amount = Math.min(unit.stats.hp - unit.hp, item.heal);
@@ -287,17 +273,44 @@ export function nextPhase(state: GameState): { phase: Faction; turn: number } {
   return { phase: state.phase, turn: state.turn };
 }
 
+const inRect = (r: Rect, p: Pos) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
+
 function applyEndPhase(state: GameState): ApplyResult {
   const { phase, turn } = nextPhase(state);
   // At every phase change all units return to their ready state (GBA behaviour:
   // player units un-grey when the enemy phase begins).
-  const units = state.units.map((u) => (u.hasActed || u.hasMoved ? { ...u, hasActed: false, hasMoved: false } : u));
+  let units = state.units.map((u) => (u.hasActed || u.hasMoved ? { ...u, hasActed: false, hasMoved: false } : u));
+  const events: GameEvent[] = [];
+  let reinforcements = state.reinforcements;
+
+  if (phase === "enemy") {
+    // Reinforcements arrive; one whose tile is taken waits for a later turn.
+    const stillPending: typeof reinforcements[number][] = [];
+    for (const r of reinforcements) {
+      const blocked = units.some((u) => u.pos.x === r.unit.pos.x && u.pos.y === r.unit.pos.y);
+      if (r.turn <= turn && !blocked) {
+        units = [...units, r.unit];
+        events.push({ type: "unit-spawned", unitId: r.unit.id });
+      } else {
+        stillPending.push(r);
+      }
+    }
+    reinforcements = stillPending;
+
+    // Zone units wake up for good once a hostile stands in their zone or they have been hurt.
+    units = units.map((u) => {
+      if (u.ai !== "zone" || u.aiTriggered || !u.aiZone) return u;
+      const zone = u.aiZone;
+      const intruder = units.some((o) => !areAllied(o.faction, u.faction) && inRect(zone, o.pos));
+      return intruder || u.hp < u.stats.hp ? { ...u, aiTriggered: true } : u;
+    });
+  }
 
   // Survive: the chapter is won once the last required turn is over.
   if (state.objective.type === "survive" && turn > state.objective.turns) {
     return done({ ...state, units, outcome: "victory" }, [{ type: "battle-ended", outcome: "victory" }]);
   }
-  return done({ ...state, units, phase, turn }, [{ type: "phase-started", phase, turn }]);
+  return done({ ...state, units, phase, turn, reinforcements }, [{ type: "phase-started", phase, turn }, ...events]);
 }
 
 /** True when every unit of the current phase's faction has acted. */

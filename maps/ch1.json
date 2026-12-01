@@ -11,7 +11,7 @@
   "tileheight": 16,
   "compressionlevel": -1,
   "nextlayerid": 3,
-  "nextobjectid": 11,
+  "nextobjectid": 12,
   "tilesets": [
     {
       "firstgid": 1,
@@ -363,6 +363,17 @@
           "type": "deploy",
           "x": 16,
           "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 11,
+          "name": "village1",
+          "type": "village",
+          "x": 64,
+          "y": 32,
           "width": 16,
           "height": 16,
           "rotation": 0,

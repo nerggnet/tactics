@@ -4,6 +4,7 @@ import { getItem, isConsumable } from "../engine/items";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type RankType, type Stats, type UnitState } from "../engine/types";
 import { campaignAt, deployedUnits, prepareChapter, type CampaignState } from "./campaign";
 import type { ChapterDef, GameContent } from "./load";
+import type { EnemySpec } from "./schema";
 
 const STAT_KEYS = ["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"] as const;
 
@@ -52,27 +53,8 @@ export function createBattle(
     }),
   );
 
-  const enemies = chapter.enemies.map((e): UnitState => {
-    const cls = content.data.classes[e.classId]!;
-    const stats = genericStats(cls, e.level, e.bonus);
-    return {
-      id: `enemy_${e.spawn}`,
-      name: e.name ?? cls.name,
-      classId: e.classId,
-      faction: "enemy",
-      level: e.level,
-      exp: 0,
-      pos: parsed.objects.get(e.spawn)!.pos,
-      hp: stats.hp,
-      stats,
-      inventory: stacks(content, e.items),
-      weaponRanks: ranksFor(content.data, e.items),
-      hasActed: false,
-      hasMoved: false,
-      ...(e.ai ? { ai: e.ai } : {}),
-      ...(e.boss ? { isBoss: true } : {}),
-    };
-  });
+  const enemies = chapter.enemies.map((e) => enemyUnit(content, chapter, e));
+  const objectPos = (name: string) => parsed.objects.get(name)!.pos;
 
   return {
     map: parsed.map,
@@ -83,6 +65,50 @@ export function createBattle(
     outcome: "ongoing",
     rng: seed,
     convoy: campaign.convoy,
+    reinforcements: chapter.reinforcements.map((r) => ({ turn: r.turn, unit: enemyUnit(content, chapter, r) })),
+    villages: chapter.villages.map((v) => ({ at: objectPos(v.at), item: v.item ?? null, lines: v.lines, visited: false })),
+    chests: chapter.chests.map((c) => ({ at: objectPos(c.at), item: c.item })),
+    talks: chapter.talks.map((t) => {
+      const target = chapter.enemies.find((e) => e.spawn === t.to)!;
+      const def = target.unit ? content.units[target.unit] : undefined;
+      return {
+        fromId: t.from,
+        toId: enemyId(t.to),
+        lines: t.lines,
+        recruitAs: t.recruit && def ? { id: def.id, growths: def.growths, weaponRanks: def.weaponRanks } : null,
+      };
+    }),
+  };
+}
+
+const enemyId = (spawn: string) => `enemy_${spawn}`;
+
+/** An enemy (or reinforcement) on its spawn tile: a generic unit or a named character. */
+function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec): UnitState {
+  const parsed = content.maps[chapter.map]!;
+  const def = e.unit ? content.units[e.unit]! : undefined;
+  const classId = def?.classId ?? e.classId!;
+  const cls = content.data.classes[classId]!;
+  const level = def?.level ?? e.level!;
+  const stats = def ? def.stats : genericStats(cls, level, e.bonus);
+  const items = e.items ?? def?.items ?? [];
+  return {
+    id: enemyId(e.spawn),
+    name: e.name ?? def?.name ?? cls.name,
+    classId,
+    faction: "enemy",
+    level,
+    exp: 0,
+    pos: parsed.objects.get(e.spawn)!.pos,
+    hp: stats.hp,
+    stats,
+    inventory: stacks(content, items),
+    weaponRanks: ranksFor(content.data, items),
+    hasActed: false,
+    hasMoved: false,
+    ...(e.ai ? { ai: e.ai } : {}),
+    ...(e.zone ? { aiZone: parsed.objects.get(e.zone)!.rect } : {}),
+    ...(e.boss ? { isBoss: true } : {}),
   };
 }
 

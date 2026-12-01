@@ -4,6 +4,7 @@
 import type { z } from "zod";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type ItemDef, type RankType, type Stats, type TerrainDef } from "../engine/types";
 import {
+  type EnemySpec,
   chapterFileSchema,
   classFileSchema,
   itemFileSchema,
@@ -49,6 +50,13 @@ export type ContentFiles = {
   readonly maps: Readonly<Record<string, unknown>>;
 };
 
+const ZERO_STATS: Stats = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, lck: 0, def: 0, res: 0, con: 0 };
+
+/** Drops `undefined` properties (Zod's optional output) to match the engine's exact optional types. */
+function defined<T extends object>(o: T): T {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+}
+
 export class ContentError extends Error {
   constructor(readonly problems: readonly string[]) {
     super(`Invalid game content (${problems.length} problem${problems.length === 1 ? "" : "s"}):\n- ${problems.join("\n- ")}`);
@@ -78,16 +86,31 @@ export function loadContent(files: ContentFiles): GameContent {
 
   // --- Definitions ---------------------------------------------------------
 
-  const terrain = byId<TerrainDef>(parse(terrainFileSchema, files.terrain, "content/terrain.json") ?? [], "content/terrain.json");
-  const classes = byId<ClassDef>(parse(classFileSchema, files.classes, "content/classes.json") ?? [], "content/classes.json");
-  const items = byId<ItemDef>(
-    (parse(itemFileSchema, files.items, "content/items.json") ?? []).map((item): ItemDef => {
-      if (item.kind === "staff" || item.kind === "consumable") return item;
-      const { effective, ...rest } = item;
-      return effective ? { ...rest, effective } : rest;
+  const terrain = byId<TerrainDef>(
+    (parse(terrainFileSchema, files.terrain, "content/terrain.json") ?? []).map((t) => defined(t) as TerrainDef),
+    "content/terrain.json",
+  );
+  const classes = byId<ClassDef>(
+    (parse(classFileSchema, files.classes, "content/classes.json") ?? []).map((c) => {
+      const { promotionGains, ...rest } = c;
+      const gains = promotionGains ? { ...ZERO_STATS, ...defined(promotionGains) } : undefined;
+      return defined({ ...rest, promotionGains: gains }) as ClassDef;
     }),
+    "content/classes.json",
+  );
+  const items = byId<ItemDef>(
+    (parse(itemFileSchema, files.items, "content/items.json") ?? []).map((item) => defined(item) as ItemDef),
     "content/items.json",
   );
+  for (const t of Object.values(terrain)) {
+    if (t.opensTo && !terrain[t.opensTo]) report("content/terrain.json", `${t.id}: opensTo unknown terrain '${t.opensTo}'`);
+    if (t.lock && !t.opensTo) report("content/terrain.json", `${t.id}: a locked terrain needs opensTo`);
+  }
+  for (const c of Object.values(classes)) {
+    const to = c.promotesTo ? classes[c.promotesTo] : undefined;
+    if (c.promotesTo && !to) report("content/classes.json", `${c.id}: promotesTo unknown class '${c.promotesTo}'`);
+    else if (to && to.tier !== 2) report("content/classes.json", `${c.id}: promotes to '${to.id}', which is not tier 2`);
+  }
   const data: GameData = { terrain, classes, items };
 
   const checkItems = (file: string, where: string, ids: readonly string[]) => {
@@ -158,16 +181,41 @@ export function loadContent(files: ContentFiles): GameContent {
     if (map && map.deploySlots.length === 0) report(file, `map '${ch.map}' has no deploy slots`);
     checkItems(file, "convoy", ch.convoy);
 
+    const object = (where: string, name: string, type?: string) => {
+      const obj = map?.objects.get(name);
+      if (map && !obj) report(file, `${where}: map '${ch.map}' has no object named '${name}'`);
+      else if (obj && type && obj.type !== type) report(file, `${where}: object '${name}' has type '${obj.type}', expected '${type}'`);
+      return obj;
+    };
+
     const spawns = new Set<string>();
-    ch.enemies.forEach((e, i) => {
-      const where = `enemies[${i}]`;
-      checkClass(file, where, e.classId);
-      checkItems(file, where, e.items);
+    const checkEnemy = (e: EnemySpec, where: string) => {
+      if (e.classId) checkClass(file, where, e.classId);
+      if (e.unit && !units[e.unit]) report(file, `${where}: unknown unit '${e.unit}'`);
+      checkItems(file, where, e.items ?? []);
       if (spawns.has(e.spawn)) report(file, `${where}: spawn '${e.spawn}' used twice`);
       spawns.add(e.spawn);
-      const obj = map?.objects.get(e.spawn);
-      if (map && !obj) report(file, `${where}: map '${ch.map}' has no object named '${e.spawn}'`);
-      else if (obj && obj.type !== "spawn") report(file, `${where}: object '${e.spawn}' has type '${obj.type}', expected 'spawn'`);
+      object(where, e.spawn, "spawn");
+      if (e.zone) object(where, e.zone);
+    };
+    ch.enemies.forEach((e, i) => checkEnemy(e, `enemies[${i}]`));
+    ch.reinforcements.forEach((e, i) => checkEnemy(e, `reinforcements[${i}]`));
+
+    ch.villages.forEach((v, i) => {
+      object(`villages[${i}]`, v.at);
+      if (v.item) checkItems(file, `villages[${i}]`, [v.item]);
+    });
+    ch.chests.forEach((c, i) => {
+      const obj = object(`chests[${i}]`, c.at);
+      checkItems(file, `chests[${i}]`, [c.item]);
+      const t = obj && map ? terrain[map.map.terrain[obj.pos.y * map.map.width + obj.pos.x]!] : undefined;
+      if (obj && t?.lock !== "chest") report(file, `chests[${i}]: object '${c.at}' is not on a chest tile`);
+    });
+    ch.talks.forEach((t, i) => {
+      if (!units[t.from]) report(file, `talks[${i}]: unknown unit '${t.from}'`);
+      const target = ch.enemies.find((e) => e.spawn === t.to);
+      if (!target) report(file, `talks[${i}]: no enemy with spawn '${t.to}'`);
+      else if (t.recruit && !target.unit) report(file, `talks[${i}]: only a named enemy (with \`unit\`) can be recruited`);
     });
 
     if (ch.objective.type === "seize" && map && !map.objects.has(ch.objective.at)) {
@@ -190,7 +238,10 @@ export function loadContent(files: ContentFiles): GameContent {
     const visited = new Set<string>();
     for (let id: string | undefined = starts[0]; id && chapters[id] && !visited.has(id); id = chapters[id]!.next) {
       visited.add(id);
-      for (const u of chapters[id]!.recruits) {
+      const talkRecruits = chapters[id]!.talks.flatMap((t) =>
+        t.recruit ? (chapters[id]!.enemies.find((e) => e.spawn === t.to)?.unit ?? []) : [],
+      );
+      for (const u of [...chapters[id]!.recruits, ...talkRecruits]) {
         if (recruited.has(u)) report(`content/chapters/${id}.json`, `recruits: '${u}' already joined in ${recruited.get(u)}`);
         recruited.set(u, id);
       }

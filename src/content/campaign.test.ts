@@ -83,3 +83,28 @@ describe("campaign", () => {
     expect(copy).toEqual({ prepared, battle: r.state });
   });
 });
+
+describe("campaign (milestone 6)", () => {
+  it("deploys exactly the units chosen in preparations", () => {
+    const p = prepareChapter(content, newCampaign(content));
+    const lord = p.roster.find((u) => u.isLord)!;
+    const other = p.roster.find((u) => !u.isLord)!;
+    const battle = createBattle(content, { ...p, deployment: [lord.id, other.id] }, 1);
+    expect(battle.units.filter((u) => u.faction === "player").map((u) => u.id)).toEqual([lord.id, other.id]);
+  });
+
+  it("keeps a unit recruited by talking", () => {
+    const prepared = prepareChapter(content, campaignAt(content, second));
+    let battle = createBattle(content, prepared, 1);
+    const talk = battle.talks.find((t) => t.recruitAs)!;
+    const target = battle.units.find((u) => u.id === talk.toId)!;
+    // Put the talker next to the target, then talk.
+    battle = { ...battle, units: battle.units.map((u) => (u.id === talk.fromId ? { ...u, pos: { x: target.pos.x - 1, y: target.pos.y } } : u)) };
+    const talker = battle.units.find((u) => u.id === talk.fromId)!;
+    const r = apply(content.data, battle, { type: "talk", unitId: talker.id, path: [talker.pos], targetId: target.id });
+    if (!r.ok) throw new Error(r.error);
+
+    const next = finishChapter(content, prepared, r.state);
+    expect(next.roster.find((u) => u.id === talk.recruitAs!.id)).toMatchObject({ status: "alive" });
+  });
+});
