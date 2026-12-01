@@ -1,0 +1,9 @@
+{
+  // Type-checks the end-to-end tests and the Playwright config (Node, not the browser).
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["**/*.ts", "../playwright.config.ts"]
+}

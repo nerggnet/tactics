@@ -9,13 +9,13 @@ import { Container } from "pixi.js";
 import type { Action } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { dropTiles, rescueTargets } from "../engine/carry";
-import { keySlots, openableFrom, picksLocks, talksFrom, villageAt } from "../engine/field";
+import { keySlots, openableFrom, picksLocks, talksFrom } from "../engine/field";
 import { canPromote } from "../engine/promotion";
 import { canSee } from "../engine/vision";
-import { armedAt, SIEGE_SLOT, weaponChoices } from "../engine/siege";
-import { canSeize, describeObjective } from "../engine/objectives";
+import { armedAt, SIEGE_SLOT } from "../engine/siege";
+import { describeObjective } from "../engine/objectives";
 import { forecast, statusHitRate } from "../engine/combat";
-import { areAllied, getClass, getUnit, manhattan, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
+import { getClass, getUnit, posKey, samePos, terrainAt, unitAt } from "../engine/grid";
 import {
   canWield,
   equippedWeapon,
@@ -23,13 +23,11 @@ import {
   isConsumable,
   MAX_INVENTORY,
   tilesInRange,
-  usableStaffSlots,
-  weaponReaches,
 } from "../engine/items";
 import { computeMoveRange, extendPath, shortestPath } from "../engine/movement";
-import { apply, canSupply, CONVOY_SIZE, isPhaseComplete } from "../engine/reducer";
+import { apply, CONVOY_SIZE, isPhaseComplete } from "../engine/reducer";
 import { unitThreat } from "../engine/threat";
-import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState, WeaponDef } from "../engine/types";
+import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState } from "../engine/types";
 import { chapterNumber } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { MoveAlong } from "./animations";
@@ -65,6 +63,7 @@ import {
   type TargetOption,
 } from "./battle/modes";
 import { eventAnimations } from "./battle/playback";
+import { actionMenu, attackOptions, staffOptions, tradePartners, weaponFor } from "./battle/options";
 import { HintPanel } from "./battle/hint";
 
 export type BattleCallbacks = {
@@ -530,45 +529,6 @@ export class BattleScene implements Scene {
     return move.path[move.path.length - 1]!;
   }
 
-  /** Weapons that can hit at least one hostile from the move's destination, with their targets. */
-  private attackOptions(move: PendingMove): TargetOption[] {
-    const from = this.destination(move);
-    const hostiles = this.state.units.filter((u) => !areAllied(u.faction, move.unit.faction));
-    return weaponChoices(this.data, this.state.map, move.unit, from).flatMap(({ slot, weapon }) => {
-      const targets = hostiles.filter((h) => weaponReaches(weapon, from, h.pos) && canSee(this.map.seen, h.pos));
-      return targets.length > 0 ? [{ slot, targets }] : [];
-    });
-  }
-
-  /** Staffs that can heal at least one hurt ally from the destination. */
-  private staffOptions(move: PendingMove): TargetOption[] {
-    const from = this.destination(move);
-    const hurt = this.state.units.filter(
-      (u) => u.id !== move.unit.id && areAllied(u.faction, move.unit.faction) && u.hp < u.stats.hp,
-    );
-    const awakeFoes = this.state.units.filter(
-      (u) => !areAllied(u.faction, move.unit.faction) && !u.sleep && canSee(this.map.seen, u.pos),
-    );
-    return usableStaffSlots(this.data, move.unit).flatMap((slot) => {
-      const staff = getItem(this.data, move.unit.inventory[slot]!.itemId) as StaffDef;
-      const pool = staff.sleep !== undefined ? awakeFoes : hurt;
-      const targets = pool.filter((u) => weaponReaches(staff, from, u.pos));
-      return targets.length > 0 ? [{ slot, targets }] : [];
-    });
-  }
-
-  /** The weapon behind an attack option (an inventory weapon or the siege weapon on the tile). */
-  private weaponFor(move: PendingMove, slot: number): WeaponDef {
-    const choice = weaponChoices(this.data, this.state.map, move.unit, this.destination(move)).find((c) => c.slot === slot);
-    if (!choice) throw new Error(`No weapon for slot ${slot}`);
-    return choice.weapon;
-  }
-
-  private tradePartners(move: PendingMove): UnitState[] {
-    const from = this.destination(move);
-    return this.state.units.filter((u) => u.faction === move.unit.faction && u.id !== move.unit.id && manhattan(u.pos, from) === 1);
-  }
-
   private itemLabel = (stack: ItemStack, equipped = false): string =>
     `${equipped ? "E" : " "} ${getItem(this.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
 
@@ -576,30 +536,12 @@ export class BattleScene implements Scene {
     this.map.placeSprite(move.unit.id, this.destination(move));
     const dest = this.destination(move);
     const unit = move.unit;
-    const options = [
-      ...(canSeize(this.state.objective, unit, dest) ? ["Seize"] : []),
-      ...(talksFrom(this.state, unit, dest).length > 0 ? ["Talk"] : []),
-      ...(this.attackOptions(move).length > 0 ? ["Attack"] : []),
-      ...(this.staffOptions(move).length > 0 ? ["Staff"] : []),
-      ...(villageAt(this.state, dest) ? ["Visit"] : []),
-      ...(openableFrom(this.data, this.state, unit, dest).length > 0 ? ["Open"] : []),
-      ...(unit.carrying
-        ? dropTiles(this.data, this.state, unit, dest).length > 0
-          ? ["Drop"]
-          : []
-        : rescueTargets(this.data, this.state, unit, dest).length > 0
-          ? ["Rescue"]
-          : []),
-      ...(move.unit.inventory.length > 0 ? ["Item"] : []),
-      ...(this.tradePartners(move).length > 0 ? ["Trade"] : []),
-      ...(canSupply(this.state, move.unit, dest) ? ["Supply"] : []),
-      "Wait",
-    ];
+    const options = actionMenu(this.data, this.state, this.map.seen, unit, dest);
     this.enterMode({ kind: "action-menu", move, menu: new Menu(options) });
   }
 
   private openWeaponMenu(move: PendingMove): void {
-    const options = this.attackOptions(move);
+    const options = attackOptions(this.data, this.state, this.map.seen, move.unit, this.destination(move));
     const labels = options.map(({ slot }) => {
       if (slot === SIEGE_SLOT) return "Ballista";
       const stack = move.unit.inventory[slot]!;
@@ -609,7 +551,7 @@ export class BattleScene implements Scene {
   }
 
   private openStaffMenu(move: PendingMove): void {
-    const options = this.staffOptions(move);
+    const options = staffOptions(this.data, this.state, this.map.seen, move.unit, this.destination(move));
     const labels = options.map(({ slot }) => this.itemLabel(move.unit.inventory[slot]!).trimStart());
     this.enterMode({ kind: "staff-menu", move, menu: new Menu(labels), options });
   }
@@ -740,11 +682,11 @@ export class BattleScene implements Scene {
   private chooseUnitAction(move: PendingMove, choice: string): void {
     const dest = this.destination(move);
     if (choice === "Attack") {
-      const options = this.attackOptions(move);
+      const options = attackOptions(this.data, this.state, this.map.seen, move.unit, this.destination(move));
       if (options.length === 1) this.selectTarget(move, options[0]!, false);
       else this.openWeaponMenu(move);
     } else if (choice === "Staff") {
-      const options = this.staffOptions(move);
+      const options = staffOptions(this.data, this.state, this.map.seen, move.unit, this.destination(move));
       if (options.length === 1) this.selectStaffTarget(move, options[0]!, false);
       else this.openStaffMenu(move);
     } else if (choice === "Item") {
@@ -775,7 +717,7 @@ export class BattleScene implements Scene {
         this.perform({ type: "drop", unitId: move.unit.id, path: move.path, at }, move.unit.id, () => this.afterPlayerAction()),
       );
     } else if (choice === "Trade") {
-      const partners = this.tradePartners(move);
+      const partners = tradePartners(this.state, move.unit, this.destination(move));
       if (partners.length === 1) this.openTrade(move, partners[0]!);
       else {
         this.cursor.setTile(partners[0]!.pos);
@@ -896,7 +838,7 @@ export class BattleScene implements Scene {
       h.path = mode.move.path;
     }
     if (mode.kind === "target-select") {
-      const item = this.weaponFor(mode.move, mode.option.slot);
+      const item = weaponFor(this.data, this.state, mode.move.unit, this.destination(mode.move), mode.option.slot);
       h.tiles = { at: tilesInRange(this.state.map, this.destination(mode.move), item.range), color: PALETTE.attackRange };
     }
     if (mode.kind === "pick") h.tiles = { at: mode.tiles, color: PALETTE.crit };
