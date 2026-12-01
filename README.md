@@ -108,6 +108,12 @@ good: the save slot shows "· cheats used", and so do the chapter summary and th
 
 ## Playing
 
+New to the game? **How to Play** on the title screen explains the goal, the controls,
+a turn, combat and the preparations in six short pages, and the first chapters show tips
+the first time something new comes up (selecting and moving, the forecast, the enemy phase,
+and each new kind of objective).
+
+
 The title screen offers **New Game** and **Continue** with three save slots, plus
 **Resume Chapter** after a Suspend (map menu). The campaign is saved automatically after
 each victory. Fallen units are gone for good. In the browser, saves live in that browser's

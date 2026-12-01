@@ -26,7 +26,7 @@ import { BattleScene } from "./battleScene";
 import { DialogueScene } from "./dialogueScene";
 import type { Button, Input } from "./input";
 import { OptionsScene } from "./optionsScene";
-import { BackupScene, MessageScene, SlotScene, TitleScene } from "./menuScenes";
+import { BackupScene, HelpScene, MessageScene, SlotScene, TitleScene } from "./menuScenes";
 import { backupFileName, pickBackupFile, requestPersistentStorage, saveBackupFile, storageStatus } from "../platform/backupFile";
 import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
@@ -177,6 +177,7 @@ export class Game {
       : s instanceof TitleScene ? "title"
       : s instanceof SlotScene ? "slots"
       : s instanceof BackupScene ? "backup"
+      : s instanceof HelpScene ? "help"
       : s instanceof OptionsScene ? "options"
       : s instanceof MessageScene ? "message"
       : s ? "other" : "none";
@@ -277,6 +278,7 @@ export class Game {
         if (choice === "resume") this.run(() => this.resume());
         else if (choice === "options") this.openOptions();
         else if (choice === "backup") this.showBackup();
+        else if (choice === "help") this.show(new HelpScene(() => void this.showTitle()));
         else this.run(() => this.pickSlot(choice === "new" ? "new" : "continue"));
       }),
     );

@@ -7,6 +7,12 @@
     "type": "survive",
     "turns": 8
   },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Survive for 8 turns: you don't have to beat every enemy. Hold the keep, and keep your healers behind the front line."
+    }
+  ],
   "recruits": [
     "liv"
   ],

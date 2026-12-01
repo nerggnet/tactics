@@ -216,6 +216,11 @@ export const chapterFileSchema = z.strictObject({
   fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */
   recruits: z.array(idSchema).default([]),
+  /**
+   * Tips for new players, each shown once in the battle: at the start of the first player
+   * phase, on the first move, the first target choice, or the first enemy phase.
+   */
+  hints: z.array(z.strictObject({ on: z.enum(["start", "move", "target", "enemy-phase"]), text: z.string().min(1) })).default([]),
   /** Dialogue before the battle. */
   intro: z.array(dialogueLineSchema).default([]),
   /** Dialogue after a victory. */

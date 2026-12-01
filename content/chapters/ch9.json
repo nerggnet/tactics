@@ -7,6 +7,12 @@
     "type": "arrive",
     "at": "ship"
   },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Get Aren aboard the ship to win. The robed sorcerers can put units to sleep; a sleeping unit can't act or fight back."
+    }
+  ],
   "intro": [
     {
       "speaker": "Aren",

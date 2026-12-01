@@ -7,6 +7,12 @@
     "type": "defeat",
     "target": "boss"
   },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Defeat Ostrom to win. Some enemies can be talked into joining: move the right unit next to them and choose Talk. Ilse knows the young thief."
+    }
+  ],
   "intro": [
     {
       "speaker": "Tove",

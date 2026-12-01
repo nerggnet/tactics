@@ -6,6 +6,24 @@
   "objective": {
     "type": "rout"
   },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Your units are blue. Put the cursor on Aren and press A (Z key, or tap him) to see where he can go. Defeat every enemy to win, and keep Aren alive: if he falls, the battle is lost."
+    },
+    {
+      "on": "move",
+      "text": "Blue tiles: where he can move. Red: what he can attack from there. Choose a tile and press A again, then pick an action. B (X key) cancels."
+    },
+    {
+      "on": "target",
+      "text": "The forecast shows damage, hit and crit chances for both sides; ×2 means two hits. Swords beat axes, axes beat lances, lances beat swords."
+    },
+    {
+      "on": "enemy-phase",
+      "text": "Now the enemy moves. Hold B to speed it up. On your turn, Select (Tab) shows every tile the enemies can reach. Units who fall are gone for good."
+    }
+  ],
   "recruits": [
     "aren",
     "bryn",

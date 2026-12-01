@@ -8,6 +8,12 @@
     "type": "defeat",
     "target": "boss"
   },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Night: you only see what your units can see, and thieves see furthest. Enemies hidden in the dark can still attack you."
+    }
+  ],
   "intro": [
     {
       "speaker": "Liv",

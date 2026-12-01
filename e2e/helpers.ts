@@ -7,7 +7,7 @@ export type Info = {
   title?: string;
   body?: string;
   chapterId: string | null;
-  battle?: { mode: string; phase: string; turn: number; outcome: string; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
+  battle?: { mode: string; phase: string; turn: number; outcome: string; hint: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
 };
 
 /** Opens the game with the test hook, failing the test on any page error. */

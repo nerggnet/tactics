@@ -397,6 +397,13 @@ All problems are collected and reported together, each prefixed with file and pa
   - anything else a chapter refers to by name, e.g. a seize point.
 - Enemy stats and AI live in the chapter JSON, keeping maps about geometry only.
 
+### 6.2b Hints
+
+A chapter may carry `"hints": [{ "on": "start" | "move" | "target" | "enemy-phase", "text": "…" }]`:
+each is shown once per battle (start of the first player phase, first move, first target
+choice, first enemy phase) in a panel placed away from the cursor, and any input dismisses
+it. Chapter 1 teaches the basics; later chapters introduce their new objective or rule.
+
 ### 6.3 Dialogue
 
 Each chapter has `intro` (before the battle) and `outro` (after a victory) lines:

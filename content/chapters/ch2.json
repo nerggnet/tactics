@@ -7,6 +7,12 @@
     "type": "seize",
     "at": "throne"
   },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Seize the throne: move Aren onto it and choose Seize. The boss is a knight in heavy armour; Dagny's Hammer is effective against armour. Aren can talk the mercenary into joining."
+    }
+  ],
   "recruits": [
     "dagny"
   ],

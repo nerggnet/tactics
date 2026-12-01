@@ -17,7 +17,7 @@ function backdrop(): Graphics {
   return g;
 }
 
-export type TitleChoice = "resume" | "continue" | "new" | "backup" | "options";
+export type TitleChoice = "resume" | "continue" | "new" | "help" | "backup" | "options";
 
 export class TitleScene implements Scene {
   readonly root = new Container();
@@ -32,6 +32,7 @@ export class TitleScene implements Scene {
       ...(opts.canResume ? (["resume"] as const) : []),
       ...(opts.canContinue ? (["continue"] as const) : []),
       "new",
+      "help",
       "backup",
       "options",
     ];
@@ -39,6 +40,7 @@ export class TitleScene implements Scene {
       resume: "Resume Chapter",
       continue: "Continue",
       new: "New Game",
+      help: "How to Play",
       backup: "Backup & Restore",
       options: "Options",
     };
@@ -333,5 +335,103 @@ export class BackupScene implements Scene {
     if (i < 0) return;
     this.menu.select(i);
     this.choose();
+  }
+}
+
+/** How to Play: a few pages of rules and controls, turned with ←/→ (or A), B to leave. */
+const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
+  {
+    title: "The goal",
+    text:
+      "Lead Aren's army through 13 chapters. Each chapter is a battle with an objective: rout every enemy, " +
+      "defeat a boss, seize a throne, survive or defend for some turns, or reach a spot (Start → Objective). " +
+      "If Aren falls the battle is lost; anyone else who falls is gone for good.",
+  },
+  {
+    title: "Controls",
+    text:
+      "A (Z, Enter, or tap): select, confirm\n" +
+      "B (X, Esc): cancel; hold to fast-forward\n" +
+      "Arrows: move the cursor (or tap a tile)\n" +
+      "L (A key): next ready unit\n" +
+      "R (S key): unit info\n" +
+      "Start (Space): map menu\n" +
+      "Select (Tab): enemy danger zone\n" +
+      "Gamepads and the on-screen pad work too.",
+  },
+  {
+    title: "Your turn",
+    text:
+      "Select a unit, pick where it moves (blue), then an action: Attack, Staff, Item, Trade, Talk, Rescue, " +
+      "Visit, Seize or Wait. Red tiles show what it could attack. When everyone has acted the enemy moves; " +
+      "end your turn early from the Start menu.",
+  },
+  {
+    title: "Combat",
+    text:
+      "The forecast shows damage, hit and crit chances for both sides. Swords beat axes, axes beat lances, " +
+      "lances beat swords (+1 damage, +15 hit); magic has its own triangle. Much faster units strike twice (×2). " +
+      "Bows are effective against fliers, hammers against armour. Forests and forts add defence and avoid.",
+  },
+  {
+    title: "Between battles",
+    text:
+      "In the preparations pick who fights, trade items, use the convoy, and take free basic gear from the " +
+      "Armory. Units gain EXP and level up; a Master Seal promotes a unit at level 10 or higher. " +
+      "Back up your saves from the title screen.",
+  },
+  {
+    title: "Tips",
+    text:
+      "Press Select (Tab) to see every tile the enemies can reach, or A on an enemy for its range. Keep healers " +
+      "and fliers behind the front line, and lure enemies onto your terms. Suspend (Start menu) saves a battle " +
+      "in progress.",
+  },
+];
+
+export class HelpScene implements Scene {
+  readonly root = new Container();
+  private readonly title = label("", { bold: true });
+  private readonly text = label("", { color: PALETTE.text });
+  private readonly footer = label("", { size: 7, color: PALETTE.textDim });
+  private page = 0;
+
+  constructor(private readonly onBack: () => void) {
+    this.title.position.set(8, 6);
+    this.text.style.wordWrap = true;
+    this.text.style.wordWrapWidth = SCREEN_W - 20;
+    this.text.style.lineHeight = 11;
+    this.text.position.set(10, 26);
+    this.footer.anchor.set(0.5, 1);
+    this.footer.position.set(SCREEN_W / 2, SCREEN_H - 3);
+    this.root.addChild(backdrop(), this.title, this.text, this.footer);
+    this.render();
+  }
+
+  private render(): void {
+    const p = HELP_PAGES[this.page]!;
+    this.title.text = `How to Play · ${p.title}`;
+    this.text.text = p.text;
+    this.footer.text = `${this.page + 1}/${HELP_PAGES.length}   ←→ page   B back`;
+  }
+
+  private turn(delta: number): void {
+    const next = this.page + delta;
+    if (next >= HELP_PAGES.length) return this.onBack();
+    this.page = Math.max(0, next);
+    this.render();
+  }
+
+  update(_dt: number, buttons: readonly Button[]): void {
+    for (const b of buttons) {
+      if (b === "right" || b === "down" || b === "a") this.turn(1);
+      else if (b === "left" || b === "up") this.turn(-1);
+      else if (b === "b") return this.onBack();
+    }
+  }
+
+  /** Tapping the right half turns forward, the left half back. */
+  tap(x: number): void {
+    this.turn(x >= SCREEN_W / 2 ? 1 : -1);
   }
 }

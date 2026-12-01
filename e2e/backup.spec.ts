@@ -7,7 +7,7 @@ test("exports the saves and restores them in a fresh browser profile", async ({ 
   await waitFor(page, "dialogue");
   await page.reload();
   await waitFor(page, "title");
-  await press(page, "ArrowDown", "ArrowDown", "z"); // Continue, New Game, Backup & Restore
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "z"); // Continue, New Game, How to Play, Backup & Restore
   await waitFor(page, "backup");
   const [download] = await Promise.all([page.waitForEvent("download"), press(page, "z")]);
   expect(download.suggestedFilename()).toMatch(/^tactics-saves-\d{4}-\d\d-\d\d\.json$/);
@@ -18,7 +18,7 @@ test("exports the saves and restores them in a fresh browser profile", async ({ 
   const other = await fresh.newPage();
   await openGame(other);
   expect(await readSave(other, "slot1")).toBeUndefined();
-  await press(other, "ArrowDown", "z"); // New Game, Backup & Restore
+  await press(other, "ArrowDown", "ArrowDown", "z"); // New Game, How to Play, Backup & Restore
   await waitFor(other, "backup");
   const [chooser] = await Promise.all([other.waitForEvent("filechooser"), press(other, "ArrowDown", "z")]);
   await chooser.setFiles(file);

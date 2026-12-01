@@ -9,12 +9,12 @@ test("the console is off by default; once on, a cheated win marks the save", asy
   await page.keyboard.type(":");
   expect(await consoleOpen(page)).toBe(false);
 
-  // Options → Developer console: On (title: New Game, Backup & Restore, Options).
-  await press(page, "ArrowDown", "ArrowDown", "z");
+  // Options → Developer console: On (title: New Game, How to Play, Backup & Restore, Options).
+  await press(page, "ArrowUp", "z");
   await waitFor(page, "options");
   await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "x");
   await waitFor(page, "title");
-  await press(page, "ArrowUp", "ArrowUp"); // back to New Game
+  await press(page, "ArrowDown"); // from Options, wrap round to New Game
 
   await startFirstBattle(page);
   await page.keyboard.type(":");

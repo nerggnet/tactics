@@ -65,6 +65,7 @@ import {
   type TargetOption,
 } from "./battle/modes";
 import { eventAnimations } from "./battle/playback";
+import { HintPanel } from "./battle/hint";
 
 export type BattleCallbacks = {
   /** Current animation speed setting. */
@@ -101,6 +102,9 @@ export class BattleScene implements Scene {
   private readonly healPreview = new HealPreview();
   private readonly transferScreen = new TransferScreen();
   private readonly toast = new Toast();
+  private readonly hint = new HintPanel();
+  /** Hint triggers already shown in this battle. */
+  private readonly shownHints = new Set<string>();
 
   private readonly data: GameData;
   private state: GameState;
@@ -130,6 +134,7 @@ export class BattleScene implements Scene {
       this.statScreen,
       this.transferScreen,
       this.toast,
+      this.hint,
       this.endScreen,
     );
     this.root.addChild(this.map, this.hud);
@@ -141,6 +146,7 @@ export class BattleScene implements Scene {
   }
 
   update(dtMs: number, buttons: readonly Button[], held: (b: Button) => boolean): void {
+    if (buttons.length > 0) this.hint.hide();
     for (const button of buttons) {
       if (!WATCHING.has(this.mode.kind) && this.mode.kind !== "ended") audio.play(inputSound(button));
       this.handleButton(button);
@@ -168,6 +174,16 @@ export class BattleScene implements Scene {
   // Mode handling
   // -------------------------------------------------------------------------
 
+  /** Shows the chapter's tip for `on`, once per battle. */
+  private showHint(on: "start" | "move" | "target" | "enemy-phase"): void {
+    if (this.shownHints.has(on)) return;
+    const hint = this.chapter.hints.find((h) => h.on === on);
+    if (!hint) return;
+    this.shownHints.add(on);
+    // Keep the tip clear of the cursor (and the unit it's about).
+    this.hint.show(hint.text, this.camera.screenY(this.cursor.tile) < 0.5);
+  }
+
   private enterMode(mode: Mode): void {
     const previousMenu = this.menuOf(this.mode);
     if (previousMenu && previousMenu !== this.menuOf(mode)) previousMenu.destroy({ children: true });
@@ -178,6 +194,11 @@ export class BattleScene implements Scene {
     this.banner.hide();
     if (mode.kind === "banner") this.banner.show(mode.phase, this.state.turn);
     if (mode.kind === "title") this.banner.showText(this.chapter.title, `Chapter ${chapterNumber(this.content, this.chapterId)}`, PALETTE.panelFill);
+    if (mode.kind === "browse" && this.state.phase === "player") this.showHint("start");
+    if (mode.kind === "move-select") this.showHint("move");
+    if (mode.kind === "target-select") this.showHint("target");
+    if (mode.kind === "ai" && this.state.phase === "enemy") this.showHint("enemy-phase");
+    if (mode.kind === "ended") this.hint.hide();
     this.endScreen.visible = mode.kind === "ended";
     if (mode.kind === "ended") {
       this.endScreen.show(mode.outcome, this.endHint(mode.outcome));
@@ -940,6 +961,7 @@ export class BattleScene implements Scene {
       phase: this.state.phase,
       turn: this.state.turn,
       outcome: this.state.outcome,
+      hint: this.hint.current,
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },
       units: this.state.units.map((u) => ({ id: u.id, name: u.name, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed })),
@@ -974,6 +996,7 @@ export class BattleScene implements Scene {
    * tapping outside cancels (like B). Elsewhere a tap counts as A.
    */
   tap(x: number, y: number): void {
+    this.hint.hide();
     const mode = this.mode;
     const press = (b: Button) => {
       audio.play(inputSound(b));
