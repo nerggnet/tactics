@@ -22,7 +22,7 @@ import { armedAt, weaponChoices } from "../engine/siege";
 import { computeMoveRange, shortestPath } from "../engine/movement";
 import { canPromote, isPromotionItem, promote } from "../engine/promotion";
 import { apply } from "../engine/reducer";
-import { unitThreat } from "../engine/threat";
+import { exposure as dangerAt, threatMap } from "../engine/danger";
 import type { Action } from "../engine/actions";
 import type { GameState, ItemStack, Pos, UnitState } from "../engine/types";
 
@@ -172,34 +172,6 @@ function lordAction(content: GameContent, state: GameState, lord: UnitState): Ac
 }
 
 /**
- * Expected damage `unit` would take on `tile` during the next enemy phase: every enemy that
- * can reach it, attacking with its usual forecast.
- */
-/** Enemies on the map plus reinforcements arriving at the start of this turn's enemy phase. */
-const foesIncoming = (state: GameState): UnitState[] => [
-  ...state.units.filter((u) => u.faction === "enemy"),
-  ...state.reinforcements.filter((r) => r.turn <= state.turn && !state.units.some((u) => samePos(u.pos, r.unit.pos))).map((r) => r.unit),
-];
-
-function exposure(content: GameContent, state: GameState, unit: UnitState, tile: Pos, threats: ReadonlyMap<string, Set<string>>, ignore?: string, worst = false): number {
-  const key = posKey(tile);
-  const placed = { ...unit, pos: tile };
-  const moved = { ...state, units: state.units.map((u) => (u.id === unit.id ? placed : u)) };
-  let total = 0;
-  for (const e of foesIncoming(state)) {
-    if (e.id === ignore || e.sleep || !threats.get(e.id)?.has(key)) continue;
-    const f = forecast(content.data, moved, e, placed);
-    // Worst case (the lord): every strike hits, and crits are weighed in (×3 damage).
-    total += worst
-      ? f.attacker.hit > 0
-        ? f.attacker.damage * f.attacker.strikes * (1 + (2 * f.attacker.crit) / 100)
-        : 0
-      : f.attacker.damage * f.attacker.strikes * (f.attacker.hit / 100);
-  }
-  return total;
-}
-
-/**
  * Walking distance (move cost, around walls and enemies) from every tile to the nearest of
  * `sources`, for `unit`'s way of moving. Cached per phase, class and sources.
  */
@@ -220,20 +192,17 @@ function walkDistance(content: GameContent, state: GameState, unit: UnitState, s
   return out;
 }
 
-function enemyThreats(content: GameContent, state: GameState): Map<string, Set<string>> {
-  const out = new Map<string, Set<string>>();
-  for (const e of foesIncoming(state)) {
-    const t = unitThreat(content.data, state, e);
-    out.set(e.id, new Set([...t.move, ...t.attack]));
-  }
-  return out;
-}
+const enemyThreats = (content: GameContent, state: GameState, unit: UnitState) => threatMap(content.data, state, unit);
 
 /**
  * A careful player's move for a non-lord unit: survivable attacks only (scored by damage,
  * kills and risk), wounded units retreat and drink, healers heal, villages get visited,
  * and otherwise advance only as far as the unit can survive.
  */
+/** The engine's danger estimate, with the simulation's argument order. */
+const exposure = (content: GameContent, state: GameState, unit: UnitState, tile: Pos, threats: ReadonlyMap<string, Set<string>>, ignore?: string, worst = false) =>
+  dangerAt(content.data, state, unit, tile, threats, { ignore, worst });
+
 function carefulAction(
   content: GameContent,
   state: GameState,
@@ -263,7 +232,7 @@ function carefulAction(
       return { x, y };
     })
     .filter((t) => !leash || manhattan(t, leash.at) <= leash.radius || samePos(t, unit.pos));
-  const threats = enemyThreats(content, state);
+  const threats = enemyThreats(content, state, unit);
   const pathTo = (p: Pos) => shortestPath(range, p) ?? [unit.pos];
 
   // Staff users: the AI's healing is fine.

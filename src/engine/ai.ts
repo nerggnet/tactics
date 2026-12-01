@@ -8,6 +8,7 @@ import { armedAt, weaponChoices } from "./siege";
 import { areAllied, getUnit, manhattan, posKey } from "./grid";
 import { equip, getItem, usableStaffSlots, usableWeaponSlots, weaponInSlot, weaponReaches } from "./items";
 import { computeMoveRange, shortestPath, unitMov } from "./movement";
+import { exposure, threatMap } from "./danger";
 import type { GameData, GameState, Pos, Rect, StaffDef, UnitState } from "./types";
 
 const inRect = (r: Rect, p: Pos) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
@@ -48,7 +49,11 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   const sleep = bestSleep(data, state, unit, range, stationary);
   if (sleep) return sleep;
 
-  // 1. Best attack from any tile we can stop on (or from where we stand, if stationary).
+  // 1. Badly hurt and unlikely to finish anyone: fall back (toward a healer if there is one).
+  const retreat = !stationary && unit.hp <= unit.stats.hp * 0.35 ? retreatAction(data, state, unit, range) : null;
+  if (retreat) return retreat;
+
+  // 2. Best attack from any tile we can stop on (or from where we stand, if stationary).
   const origins: Pos[] = stationary
     ? [unit.pos]
     : [...range.nodes.values()].filter((n) => range.stoppable.has(posKey(n.pos))).map((n) => n.pos);
@@ -66,22 +71,68 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
     }
   }
 
+  // Every option scores below zero (the counter would likely kill us): hold position.
+  if (best && best.score < 0 && !stationary) return { type: "wait", unitId: unit.id, path: [unit.pos] };
   if (best) {
     const path = stationary ? [unit.pos] : shortestPath(range, best.origin);
     if (!path) throw new Error("AI chose an unreachable tile");
     return { type: "attack", unitId: unit.id, path, weaponSlot: best.slot, targetId: best.targetId };
   }
 
-  // 2. Nothing to attack: advance toward the nearest hostile unit (units without a
-  //    weapon, such as healers, stay with their allies instead).
+  // 3. Nothing to attack: advance toward the nearest hostile unit (units without a
+  //    weapon, such as healers, stay with their allies instead, out of harm's way).
   const unarmed = usableWeaponSlots(data, unit).length === 0;
   const allies = state.units.filter((u) => u.id !== unit.id && u.faction === unit.faction);
   const nearestVillage = [...villages].sort((a, b) => manhattan(a.at, unit.pos) - manhattan(b.at, unit.pos))[0];
   const toTarget =
     (target && !unarmed ? pathToward(data, state, unit, target) : null) ??
     (nearestVillage ? pathToward(data, state, unit, nearestVillage.at) : null);
-  const path = stationary ? [unit.pos] : (toTarget ?? approachPath(data, state, unit, unarmed ? allies : hostiles));
+  const path = stationary
+    ? [unit.pos]
+    : (toTarget ?? (unarmed ? safeNear(data, state, unit, range, allies) : null) ?? approachPath(data, state, unit, unarmed ? allies : hostiles));
   return { type: "wait", unitId: unit.id, path };
+}
+
+/** Tiles the unit can stop on this turn. */
+const stopTiles = (range: ReturnType<typeof computeMoveRange>): Pos[] =>
+  [...range.nodes.values()].filter((n) => range.stoppable.has(posKey(n.pos))).map((n) => n.pos);
+
+const isHealer = (data: GameData, u: UnitState) =>
+  usableStaffSlots(data, u).some((slot) => (getItem(data, u.inventory[slot]!.itemId) as StaffDef).heal !== undefined);
+
+/**
+ * A wounded unit's retreat: the reachable tile where it would take the least damage,
+ * close to an allied healer if there is one. Null when it can likely kill someone this
+ * turn (worth the risk) or nothing threatens it anyway.
+ */
+function retreatAction(data: GameData, state: GameState, unit: UnitState, range: ReturnType<typeof computeMoveRange>): Action | null {
+  const hostiles = state.units.filter((u) => !areAllied(u.faction, unit.faction));
+  for (const origin of stopTiles(range)) {
+    for (const { slot, weapon } of weaponChoices(data, state.map, unit, origin)) {
+      for (const target of hostiles) {
+        if (!weaponReaches(weapon, origin, target.pos)) continue;
+        if (killChance(forecast(data, state, armedAt(data, state.map, unit, origin, slot), target)) >= 0.6) return null;
+      }
+    }
+  }
+  const threats = threatMap(data, state, unit);
+  if (exposure(data, state, unit, unit.pos, threats) === 0) return null;
+  const healers = state.units.filter((u) => u.id !== unit.id && u.faction === unit.faction && isHealer(data, u));
+  const nearHealer = (p: Pos) => (healers.length ? Math.min(...healers.map((h) => manhattan(h.pos, p))) : 0);
+  const score = (p: Pos) => exposure(data, state, unit, p, threats) * 10 + nearHealer(p);
+  const best = stopTiles(range).reduce((a, b) => (score(b) < score(a) ? b : a), unit.pos);
+  const path = shortestPath(range, best);
+  return path ? { type: "wait", unitId: unit.id, path } : null;
+}
+
+/** For units without a weapon (healers): the reachable tile near `allies` that is safest. */
+function safeNear(data: GameData, state: GameState, unit: UnitState, range: ReturnType<typeof computeMoveRange>, allies: readonly UnitState[]): Pos[] | null {
+  if (allies.length === 0) return null;
+  const threats = threatMap(data, state, unit);
+  const near = (p: Pos) => Math.min(...allies.map((a) => manhattan(a.pos, p)));
+  const score = (p: Pos) => exposure(data, state, unit, p, threats) * 10 + Math.max(0, near(p) - 2) * 3;
+  const best = stopTiles(range).reduce((a, b) => (score(b) < score(a) ? b : a), unit.pos);
+  return shortestPath(range, best);
 }
 
 /** Sleep the most dangerous awake hostile in reach, if the spell has a fair chance (≥ 40%). */
@@ -175,19 +226,29 @@ function chanceOfHits(p: number, strikes: number, needed: number): number {
   return total;
 }
 
+/** Chance that the attacker kills the defender in this combat. */
+export function killChance(f: Forecast): number {
+  const a = f.attacker;
+  const needed = a.damage > 0 ? Math.ceil(f.defender.hp / a.damage) : Infinity;
+  return chanceOfHits(a.hit / 100, a.strikes, needed);
+}
+
 /**
- * Higher is better. Values expected damage dealt, strongly prefers likely kills,
- * and discounts expected counter-damage.
+ * Higher is better. Values expected damage dealt, strongly prefers likely kills, focuses
+ * on wounded targets, discounts expected counter-damage and avoids attacks the counter
+ * would likely punish with death (unless the attacker likely kills first).
  */
 export function scoreAttack(f: Forecast): number {
   const a = f.attacker;
   const d = f.defender;
   const pHit = a.hit / 100;
   const dealt = Math.min(d.hp, a.damage * a.strikes) * pHit;
-  const needed = a.damage > 0 ? Math.ceil(d.hp / a.damage) : Infinity;
-  const pKill = chanceOfHits(pHit, a.strikes, needed);
+  const pKill = killChance(f);
   const taken = Math.min(a.hp, d.damage * d.strikes) * (d.hit / 100);
-  return dealt + 40 * pKill - 0.5 * taken + 0.01 * a.hit;
+  const wounded = d.maxHp > 0 ? 1 - d.hp / d.maxHp : 0;
+  const counterKills = d.damage > 0 ? chanceOfHits(d.hit / 100, d.strikes, Math.ceil(a.hp / d.damage)) : 0;
+  const pDie = counterKills * (1 - pKill);
+  return dealt + 40 * pKill + 8 * wounded - 0.5 * taken - 30 * pDie + 0.01 * a.hit;
 }
 
 /**

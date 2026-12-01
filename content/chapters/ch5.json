@@ -89,7 +89,7 @@
     {
       "spawn": "soldier1",
       "classId": "soldier",
-      "level": 4,
+      "level": 3,
       "items": [
         "iron_lance"
       ]
@@ -97,7 +97,7 @@
     {
       "spawn": "fighter1",
       "classId": "fighter",
-      "level": 4,
+      "level": 3,
       "items": [
         "steel_axe"
       ]
@@ -105,7 +105,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 4,
+      "level": 3,
       "items": [
         "iron_bow"
       ]
@@ -113,7 +113,7 @@
     {
       "spawn": "mage1",
       "classId": "mage",
-      "level": 4,
+      "level": 3,
       "items": [
         "fire"
       ]
@@ -125,7 +125,7 @@
     {
       "spawn": "knight1",
       "classId": "knight",
-      "level": 4,
+      "level": 3,
       "items": [
         "iron_lance"
       ]
@@ -133,7 +133,7 @@
     {
       "spawn": "cleric1",
       "classId": "cleric",
-      "level": 4,
+      "level": 3,
       "items": [
         "heal"
       ]
@@ -144,7 +144,7 @@
       "turn": 2,
       "spawn": "r2a",
       "classId": "brigand",
-      "level": 3,
+      "level": 2,
       "items": [
         "iron_axe"
       ]
@@ -153,7 +153,7 @@
       "turn": 2,
       "spawn": "r2b",
       "classId": "soldier",
-      "level": 3,
+      "level": 2,
       "items": [
         "javelin"
       ]
@@ -162,7 +162,7 @@
       "turn": 3,
       "spawn": "r3a",
       "classId": "cavalier",
-      "level": 3,
+      "level": 2,
       "items": [
         "iron_lance"
       ]
@@ -171,7 +171,7 @@
       "turn": 3,
       "spawn": "r3b",
       "classId": "cavalier",
-      "level": 3,
+      "level": 2,
       "items": [
         "iron_sword"
       ]
@@ -181,7 +181,7 @@
       "spawn": "boss",
       "name": "Kessler",
       "classId": "general",
-      "level": 4,
+      "level": 3,
       "items": [
         "silver_lance"
       ],

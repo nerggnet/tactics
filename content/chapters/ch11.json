@@ -97,7 +97,7 @@
       "spawn": "boss",
       "name": "Draven",
       "classId": "warrior",
-      "level": 9,
+      "level": 8,
       "items": [
         "brave_axe",
         "hand_axe"
@@ -121,7 +121,7 @@
     {
       "spawn": "guard1",
       "classId": "knight",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_lance"
       ],
@@ -130,7 +130,7 @@
     {
       "spawn": "guard2",
       "classId": "archer",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_bow"
       ],
@@ -139,7 +139,7 @@
     {
       "spawn": "guard3",
       "classId": "mercenary",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_sword"
       ],
@@ -148,7 +148,7 @@
     {
       "spawn": "nomad1",
       "classId": "nomad",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_bow"
       ]
@@ -156,7 +156,7 @@
     {
       "spawn": "nomad2",
       "classId": "nomad",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_bow"
       ]
@@ -164,7 +164,7 @@
     {
       "spawn": "nomad3",
       "classId": "nomad",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_bow"
       ]
@@ -172,7 +172,7 @@
     {
       "spawn": "fighter1",
       "classId": "fighter",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_axe"
       ]
@@ -180,7 +180,7 @@
     {
       "spawn": "fighter2",
       "classId": "fighter",
-      "level": 11,
+      "level": 10,
       "items": [
         "hand_axe"
       ]
@@ -188,7 +188,7 @@
     {
       "spawn": "merc1",
       "classId": "mercenary",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_sword"
       ]
@@ -196,7 +196,7 @@
     {
       "spawn": "knight1",
       "classId": "knight",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_lance"
       ],
@@ -205,7 +205,7 @@
     {
       "spawn": "mage1",
       "classId": "mage",
-      "level": 11,
+      "level": 10,
       "items": [
         "fire"
       ]
@@ -213,7 +213,7 @@
     {
       "spawn": "cleric1",
       "classId": "cleric",
-      "level": 11,
+      "level": 10,
       "items": [
         "heal"
       ]
@@ -224,7 +224,7 @@
       "turn": 3,
       "spawn": "r3a",
       "classId": "fighter",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_axe"
       ]
@@ -233,7 +233,7 @@
       "turn": 3,
       "spawn": "r3b",
       "classId": "fighter",
-      "level": 11,
+      "level": 10,
       "items": [
         "hand_axe"
       ]
@@ -242,7 +242,7 @@
       "turn": 5,
       "spawn": "r5a",
       "classId": "fighter",
-      "level": 11,
+      "level": 10,
       "items": [
         "iron_axe"
       ]
@@ -251,7 +251,7 @@
       "turn": 5,
       "spawn": "r5b",
       "classId": "fighter",
-      "level": 11,
+      "level": 10,
       "items": [
         "steel_axe"
       ]

@@ -319,12 +319,18 @@ Profiles (`ai` on a chapter enemy):
 
 Behaviour on top of the profiles:
 
-- **Target scoring:** expected damage, a strong preference for likely kills, discounted by
-  expected counter-damage; small bonus for targeting the lord; bosses aside, ties go to
-  unit order.
+- **Target scoring:** expected damage, a strong preference for likely kills, a bonus for
+  already wounded targets (focus fire), discounted by expected counter-damage and by the
+  chance the counter kills the attacker; small bonus for targeting the lord; ties go to
+  unit order. If every option scores below zero (a likely suicide), the unit holds position.
+- **Retreating:** a unit at 35% HP or less that can't likely finish anyone this turn falls
+  back to the reachable tile where it would take the least damage, near an allied healer.
 - **Healers:** a unit with a usable staff heals the ally missing the most HP (at least 30%
-  or 8 HP) from the reachable tile farthest from hostiles. Unarmed units stay with allies.
-- Later: thieves (chests, escape points), retreating to heal, item use.
+  or 8 HP) from the reachable tile farthest from hostiles. Unarmed units stay with allies,
+  on the safest tiles nearby.
+- Danger estimates (src/engine/danger.ts) are shared with the campaign simulation's
+  careful player.
+- Later: thieves (chests, escape points), item use.
 
 AI is deterministic given state (ties broken by unit order), so its turns are replayable.
 
