@@ -367,7 +367,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "Controls",
     text:
-      "A (X, or tap): select, confirm\n" +
+      "A (X, or tap): select, confirm; skip a battle scene\n" +
       "B (Z, Esc): cancel; hold to fast-forward\n" +
       "Arrows: move the cursor (or tap a tile)\n" +
       "L (A key): next ready unit\n" +

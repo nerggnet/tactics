@@ -18,6 +18,9 @@ export const HOLD_B_FACTOR = 4;
 export const TOUCH_MODES = ["auto", "on", "off"] as const;
 export type TouchMode = (typeof TOUCH_MODES)[number];
 
+export const BATTLE_SCENES = ["on", "player", "off"] as const;
+export type BattleScenes = (typeof BATTLE_SCENES)[number];
+
 export type Settings = {
   readonly animationSpeed: AnimationSpeed;
   /** 0–10. */
@@ -34,8 +37,8 @@ export type Settings = {
   readonly largeText: boolean;
   /** Fill the window, or only whole-number scales (every art pixel exactly the same size). */
   readonly wholePixels: boolean;
-  /** Fights play on the close-up battle screen (or on the map). */
-  readonly battleScenes: boolean;
+  /** Which fights play on the close-up battle screen: all, only those you start, or none (the map). */
+  readonly battleScenes: BattleScenes;
 };
 
 /** mGBA's default keyboard layout (plus Esc as a second B). */
@@ -66,7 +69,7 @@ const OLD_DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
   select: ["Tab"],
 };
 
-export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto", devConsole: false, largeText: false, wholePixels: false, battleScenes: true };
+export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto", devConsole: false, largeText: false, wholePixels: false, battleScenes: "on" };
 
 const volume = z.int().min(0).max(10);
 const keyList = z.array(z.string().min(1)).min(1);
@@ -80,7 +83,8 @@ const settingsSchema = z.object({
   devConsole: z.boolean().default(false),
   largeText: z.boolean().default(false),
   wholePixels: z.boolean().default(false),
-  battleScenes: z.boolean().default(true),
+  // (0.37 stored a boolean.)
+  battleScenes: z.union([z.enum(BATTLE_SCENES), z.boolean().transform((on): BattleScenes => (on ? "on" : "off"))]).default("on"),
 });
 
 const SETTINGS_KEY = "settings";

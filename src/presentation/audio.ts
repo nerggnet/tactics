@@ -13,6 +13,9 @@ export type Sfx =
   | "hit"
   | "crit"
   | "miss"
+  | "swing"
+  | "arrow"
+  | "spell"
   | "death"
   | "heal"
   | "levelup"
@@ -53,6 +56,12 @@ const SYNTH: Record<Sfx, Tone[]> = {
     { wave: "square", from: 240, to: 60, dur: 0.3 },
   ],
   miss: [{ wave: "triangle", from: 500, to: 1100, dur: 0.14, gain: 0.5 }],
+  swing: [{ wave: "noise", from: 0, dur: 0.1, gain: 0.35 }],
+  arrow: [
+    { wave: "triangle", from: 220, to: 180, dur: 0.08, gain: 0.6 },
+    { wave: "noise", from: 0, at: 0.04, dur: 0.15, gain: 0.25 },
+  ],
+  spell: [660, 990, 1320].map((f, i) => ({ wave: "sine" as const, from: f, to: f * 1.5, at: i * 0.05, dur: 0.15, gain: 0.4 })),
   death: [{ wave: "square", from: 320, to: 50, dur: 0.6, gain: 0.7 }],
   heal: [523, 659, 784, 1046].map((f, i) => ({ wave: "sine" as const, from: f, at: i * 0.07, dur: 0.12 })),
   levelup: [523, 659, 784, 1046, 1318].map((f, i) => ({ wave: "square" as const, from: f, at: i * 0.08, dur: 0.1, gain: 0.6 })),
@@ -76,6 +85,7 @@ const CROSSFADE_S = 0.6;
 const LOOKAHEAD_S = 0.15;
 
 class AudioEngine {
+  private muted = false;
   private ctx: AudioContext | null = null;
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
@@ -119,9 +129,19 @@ class AudioEngine {
     if (this.sfxGain) this.sfxGain.gain.value = (this.sfxVolume / 10) * SFX_LEVEL;
   }
 
+  /** Runs `fn` with sound effects muted (e.g. skipping to the end of an animation). */
+  silently(fn: () => void): void {
+    this.muted = true;
+    try {
+      fn();
+    } finally {
+      this.muted = false;
+    }
+  }
+
   play(sfx: Sfx): void {
     const ctx = this.ctx;
-    if (!ctx || !this.sfxGain || this.sfxVolume === 0) return;
+    if (!ctx || !this.sfxGain || this.sfxVolume === 0 || this.muted) return;
     const buffer = this.buffers.get(sfx);
     if (buffer) {
       const src = ctx.createBufferSource();

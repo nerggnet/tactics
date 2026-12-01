@@ -12,6 +12,7 @@ import type { GameEvent } from "../../engine/actions";
 import { getUnit, manhattan, terrainAt } from "../../engine/grid";
 import type { Faction, GameData, GameState, UnitState, WeaponType } from "../../engine/types";
 import { Call, Delay, Tween, type Anim } from "../animations";
+import type { Button } from "../input";
 import { art, BATTLE_FRAME } from "../art";
 import { audio } from "../audio";
 import { PALETTE, SCREEN_H, SCREEN_W, TERRAIN_COLORS } from "../theme";
@@ -191,13 +192,21 @@ function backdrop(leftTerrain: string, rightTerrain: string): Container {
 }
 
 /**
- * The battle screen for one combat event: added to `layer` (above the map), played, and
- * removed again. `before` is the state before the fight (units at full HP of the fight).
+ * The battle screen for one combat event. `open` adds it to `layer` at `index` (under the EXP
+ * and level-up windows, which can then show on top of it) and plays the fight; A or Start
+ * skips to the end of it. `close` fades it out and removes it. `before` is the state before
+ * the fight.
  */
-export function battleScreenAnimations(data: GameData, before: GameState, layer: Container, ev: CombatEvent): Anim[] {
+export function battleScreenAnimations(
+  data: GameData,
+  before: GameState,
+  layer: Container,
+  index: number,
+  ev: CombatEvent,
+): { open: Anim; close: Anim[] } | null {
   const attacker = getUnit(before, ev.attackerId);
   const defender = getUnit(before, ev.defenderId);
-  if (!attacker || !defender) return [];
+  if (!attacker || !defender) return null;
   // Your side (and allies) on the left; an enemy attacking you stands on the right.
   const attackerLeft = attacker.faction !== "enemy";
   const side = (left: boolean) => (left ? "left" : "right");
@@ -217,9 +226,9 @@ export function battleScreenAnimations(data: GameData, before: GameState, layer:
   view.alpha = 0;
 
   const anims: Anim[] = [
-    new Call(() => layer.addChild(view)),
-    new Tween(220, (t) => (view.alpha = t)),
-    new Delay(250),
+    new Call(() => layer.addChildAt(view, Math.min(index, layer.children.length))),
+    new Tween(180, (t) => (view.alpha = t)),
+    new Delay(180),
   ];
   for (const strike of ev.strikes) {
     const byAttacker = strike.strikerId === attacker.id;
@@ -229,12 +238,41 @@ export function battleScreenAnimations(data: GameData, before: GameState, layer:
     const ranged = manhattan(ev.attackerPos, ev.defenderPos) > 1;
     anims.push(...strikeAnims(striker, target, panel, strike, weapon?.kind ?? "sword", ranged, fx, whiteout, view));
   }
-  anims.push(
-    new Delay(450),
-    new Tween(220, (t) => (view.alpha = 1 - t)),
-    new Call(() => view.destroy({ children: true })),
-  );
-  return anims;
+  anims.push(new Delay(300));
+  return {
+    open: new Sequence(anims, true),
+    close: [new Tween(180, (t) => (view.alpha = 1 - t)), new Call(() => view.destroy({ children: true }))],
+  };
+}
+
+/** Plays animations one after another; a skippable one jumps to its end on A or Start (silently). */
+export class Sequence implements Anim {
+  private skipping = false;
+  constructor(
+    private readonly anims: Anim[],
+    private readonly skippable = false,
+  ) {}
+
+  handle(button: Button): void {
+    if (this.skippable && (button === "a" || button === "start")) this.skipping = true;
+  }
+
+  update(dtMs: number): boolean {
+    if (this.skipping) {
+      audio.silently(() => {
+        for (const anim of this.anims) for (let guard = 0; guard < 1000 && !anim.update(10_000); guard++);
+      });
+      this.anims.length = 0;
+      return true;
+    }
+    let dt = dtMs;
+    while (this.anims.length > 0) {
+      if (!this.anims[0]!.update(dt)) return false;
+      this.anims.shift();
+      dt = 0;
+    }
+    return true;
+  }
 }
 
 /** Wind-up, the blow (a dash, a projectile or a spell), its effect, and the way back. */
@@ -251,23 +289,24 @@ function strikeAnims(
 ): Anim[] {
   // Swords, lances and axes dash in; at range (javelins, hand axes) they're thrown.
   const melee = MELEE.has(kind) && !ranged;
-  const anims: Anim[] = [new Call(() => striker.pose("windup")), new Delay(strike.crit ? 380 : 220)];
+  const anims: Anim[] = [new Call(() => striker.pose("windup")), new Delay(strike.crit ? 320 : 170)];
   if (strike.crit) {
     // A gleam before a critical hit.
     anims.push(new Tween(160, (t) => (striker.white = Math.sin(t * Math.PI) * 0.9)));
   }
   if (melee) {
     anims.push(
-      new Tween(110, (t) => (striker.x = striker.home + striker.facing * DASH * t)),
+      new Call(() => audio.play("swing")),
+      new Tween(90, (t) => (striker.x = striker.home + striker.facing * DASH * t)),
       new Call(() => striker.pose("strike")),
     );
   } else {
     anims.push(new Call(() => striker.pose("strike")), ...projectile(striker, target, kind, fx));
   }
-  anims.push(...impact(target, panel, strike, fx, whiteout, view), new Delay(220));
+  anims.push(...impact(target, panel, strike, fx, whiteout, view), new Delay(140));
   if (strike.weaponBroke) anims.push(...popup(fx, "Broke!", PALETTE.disadvantage, striker.centre.x, striker.y + 8));
   anims.push(new Call(() => striker.pose("ready")));
-  if (melee) anims.push(new Tween(150, (t) => (striker.x = striker.home + striker.facing * DASH * (1 - t))));
+  if (melee) anims.push(new Tween(130, (t) => (striker.x = striker.home + striker.facing * DASH * (1 - t))));
   if (strike.targetHpAfter <= 0) {
     anims.push(
       new Call(() => audio.play("death")),
@@ -277,7 +316,7 @@ function strikeAnims(
       }),
     );
   }
-  anims.push(new Delay(160));
+  anims.push(new Delay(110));
   return anims;
 }
 
@@ -295,7 +334,7 @@ function projectile(from: Fighter, to: Fighter, kind: WeaponType, fx: Container)
   return [
     new Call(() => {
       fx.addChild(g);
-      audio.play("cursor");
+      audio.play(color !== undefined ? "spell" : kind === "bow" ? "arrow" : "swing");
     }),
     new Tween(ms, (t) => {
       g.position.set(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t - Math.sin(t * Math.PI) * (kind === "bow" ? 6 : 10));
@@ -371,7 +410,7 @@ function popup(fx: Container, text: string, color: number, x: number, y: number,
       fx.addChild(t);
     }),
     new Parallel([
-      new Tween(520, (k) => {
+      new Tween(450, (k) => {
         t.y = y - 12 * Math.min(1, k * 2);
         t.alpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
       }),

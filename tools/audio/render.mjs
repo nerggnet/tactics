@@ -62,7 +62,7 @@ for (const [id, make] of Object.entries(SONGS)) {
 }
 rmSync(tmp, { force: true });
 // Peak level per effect: interface sounds stay soft, fanfares and impacts are fuller.
-const SFX_LEVEL = { cursor: 0.3, select: 0.45, cancel: 0.4, miss: 0.6, item: 0.6, heal: 0.65, phase: 0.7 };
+const SFX_LEVEL = { cursor: 0.3, select: 0.45, cancel: 0.4, miss: 0.6, item: 0.6, heal: 0.65, phase: 0.7, swing: 0.45, arrow: 0.55, spell: 0.6 };
 for (const [id, make] of Object.entries(SFX)) {
   if (only.length && !only.includes(id)) continue;
   const buf = make();

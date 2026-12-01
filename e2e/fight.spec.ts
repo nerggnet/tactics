@@ -40,3 +40,17 @@ test("a fight plays on the battle screen, then the map shows the result", async 
   expect(brigand === undefined || brigand.hp < hp).toBe(true); // hurt or defeated
   expect(errors).toEqual([]);
 });
+
+test("A skips to the end of a fight on the battle screen", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = await openGame(page);
+  await brigandNextToAren(page);
+  await attack(page);
+  await expect.poll(async () => (await info(page)).battle?.battleScreen, { timeout: 20_000 }).toBe(true);
+  const skipped = Date.now();
+  await press(page, "x");
+  // The fight jumps to its end; only the EXP bar and the fade-out remain.
+  await waitFor(page, "battle", "browse", 150_000);
+  expect(Date.now() - skipped).toBeLessThan(60_000);
+  expect(errors).toEqual([]);
+});

@@ -26,7 +26,7 @@ import { MoveAlong } from "./animations";
 import { audio } from "./audio";
 import { isTrack, type Track } from "./songs";
 import type { BattleHandle } from "./commands";
-import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed } from "./settings";
+import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed, type BattleScenes } from "./settings";
 import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
 import type { Button } from "./input";
@@ -62,8 +62,8 @@ import { BATTLE_SCREEN } from "./battle/battleView";
 export type BattleCallbacks = {
   /** Current animation speed setting. */
   readonly speed: () => AnimationSpeed;
-  /** Options → Battle scenes: show fights on the battle screen. */
-  readonly battleScenes: () => boolean;
+  /** Options → Battle scenes: which fights show on the battle screen. */
+  readonly battleScenes: () => BattleScenes;
   /** Open the Options screen (on top of the battle). */
   readonly onOptions: () => void;
   /** The battle was won; `final` is the state at the end. */
@@ -694,7 +694,7 @@ export class BattleScene implements Scene {
         screenY: (p) => this.camera.screenY(p),
         moveCursor: (p) => this.cursor.setTile(p),
         redrawTerrain: () => this.map.drawTerrain(this.state),
-        battleScenes: this.callbacks.battleScenes() && this.callbacks.speed() !== "instant",
+        battleScenes: this.callbacks.speed() === "instant" ? "off" : this.callbacks.battleScenes(),
       },
       result.events,
       alreadyMoved,

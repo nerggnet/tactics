@@ -44,6 +44,12 @@ describe("settings", () => {
     expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, keys: custom }).keys.a).toEqual(["KeyJ"]);
   });
 
+  it("reads 0.37's on/off battle scenes setting", () => {
+    expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, battleScenes: false }).battleScenes).toBe("off");
+    expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, battleScenes: true }).battleScenes).toBe("on");
+    expect(parseSettings({ version: 1, ...DEFAULT_SETTINGS, battleScenes: "player" }).battleScenes).toBe("player");
+  });
+
   it("rebinds a key, taking it away from its old button", () => {
     const keys = rebind(DEFAULT_KEYS, "a", "KeyZ");
     expect(keys.a).toEqual(["KeyZ"]);

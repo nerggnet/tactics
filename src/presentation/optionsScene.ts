@@ -3,7 +3,7 @@
 import { Container, Graphics, type Text } from "pixi.js";
 import type { Button, Input } from "./input";
 import type { Scene } from "./scene";
-import { ANIMATION_SPEEDS, BUTTONS, DEFAULT_KEYS, keyName, rebind, TOUCH_MODES, type Settings } from "./settings";
+import { ANIMATION_SPEEDS, BATTLE_SCENES, BUTTONS, DEFAULT_KEYS, keyName, rebind, TOUCH_MODES, type Settings } from "./settings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { label } from "./ui";
 
@@ -25,6 +25,7 @@ const BUTTON_LABELS: Readonly<Record<Button, string>> = {
 
 const SPEED_NAMES = { normal: "Normal", fast: "Fast", instant: "Instant" } as const;
 const TOUCH_NAMES = { auto: "Auto", on: "On", off: "Off" } as const;
+const BATTLE_SCENE_NAMES = { on: "On", player: "Your attacks", off: "Off (map)" } as const;
 
 /** One row of the main Options list. */
 type Row = {
@@ -42,7 +43,7 @@ type Row = {
 const VOLUME_BAR = (v: number) => "■".repeat(v) + "□".repeat(10 - v);
 
 /** A value picked from a list: ←/→ step through it, A moves to the next one. */
-function choice<K extends "animationSpeed" | "touchControls">(
+function choice<K extends "animationSpeed" | "touchControls" | "battleScenes">(
   name: string,
   key: K,
   values: readonly Settings[K][],
@@ -59,7 +60,7 @@ function choice<K extends "animationSpeed" | "touchControls">(
 }
 
 /** On/off: A or ←/→ switch it. */
-function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels" | "battleScenes", on: string, off: string): Row {
+function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels", on: string, off: string): Row {
   return { name, value: (s) => `◀ ${s[key] ? on : off} ▶`, change: (s, step, a) => (step || a ? { ...s, [key]: !s[key] } : null) };
 }
 
@@ -72,7 +73,7 @@ function volume(name: string, key: "musicVolume" | "sfxVolume"): Row {
 /** The main list, top to bottom: add a setting by adding a row here. */
 const MAIN_ROWS: readonly Row[] = [
   choice("Animation speed", "animationSpeed", ANIMATION_SPEEDS, SPEED_NAMES),
-  toggle("Battle scenes", "battleScenes", "On", "Off (map)"),
+  choice("Battle scenes", "battleScenes", BATTLE_SCENES, BATTLE_SCENE_NAMES),
   volume("Music", "musicVolume"),
   volume("Sound effects", "sfxVolume"),
   choice("Touch controls", "touchControls", TOUCH_MODES, TOUCH_NAMES),

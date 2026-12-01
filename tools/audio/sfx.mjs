@@ -67,6 +67,23 @@ export const SFX = {
     add(DRUMS.crash(0.8), 0.2, { gain: 0.35 });
     add(INSTRUMENTS.bell(1250, 0.1, 1, { ratio: 1.41, index: 3, decay: 6 }), 0.2, { gain: 0.35 }); // metallic ring
   }, 0.4),
+  // Battle screen: a blade cutting the air as a fighter dashes in.
+  swing: () => render(0.3, (add) => {
+    add(noise(0.18, { from: 700, to: 2600, q: 1.6, attack: 0.04, decay: 14, seed: 31 }), 0, { gain: 1 });
+    add(noise(0.08, { from: 5000, q: 2, decay: 40, seed: 32 }), 0.07, { gain: 0.25 });
+  }, 0.15),
+  // A bowstring's twang, then the arrow's hiss.
+  arrow: () => render(0.45, (add) => {
+    add(blip(220, 180, 0.18, { wave: "triangle", decay: 20 }), 0, { gain: 0.9 });
+    add(noise(0.05, { from: 2000, q: 3, decay: 60, seed: 33 }), 0, { gain: 0.4 });
+    add(noise(0.3, { from: 3000, to: 1500, q: 2, attack: 0.05, decay: 8, seed: 34 }), 0.04, { gain: 0.5 });
+  }, 0.2),
+  // A spell gathering: a rising shimmer over a soft swell.
+  spell: () => render(0.7, (add) => {
+    ["E5", "B5", "E6", "G#6"].forEach((n, i) => add(INSTRUMENTS.bell(freq(n), 0.06, 1, { index: 2, decay: 7 }), i * 0.05, { gain: 0.3, pan: (i - 1.5) * 0.3, send: 0.5 }));
+    add(noise(0.5, { from: 800, to: 5000, q: 1.5, attack: 0.25, decay: 4, seed: 35 }), 0, { gain: 0.45 });
+    add(blip(200, 600, 0.4, { wave: "triangle", decay: 6 }), 0, { gain: 0.3 });
+  }, 0.5),
   miss: () => render(0.4, (add) => {
     add(noise(0.3, { from: 500, to: 3500, q: 2, attack: 0.08, decay: 6, seed: 9 }), 0, { gain: 1 });
   }, 0.2),
