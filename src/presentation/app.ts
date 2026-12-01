@@ -52,7 +52,16 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   const epilogueParam = params.get("epilogue");
   const epilogue = epilogueParam !== null ? epilogueParam.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) : undefined;
 
-  await art.load(); // optional artwork from assets/; placeholders otherwise
+  // The loading screen in index.html: switch its bar from "busy" to real progress.
+  const fill = document.querySelector<HTMLElement>("#loading .fill");
+  const text = document.querySelector<HTMLElement>("#loading .text");
+  fill?.classList.add("real");
+  performance.mark("tactics:art-start");
+  await art.load((done) => {
+    if (fill) fill.style.width = `${Math.round(done * 100)}%`;
+    if (text) text.textContent = `Loading artwork… ${Math.round(done * 100)}%`;
+  }); // optional artwork from assets/; placeholders otherwise
+  performance.measure("tactics:art", "tactics:art-start");
   const store = defaultStore();
   const game = new Game(app.stage, input, content, new Saves(store, content), store, {
     touch,
@@ -61,6 +70,8 @@ export async function startApp(mount: HTMLElement): Promise<void> {
     ...(epilogue ? { epilogue } : {}),
   });
   game.start();
+  document.querySelector("#loading")?.remove();
+  performance.mark("tactics:ready");
   new DevConsole(game.consoleHost(), () => game.consoleEnabled);
 
   // Taps and drags on the game itself (touch or mouse): a short press without much

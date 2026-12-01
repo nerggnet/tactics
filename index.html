@@ -19,9 +19,18 @@
         -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
       #app { height: 100%; display: grid; place-items: center; overflow: hidden; }
       canvas { display: block; image-rendering: pixelated; }
+      /* Loading screen, shown until the game is ready (the script then removes it). */
+      #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; justify-items: center;
+        background: #0c1430; color: #f0c43c; font: bold 28px monospace; letter-spacing: 2px; z-index: 30; }
+      #loading .bar { width: min(60vw, 280px); height: 8px; border: 2px solid #c8d4ff; border-radius: 6px; overflow: hidden; }
+      #loading .fill { height: 100%; width: 30%; background: #f0c43c; border-radius: 4px; animation: slide 1.1s ease-in-out infinite; }
+      #loading .fill.real { animation: none; transition: width 0.15s; }
+      #loading .text { font-size: 12px; font-weight: normal; color: #8890b8; letter-spacing: 0; }
+      @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
     </style>
   </head>
   <body>
+    <div id="loading"><div>TACTICS</div><div class="bar"><div class="fill"></div></div><div class="text">Loading…</div></div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

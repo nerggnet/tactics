@@ -279,14 +279,16 @@ class AudioEngine {
   }
 
   private async loadSfxFiles(ctx: AudioContext): Promise<void> {
-    for (const [name, url] of SFX_FILES) {
-      try {
-        const data = await (await fetch(url)).arrayBuffer();
-        this.buffers.set(name, await ctx.decodeAudioData(data));
-      } catch (e) {
-        console.warn(`Could not load sound '${name}'`, e);
-      }
-    }
+    await Promise.all(
+      [...SFX_FILES].map(async ([name, url]) => {
+        try {
+          const data = await (await fetch(url)).arrayBuffer();
+          this.buffers.set(name, await ctx.decodeAudioData(data));
+        } catch (e) {
+          console.warn(`Could not load sound '${name}'`, e);
+        }
+      }),
+    );
   }
 }
 

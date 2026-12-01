@@ -41,18 +41,28 @@ class Art {
   private readonly index = indexArt(FILES);
   private readonly textures = new Map<string, Texture>();
 
-  /** Loads every image up front, so lookups during play are synchronous. */
-  async load(): Promise<void> {
+  /**
+   * Loads every image up front (16 at a time), so lookups during play are synchronous.
+   * `onProgress` gets the fraction done, from 0 to 1.
+   */
+  async load(onProgress: (done: number) => void = () => {}): Promise<void> {
     const urls = [...this.index.tiles.values(), ...this.index.units.values(), ...this.index.portraits.values()];
-    for (const url of urls) {
-      try {
-        const tex = await Assets.load<Texture>(url);
-        tex.source.scaleMode = "nearest";
-        this.textures.set(url, tex);
-      } catch (e) {
-        console.warn(`Could not load ${url}`, e);
+    let next = 0;
+    let finished = 0;
+    const worker = async () => {
+      while (next < urls.length) {
+        const url = urls[next++]!;
+        try {
+          const tex = await Assets.load<Texture>(url);
+          tex.source.scaleMode = "nearest";
+          this.textures.set(url, tex);
+        } catch (e) {
+          console.warn(`Could not load ${url}`, e);
+        }
+        onProgress(++finished / urls.length);
       }
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(16, urls.length) }, worker));
   }
 
   get count(): number {
