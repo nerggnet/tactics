@@ -17,7 +17,7 @@ export default defineConfig({
       injectRegister: false,
       manifest: false,
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,mp3,ogg,wav,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,png,mp3,ogg,wav,webmanifest,woff2}"],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
       },

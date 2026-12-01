@@ -8,6 +8,8 @@ test("starts to the title screen without errors", async ({ page }) => {
   // Installable on phones: the manifest is linked and served.
   const manifest = await page.locator('link[rel="manifest"]').getAttribute("href");
   expect((await page.request.get(manifest!)).ok()).toBe(true);
+  // The bundled font is loaded before anything is drawn (the same text everywhere).
+  expect(await page.evaluate(() => document.fonts.check('8px "Tactics Mono"') && [...document.fonts].some((f) => f.family.includes("Tactics Mono") && f.status === "loaded"))).toBe(true);
   expect(errors).toEqual([]);
 });
 

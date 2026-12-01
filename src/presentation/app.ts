@@ -8,6 +8,7 @@ import { SCREEN_H, SCREEN_W } from "./theme";
 import { PANEL_HEIGHT, SIDE_WIDTH, TouchControls } from "./touchControls";
 import { DevConsole } from "./devConsole";
 import { onRefit, wholePixels } from "./display";
+import { loadFonts } from "./fonts";
 
 /** Longest frame we simulate, so a backgrounded tab doesn't cause a huge jump. */
 const MAX_FRAME_MS = 100;
@@ -72,10 +73,12 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   const text = document.querySelector<HTMLElement>("#loading .text");
   fill?.classList.add("real");
   performance.mark("tactics:art-start");
+  const fonts = loadFonts();
   await art.load((done) => {
     if (fill) fill.style.width = `${Math.round(done * 100)}%`;
     if (text) text.textContent = `Loading artwork… ${Math.round(done * 100)}%`;
   }); // optional artwork from assets/; placeholders otherwise
+  await fonts;
   performance.measure("tactics:art", "tactics:art-start");
   const store = defaultStore();
   const game = new Game(app.stage, input, content, new Saves(store, content), store, {

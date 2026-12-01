@@ -61,6 +61,13 @@ row 17; the extra room is for raised and thrust weapons. Without a battle sprite
 battle screen uses the map sprite (one pose); `npm run art` generates them all
 (`POSES` in `tools/pixelart/units.mjs` holds each weapon's wind-up and strike).
 
+## Font — `assets/fonts/`
+
+All text uses **DejaVu Sans Mono** (regular and bold), bundled so it looks and measures the
+same on every platform (Apple's Menlo is based on it; menus need a monospaced font). The
+files are subsets (Latin, punctuation, arrows and the shapes the UI uses) converted to
+WOFF2 with fontTools' `pyftsubset`; see `LICENSE-DejaVu.txt` (free to redistribute).
+
 ## Portraits — `assets/portraits/<unitId>.png`
 
 - Any size; scaled to fit the frame (dialogue frame 50×58, stat screen 32×32). **48×56**

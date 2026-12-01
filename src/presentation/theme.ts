@@ -4,7 +4,12 @@ export const SCREEN_W = 240;
 export const SCREEN_H = 160;
 export const TILE = 16;
 
-export const FONT = "Menlo, Consolas, monospace";
+/**
+ * The game's font, bundled (assets/fonts, loaded by fonts.ts) so text looks and measures the
+ * same everywhere: DejaVu Sans Mono, which Apple's Menlo is based on. Menus line up columns
+ * with spaces, so it must stay monospaced.
+ */
+export const FONT = '"Tactics Mono", Menlo, Consolas, monospace';
 
 export const PALETTE = {
   player: 0x2f5fd0,
