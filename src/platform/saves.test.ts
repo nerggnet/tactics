@@ -108,3 +108,22 @@ describe("backups", () => {
     await expect(saves.importBackup(broken)).rejects.toThrow(SaveError);
   });
 });
+
+describe("cheat mark", () => {
+  it("carries a cheated battle into the campaign and its save", async () => {
+    const { finishChapter } = await import("../content/campaign");
+    const prepared = prepareChapter(content, newCampaign(content));
+    const battle = createBattle(content, prepared, 1);
+    const clean = finishChapter(content, prepared, battle);
+    expect(clean.cheated).toBeUndefined();
+    const cheated = finishChapter(content, prepared, { ...battle, cheated: true });
+    expect(cheated.cheated).toBe(true);
+    // Stays marked for the rest of the campaign.
+    expect(finishChapter(content, prepareChapter(content, cheated), createBattle(content, prepareChapter(content, cheated), 1)).cheated).toBe(true);
+    const saves = new Saves(new MemoryStore(), content);
+    await saves.saveCampaign("slot1", cheated);
+    expect((await saves.loadCampaign("slot1"))!.campaign.cheated).toBe(true);
+    await saves.suspend("slot1", cheated, prepared, { ...battle, cheated: true });
+    expect((await saves.loadSuspend())!.battle.cheated).toBe(true);
+  });
+});

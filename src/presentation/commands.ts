@@ -93,7 +93,7 @@ const describe = (host: ConsoleHost, u: UnitState): string[] => {
 /** Applies a changed state, checking whether removing units ended the battle. */
 function commit(b: BattleHandle, state: GameState, died: readonly UnitState[] = []): void {
   const outcome = state.outcome === "ongoing" ? evaluateOutcome(state, died) : state.outcome;
-  b.update({ ...state, outcome });
+  b.update({ ...state, outcome, cheated: true });
 }
 
 export const COMMANDS: Readonly<Record<string, Command>> = {
@@ -177,7 +177,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     help: "Win the battle now",
     battle: true,
     run: (_h, _a, b) => {
-      b!.update({ ...b!.state, outcome: "victory" });
+      b!.update({ ...b!.state, outcome: "victory", cheated: true });
       return ["Victory!"];
     },
   },

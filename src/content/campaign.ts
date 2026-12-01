@@ -35,6 +35,8 @@ export type CampaignState = {
   readonly convoy: readonly ItemStack[];
   /** Chapters won, in order. */
   readonly completed: readonly string[];
+  /** True once a battle in this campaign was changed with the developer console. */
+  readonly cheated?: boolean;
   /** Units chosen in the preparations screen, in deploy order (only while preparing a chapter). */
   readonly deployment?: readonly string[];
 };
@@ -98,7 +100,11 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
  * no longer on the field have fallen for good (their items are lost), and the
  * convoy is taken from the battle.
  */
-export function finishChapter(content: GameContent, prepared: CampaignState, final: { readonly units: readonly UnitState[]; readonly convoy: readonly ItemStack[] }): CampaignState {
+export function finishChapter(
+  content: GameContent,
+  prepared: CampaignState,
+  final: { readonly units: readonly UnitState[]; readonly convoy: readonly ItemStack[]; readonly cheated?: boolean },
+): CampaignState {
   const chapterId = prepared.chapterId!;
   const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
   // Units being carried when the chapter ends are survivors too.
@@ -129,6 +135,7 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
     roster: [...roster, ...joined],
     convoy: final.convoy,
     completed: [...prepared.completed, chapterId],
+    ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
   };
 }
 

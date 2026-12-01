@@ -93,6 +93,19 @@ describe("console commands", () => {
     expect(t.calls).toEqual(["jump ch3", "epilogue bryn,liv", "speed fast", "restart"]);
   });
 
+  it("marks the battle as cheated only when a command changes it", () => {
+    const t = setup();
+    t.run("stats");
+    t.run("units");
+    t.run("help");
+    expect(t.state.cheated).toBeUndefined();
+    t.run("heal");
+    expect(t.state.cheated).toBe(true);
+    const w = setup();
+    w.run("win");
+    expect(w.state.cheated).toBe(true);
+  });
+
   it("completes command names", () => {
     expect(completions("he")).toEqual(["help", "heal"]);
   });

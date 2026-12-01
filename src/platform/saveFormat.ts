@@ -64,6 +64,7 @@ const campaign = z.strictObject({
   convoy: z.array(stack),
   completed: z.array(z.string()),
   deployment: z.array(z.string()).optional(),
+  cheated: z.boolean().optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });
@@ -111,6 +112,7 @@ const gameState = z.strictObject({
   rng: int,
   convoy: z.array(stack),
   fog: z.boolean().optional(),
+  cheated: z.boolean().optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
   villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), lines: z.array(dialogueLine), visited: z.boolean() })),
   chests: z.array(z.strictObject({ at: pos, item: z.string() })),

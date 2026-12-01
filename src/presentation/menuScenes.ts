@@ -145,6 +145,7 @@ export class SlotScene implements Scene {
         b.text = camp.chapterId
           ? `Chapter ${chapterNumber(this.content, camp.chapterId)}: ${this.content.chapters[camp.chapterId]?.title ?? "?"}`
           : "Campaign complete";
+        if (camp.cheated) b.text += "  · cheats used";
         const army = camp.roster.length === 0 ? "New campaign" : `${lord ? `${lord.name} Lv ${lord.level}  ·  ` : ""}${alive.length} units`;
         c.text = `${army}  ·  ${new Date(s.save.savedAt).toLocaleString()}`;
       }

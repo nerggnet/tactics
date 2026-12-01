@@ -283,4 +283,6 @@ export type GameState = {
   readonly talks: readonly Talk[];
   /** Fog of war: the player only sees what their units can see. */
   readonly fog?: boolean;
+  /** Set once the developer console changed this battle (it is then marked in the save). */
+  readonly cheated?: boolean;
 };

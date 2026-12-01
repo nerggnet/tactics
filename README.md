@@ -102,7 +102,9 @@ and default to the unit under the cursor.
 | `restart` | Back to the chapter's preparations |
 | `chapter [n]`, `epilogue [fallen…]`, `speed <normal\|fast\|instant>` | Jump to a chapter or the ending (not saved); animation speed |
 
-Cheats change the battle in progress; a battle won this way is saved like any other.
+Cheats change the battle in progress. Any command that changes it (not `units`, `stats`
+or `objective`) marks the battle, and when the chapter is won the campaign is marked for
+good: the save slot shows "· cheats used", and so do the chapter summary and the ending.
 
 ## Playing
 

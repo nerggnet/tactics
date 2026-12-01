@@ -356,6 +356,7 @@ export class Game {
     const summary = [
       this.slot ? `Progress saved to slot ${this.slot.slice(-1)}.` : "Progress is not saved in this run.",
       fallen.length > 0 ? `Fallen: ${fallen.join(", ")}.` : "Everyone made it through.",
+      ...(final.cheated ? ["Cheats were used in this battle; the save is marked."] : []),
     ].join("\n");
 
     const afterSummary = () => {
@@ -387,7 +388,11 @@ export class Game {
       this.show(
         new MessageScene(
           "The End",
-          ["Thank you for playing!", fallen.length > 0 ? `In memory of ${fallen.join(", ")}.` : "Everyone came home."].join("\n\n"),
+          [
+            "Thank you for playing!",
+            fallen.length > 0 ? `In memory of ${fallen.join(", ")}.` : "Everyone came home.",
+            ...(campaign.cheated ? ["(Cheats were used in this playthrough.)"] : []),
+          ].join("\n\n"),
           () => void this.showTitle(),
         ),
         "ending",
