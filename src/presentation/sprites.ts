@@ -168,7 +168,9 @@ export class UnitSprite extends Container {
     this.flashOverlay.alpha = 0;
     this.art = frames ? new Sprite(frames[0]) : null;
     if (this.art) this.letter.visible = false;
-    this.addChild(this.box, ...(this.art ? [this.art] : []), this.letter, this.flashOverlay);
+    // With artwork the box only holds overlays (HP bar, badges), so it goes on top.
+    if (this.art) this.addChild(this.art, this.box, this.letter, this.flashOverlay);
+    else this.addChild(this.box, this.letter, this.flashOverlay);
   }
 
   update(unit: UnitState): void {
@@ -203,14 +205,26 @@ export class UnitSprite extends Container {
   private redraw(): void {
     const ratio = this.maxHp > 0 ? Math.max(0, this.hp / this.maxHp) : 0;
     this.box.clear();
-    // With artwork: a faction-coloured base line instead of the coloured box.
-    if (this.art) this.box.rect(2, 14, 12, 2).fill(FACTION_COLORS[this.faction]);
-    else this.box.rect(1, 1, 14, 14).fill(PALETTE.unitBorder).rect(2, 2, 12, 12).fill(this.fill);
-    this.box
-      .rect(2, 12, 12, 2)
-      .fill(PALETTE.hpBack)
-      .rect(2, 12, Math.round(12 * ratio), 2)
-      .fill(PALETTE.hpFill);
+    if (this.art) {
+      // Artwork keeps rows 14–15 free: a 1-pixel HP bar over a faction-coloured line.
+      this.box
+        .rect(2, 14, 12, 1)
+        .fill(PALETTE.hpBack)
+        .rect(2, 14, Math.round(12 * ratio), 1)
+        .fill(PALETTE.hpFill)
+        .rect(2, 15, 12, 1)
+        .fill(FACTION_COLORS[this.faction]);
+    } else {
+      this.box
+        .rect(1, 1, 14, 14)
+        .fill(PALETTE.unitBorder)
+        .rect(2, 2, 12, 12)
+        .fill(this.fill)
+        .rect(2, 12, 12, 2)
+        .fill(PALETTE.hpBack)
+        .rect(2, 12, Math.round(12 * ratio), 2)
+        .fill(PALETTE.hpFill);
+    }
     // Carrying a rescued ally: a small badge in the top-right corner.
     if (this.carrying) this.box.rect(10, 0, 6, 6).fill(PALETTE.unitBorder).rect(11, 1, 4, 4).fill(PALETTE.crit);
     // Asleep: a small "z" mark in the top-left corner.

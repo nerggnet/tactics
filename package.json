@@ -5,6 +5,7 @@
   "type": "module",
   "description": "A Fire Emblem-style turn-based tactics game (working title).",
   "scripts": {
+    "art": "node tools/pixelart/generate.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

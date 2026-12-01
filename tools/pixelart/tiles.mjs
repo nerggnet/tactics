@@ -1,0 +1,389 @@
+// Terrain tiles, 16×16, opaque. Grass, water and sand use per-pixel noise (seamless when
+// tiled); objects (trees, houses, mountains) are drawn on top as pixel grids.
+
+import { Canvas, rng } from "./canvas.mjs";
+
+const T = 16;
+
+const GRASS = ["#5fae48", "#6cbc50", "#79c858", "#549e40"];
+const SAND = ["#e6cc8a", "#ecd598", "#dcc07c", "#f2deaa"];
+const FLOOR = { base: "#c4ab84", light: "#d2bb94", dark: "#a88e68", grout: "#8c7456" };
+
+/** Noise fill from a weighted list of colours. */
+function speckle(c, seed, colors, weights) {
+  const r = rng(seed);
+  const total = weights.reduce((a, b) => a + b, 0);
+  for (let y = 0; y < T; y++)
+    for (let x = 0; x < T; x++) {
+      let v = r() * total;
+      let i = 0;
+      while (v > weights[i]) v -= weights[i++];
+      c.set(x, y, colors[i]);
+    }
+  return c;
+}
+
+function grass(seed = 1) {
+  const c = speckle(new Canvas(T, T), seed, GRASS, [10, 5, 2, 2]);
+  // A few grass tufts.
+  const r = rng(seed + 99);
+  for (let k = 0; k < 3; k++) {
+    const x = 1 + Math.floor(r() * 13);
+    const y = 2 + Math.floor(r() * 12);
+    c.set(x, y, "#3f8a34").set(x + 1, y - 1, "#3f8a34").set(x + 2, y, "#3f8a34");
+  }
+  return c;
+}
+
+function sand(seed = 5) {
+  const c = speckle(new Canvas(T, T), seed, SAND, [10, 4, 3, 1]);
+  const r = rng(seed + 7);
+  for (let k = 0; k < 2; k++) {
+    // wind ripples
+    const x = Math.floor(r() * 10);
+    const y = 2 + Math.floor(r() * 12);
+    for (let i = 0; i < 4; i++) c.set(x + i, y + (i === 0 || i === 3 ? 0 : -1 + (i % 2)), "#c8aa6a");
+  }
+  return c;
+}
+
+function water(seed, base, light, dark) {
+  const c = speckle(new Canvas(T, T), seed, [base, dark], [12, 2]);
+  // Wave crests: short light dashes on a staggered grid (seamless).
+  for (const [x, y] of [[2, 3], [10, 6], [5, 10], [13, 13], [0, 13]]) {
+    c.set(x, y, light).set(x + 1, y - 1, light).set(x + 2, y - 1, light).set(x + 3, y, light);
+  }
+  return c;
+}
+
+function floor(seed = 3) {
+  const c = speckle(new Canvas(T, T), seed, [FLOOR.base, FLOOR.light, FLOOR.dark], [10, 3, 2]);
+  // 8×8 flagstones with grout lines on the top and left (so tiles join seamlessly).
+  for (let i = 0; i < T; i++) {
+    c.set(i, 0, FLOOR.grout).set(i, 8, FLOOR.grout);
+    c.set(0, i, FLOOR.grout);
+    c.set(i < 8 ? 8 : 4, i, FLOOR.grout);
+  }
+  for (let i = 1; i < 8; i++) c.set(i, 1, FLOOR.light).set(i, 9, FLOOR.light);
+  return c;
+}
+
+/** Stone wall: brick courses with mortar and a light top edge. */
+function wall() {
+  const c = speckle(new Canvas(T, T), 11, ["#77778a", "#6c6c80", "#828296"], [8, 4, 3]);
+  for (let y = 0; y < T; y += 4) {
+    for (let x = 0; x < T; x++) c.set(x, y + 3, "#4a4a5c");
+    const off = (y / 4) % 2 === 0 ? 0 : 4;
+    for (let x = off; x < T; x += 8) for (let j = 0; j < 3; j++) c.set(x, y + j, "#4a4a5c");
+    for (let x = 0; x < T; x++) if (!c.get(x, y).every((v, i) => v === [74, 74, 92, 255][i])) c.set(x, y, "#9a9aae");
+  }
+  return c;
+}
+
+const TREE = [
+  "....aaaa....",
+  "..aabbbbaa..",
+  ".abbccbbbba.",
+  "abbccbbbbbba",
+  "abbcbbbbbbba",
+  "abbbbbbbbbda",
+  ".abbbbbbdda.",
+  "..aadddda...",
+  "....aeea....",
+  ".....ee.....",
+];
+const TREE_PAL = { a: "#1e4a22", b: "#2f7a34", c: "#4fa048", d: "#245e28", e: "#6a4020" };
+
+function forest() {
+  const c = grass(21);
+  c.grid(5, 0, TREE, TREE_PAL);
+  c.grid(-2, 6, TREE, TREE_PAL);
+  c.grid(7, 6, TREE, TREE_PAL);
+  return c;
+}
+
+const MOUNTAIN = [
+  "........kk......",
+  ".......kllk.....",
+  "......kllmmk....",
+  ".....klllmmmk...",
+  "....kllllmmmmk..",
+  "...klllllmmmmmk.",
+  "..kllnllllmmmmmk",
+  ".klllnnllllmmmmk",
+  "kllllllnnllmmmmk",
+  "kkkkkkkkkkkkkkkk",
+];
+function mountain() {
+  const c = grass(31);
+  c.grid(0, 5, MOUNTAIN, { k: "#4a3828", l: "#b08a5a", m: "#8a6a44", n: "#9a7a4e" });
+  c.grid(-6, 9, MOUNTAIN.slice(4), { k: "#4a3828", l: "#a07c50", m: "#7c5e3c", n: "#8a6c44" });
+  return c;
+}
+
+function peak() {
+  const c = grass(41);
+  c.grid(0, 2, [
+    "........kk......",
+    ".......kwwk.....",
+    "......kwwwgk....",
+    ".....kwwwggmk...",
+    "....kllwwgmmmk..",
+    "...klllllmmmmmk.",
+    "..kllllllmmmmmmk",
+    ".klllllllmmmmmmk",
+    "kllnllllllmmmmmk",
+    "kllnnlllllmmmmmk",
+    "klllnnlllllmmmmk",
+    "klllllllllllmmmk",
+    "kkkkkkkkkkkkkkkk",
+  ], { k: "#3a3036", l: "#8a8090", m: "#625a6a", n: "#74697c", w: "#f4f4fa", g: "#c4c4d4" });
+  return c;
+}
+
+function bridge() {
+  const c = water(51, "#3a78d0", "#9cc4f0", "#2e62b0");
+  // Deck running left–right: planks, with rails on top and bottom.
+  for (let y = 2; y < 14; y++) for (let x = 0; x < T; x++) c.set(x, y, x % 4 === 3 ? "#7a4e26" : y % 5 === 0 ? "#a8743c" : "#b88448");
+  for (let x = 0; x < T; x++) {
+    c.set(x, 1, "#5a3818").set(x, 2, "#8a5a2a").set(x, 13, "#8a5a2a").set(x, 14, "#5a3818");
+  }
+  for (const x of [1, 9]) c.set(x, 0, "#5a3818").set(x, 15, "#5a3818");
+  return c;
+}
+
+const FORT = [
+  "kk.kk..kk.kk",
+  "kwkwk..kwkwk",
+  "kwwwkkkkwwwk",
+  "kwwwwwwwwwwk",
+  "kwdwwwwwwdwk",
+  "kwwwwwwwwwwk",
+  "kwwwwkkwwwwk",
+  "kwwwkggkwwwk",
+  "kwwwkggkwwwk",
+  "kkkkkkkkkkkk",
+];
+function fort() {
+  const c = grass(61);
+  c.grid(2, 4, FORT, { k: "#3c3c4a", w: "#a4a4b4", d: "#5a5a6c", g: "#5a3a1a" });
+  c.set(4, 1, "#3c3c4a").set(4, 2, "#3c3c4a").set(4, 3, "#3c3c4a").set(5, 1, "#e04040").set(6, 1, "#e04040").set(5, 2, "#e04040");
+  return c;
+}
+
+const HOUSE = [
+  "....kkkk....",
+  "...krrrrk...",
+  "..krrrrrrk..",
+  ".krrrRrrrrk.",
+  "krrrRRrrrrrk",
+  "kkkkkkkkkkkk",
+  ".kwwwwwwwwk.",
+  ".kwbbwwddwk.",
+  ".kwbbwwddwk.",
+  ".kwwwwwddwk.",
+  ".kkkkkkkkkk.",
+];
+function village() {
+  const c = grass(71);
+  c.grid(2, 3, HOUSE, { k: "#40281c", r: "#c84a34", R: "#e46a48", w: "#efe0c0", b: "#6aa0d8", d: "#7a4a24" });
+  // path
+  c.set(10, 14, "#b89a6a").set(10, 15, "#b89a6a").set(11, 15, "#b89a6a");
+  return c;
+}
+
+function throne() {
+  const c = floor(81);
+  c.grid(3, 1, [
+    "...kkkkkk...",
+    "..kggggggk..",
+    "..kgrrrrgk..",
+    "..kgrrrrgk..",
+    "..kgrrrrgk..",
+    "kkkgrrrrgkkk",
+    "kggggggggggk",
+    "kgrrrrrrrrgk",
+    "kggggggggggk",
+    "kgk......kgk",
+    "kgk......kgk",
+    "kkk......kkk",
+  ], { k: "#4a3010", g: "#e0b040", r: "#b02838" });
+  // carpet underneath
+  for (let y = 12; y < T; y++) for (let x = 5; x < 11; x++) c.set(x, y, x === 5 || x === 10 ? "#d0a040" : "#a02030");
+  return c;
+}
+
+function pillar() {
+  const c = floor(91);
+  c.grid(3, 0, [
+    "kkkkkkkkkk",
+    "kwwwwwwwwk",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    ".kwlwwwdk.",
+    "kwwwwwwwwk",
+    "kkkkkkkkkk",
+  ], { k: "#4a4a58", w: "#c8c8d4", l: "#ececf4", d: "#9898a8" });
+  for (let x = 2; x < 14; x++) c.set(x, 14, "#8c7456");
+  return c;
+}
+
+function gate() {
+  const c = wall();
+  c.grid(1, 1, [
+    "kkkkkkkkkkkkkk",
+    "kwwwwwkkwwwwwk",
+    "kwbwwwkkwwwbwk",
+    "kwwwwwkkwwwwwk",
+    "kmmmmmkkmmmmmk",
+    "kwwwwwkkwwwwwk",
+    "kwwwwwkkwwwwwk",
+    "kwwwwgkkgwwwwk",
+    "kwwwwwkkwwwwwk",
+    "kmmmmmkkmmmmmk",
+    "kwwwwwkkwwwwwk",
+    "kwbwwwkkwwwbwk",
+    "kwwwwwkkwwwwwk",
+    "kkkkkkkkkkkkkk",
+  ], { k: "#3a2410", w: "#8a5a2c", b: "#c8c8d0", m: "#56565e", g: "#e0b040" });
+  return c;
+}
+
+function door() {
+  const c = wall();
+  c.grid(2, 0, [
+    "...kkkkkk...",
+    ".kkwwwwwwkk.",
+    "kwwwwwwwwwwk",
+    "kwmmmmmmmmwk",
+    "kwwwwwwwwwwk",
+    "kwwwwwwwwwwk",
+    "kwwwwwwwwgwk",
+    "kwwwwwwwwgwk",
+    "kwwwwwwwwwwk",
+    "kwmmmmmmmmwk",
+    "kwwwwwwwwwwk",
+    "kwwwwwwwwwwk",
+    "kwmmmmmmmmwk",
+    "kwwwwwwwwwwk",
+    "kwwwwwwwwwwk",
+    "kkkkkkkkkkkk",
+  ], { k: "#2a1808", w: "#7a4a22", m: "#4e4e58", g: "#e8c040" });
+  return c;
+}
+
+function chest(open) {
+  const c = floor(101);
+  const rows = open
+    ? [
+        ".kkkkkkkkkk.",
+        "kwwwwwwwwwwk",
+        "kwbbbbbbbbwk",
+        "kkkkkkkkkkkk",
+        "kwwwwwwwwwwk",
+        "kggggggggggk",
+        "kwwwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kkkkkkkkkkkk",
+      ]
+    : [
+        "............",
+        ".kkkkkkkkkk.",
+        "kwwwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kggggkkggggk",
+        "kwwwkggkwwwk",
+        "kwwwwkkwwwwk",
+        "kwwwwwwwwwwk",
+        "kkkkkkkkkkkk",
+      ];
+  c.grid(2, 4, rows, { k: "#3a2410", w: "#a8642c", g: "#e8c040", b: "#1a1010" });
+  return c;
+}
+
+function ruins() {
+  const c = speckle(new Canvas(T, T), 111, ["#8a8466", "#7a7458", "#6a6450", "#9a9474"], [6, 4, 2, 2]);
+  c.grid(1, 3, [
+    "....kk........",
+    "...kwwk.......",
+    "...kwwk...kk..",
+    "..kwwwk..kwwk.",
+    "..kwddk..kwwk.",
+    "kkkwwwkkkkwdk.",
+    "kwwwwdwwwwwwk.",
+    "kddkkkkkkkkk..",
+  ], { k: "#3a3430", w: "#a8a29a", d: "#7a746c" });
+  // soot
+  for (const [x, y] of [[3, 13], [4, 13], [9, 12], [12, 14], [6, 14]]) c.set(x, y, "#3a3430");
+  return c;
+}
+
+function ballista() {
+  const c = floor(121);
+  c.grid(1, 2, [
+    "......kk......",
+    ".....kmmk.....",
+    "k...kwwwwk...k",
+    "kk.kwwmmwwk.kk",
+    ".kkwwkkkkwwkk.",
+    "..kwk.ss.kwk..",
+    "kkkkkkkkkkkkkk",
+    "kwwwwwwwwwwwwk",
+    "kkkkkkwwkkkkkk",
+    ".....kwwk.....",
+    "....kwwwwk....",
+    "....kkkkkk....",
+  ], { k: "#3a2410", w: "#9a6430", m: "#b8b8c4", s: "#e8e0c0" });
+  return c;
+}
+
+function oasis() {
+  const c = sand(131);
+  c.ellipse(8, 10, 6.4, 4, "#2e6ab8").ellipse(8, 10, 5.4, 3, "#3a84d8");
+  c.set(5, 9, "#a8d4f8").set(6, 9, "#a8d4f8").set(9, 11, "#a8d4f8").set(10, 11, "#a8d4f8");
+  // palm tree
+  c.grid(0, 0, [
+    ".gg.gg..",
+    "gGGgGGg.",
+    "g.gGg.g.",
+    "..gbg...",
+    "...b....",
+    "...b....",
+    "...b....",
+  ], { g: "#2a7a30", G: "#4aac44", b: "#7a5228" });
+  c.grid(10, 10, [".gg.gg", "gGGgGGg", "..gbg.", "...b..", "...b.."], { g: "#2a7a30", G: "#4aac44", b: "#7a5228" });
+  return c;
+}
+
+export function tiles() {
+  return {
+    plains: grass(1),
+    forest: forest(),
+    mountain: mountain(),
+    peak: peak(),
+    water: water(201, "#3a78d0", "#9cc4f0", "#2e62b0"),
+    bridge: bridge(),
+    wall: wall(),
+    fort: fort(),
+    village: village(),
+    throne: throne(),
+    floor: floor(3),
+    pillar: pillar(),
+    gate: gate(),
+    door: door(),
+    chest: chest(false),
+    chest_empty: chest(true),
+    sea: water(211, "#2a5aa8", "#7aa8e0", "#204a90"),
+    ruins: ruins(),
+    ballista: ballista(),
+    sand: sand(5),
+    oasis: oasis(),
+  };
+}
