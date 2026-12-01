@@ -39,6 +39,6 @@
     "android": {
       "debugApplicationIdSuffix": ".debug"
     },
-    "shortDescription": "A Fire Emblem-style turn-based tactics game"
+    "shortDescription": "A turn-based tactics RPG"
   }
 }

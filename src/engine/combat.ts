@@ -1,4 +1,4 @@
-// Combat forecast and resolution (GBA Fire Emblem formulas, see docs/DESIGN.md §5.4).
+// Combat forecast and resolution (classic GBA-era tactics formulas, see docs/DESIGN.md §5.4).
 // The forecast and the resolution use the same numbers, so the forecast never lies.
 
 import { getClass, manhattan, terrainAt } from "./grid";

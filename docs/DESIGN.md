@@ -4,7 +4,7 @@
 
 ## 1. Vision
 
-A single-player, turn-based tactics RPG in the style of the GBA-era Fire Emblem games:
+A single-player, turn-based tactics RPG in the style of classic GBA-era tactics RPGs:
 a story-driven campaign of chapters (battle maps) fought with a cast of **named units**
 who **level up**, carry items between chapters, and **die permanently** when defeated.
 
@@ -89,7 +89,7 @@ The single most important rule: **the engine is pure and knows nothing about ren
     combat.ts       forecast + resolution
     threat.ts       move + attack ranges for overlays and the AI
     progression.ts  EXP, level-ups, weapon ranks
-    promotion.ts    Master Seal promotion
+    promotion.ts    Mentor Crest promotion
     carry.ts        rescue and drop
     field.ts        villages, doors, chests, talk
     act.ts          helpers shared by the action handlers
@@ -140,7 +140,7 @@ Keyboard and gamepad first; mouse support is a bonus.
 
 ## 5. Game rules
 
-Rules follow GBA Fire Emblem conventions unless stated otherwise. All numbers here are
+Rules follow classic GBA tactics conventions unless stated otherwise. All numbers here are
 starting values for tuning, not final balance.
 
 ### 5.1 Turn structure
@@ -225,7 +225,7 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Weapon ranks:** weapon experience per type, thresholds E 1, D 31, C 71, B 121, A 181,
   S 251 (GBA). Using a weapon in a combat adds its `wexp` (usually 1); a staff use adds the
   staff's `wexp`. Units never learn a new weapon type from scratch.
-- **Promotion:** using a Master Seal at level 10+ turns a tier-1 class into its
+- **Promotion:** using a Mentor Crest at level 10+ turns a tier-1 class into its
   `promotesTo` class: level 1, EXP 0, the new class's `promotionGains` (within its caps),
   and rank E in any weapon type the new class adds.
 
@@ -280,7 +280,7 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - Item kinds: **weapons** (rank requirement E–S), **staffs** — healing (heal = user's
   Mag + power) or **Sleep** (hit chance 30 + (Mag − target Res) × 5 + Skl; a sleeping unit
   skips its next N phases and cannot counter-attack; enemy casters target the most
-  dangerous awake unit they have ≥ 40% against), **consumables** (Vulnerary heals 10, Elixir heals fully). Keys, stat
+  dangerous awake unit they have ≥ 40% against), **consumables** (Salve heals 10, Elixir heals fully). Keys, stat
   boosters and promotion items come later.
 - **Tonics** (consumables with `boost`) permanently raise one stat, within the class cap.
 - **Brave weapons** (`brave: true`) strike twice in a row when the wielder initiates
@@ -384,7 +384,7 @@ All problems are collected and reported together, each prefixed with file and pa
   chests without keys), `razesVillages` (enemy brigands and pirates burn villages).
 - Move types: `foot`, `armor`, `horse`, `flier`, and `pirate` (like foot, but crosses
   rivers and the sea at cost 2). Consumables have exactly one of
-  `heal`, `opens` (keys) or `promotes` (Master Seal). Terrain may have `lock` + `opensTo`.
+  `heal`, `opens` (keys) or `promotes` (Mentor Crest). Terrain may have `lock` + `opensTo`.
 - **Later additions** (as their milestones arrive): promotion, reinforcements, events,
   dialogue ids.
 

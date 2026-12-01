@@ -92,7 +92,7 @@
   },
   {
     "id": "pegasus",
-    "name": "Peg. Knight",
+    "name": "Sky Knight",
     "letter": "P",
     "moveType": "flier",
     "mov": 7,
@@ -727,7 +727,7 @@
   },
   {
     "id": "great_lord",
-    "name": "Great Lord",
+    "name": "High Lord",
     "letter": "L",
     "moveType": "foot",
     "mov": 6,
@@ -839,7 +839,7 @@
   },
   {
     "id": "falcon_knight",
-    "name": "Falcon Kn.",
+    "name": "Gale Knight",
     "letter": "P",
     "moveType": "flier",
     "mov": 8,
@@ -1401,7 +1401,7 @@
   },
   {
     "id": "nomad_trooper",
-    "name": "Nomad Trooper",
+    "name": "Nomad Chief",
     "letter": "N",
     "moveType": "horse",
     "mov": 8,

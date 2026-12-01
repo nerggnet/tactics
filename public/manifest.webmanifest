@@ -1,7 +1,7 @@
 {
   "name": "Tactics",
   "short_name": "Tactics",
-  "description": "A turn-based tactics game in the style of Fire Emblem.",
+  "description": "A turn-based tactics RPG.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

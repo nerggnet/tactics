@@ -2,7 +2,7 @@
 // carrying the army over (levels, weapon wear, items, deaths) the way a real playthrough
 // does. The player side follows a few "careful human" policies the AI lacks:
 //
-// - preparations: promote with Master Seals, re-arm unarmed units from the convoy and
+// - preparations: promote with Mentor Crests, re-arm unarmed units from the convoy and
 //   deploy the strongest units;
 // - optional recruits are talked into joining at the start of the battle;
 // - the lord stays out of enemy reach, advances only onto safe tiles towards a seize or
@@ -69,7 +69,7 @@ function prepare(content: GameContent, campaign: CampaignState): { prepared: Cam
   let convoy = [...c.convoy];
   let roster = [...c.roster];
 
-  // Master Seals (in the convoy or an inventory) go to the highest-level eligible units.
+  // Mentor Crests (in the convoy or an inventory) go to the highest-level eligible units.
   const seals = () => convoy.findIndex((s) => isPromotionItem(data, s.itemId));
   const eligible = roster
     .filter((u) => u.status === "alive" && canPromote(data, u as unknown as UnitState))
@@ -104,7 +104,7 @@ function prepare(content: GameContent, campaign: CampaignState): { prepared: Cam
     return { ...u, inventory };
   });
 
-  // Armoury: fresh basic weapons when worn down, a Heal staff for healers, a Vulnerary each.
+  // Armoury: fresh basic weapons when worn down, a Heal staff for healers, a Salve each.
   roster = roster.map((u) => {
     if (u.status !== "alive") return u;
     const asUnit = u as unknown as UnitState;

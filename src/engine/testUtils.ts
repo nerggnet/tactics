@@ -58,16 +58,16 @@ export const testData: GameData = {
     },
     silver: { id: "silver", name: "Silver Sword", kind: "sword", might: 13, hit: 80, crit: 0, weight: 8, range: [1, 1], uses: 20, rank: "A", wexp: 1 },
     brave_sword: {
-      id: "brave_sword", name: "Brave Sword", kind: "sword", might: 5, hit: 100, crit: 0, weight: 5, range: [1, 1], uses: 30, rank: "E", wexp: 1, brave: true,
+      id: "brave_sword", name: "Twin Sword", kind: "sword", might: 5, hit: 100, crit: 0, weight: 5, range: [1, 1], uses: 30, rank: "E", wexp: 1, brave: true,
     },
     sleep: { id: "sleep", name: "Sleep", kind: "staff", sleep: 2, range: [1, 5], uses: 3, rank: "E", wexp: 2, exp: 12 },
     heal: { id: "heal", name: "Heal", kind: "staff", heal: 10, range: [1, 1], uses: 2, rank: "E", wexp: 1, exp: 11 },
-    vulnerary: { id: "vulnerary", name: "Vulnerary", kind: "consumable", heal: 10, uses: 3 },
+    vulnerary: { id: "vulnerary", name: "Salve", kind: "consumable", heal: 10, uses: 3 },
     door_key: { id: "door_key", name: "Door Key", kind: "consumable", opens: ["door"], uses: 1 },
     chest_key: { id: "chest_key", name: "Chest Key", kind: "consumable", opens: ["chest"], uses: 1 },
     bolt: { id: "bolt", name: "Ballista", kind: "bow", might: 8, hit: 100, crit: 0, weight: 0, range: [3, 10], uses: 99, rank: "E", wexp: 1 },
     tonic: { id: "tonic", name: "Power Tonic", kind: "consumable", boost: { stat: "str", amount: 2 }, uses: 1 },
-    seal: { id: "seal", name: "Master Seal", kind: "consumable", promotes: true, uses: 1 },
+    seal: { id: "seal", name: "Mentor Crest", kind: "consumable", promotes: true, uses: 1 },
   },
 };
 

@@ -1,5 +1,5 @@
 // Fog of war. The player sees the tiles within vision range of their own and allied
-// units; enemies (and the AI) always see everything, as in Fire Emblem.
+// units; enemies (and the AI) always see everything, as in the classic games.
 
 import { getClass, inBounds, posKey } from "./grid";
 import type { GameData, GameState, Pos, UnitState } from "./types";

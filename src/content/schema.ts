@@ -49,7 +49,7 @@ export const classFileSchema = z.array(
     growths: growthsSchema,
     caps: statsSchema,
     tier: z.union([z.literal(1), z.literal(2)]).default(1),
-    /** Class a Master Seal promotes this class to (level 10+). */
+    /** Class a Mentor Crest promotes this class to (level 10+). */
     promotesTo: idSchema.optional(),
     /** Stat bonuses when promoting into this class. */
     promotionGains: statsShape(z.int().min(0)).partial().optional(),
@@ -113,7 +113,7 @@ export const itemFileSchema = z.array(
         heal: z.int().min(1).optional(),
         /** A key for doors and/or chests. */
         opens: z.array(z.enum(["door", "chest"])).min(1).optional(),
-        /** A Master Seal. */
+        /** A Mentor Crest. */
         promotes: z.literal(true).optional(),
         /** A tonic: permanently raises a stat. */
         boost: z.strictObject({ stat: z.enum(["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"]), amount: z.int().min(1) }).optional(),

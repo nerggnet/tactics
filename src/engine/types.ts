@@ -76,7 +76,7 @@ export type ClassDef = {
   readonly caps: Stats;
   /** 1 = base class, 2 = promoted. */
   readonly tier: 1 | 2;
-  /** Class a Master Seal promotes this class to. */
+  /** Class a Mentor Crest promotes this class to. */
   readonly promotesTo?: string;
   /** Stat bonuses gained when promoting into this class. */
   readonly promotionGains?: Stats;
@@ -137,7 +137,7 @@ export type ConsumableDef = {
   readonly heal?: number;
   /** A key: what kind of lock it opens. */
   readonly opens?: readonly ("door" | "chest")[];
-  /** A Master Seal: promotes a unit of level 10 or more. */
+  /** A Mentor Crest: promotes a unit of level 10 or more. */
   readonly promotes?: boolean;
   /** A tonic: permanently raises one stat (within the class cap). */
   readonly boost?: { readonly stat: keyof Stats; readonly amount: number };

@@ -16,7 +16,7 @@
   },
   {
     "id": "slim_sword",
-    "name": "Slim Sword",
+    "name": "Short Sword",
     "kind": "sword",
     "might": 3,
     "hit": 100,
@@ -46,7 +46,7 @@
   },
   {
     "id": "slim_lance",
-    "name": "Slim Lance",
+    "name": "Short Lance",
     "kind": "lance",
     "might": 4,
     "hit": 85,
@@ -222,7 +222,7 @@
   },
   {
     "id": "vulnerary",
-    "name": "Vulnerary",
+    "name": "Salve",
     "kind": "consumable",
     "heal": 10,
     "uses": 3
@@ -254,7 +254,7 @@
   },
   {
     "id": "master_seal",
-    "name": "Master Seal",
+    "name": "Mentor Crest",
     "kind": "consumable",
     "promotes": true,
     "uses": 1
@@ -354,7 +354,7 @@
   },
   {
     "id": "brave_sword",
-    "name": "Brave Sword",
+    "name": "Twin Sword",
     "kind": "sword",
     "might": 9,
     "hit": 75,
@@ -370,7 +370,7 @@
   },
   {
     "id": "brave_axe",
-    "name": "Brave Axe",
+    "name": "Twin Axe",
     "kind": "axe",
     "might": 10,
     "hit": 65,
@@ -401,7 +401,7 @@
   },
   {
     "id": "brave_lance",
-    "name": "Brave Lance",
+    "name": "Twin Lance",
     "kind": "lance",
     "might": 10,
     "hit": 70,

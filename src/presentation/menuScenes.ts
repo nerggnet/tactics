@@ -378,7 +378,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     title: "Between battles",
     text:
       "In the preparations pick who fights, trade items, use the convoy, and take free basic gear from the " +
-      "Armory. Units gain EXP and level up; a Master Seal promotes a unit at level 10 or higher. " +
+      "Armory. Units gain EXP and level up; a Mentor Crest promotes a unit at level 10 or higher. " +
       "Back up your saves from the title screen.",
   },
   {

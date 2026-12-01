@@ -1,4 +1,4 @@
-// Experience, level-ups and weapon ranks (GBA Fire Emblem rules, simplified).
+// Experience, level-ups and weapon ranks (classic GBA-era rules, simplified).
 
 import type { GameEvent } from "./actions";
 import { getClass } from "./grid";

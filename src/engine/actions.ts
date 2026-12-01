@@ -25,7 +25,7 @@ export type Action =
       readonly slot: number;
       readonly targetId: string;
     }
-  /** Move and use the consumable in `slot` (heal, or promote with a Master Seal). Ends the turn. */
+  /** Move and use the consumable in `slot` (heal, or promote with a Mentor Crest). Ends the turn. */
   | { readonly type: "use-item"; readonly unitId: string; readonly path: readonly Pos[]; readonly slot: number }
   /** Make the weapon in `slot` the equipped one. Does not end the turn. */
   | { readonly type: "equip"; readonly unitId: string; readonly slot: number }

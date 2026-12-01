@@ -1,6 +1,6 @@
 # Tactics (working title)
 
-A Fire Emblem-style turn-based tactics game in TypeScript. See [docs/DESIGN.md](docs/DESIGN.md).
+A turn-based tactics RPG in the spirit of classic handheld strategy games in TypeScript. See [docs/DESIGN.md](docs/DESIGN.md).
 
 **Play it:** https://nerggnet.github.io/tactics/ (deployed automatically on every push to `main`)
 
@@ -140,7 +140,7 @@ items between units and the convoy.
 
 Unit commands appear when they apply: Attack, Staff, Talk (recruit some enemies), Visit
 (villages), Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use,
-equip, discard; a Master Seal promotes at level 10+), Trade, Supply (convoy), Seize, Wait.
+equip, discard; a Mentor Crest promotes at level 10+), Trade, Supply (convoy), Seize, Wait.
 
 In dialogue, A advances and Start skips the scene. **Hold B** to fast-forward animations
 and enemy turns.
@@ -180,7 +180,7 @@ enemies', unarmed units and weapon uses left. It runs twice: *ironman* (deaths a
 and *restarting a chapter when someone dies* (up to 5 tries). The player side follows a
 "careful human" policy (src/sim/campaignSim.ts): survivable attacks only, wounded units
 retreat and heal, the lord stays safe and seizes when it can, defend/survive maps hold the
-line, optional recruits are talked over, Master Seals are used and unarmed units re-armed
+line, optional recruits are talked over, Mentor Crests are used and unarmed units re-armed
 from the convoy. It is a heuristic player — weaker than a good human — so read it for
 trends (level curve, attrition, weapon supply), not exact difficulty.
 

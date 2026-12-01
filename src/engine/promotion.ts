@@ -1,4 +1,4 @@
-// Promotion with a Master Seal: level 10+, into the class's `promotesTo`.
+// Promotion with a Mentor Crest: level 10+, into the class's `promotesTo`.
 
 import { getClass } from "./grid";
 import { getItem } from "./items";

@@ -193,7 +193,7 @@ describe("rescue and drop", () => {
 describe("promotion", () => {
   const u = makeUnit("u", "walker", "player", 0, 0, { level: 10, exp: 50, items: ["seal"], hp: 15, growths: flat(50) });
 
-  it("promotes with a Master Seal at level 10", () => {
+  it("promotes with a Mentor Crest at level 10", () => {
     const r = ok(makeState(open6, [u]), { type: "use-item", unitId: "u", path: [{ x: 0, y: 0 }], slot: 0 });
     const p = getUnit(r.state, "u")!;
     expect(p).toMatchObject({ classId: "hero", level: 1, exp: 0, hp: 19, inventory: [], hasActed: true });
