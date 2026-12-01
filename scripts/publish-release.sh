@@ -3,7 +3,7 @@
 # Used by .github/workflows/release.yml (needs GH_TOKEN); can also be run by hand:
 #   scripts/publish-release.sh v0.31.0
 #
-# - Checks the files: Windows (.exe, .msi), Linux (.deb, .rpm) and the update manifest
+# - Checks the files: Windows (.exe, .msi), Linux (.deb, .rpm, .AppImage) and the update manifest
 #   (latest.json) are required. (No macOS builds for now: see release.yml.)
 # - Notes: docs/releases/<tag>.md if it exists, otherwise the commit subjects since the
 #   previous tag; plus the standard download/signing footer.
@@ -45,6 +45,7 @@ required=(
   "Tactics_${version}_x64_en-US.msi"
   "Tactics_${version}_amd64.deb"
   "Tactics-${version}-1.x86_64.rpm"
+  "Tactics_${version}_amd64.AppImage" # any distribution (Arch, …); updates itself
   "latest.json" # what installed apps check for updates
 )
 assets="$(gh release view "$tag" --json assets -q '.assets[].name')"
