@@ -14,6 +14,34 @@ set -euo pipefail
 tag="${1:?usage: publish-release.sh vX.Y.Z}"
 version="${tag#v}"
 
+# A build that finishes after the release was published (macOS, or a re-run) can't find it
+# as a draft, so it makes a second, draft release for the same tag. Move that draft's files
+# into the published release (merging the update manifests, latest.json) and delete it.
+slug="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+repo="repos/$slug"
+release_ids() { gh api "$repo/releases" --paginate --jq ".[] | select(.tag_name==\"$tag\" and .draft==$1) | .id"; }
+main_id="$(release_ids false | head -1)"
+if [[ -n "$main_id" ]]; then
+  for draft_id in $(release_ids true); do
+    dir="$(mktemp -d)"
+    main_assets="$(gh api "$repo/releases/$main_id/assets" --paginate --jq '.[] | "\(.id) \(.name)"')"
+    while read -r aid name; do
+      gh api -H "Accept: application/octet-stream" "$repo/releases/assets/$aid" >"$dir/$name"
+      existing="$(awk -v n="$name" '$2 == n { print $1 }' <<<"$main_assets")"
+      if [[ "$name" == "latest.json" && -n "$existing" ]]; then
+        gh api -H "Accept: application/octet-stream" "$repo/releases/assets/$existing" >"$dir/main-latest.json"
+        jq -s '.[0] * { platforms: (.[0].platforms + .[1].platforms) }' "$dir/main-latest.json" "$dir/$name" >"$dir/merged.json"
+        mv "$dir/merged.json" "$dir/$name"
+      fi
+      [[ -n "$existing" ]] && gh api -X DELETE "$repo/releases/assets/$existing"
+      gh api -X POST -H "Content-Type: application/octet-stream" \
+        "https://uploads.github.com/repos/$slug/releases/$main_id/assets?name=$name" --input "$dir/$name" >/dev/null
+      echo "Moved $name from a duplicate draft release"
+    done < <(gh api "$repo/releases/$draft_id/assets" --paginate --jq '.[] | "\(.id) \(.name)"')
+    gh api -X DELETE "$repo/releases/$draft_id"
+  done
+fi
+
 required=(
   "Tactics_${version}_x64-setup.exe"
   "Tactics_${version}_x64_en-US.msi"
