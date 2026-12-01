@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { apply } from "../engine/reducer";
+import type { GameState } from "../engine/types";
+import { createBattle } from "./battle";
+import { campaignAt, chapterNumber, deployedUnits, finishChapter, newCampaign, prepareChapter, type CampaignState } from "./campaign";
+import { content } from "./index";
+
+const first = content.firstChapter;
+const second = content.chapters[first]!.next!;
+
+/** Pretend the battle ended: optionally remove units (deaths) and tweak survivors. */
+function ending(state: GameState, opts: { dead?: string[]; tweak?: (u: GameState["units"][number]) => GameState["units"][number] } = {}): GameState {
+  const units = state.units.filter((u) => !opts.dead?.includes(u.id)).map((u) => (opts.tweak ? opts.tweak(u) : u));
+  return { ...state, units };
+}
+
+describe("campaign", () => {
+  it("starts empty at the first chapter and recruits when a chapter is prepared", () => {
+    const c = newCampaign(content);
+    expect(c).toMatchObject({ chapterId: first, roster: [], completed: [] });
+    const p = prepareChapter(content, c);
+    expect(p.roster.map((u) => u.id)).toEqual(content.chapters[first]!.recruits);
+    expect(p.convoy.map((s) => s.itemId)).toEqual(content.chapters[first]!.convoy);
+    // Preparing twice does not recruit twice.
+    expect(prepareChapter(content, { ...p, convoy: [] }).roster).toHaveLength(p.roster.length);
+  });
+
+  it("deploys lords first, then roster order, up to the slot count", () => {
+    const p = prepareChapter(content, newCampaign(content));
+    const reordered: CampaignState = { ...p, roster: [...p.roster.filter((u) => !u.isLord), ...p.roster.filter((u) => u.isLord)] };
+    const deployed = deployedUnits(reordered, 3);
+    expect(deployed).toHaveLength(3);
+    expect(deployed[0]!.isLord).toBe(true);
+  });
+
+  it("carries survivors forward and makes the fallen permanently dead", () => {
+    const prepared = prepareChapter(content, newCampaign(content));
+    const battle = createBattle(content, prepared, 1);
+    const victim = battle.units.find((u) => u.faction === "player" && !u.isLord)!;
+    const lord = battle.units.find((u) => u.isLord)!;
+    const final = ending(battle, {
+      dead: [victim.id],
+      tweak: (u) => (u.id === lord.id ? { ...u, level: 3, exp: 42, hp: 1, stats: { ...u.stats, str: u.stats.str + 2 } } : u),
+    });
+
+    const next = finishChapter(content, prepared, { ...final, convoy: [] });
+    expect(next).toMatchObject({ chapterId: second, completed: [first], convoy: [] });
+    expect(next.roster.find((u) => u.id === victim.id)).toMatchObject({ status: "dead", diedIn: first, inventory: [] });
+    expect(next.roster.find((u) => u.id === lord.id)).toMatchObject({ status: "alive", level: 3, exp: 42 });
+
+    // Next chapter: the dead stay out, the lord returns at full HP with the gains.
+    const battle2 = createBattle(content, prepareChapter(content, next), 1);
+    expect(battle2.units.some((u) => u.id === victim.id)).toBe(false);
+    const lord2 = battle2.units.find((u) => u.id === lord.id)!;
+    expect(lord2.hp).toBe(lord2.stats.hp);
+    expect(lord2.stats.str).toBe(lord.stats.str + 2);
+    // New recruits join.
+    for (const id of content.chapters[second]!.recruits) expect(battle2.units.some((u) => u.id === id)).toBe(true);
+  });
+
+  it("ends after the last chapter", () => {
+    let c = campaignAt(content, second);
+    const prepared = prepareChapter(content, c);
+    c = finishChapter(content, prepared, createBattle(content, prepared, 1));
+    expect(content.chapters[second]!.next).toBeUndefined();
+    expect(c.chapterId).toBeNull();
+    expect(() => prepareChapter(content, c)).toThrow();
+  });
+
+  it("positions a campaign at any chapter for development", () => {
+    const c = campaignAt(content, second);
+    expect(c.chapterId).toBe(second);
+    expect(c.roster.map((u) => u.id)).toEqual(content.chapters[first]!.recruits);
+    expect(chapterNumber(content, second)).toBe(2);
+  });
+
+  it("is plain data that survives a JSON round trip mid-battle", () => {
+    const prepared = prepareChapter(content, newCampaign(content));
+    const battle = createBattle(content, prepared, 9);
+    const r = apply(content.data, battle, { type: "end-phase" });
+    if (!r.ok) throw new Error(r.error);
+    const copy = JSON.parse(JSON.stringify({ prepared, battle: r.state }));
+    expect(copy).toEqual({ prepared, battle: r.state });
+  });
+});

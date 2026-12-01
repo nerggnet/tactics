@@ -28,12 +28,13 @@ import { computeMoveRange, extendPath, shortestPath, type MoveRange } from "../e
 import { apply, canSupply, CONVOY_SIZE, isPhaseComplete } from "../engine/reducer";
 import { unitThreat, type Threat } from "../engine/threat";
 import type { Faction, GameData, GameState, ItemStack, Pos, StaffDef, UnitState } from "../engine/types";
-import { createBattle } from "../content/battle";
+import { chapterNumber } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } from "./animations";
 import { Cursor } from "./cursor";
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "./hud";
-import type { Button, Input } from "./input";
+import type { Button } from "./input";
+import type { Scene } from "./scene";
 import { ExpPanel, HealPreview, LevelUpWindow } from "./progressUi";
 import { drawTerrainTile, UnitSprite } from "./sprites";
 import { StatScreen } from "./statScreen";
@@ -89,7 +90,16 @@ const DIRS: Partial<Record<Button, Pos>> = {
 
 const BROWSE: Mode = { kind: "browse", inspect: null, inspectId: null };
 
-export class BattleScene {
+export type BattleCallbacks = {
+  /** The battle was won; `final` is the state at the end. */
+  readonly onVictory: (final: GameState) => void;
+  /** The battle was lost (after the Game Over screen). */
+  readonly onDefeat: () => void;
+  /** The player chose Suspend; null when suspending is not available. */
+  readonly onSuspend: ((state: GameState) => void) | null;
+};
+
+export class BattleScene implements Scene {
   readonly root = new Container();
 
   private readonly world = new Container();
@@ -117,7 +127,6 @@ export class BattleScene {
 
   private readonly sprites = new Map<string, UnitSprite>();
   private readonly data: GameData;
-  private chapterId: string;
   private state: GameState;
   private mode: Mode = BROWSE;
   private showThreat = false;
@@ -126,14 +135,12 @@ export class BattleScene {
 
   constructor(
     private readonly content: GameContent,
-    chapterId: string,
-    /** Fixed RNG seed for reproducible battles; random when undefined. */
-    private readonly seed: number | undefined,
-    private readonly input: Input,
+    private readonly chapterId: string,
+    initial: GameState,
+    private readonly callbacks: BattleCallbacks,
   ) {
     this.data = content.data;
-    this.chapterId = chapterId;
-    this.state = createBattle(content, chapterId, seed);
+    this.state = initial;
     this.world.addChild(this.terrainLayer, this.markerLayer, this.overlay, this.pathLayer, this.unitLayer, this.cursor, this.fxLayer);
     this.hud.addChild(
       this.unitWindow,
@@ -157,24 +164,8 @@ export class BattleScene {
     return this.content.chapters[this.chapterId]!;
   }
 
-  /** 1-based position of the current chapter in the campaign chain. */
-  private chapterNumber(): number {
-    let n = 1;
-    for (let id: string | undefined = this.content.firstChapter; id && id !== this.chapterId; n++) {
-      id = this.content.chapters[id]?.next;
-    }
-    return n;
-  }
-
-  private loadChapter(chapterId: string): void {
-    this.chapterId = chapterId;
-    this.state = createBattle(this.content, chapterId, this.seed);
-    this.startBattle();
-  }
-
-  update(dtMs: number): void {
-    this.input.update(dtMs);
-    for (const button of this.input.drain()) this.handleButton(button);
+  update(dtMs: number, buttons: readonly Button[]): void {
+    for (const button of buttons) this.handleButton(button);
     this.tick(dtMs);
 
     this.cursor.update(dtMs);
@@ -206,7 +197,7 @@ export class BattleScene {
     this.cursor.visible = cursorModes.includes(mode.kind);
     this.banner.hide();
     if (mode.kind === "banner") this.banner.show(mode.phase, this.state.turn);
-    if (mode.kind === "title") this.banner.showText(this.chapter.title, `Chapter ${this.chapterNumber()}`, PALETTE.panelFill);
+    if (mode.kind === "title") this.banner.showText(this.chapter.title, `Chapter ${chapterNumber(this.content, this.chapterId)}`, PALETTE.panelFill);
     this.endScreen.visible = mode.kind === "ended";
     if (mode.kind === "ended") this.endScreen.show(mode.outcome, this.endHint(mode.outcome));
     this.objectivePanel.visible = mode.kind === "objective";
@@ -378,6 +369,7 @@ export class BattleScene {
         else if (button === "b") this.enterMode(BROWSE);
         else if (button === "a" && mode.menu.selected === "End Turn") this.perform({ type: "end-phase" }, null, () => {});
         else if (button === "a" && mode.menu.selected === "Objective") this.enterMode({ kind: "objective" });
+        else if (button === "a" && mode.menu.selected === "Suspend") this.callbacks.onSuspend?.(this.state);
         return;
 
       case "objective":
@@ -393,8 +385,8 @@ export class BattleScene {
 
       case "ended":
         if (button === "a") {
-          const next = mode.outcome === "victory" ? (this.chapter.next ?? this.content.firstChapter) : this.chapterId;
-          this.loadChapter(next);
+          if (mode.outcome === "victory") this.callbacks.onVictory(this.state);
+          else this.callbacks.onDefeat();
         }
         return;
 
@@ -675,7 +667,8 @@ export class BattleScene {
   }
 
   private openMapMenu(): void {
-    this.enterMode({ kind: "map-menu", menu: new Menu(["Objective", "End Turn"]) });
+    const options = ["Objective", ...(this.callbacks.onSuspend ? ["Suspend"] : []), "End Turn"];
+    this.enterMode({ kind: "map-menu", menu: new Menu(options) });
   }
 
   private chooseUnitAction(move: PendingMove, choice: string): void {
@@ -714,8 +707,7 @@ export class BattleScene {
   }
 
   private endHint(outcome: "victory" | "defeat"): string {
-    if (outcome === "defeat") return "Press A to retry the chapter";
-    return this.chapter.next ? "Press A to continue" : "The end! Press A to play again";
+    return outcome === "defeat" ? "Press A to retry the chapter" : "Press A to continue";
   }
 
   private afterPlayerAction(): void {

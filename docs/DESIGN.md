@@ -91,9 +91,9 @@ The single most important rule: **the engine is pure and knows nothing about ren
     rng.ts          seeded PRNG, 1RN/2RN rolls
     objectives.ts   win/lose evaluation
     ai.ts           enemy behaviors (aggressive, stationary)
-  /content        Zod schemas, content loader, Tiled map reader, battle setup
-  /presentation   Pixi app, scenes, cursor, menus, windows, sprite registry
-  /platform       SaveStore implementations, settings
+  /content        Zod schemas, content loader, Tiled map reader, battle setup, campaign
+  /presentation   Pixi app, Game flow, scenes (title, slots, dialogue, battle), menus, sprites
+  /platform       save format (versioned, validated) and storage
 /content          JSON: classes, units, items, terrain, chapters, dialogue
 /maps             Tiled maps (JSON export)
 /docs             this document and others
@@ -326,58 +326,79 @@ All problems are collected and reported together, each prefixed with file and pa
 
 ### 6.3 Dialogue
 
-Simple JSON scripts to start:
+Each chapter has `intro` (before the battle) and `outro` (after a victory) lines:
 
 ```json
-[
-  { "speaker": "lord",   "side": "left",  "text": "The bridge is ahead." },
-  { "speaker": "knight", "side": "right", "text": "Stay close, my lady." }
+"intro": [
+  { "speaker": "Bryn", "side": "right", "text": "The brigands still hold the bridge, Aren." },
+  { "speaker": "Aren", "side": "left",  "text": "Then we take it back." }
 ]
 ```
 
-Branching dialogue (flags, conditions) can later move to a scripting format such as Ink if needed.
+- `speaker` is the displayed name; names of the player's units get an ally-coloured
+  placeholder portrait (initials), anyone else an enemy colour.
+- The scene types text out; A finishes the line or advances, Start skips the scene.
+- Branching dialogue (flags, conditions) can later move to a scripting format such as Ink.
 
 ## 7. Campaign flow
 
 ```
-Title → New game / Continue / Resume (suspend)
+Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
   → Chapter intro dialogue
-  → Preparations (pick units, trade, convoy, view map)   [later milestone]
+  → Preparations (pick units, trade, convoy, view map)   [M6]
   → Battle (player/enemy phases until win or loss)
-       loss → Game Over → back to title / last campaign save
+       loss → Game Over → retry the chapter from its start
+       Suspend (map menu) → save mid-battle → title
   → Chapter outro dialogue
-  → Save prompt (campaign save)
-  → next chapter
+  → Summary ("progress saved", who fell) — the campaign is saved automatically
+  → next chapter, or "The End" after the last one
 ```
+
+**Campaign state** (`src/content/campaign.ts`) is plain data: the chapter to play next,
+the **roster** (every recruited unit with level, EXP, stats, growths, items, weapon ranks
+and `alive`/`dead` status), the convoy, and the chapters completed.
+
+- Units join through a chapter's `recruits` list. Each unit is recruited exactly once.
+- **Deployment:** living units, lords first, then roster order, up to the map's deploy
+  slots (choosing units comes with the preparations screen in M6).
+- **After a victory:** survivors keep their growth and items; deployed units missing at the
+  end have **fallen permanently** and their items are lost; the convoy carries over.
+  Units start every chapter at full HP.
 
 ## 8. Persistence
 
-### 8.1 Abstraction
+### 8.1 Storage
 
 ```ts
-interface SaveStore {
-  list(): Promise<SaveSlotInfo[]>;
-  load(slot: SlotId): Promise<SaveFile>;
-  save(slot: SlotId, data: SaveFile): Promise<void>;
-  remove(slot: SlotId): Promise<void>;
+interface SaveStore {            // raw key → JSON value storage
+  load(key: string): Promise<unknown>;
+  save(key: string, value: unknown): Promise<void>;
+  remove(key: string): Promise<void>;
 }
 ```
 
-- `IndexedDbStore` — used when running in the browser (development).
-- `TauriFileStore` — JSON files in the OS app-data directory, e.g.
-  `~/Library/Application Support/<app-id>/saves/` on macOS. Human-readable for debugging.
+- `IndexedDbStore` (via `idb-keyval`) in the browser — saves live in that browser's
+  storage for the site; `MemoryStore` in tests.
+- `TauriFileStore` (planned) — JSON files in the OS app-data directory for the desktop build.
+- `Saves` (`src/platform/saves.ts`) sits on top: slot summaries, campaign saves, the suspend
+  save — always validated against the current content.
 
 ### 8.2 Save types
 
-| Type | When | Contents |
+| Key | When | Contents |
 |---|---|---|
-| **Campaign save** (3 slots) | Between chapters | Roster (`UnitInstance[]`), convoy, chapter index, story flags, RNG seed, settings snapshot, playtime |
-| **Suspend save** (1 slot) | Anytime mid-battle via the map menu | The chapter's initial battle state + the action log since it started (or a full snapshot). Deleted when resumed, to keep permadeath meaningful. |
+| `slot1`–`slot3` (**campaign**) | New game, and automatically after each victory | `{ version, kind, savedAt, campaign }` |
+| `suspend` (one) | Map menu → Suspend | `{ version, kind, savedAt, slot, campaign, battle }` — the campaign as it was at chapter start plus a full `GameState` snapshot (RNG state included, so the battle continues exactly). Deleted when resumed, to keep permadeath meaningful. |
 
-### 8.3 Versioning
+Development runs started with `?chapter=` are not saved and cannot suspend.
 
-Every save file has `{ version: number }`. Loading runs a chain of migration functions
-`v1 → v2 → … → current`. Never change the shape of saved data without adding a migration.
+### 8.3 Versioning and validation
+
+Every save has `version` (currently 1). Loading runs migrations `v1 → v2 → … → current`
+(`MIGRATIONS` in `src/platform/saveFormat.ts`), then validates the whole file with Zod and
+checks that every chapter, class, item and terrain it mentions still exists. A save from a
+newer game version or a damaged/incompatible save is shown as "unreadable" instead of
+crashing. Never change the saved shape without bumping the version and adding a migration.
 
 ## 9. Testing strategy
 
@@ -416,11 +437,11 @@ Each milestone ends with something runnable.
 - Inventory management, Items menu, Trade, convoy.
 - Staffs and healing.
 
-### M5 — Campaign & persistence
-- Chapter sequence, dialogue scenes, title screen.
-- Campaign saves and suspend saves (IndexedDB first).
-- Permadeath carried across chapters.
-- Add Tauri; `TauriFileStore`; first desktop build.
+### M5 — Campaign & persistence (✅ except the desktop build)
+- ✅ Chapter sequence, dialogue scenes, title screen.
+- ✅ Campaign saves and suspend saves (IndexedDB first).
+- ✅ Permadeath carried across chapters.
+- ⏳ Add Tauri; `TauriFileStore`; first desktop build (needs a Rust toolchain).
 
 ### M6 — Depth
 - AI profiles (stationary, zone-triggered, target scoring, healers).
@@ -439,11 +460,11 @@ Proposed defaults are in **bold**; revisit before the milestone that needs them.
 | # | Question | Options | Needed by |
 |---|---|---|---|
 | 1 | Hit RNG | ~~Open~~ **Decided: 2RN true hit** | M2 |
-| 2 | Casual mode | **Classic only at first, casual as an option later** / both from start | M5 |
+| 2 | Casual mode | ~~Open~~ **Decided for now: classic only** (casual may come later) | M5 |
 | 3 | Resolution | ~~Open~~ **Decided: 240×160, 16 px tiles (GBA)** | M1 |
 | 4 | Fog of war | **Not in v1** / some chapters | M6 |
 | 5 | Str/Mag | ~~Open~~ **Decided: separate stats** | M2 |
-| 6 | Dead unit's items | **Lost (GBA)** / sent to convoy | M5 |
+| 6 | Dead unit's items | ~~Open~~ **Decided: lost (GBA)** | M5 |
 | 7 | Weapon durability | ~~Open~~ **Decided: yes, one use per strike attempt** | M2 |
 | 8 | Working title / app id | `tactics` placeholder | M5 (Tauri app id, save folder) |
 | 9 | Story & setting | TBD — tone, cast, number of chapters for a first campaign | M5 |

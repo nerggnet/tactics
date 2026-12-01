@@ -1,0 +1,67 @@
+import "fake-indexeddb/auto";
+import { describe, expect, it } from "vitest";
+import { createBattle } from "../content/battle";
+import { newCampaign, prepareChapter } from "../content/campaign";
+import { content } from "../content/index";
+import { apply } from "../engine/reducer";
+import { makeCampaignSave, makeSuspendSave, migrate, parseCampaignSave, parseSuspendSave, SAVE_VERSION, SaveError } from "./saveFormat";
+import { IndexedDbStore, MemoryStore, Saves, type SaveStore } from "./saves";
+
+const prepared = prepareChapter(content, newCampaign(content));
+const battle = (() => {
+  const r = apply(content.data, createBattle(content, prepared, 5), { type: "end-phase" });
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+})();
+
+describe.each<[string, () => SaveStore]>([
+  ["MemoryStore", () => new MemoryStore()],
+  ["IndexedDbStore", () => new IndexedDbStore()],
+])("Saves on %s", (_, makeStore) => {
+  it("round-trips campaign slots", async () => {
+    const saves = new Saves(makeStore(), content);
+    await saves.deleteCampaign("slot2");
+    expect((await saves.slots()).map((s) => s.state)).toContain("empty");
+    await saves.saveCampaign("slot2", prepared);
+    expect((await saves.loadCampaign("slot2"))?.campaign).toEqual(prepared);
+    const slot2 = (await saves.slots()).find((s) => s.slot === "slot2");
+    expect(slot2?.state).toBe("ok");
+  });
+
+  it("round-trips a suspended battle exactly", async () => {
+    const saves = new Saves(makeStore(), content);
+    await saves.suspend("slot1", prepared, battle);
+    const s = await saves.loadSuspend();
+    expect(s).toMatchObject({ slot: "slot1", campaign: prepared, battle });
+    await saves.clearSuspend();
+    expect(await saves.loadSuspend()).toBeNull();
+  });
+
+  it("reports unreadable slots instead of failing", async () => {
+    const store = makeStore();
+    await store.save("slot3", { hello: "world" });
+    const slot3 = (await new Saves(store, content).slots()).find((s) => s.slot === "slot3");
+    expect(slot3).toMatchObject({ state: "error" });
+    await store.remove("slot3");
+  });
+});
+
+describe("save format", () => {
+  it("accepts what it writes", () => {
+    expect(parseCampaignSave(content, makeCampaignSave(prepared)).campaign).toEqual(prepared);
+    expect(parseSuspendSave(content, makeSuspendSave(null, prepared, battle)).battle).toEqual(battle);
+  });
+
+  it("rejects garbage, future versions and damaged data", () => {
+    expect(() => migrate("nope")).toThrow(SaveError);
+    expect(() => migrate({ kind: "campaign" })).toThrow(/version/);
+    expect(() => migrate({ version: SAVE_VERSION + 1 })).toThrow(/newer/);
+    const damaged = { ...makeCampaignSave(prepared), campaign: { ...prepared, roster: "lots" } };
+    expect(() => parseCampaignSave(content, damaged)).toThrow(/damaged save \(campaign\.roster/);
+  });
+
+  it("rejects saves that refer to content which no longer exists", () => {
+    const odd = { ...prepared, convoy: [{ itemId: "banana", uses: 1 }] };
+    expect(() => parseCampaignSave(content, makeCampaignSave(odd))).toThrow(/item 'banana'/);
+  });
+});

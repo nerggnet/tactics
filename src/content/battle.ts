@@ -2,6 +2,7 @@
 
 import { getItem, isConsumable } from "../engine/items";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type RankType, type Stats, type UnitState } from "../engine/types";
+import { campaignAt, deployedUnits, prepareChapter, type CampaignState } from "./campaign";
 import type { ChapterDef, GameContent } from "./load";
 
 const STAT_KEYS = ["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"] as const;
@@ -19,36 +20,37 @@ export function genericStats(cls: ClassDef, level: number, bonus: { readonly [K 
   return out;
 }
 
+/** The battle for the campaign's current chapter; pass a campaign from prepareChapter(). */
 export function createBattle(
   content: GameContent,
-  chapterId: string,
+  campaign: CampaignState,
   seed: number = (Math.random() * 2 ** 32) >>> 0,
 ): GameState {
-  const chapter = content.chapters[chapterId];
-  if (!chapter) throw new Error(`Unknown chapter '${chapterId}'`);
+  const chapterId = campaign.chapterId;
+  const chapter = chapterId ? content.chapters[chapterId] : undefined;
+  if (!chapterId || !chapter) throw new Error(`Unknown chapter '${String(chapterId)}'`);
   const parsed = content.maps[chapter.map];
   if (!parsed) throw new Error(`Chapter '${chapterId}' uses missing map '${chapter.map}'`);
 
-  const party = chapter.party.map((id, i): UnitState => {
-    const def = content.units[id]!;
-    return {
-      id: def.id,
-      name: def.name,
-      classId: def.classId,
+  const party = deployedUnits(campaign, parsed.deploySlots.length).map(
+    (u, i): UnitState => ({
+      id: u.id,
+      name: u.name,
+      classId: u.classId,
       faction: "player",
-      level: def.level,
-      exp: 0,
+      level: u.level,
+      exp: u.exp,
       pos: parsed.deploySlots[i]!,
-      hp: def.stats.hp,
-      stats: def.stats,
-      growths: def.growths,
-      inventory: stacks(content, def.items),
-      weaponRanks: def.weaponRanks,
+      hp: u.stats.hp,
+      stats: u.stats,
+      growths: u.growths,
+      inventory: u.inventory,
+      weaponRanks: u.weaponRanks,
       hasActed: false,
       hasMoved: false,
-      ...(def.isLord ? { isLord: true } : {}),
-    };
-  });
+      ...(u.isLord ? { isLord: true } : {}),
+    }),
+  );
 
   const enemies = chapter.enemies.map((e): UnitState => {
     const cls = content.data.classes[e.classId]!;
@@ -80,7 +82,7 @@ export function createBattle(
     objective: resolveObjective(chapter, content),
     outcome: "ongoing",
     rng: seed,
-    convoy: stacks(content, chapter.convoy),
+    convoy: campaign.convoy,
   };
 }
 
@@ -108,4 +110,9 @@ function resolveObjective(chapter: ChapterDef, content: GameContent): Objective 
     case "seize":
       return { type: "seize", at: content.maps[chapter.map]!.objects.get(o.at)!.pos };
   }
+}
+
+/** A fresh battle for any chapter, with everyone recruited up to it (dev and tests). */
+export function chapterBattle(content: GameContent, chapterId: string, seed?: number): GameState {
+  return createBattle(content, prepareChapter(content, campaignAt(content, chapterId)), seed);
 }

@@ -6,12 +6,61 @@
   "objective": {
     "type": "rout"
   },
-  "party": [
+  "recruits": [
     "aren",
     "bryn",
     "ilse",
     "tove",
     "sela"
+  ],
+  "intro": [
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The brigands still hold the bridge, Aren. Two days now, and nothing crosses."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we take it back. The villages on the far bank won't last another week."
+    },
+    {
+      "speaker": "Tove",
+      "side": "right",
+      "text": "Their leader calls himself Varg. He sits in the old watch-post by the river like it's a throne."
+    },
+    {
+      "speaker": "Ilse",
+      "side": "right",
+      "text": "I counted five of them from the air. One has a bow, so I'll keep my distance."
+    },
+    {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "Fight carefully. I can mend wounds, but I can't bring anyone back."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then nobody falls today. Forward!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The bridge is ours again."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Varg talked before the end. Someone paid him to close the road. Someone in the old fort to the north."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then the fort is where we go next."
+    }
   ],
   "convoy": [
     "vulnerary",

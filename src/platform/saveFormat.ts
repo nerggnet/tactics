@@ -1,0 +1,198 @@
+// Versioned save files. Everything is validated on load: a save from a newer
+// game version, a damaged file, or one that refers to content that no longer
+// exists is reported as an error instead of crashing the game.
+//
+// When the saved shape changes: bump SAVE_VERSION and add a step to MIGRATIONS
+// that turns version N-1 data into version N.
+
+import { z } from "zod";
+import type { CampaignState } from "../content/campaign";
+import type { GameContent } from "../content/load";
+import type { GameState } from "../engine/types";
+import { RANK_TYPES } from "../engine/types";
+
+export const SAVE_VERSION = 1;
+export const SLOTS = ["slot1", "slot2", "slot3"] as const;
+export type SlotId = (typeof SLOTS)[number];
+export const SUSPEND_KEY = "suspend";
+
+/** Migrations by the version they produce: MIGRATIONS[2] upgrades a v1 save to v2. */
+const MIGRATIONS: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {};
+
+export class SaveError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SaveError";
+  }
+}
+
+// --- Schemas -----------------------------------------------------------------
+
+const int = z.int();
+const stats = z.strictObject({ hp: int, str: int, mag: int, skl: int, spd: int, lck: int, def: int, res: int, con: int });
+const stack = z.strictObject({ itemId: z.string(), uses: int.min(1) });
+const pos = z.strictObject({ x: int, y: int });
+const ranks = z.partialRecord(z.enum(RANK_TYPES), int);
+const faction = z.enum(["player", "enemy", "ally"]);
+
+const rosterUnit = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  classId: z.string(),
+  level: int,
+  exp: int,
+  stats,
+  growths: stats,
+  inventory: z.array(stack),
+  weaponRanks: ranks,
+  isLord: z.boolean(),
+  status: z.enum(["alive", "dead"]),
+  diedIn: z.string().optional(),
+});
+
+const campaign = z.strictObject({
+  chapterId: z.string().nullable(),
+  roster: z.array(rosterUnit),
+  convoy: z.array(stack),
+  completed: z.array(z.string()),
+});
+
+const unitState = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  classId: z.string(),
+  faction,
+  level: int,
+  exp: int,
+  pos,
+  hp: int,
+  stats,
+  inventory: z.array(stack),
+  weaponRanks: ranks,
+  hasActed: z.boolean(),
+  hasMoved: z.boolean(),
+  growths: stats.optional(),
+  isLord: z.boolean().optional(),
+  isBoss: z.boolean().optional(),
+  ai: z.enum(["aggressive", "stationary"]).optional(),
+});
+
+const gameState = z.strictObject({
+  map: z.strictObject({ width: int, height: int, terrain: z.array(z.string()) }),
+  units: z.array(unitState),
+  turn: int,
+  phase: faction,
+  objective: z.discriminatedUnion("type", [
+    z.strictObject({ type: z.literal("rout") }),
+    z.strictObject({ type: z.literal("seize"), at: pos }),
+    z.strictObject({ type: z.literal("survive"), turns: int }),
+  ]),
+  outcome: z.enum(["ongoing", "victory", "defeat"]),
+  rng: int,
+  convoy: z.array(stack),
+});
+
+const campaignSave = z.strictObject({
+  version: z.literal(SAVE_VERSION),
+  kind: z.literal("campaign"),
+  savedAt: z.string(),
+  campaign,
+});
+
+const suspendSave = z.strictObject({
+  version: z.literal(SAVE_VERSION),
+  kind: z.literal("suspend"),
+  savedAt: z.string(),
+  /** Campaign slot the suspended chapter belongs to (null when not saving progress). */
+  slot: z.enum(SLOTS).nullable(),
+  /** The campaign at the start of the chapter in progress (before prepareChapter). */
+  campaign,
+  battle: gameState,
+});
+
+// JSON never contains `undefined`, so the validated data matches the engine types.
+export type CampaignSave = { version: number; kind: "campaign"; savedAt: string; campaign: CampaignState };
+export type SuspendSave = {
+  version: number;
+  kind: "suspend";
+  savedAt: string;
+  slot: SlotId | null;
+  campaign: CampaignState;
+  battle: GameState;
+};
+
+// --- Building ------------------------------------------------------------------
+
+export const makeCampaignSave = (c: CampaignState, now = new Date()): CampaignSave => ({
+  version: SAVE_VERSION,
+  kind: "campaign",
+  savedAt: now.toISOString(),
+  campaign: c,
+});
+
+export const makeSuspendSave = (slot: SlotId | null, c: CampaignState, battle: GameState, now = new Date()): SuspendSave => ({
+  version: SAVE_VERSION,
+  kind: "suspend",
+  savedAt: now.toISOString(),
+  slot,
+  campaign: c,
+  battle,
+});
+
+// --- Loading -------------------------------------------------------------------
+
+/** Brings older saves up to SAVE_VERSION. */
+export function migrate(raw: unknown): unknown {
+  if (typeof raw !== "object" || raw === null) throw new SaveError("not a save file");
+  let data = raw as Record<string, unknown>;
+  const version = data.version;
+  if (typeof version !== "number" || !Number.isInteger(version) || version < 1) throw new SaveError("missing save version");
+  if (version > SAVE_VERSION) throw new SaveError(`made by a newer version of the game (save v${version})`);
+  for (let v = version + 1; v <= SAVE_VERSION; v++) {
+    const step = MIGRATIONS[v];
+    if (!step) throw new SaveError(`no migration to save v${v}`);
+    data = { ...step(data), version: v };
+  }
+  return data;
+}
+
+function validate<T>(schema: z.ZodType, raw: unknown): T {
+  const r = schema.safeParse(migrate(raw));
+  if (!r.success) {
+    const issue = r.error.issues[0]!;
+    throw new SaveError(`damaged save (${issue.path.join(".") || "root"}: ${issue.message})`);
+  }
+  return r.data as T;
+}
+
+/** Every class, item and chapter a save refers to must still exist. */
+function checkReferences(content: GameContent, c: CampaignState, battle?: GameState): void {
+  const missing: string[] = [];
+  const item = (id: string) => content.data.items[id] || missing.push(`item '${id}'`);
+  const cls = (id: string) => content.data.classes[id] || missing.push(`class '${id}'`);
+  if (c.chapterId !== null && !content.chapters[c.chapterId]) missing.push(`chapter '${c.chapterId}'`);
+  for (const u of c.roster) {
+    cls(u.classId);
+    u.inventory.forEach((s) => item(s.itemId));
+  }
+  c.convoy.forEach((s) => item(s.itemId));
+  for (const u of battle?.units ?? []) {
+    cls(u.classId);
+    u.inventory.forEach((s) => item(s.itemId));
+  }
+  for (const t of new Set(battle?.map.terrain ?? [])) if (!content.data.terrain[t]) missing.push(`terrain '${t}'`);
+  if (missing.length > 0) throw new SaveError(`refers to content that no longer exists: ${[...new Set(missing)].join(", ")}`);
+}
+
+export function parseCampaignSave(content: GameContent, raw: unknown): CampaignSave {
+  const save = validate<CampaignSave>(campaignSave, raw);
+  checkReferences(content, save.campaign);
+  return save;
+}
+
+export function parseSuspendSave(content: GameContent, raw: unknown): SuspendSave {
+  const save = validate<SuspendSave>(suspendSave, raw);
+  if (!save.campaign.chapterId) throw new SaveError("damaged save (suspended without a chapter)");
+  checkReferences(content, save.campaign, save.battle);
+  return save;
+}

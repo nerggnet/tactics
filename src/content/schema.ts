@@ -101,6 +101,13 @@ export const unitFileSchema = z.array(
   }),
 );
 
+export const dialogueLineSchema = z.strictObject({
+  /** Display name; matching a playable unit's name colours the portrait as an ally. */
+  speaker: z.string().min(1),
+  side: z.enum(["left", "right"]).default("left"),
+  text: z.string().min(1),
+});
+
 export const chapterFileSchema = z.strictObject({
   id: idSchema,
   title: z.string().min(1),
@@ -114,8 +121,12 @@ export const chapterFileSchema = z.strictObject({
     z.strictObject({ type: z.literal("seize"), at: z.string().min(1) }),
     z.strictObject({ type: z.literal("survive"), turns: z.int().min(1) }),
   ]),
-  /** Player units, placed on the map's deploy slots in order. */
-  party: z.array(idSchema).min(1),
+  /** Units (from units.json) that join the army at the start of this chapter. */
+  recruits: z.array(idSchema).default([]),
+  /** Dialogue before the battle. */
+  intro: z.array(dialogueLineSchema).default([]),
+  /** Dialogue after a victory. */
+  outro: z.array(dialogueLineSchema).default([]),
   /** Items in the convoy at the start of the chapter. */
   convoy: z.array(idSchema).default([]),
   enemies: z.array(
@@ -141,3 +152,4 @@ export type ClassFile = z.infer<typeof classFileSchema>;
 export type ItemFile = z.infer<typeof itemFileSchema>;
 export type UnitFile = z.infer<typeof unitFileSchema>;
 export type ChapterFile = z.infer<typeof chapterFileSchema>;
+export type DialogueLine = z.infer<typeof dialogueLineSchema>;

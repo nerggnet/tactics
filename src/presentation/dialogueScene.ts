@@ -1,0 +1,128 @@
+// Story dialogue: two portrait slots and a text box with a typewriter effect.
+// A finishes the current line or advances; Start skips the whole scene.
+
+import { Container, Graphics, type Text } from "pixi.js";
+import type { DialogueLine } from "../content/schema";
+import type { Button } from "./input";
+import type { Scene } from "./scene";
+import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
+import { label } from "./ui";
+
+const CHARS_PER_MS = 0.05;
+const BOX_Y = 100;
+const PORTRAIT = { w: 52, h: 60, y: 30 };
+
+type Portrait = { box: Graphics; initials: Text; speaker: string | null };
+
+export class DialogueScene implements Scene {
+  readonly root = new Container();
+  private readonly portraits: Record<"left" | "right", Portrait>;
+  private readonly nameplate = new Graphics();
+  private readonly name = label("", { bold: true });
+  private readonly text = label("");
+  private readonly more = label("▼", { size: 7, color: PALETTE.cursor });
+  private index = 0;
+  private shown = 0;
+  private blink = 0;
+
+  constructor(
+    heading: string,
+    private readonly lines: readonly DialogueLine[],
+    /** Names of the player's units, coloured as allies. */
+    private readonly allies: ReadonlySet<string>,
+    private readonly onDone: () => void,
+  ) {
+    const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x101828);
+    for (let y = 0; y < BOX_Y; y += 4) bg.rect(0, y, SCREEN_W, 2).fill({ color: 0x18243c, alpha: 0.8 });
+    const title = label(heading, { size: 7, color: PALETTE.textDim });
+    title.position.set(6, 4);
+
+    const makePortrait = (x: number): Portrait => {
+      const box = new Graphics();
+      box.position.set(x, PORTRAIT.y);
+      const initials = label("", { size: 18, bold: true });
+      initials.anchor.set(0.5);
+      initials.position.set(x + PORTRAIT.w / 2, PORTRAIT.y + PORTRAIT.h / 2);
+      this.root.addChild(box, initials);
+      return { box, initials, speaker: null };
+    };
+
+    const textBox = new Graphics()
+      .rect(4, BOX_Y, SCREEN_W - 8, SCREEN_H - BOX_Y - 4)
+      .fill(PALETTE.panelBorder)
+      .rect(5, BOX_Y + 1, SCREEN_W - 10, SCREEN_H - BOX_Y - 6)
+      .fill(PALETTE.panelFill);
+    this.text.style.wordWrap = true;
+    this.text.style.wordWrapWidth = SCREEN_W - 24;
+    this.text.style.lineHeight = 11;
+    this.text.position.set(12, BOX_Y + 6);
+    this.more.anchor.set(1, 1);
+    this.more.position.set(SCREEN_W - 10, SCREEN_H - 7);
+
+    this.root.addChild(bg, title);
+    this.portraits = { left: makePortrait(20), right: makePortrait(SCREEN_W - 20 - PORTRAIT.w) };
+    this.root.addChild(textBox, this.nameplate, this.name, this.text, this.more);
+    this.showLine();
+  }
+
+  private get line(): DialogueLine | undefined {
+    return this.lines[this.index];
+  }
+
+  private showLine(): void {
+    const line = this.line;
+    if (!line) return;
+    this.shown = 0;
+    this.portraits[line.side].speaker = line.speaker;
+
+    for (const side of ["left", "right"] as const) {
+      const p = this.portraits[side];
+      const active = side === line.side;
+      p.box.clear();
+      p.initials.text = p.speaker ? p.speaker.slice(0, 2) : "";
+      if (!p.speaker) continue;
+      const color = this.allies.has(p.speaker) ? PALETTE.player : PALETTE.enemy;
+      p.box
+        .rect(0, 0, PORTRAIT.w, PORTRAIT.h)
+        .fill(PALETTE.panelBorder)
+        .rect(1, 1, PORTRAIT.w - 2, PORTRAIT.h - 2)
+        .fill(color);
+      p.box.alpha = active ? 1 : 0.45;
+      p.initials.alpha = active ? 1 : 0.45;
+    }
+
+    this.name.text = line.speaker;
+    const w = Math.ceil(this.name.width) + 12;
+    const x = line.side === "left" ? 8 : SCREEN_W - 8 - w;
+    this.nameplate.clear().rect(x, BOX_Y - 11, w, 12).fill(PALETTE.panelBorder).rect(x + 1, BOX_Y - 10, w - 2, 11).fill(PALETTE.highlight);
+    this.name.position.set(x + 6, BOX_Y - 10);
+    this.text.text = "";
+  }
+
+  update(dtMs: number, buttons: readonly Button[]): void {
+    const line = this.line;
+    if (!line) return;
+    if (buttons.includes("start")) {
+      this.onDone();
+      return;
+    }
+
+    const full = line.text.length;
+    if (buttons.includes("a")) {
+      if (this.shown < full) this.shown = full;
+      else {
+        this.index++;
+        if (!this.line) {
+          this.onDone();
+          return;
+        }
+        this.showLine();
+        return;
+      }
+    }
+    this.shown = Math.min(full, this.shown + dtMs * CHARS_PER_MS);
+    this.text.text = line.text.slice(0, Math.floor(this.shown));
+    this.blink += dtMs;
+    this.more.visible = this.shown >= full && Math.floor(this.blink / 400) % 2 === 0;
+  }
+}

@@ -165,8 +165,7 @@ export class ForecastWindow extends Panel {
       mt.style.fill = PALETTE.text;
       return;
     }
-    const x2 = c.strikes === 2 ? "×2" : "";
-    mt.text = side === "left" ? `${x2}${c.damage}` : `${c.damage}${x2}`;
+    mt.text = c.strikes === 2 ? `${c.damage} ×2` : String(c.damage);
     mt.style.fill = c.effective || c.triangle > 0 ? PALETTE.advantage : c.triangle < 0 ? PALETTE.disadvantage : PALETTE.text;
     hit.text = String(c.hit);
     crt.text = String(c.crit);

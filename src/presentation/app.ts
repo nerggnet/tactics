@@ -1,6 +1,7 @@
 import { Application, TextureStyle } from "pixi.js";
 import { content } from "../content";
-import { BattleScene } from "./battleScene";
+import { defaultStore, Saves } from "../platform/saves";
+import { Game } from "./game";
 import { Input } from "./input";
 import { SCREEN_H, SCREEN_W } from "./theme";
 
@@ -25,13 +26,18 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   fit();
   window.addEventListener("resize", fit);
 
-  // `?seed=123` makes a battle's random rolls reproducible (handy for bug reports).
-  const seedParam = new URLSearchParams(window.location.search).get("seed");
+  const params = new URLSearchParams(window.location.search);
+  // `?seed=123` makes every battle's random rolls reproducible (handy for bug reports).
+  const seedParam = params.get("seed");
   const seed = seedParam !== null && /^\d+$/.test(seedParam) ? Number(seedParam) : undefined;
-  // `?chapter=ch2` starts at a specific chapter.
-  const chapterParam = new URLSearchParams(window.location.search).get("chapter");
-  const chapter = chapterParam !== null && content.chapters[chapterParam] ? chapterParam : content.firstChapter;
-  const scene = new BattleScene(content, chapter, seed, new Input(window));
-  app.stage.addChild(scene.root);
-  app.ticker.add((ticker) => scene.update(Math.min(ticker.deltaMS, MAX_FRAME_MS)));
+  // `?chapter=ch2` jumps straight into a chapter, without saving (development).
+  const chapterParam = params.get("chapter");
+  const startChapter = chapterParam !== null && content.chapters[chapterParam] ? chapterParam : undefined;
+
+  const game = new Game(app.stage, new Input(window), content, new Saves(defaultStore(), content), {
+    ...(seed !== undefined ? { seed } : {}),
+    ...(startChapter ? { startChapter } : {}),
+  });
+  game.start();
+  app.ticker.add((ticker) => game.update(Math.min(ticker.deltaMS, MAX_FRAME_MS)));
 }

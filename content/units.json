@@ -175,5 +175,40 @@
     "ranks": {
       "staff": "D"
     }
+  },
+  {
+    "id": "dagny",
+    "name": "Dagny",
+    "classId": "fighter",
+    "level": 2,
+    "stats": {
+      "hp": 23,
+      "str": 7,
+      "mag": 0,
+      "skl": 4,
+      "spd": 5,
+      "lck": 3,
+      "def": 4,
+      "res": 0,
+      "con": 11
+    },
+    "growths": {
+      "hp": 85,
+      "str": 55,
+      "mag": 0,
+      "skl": 35,
+      "spd": 40,
+      "lck": 30,
+      "def": 20,
+      "res": 10,
+      "con": 0
+    },
+    "items": [
+      "iron_axe",
+      "hand_axe"
+    ],
+    "ranks": {
+      "axe": "D"
+    }
   }
 ]

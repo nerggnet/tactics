@@ -3,7 +3,7 @@ import type { Action } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
-import { createBattle, genericStats } from "./battle";
+import { chapterBattle, genericStats } from "./battle";
 import { content } from "./index";
 
 const { data } = content;
@@ -16,7 +16,7 @@ function step(state: GameState, action: Action): GameState {
 
 /** Lets the AI play every faction until the battle ends (or a turn cap is hit). */
 function autoplay(chapterId: string, seed: number, maxTurns = 40): GameState {
-  let state = createBattle(content, chapterId, seed);
+  let state = chapterBattle(content, chapterId, seed);
   while (state.outcome === "ongoing" && state.turn <= maxTurns) {
     for (const id of state.units.filter((u) => u.faction === state.phase).map((u) => u.id)) {
       if (state.outcome !== "ongoing") break;
@@ -37,7 +37,7 @@ describe("bundled content", () => {
   });
 
   it.each(chapterIds)("chapter %s places every unit on its own passable tile", (id) => {
-    const s = createBattle(content, id, 1);
+    const s = chapterBattle(content, id, 1);
     const seen = new Set<string>();
     for (const u of s.units) {
       const key = `${u.pos.x},${u.pos.y}`;
@@ -77,7 +77,7 @@ describe("genericStats", () => {
 
 describe("chapter 2", () => {
   it("is a seize map with the boss on the seize point", () => {
-    const s = createBattle(content, "ch2", 1);
+    const s = chapterBattle(content, "ch2", 1);
     expect(s.objective).toEqual({ type: "seize", at: { x: 16, y: 1 } });
     expect(s.units.find((u) => u.name === "Hald")?.pos).toEqual({ x: 16, y: 1 });
     expect(s.map.terrain[1 * s.map.width + 16]).toBe("throne");

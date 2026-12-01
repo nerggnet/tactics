@@ -13,11 +13,13 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "idb-keyval": "^6.3.0",
     "pixi.js": "^8.23.0",
     "zod": "^4.6.7"
   }

@@ -47,11 +47,11 @@ describe("loadContent", () => {
   });
 
   it("reports unknown references", () => {
-    const ch = { ...clone(ch1), next: undefined, party: ["aren", "nobody"] };
+    const ch = { ...clone(ch1), next: undefined, recruits: ["aren", "nobody"] };
     ch.enemies[0]!.items = ["banana"];
     ch.enemies[1]!.spawn = "nowhere";
     const p = problems(files({ chapters: { "ch1.json": ch } }));
-    expect(p).toContainEqual(expect.stringContaining("party: unknown unit 'nobody'"));
+    expect(p).toContainEqual(expect.stringContaining("recruits: unknown unit 'nobody'"));
     expect(p).toContainEqual(expect.stringContaining("unknown item 'banana'"));
     expect(p).toContainEqual(expect.stringContaining("no object named 'nowhere'"));
   });

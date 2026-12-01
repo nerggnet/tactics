@@ -6,12 +6,52 @@
     "type": "seize",
     "at": "throne"
   },
-  "party": [
-    "aren",
-    "bryn",
-    "ilse",
-    "tove",
-    "sela"
+  "recruits": [
+    "dagny"
+  ],
+  "intro": [
+    {
+      "speaker": "Dagny",
+      "side": "right",
+      "text": "You're the ones who cleared the bridge? Good. Hald's men burned my farm. I want in."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "We could use another axe. Welcome, Dagny."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The fort is walled. The gate is the only way in, and Hald sits on the throne inside."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Take the throne and the fort falls. Stay together."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The fort is ours, and Hald is gone."
+    },
+    {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "These orders on his table... they carry a royal seal."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "A royal seal? Then this goes deeper than brigands."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Whatever it is, we face it together."
+    }
   ],
   "convoy": [
     "elixir",

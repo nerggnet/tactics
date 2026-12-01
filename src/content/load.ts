@@ -154,17 +154,9 @@ export function loadContent(files: ContentFiles): GameContent {
     const map = maps[ch.map];
     if (!map) report(file, `map '${ch.map}' not found (expected maps/${ch.map}.json)`);
 
-    const seen = new Set<string>();
-    for (const id of ch.party) {
-      if (!units[id]) report(file, `party: unknown unit '${id}'`);
-      if (seen.has(id)) report(file, `party: '${id}' listed twice`);
-      seen.add(id);
-    }
-    if (!ch.party.some((id) => units[id]?.isLord)) report(file, "party: needs at least one lord");
+    for (const id of ch.recruits) if (!units[id]) report(file, `recruits: unknown unit '${id}'`);
+    if (map && map.deploySlots.length === 0) report(file, `map '${ch.map}' has no deploy slots`);
     checkItems(file, "convoy", ch.convoy);
-    if (map && ch.party.length > map.deploySlots.length) {
-      report(file, `party has ${ch.party.length} units but map '${ch.map}' has only ${map.deploySlots.length} deploy slots`);
-    }
 
     const spawns = new Set<string>();
     ch.enemies.forEach((e, i) => {
@@ -191,6 +183,22 @@ export function loadContent(files: ContentFiles): GameContent {
   const starts = Object.keys(chapters).filter((id) => !targets.has(id));
   if (Object.keys(chapters).length === 0) report("content/chapters", "no chapters found");
   else if (starts.length !== 1) report("content/chapters", `expected exactly one first chapter, found: ${starts.join(", ") || "none (cycle)"}`);
+
+  // Walk the campaign: every unit is recruited once, and a lord is present from the start.
+  if (starts.length === 1) {
+    const recruited = new Map<string, string>();
+    const visited = new Set<string>();
+    for (let id: string | undefined = starts[0]; id && chapters[id] && !visited.has(id); id = chapters[id]!.next) {
+      visited.add(id);
+      for (const u of chapters[id]!.recruits) {
+        if (recruited.has(u)) report(`content/chapters/${id}.json`, `recruits: '${u}' already joined in ${recruited.get(u)}`);
+        recruited.set(u, id);
+      }
+    }
+    if (!chapters[starts[0]!]!.recruits.some((u) => units[u]?.isLord)) {
+      report(`content/chapters/${starts[0]}.json`, "recruits: the first chapter must recruit a lord");
+    }
+  }
 
   if (problems.length > 0) throw new ContentError(problems);
   return { data, units, chapters, maps, firstChapter: starts[0]! };

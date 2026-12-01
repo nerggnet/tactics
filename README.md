@@ -22,7 +22,7 @@ npm run build
 | Z / Enter | A | Select unit, confirm destination, choose menu option, confirm attack target; on an enemy: show its move/attack range |
 | X / Esc | B | Cancel / back |
 | A | L | Jump to next ready unit |
-| Space | Start | Map menu (Objective, End Turn) |
+| Space | Start | Map menu (Objective, Suspend, End Turn) |
 | S | R | Stat screen for the unit under the cursor (↑↓ switches unit) |
 | Tab | Select | Toggle enemy threat zone (everything enemies can reach and attack) |
 
@@ -30,7 +30,17 @@ When choosing an attack target, the arrow keys cycle between targets and the for
 
 A standard gamepad also works (A/B, shoulders, Start/Select, D-pad or left stick).
 
-URL parameters: `?chapter=ch2` starts at a specific chapter; `?seed=123` makes a battle's random rolls reproducible.
+## Playing
+
+The title screen offers **New Game** and **Continue** with three save slots, plus
+**Resume Chapter** after a Suspend (map menu). The campaign is saved automatically after
+each victory. Fallen units are gone for good. In the browser, saves live in that browser's
+storage for the site.
+
+In dialogue, A advances and Start skips the scene.
+
+URL parameters for development: `?chapter=ch2` jumps straight into a chapter (nothing is
+saved); `?seed=123` makes every battle's random rolls reproducible.
 
 ## Editing content
 
