@@ -4,6 +4,10 @@ A turn-based tactics RPG in the spirit of classic handheld strategy games in Typ
 
 **Play it:** https://nerggnet.github.io/tactics/ (deployed automatically on every push to `main`)
 
+**Offline:** once the web version has loaded, it keeps itself (art and music included) for
+offline play, also from a phone's home screen. New versions download in the background, and
+the title screen offers *Update the game* when one is ready.
+
 ## Development
 
 ```sh
@@ -24,6 +28,12 @@ stored as JSON files in `~/Library/Application Support/io.github.nerggnet.tactic
 a universal macOS app (Apple Silicon and Intel), Windows and Linux versions on GitHub Actions and attaches
 them to a **draft** release under *Releases* — publish it there to share it.
 
+**Updates:** the app checks the latest GitHub release when it starts and, if there's a
+newer version, offers *Update to x.y.z* on the title screen (download, install, restart).
+The update files are signed with the updater key: the private half is the repository secret
+`TAURI_SIGNING_PRIVATE_KEY` (kept outside the repo, in `~/.tauri/tactics-updater.key`; without
+it no installed app can be updated again), the public half is in `src-tauri/tauri.conf.json`.
+
 The builds are **not code-signed** (that needs a paid Apple Developer account, and a
 certificate for Windows). They work, but the first launch needs one extra step:
 macOS — right-click the app → *Open* (or *System Settings → Privacy & Security → Open
@@ -36,7 +46,8 @@ brew install rustup && rustup default stable   # Homebrew's rustup is keg-only:
 export PATH="$(brew --prefix rustup)/bin:$PATH" # add this line to your shell profile
 
 npm run desktop         # run in a window with hot reload
-npm run desktop:build   # build Tactics.app and a .dmg in src-tauri/target/release/bundle/
+TAURI_SIGNING_PRIVATE_KEY=~/.tauri/tactics-updater.key \
+  npm run desktop:build # build Tactics.app and a .dmg in src-tauri/target/release/bundle/
 ```
 
 ## Controls
@@ -114,10 +125,12 @@ good: the save slot shows "· cheats used", and so do the chapter summary and th
 
 ## Playing
 
-A new game starts with a choice of mode: **Classic** (fallen units are lost for good) or
+A new game starts with a choice of mode: **Classic** (fallen units are lost for good),
 **Casual** (fallen units leave the battle but rejoin after the chapter, with the stats and
-items they had before it; if Aren falls, the battle is still lost). The save slot shows
-"Casual"; the mode can't be changed later.
+items they had before it; if Aren falls, the battle is still lost) or **Hard** (Classic
+against tougher enemies: one level higher in chapters 1–3, two levels higher after that, and
+stronger named commanders). The save slot shows "Casual" or "Hard"; the mode can't be changed
+later. `SIM_MODE=hard npm run sim` simulates Hard mode.
 
 
 **Options → Text size: Large** enlarges dialogue, messages, tips and the help pages

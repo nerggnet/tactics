@@ -39,6 +39,14 @@
     "android": {
       "debugApplicationIdSuffix": ".debug"
     },
-    "shortDescription": "A turn-based tactics RPG"
+    "shortDescription": "A turn-based tactics RPG",
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDcyNTBBNDM5NTFDMzUyMjUKUldRbFVzTlJPYVJRY3JnS1JIcnZJYmdmUjFGUHdkSlJOZG12RU5YeDZvMTEwMGdiQ0QzZXFzQ2MK",
+      "endpoints": ["https://github.com/nerggnet/tactics/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
   }
 }

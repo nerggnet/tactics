@@ -8,7 +8,9 @@ name: Release desktop builds
 # build (GitHub's macOS runners are often busy) is noted and added when it arrives.
 # Failed jobs are re-run automatically (release-retry.yml); the publish job runs again
 # after a re-run and updates the release.
-# The builds are not code-signed (see README → Desktop app).
+# The builds are not code-signed (see README → Desktop app), but the update files are
+# signed with the updater key (secret TAURI_SIGNING_PRIVATE_KEY), and tauri-action uploads
+# latest.json, which installed apps read to update themselves.
 
 on:
   push:
@@ -56,6 +58,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
           releaseName: Tactics ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}

@@ -1,7 +1,7 @@
 // Title screen, save-slot picker and a simple message screen.
 
 import { Container, Graphics, type Text } from "pixi.js";
-import { chapterNumber } from "../content/campaign";
+import { chapterNumber, type CampaignMode } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { SlotId } from "../platform/saveFormat";
 import type { SlotSummary } from "../platform/saves";
@@ -17,7 +17,7 @@ function backdrop(): Graphics {
   return g;
 }
 
-export type TitleChoice = "resume" | "continue" | "new" | "help" | "backup" | "options";
+export type TitleChoice = "update" | "resume" | "continue" | "new" | "help" | "backup" | "options";
 
 export class TitleScene implements Scene {
   readonly root = new Container();
@@ -25,10 +25,11 @@ export class TitleScene implements Scene {
   private readonly choices: TitleChoice[];
 
   constructor(
-    opts: { canResume: boolean; canContinue: boolean; notice?: string },
+    opts: { canResume: boolean; canContinue: boolean; notice?: string; update?: string },
     private readonly onChoice: (c: TitleChoice) => void,
   ) {
     this.choices = [
+      ...(opts.update ? (["update"] as const) : []),
       ...(opts.canResume ? (["resume"] as const) : []),
       ...(opts.canContinue ? (["continue"] as const) : []),
       "new",
@@ -37,6 +38,7 @@ export class TitleScene implements Scene {
       "options",
     ];
     const names: Record<TitleChoice, string> = {
+      update: opts.update ?? "",
       resume: "Resume Chapter",
       continue: "Continue",
       new: "New Game",
@@ -48,11 +50,13 @@ export class TitleScene implements Scene {
 
     const title = label("TACTICS", { size: 28, bold: true, color: PALETTE.crit });
     title.anchor.set(0.5);
-    title.position.set(SCREEN_W / 2, 38);
+    // With every option shown (an update too) the menu needs the room: move the title up.
+    const crowded = this.choices.length > 6;
+    title.position.set(SCREEN_W / 2, crowded ? 24 : 38);
     const subtitle = label("a turn-based tactics game  ·  working title", { size: 7, color: PALETTE.textDim });
     subtitle.anchor.set(0.5);
-    subtitle.position.set(SCREEN_W / 2, 60);
-    this.menu.position.set((SCREEN_W - this.menu.panelWidth) / 2, 82);
+    subtitle.position.set(SCREEN_W / 2, crowded ? 44 : 60);
+    this.menu.position.set((SCREEN_W - this.menu.panelWidth) / 2, crowded ? 56 : 82);
     this.root.addChild(backdrop(), title, subtitle, this.menu);
 
     if (opts.notice) {
@@ -147,7 +151,7 @@ export class SlotScene implements Scene {
         b.text = camp.chapterId
           ? `Chapter ${chapterNumber(this.content, camp.chapterId)}: ${this.content.chapters[camp.chapterId]?.title ?? "?"}`
           : "Campaign complete";
-        if (camp.mode === "casual") b.text += "  · Casual";
+        if (camp.mode) b.text += camp.mode === "casual" ? "  · Casual" : "  · Hard";
         if (camp.cheated) b.text += "  · cheats used";
         const army = camp.roster.length === 0 ? "New campaign" : `${lord ? `${lord.name} Lv ${lord.level}  ·  ` : ""}${alive.length} units`;
         c.text = `${army}  ·  ${new Date(s.save.savedAt).toLocaleString()}`;
@@ -204,28 +208,40 @@ export class SlotScene implements Scene {
 export class MessageScene implements Scene {
   readonly root = new Container();
 
+  private readonly bodyLabel: Text;
+
   constructor(
     readonly title: string,
-    readonly body: string,
+    body: string,
     private readonly onDone: () => void,
+    private readonly waitForA = true,
   ) {
     const t = label(title, { size: 16, bold: true, color: PALETTE.crit });
     t.anchor.set(0.5);
     t.position.set(SCREEN_W / 2, 50);
-    const b = label(body, { color: PALETTE.text, size: readingSize() });
+    const b = (this.bodyLabel = label(body, { color: PALETTE.text, size: readingSize() }));
     b.style.wordWrap = true;
     b.style.wordWrapWidth = SCREEN_W - 32;
     b.style.align = "center";
     b.anchor.set(0.5, 0);
     b.position.set(SCREEN_W / 2, 72);
-    const hint = label("Press A", { size: 7, color: PALETTE.textDim });
+    const hint = label(waitForA ? "Press A" : "", { size: 7, color: PALETTE.textDim });
     hint.anchor.set(0.5, 1);
     hint.position.set(SCREEN_W / 2, SCREEN_H - 6);
     this.root.addChild(backdrop(), t, b, hint);
   }
 
+  get body(): string {
+    return this.bodyLabel.text;
+  }
+
+  /** Changes the text (progress messages). */
+  setBody(text: string): void {
+    this.bodyLabel.text = text;
+  }
+
   update(_dt: number, buttons: readonly Button[]): void {
-    if (buttons.includes("a") || buttons.includes("start")) this.onDone();
+    if (this.waitForA && (buttons.includes("a") || buttons.includes("start"))) this.onDone();
   }
 }
 
@@ -437,19 +453,22 @@ export class HelpScene implements Scene {
   }
 }
 
-/** New Game: Classic (permadeath) or Casual (fallen units return after the chapter). */
+/** New Game: Classic (permadeath), Casual (fallen units return after the chapter) or Hard. */
 export class ModeScene implements Scene {
   readonly root = new Container();
-  private readonly menu = new Menu(["Classic", "Casual"]);
+  private readonly menu = new Menu(["Classic", "Casual", "Hard"]);
   private readonly about = label("", { color: PALETTE.text, size: readingSize(9) });
   private static readonly ABOUT = [
     "Fallen units are lost for good — the way the genre was meant to be played. Every decision counts.",
     "Fallen units leave the battle but return after the chapter, with the stats and items they had before it. " +
       "If Aren falls, the battle is still lost.",
+    "Classic, against tougher enemies: they are a level or two higher and their commanders are stronger. " +
+      "For players who know the genre.",
   ];
+  private static readonly MODES = ["classic", "casual", "hard"] as const;
 
   constructor(
-    private readonly onChoose: (mode: "classic" | "casual") => void,
+    private readonly onChoose: (mode: CampaignMode) => void,
     private readonly onBack: () => void,
   ) {
     const title = label("New Game: choose a mode", { bold: true });
@@ -457,7 +476,7 @@ export class ModeScene implements Scene {
     this.menu.position.set(8, 26);
     this.about.style.wordWrap = true;
     this.about.style.wordWrapWidth = SCREEN_W - 24;
-    this.about.position.set(12, 64);
+    this.about.position.set(12, 74);
     const hint = label("You can't change it later.   A: choose   B: back", { size: 7, color: PALETTE.textDim });
     hint.anchor.set(0.5, 1);
     hint.position.set(SCREEN_W / 2, SCREEN_H - 3);
@@ -472,7 +491,7 @@ export class ModeScene implements Scene {
   update(_dt: number, buttons: readonly Button[]): void {
     for (const b of buttons) {
       if (b === "up" || b === "down") this.menu.move(b === "up" ? -1 : 1);
-      else if (b === "a") return this.onChoose(this.menu.selectedIndex === 1 ? "casual" : "classic");
+      else if (b === "a") return this.onChoose(ModeScene.MODES[this.menu.selectedIndex]!);
       else if (b === "b") return this.onBack();
     }
     this.render();
@@ -482,6 +501,6 @@ export class ModeScene implements Scene {
     const i = this.menu.indexAt(x, y);
     if (i < 0) return;
     this.menu.select(i);
-    this.onChoose(i === 1 ? "casual" : "classic");
+    this.onChoose(ModeScene.MODES[i]!);
   }
 }

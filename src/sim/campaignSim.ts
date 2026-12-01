@@ -12,7 +12,7 @@
 // Deaths are permanent. Run it with `npm run sim`.
 
 import { createBattle } from "../content/battle";
-import { armoryFor, chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignState, type RosterUnit } from "../content/campaign";
+import { armoryFor, chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { decideAction } from "../engine/ai";
 import { manhattan, posKey, samePos } from "../engine/grid";
@@ -372,8 +372,12 @@ const weaponUses = (content: GameContent, stacks: readonly ItemStack[]) =>
  * dies (after `maxRetries` tries the losses are accepted); otherwise only a lost battle is
  * retried (ironman).
  */
-export function simulateCampaign(content: GameContent, seed: number, { maxRetries = 5, maxTurns = 40, resetOnDeath = false } = {}): CampaignReport {
-  let campaign = newCampaign(content);
+export function simulateCampaign(
+  content: GameContent,
+  seed: number,
+  { maxRetries = 5, maxTurns = 40, resetOnDeath = false, mode = "classic" as CampaignMode } = {},
+): CampaignReport {
+  let campaign = newCampaign(content, mode);
   const chapters: ChapterReport[] = [];
   for (const chapterId of chapterOrder(content)) {
     if (campaign.chapterId !== chapterId) break;

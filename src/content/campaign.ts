@@ -37,9 +37,10 @@ export type CampaignState = {
   readonly completed: readonly string[];
   /**
    * Casual mode: units who fall rejoin after the chapter (with the stats and items they
-   * had before it). Absent means Classic: fallen units are gone for good.
+   * had before it). Hard: as Classic, against stronger enemies. Absent means Classic:
+   * fallen units are gone for good.
    */
-  readonly mode?: "casual";
+  readonly mode?: "casual" | "hard";
   /** True once a battle in this campaign was changed with the developer console. */
   readonly cheated?: boolean;
   /** Units chosen in the preparations screen, in deploy order (only while preparing a chapter). */
@@ -48,8 +49,10 @@ export type CampaignState = {
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
 
-export function newCampaign(content: GameContent, mode: "classic" | "casual" = "classic"): CampaignState {
-  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], ...(mode === "casual" ? { mode: "casual" as const } : {}) };
+export type CampaignMode = "classic" | "casual" | "hard";
+
+export function newCampaign(content: GameContent, mode: CampaignMode = "classic"): CampaignState {
+  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], ...(mode !== "classic" ? { mode } : {}) };
 }
 
 function recruit(content: GameContent, unitId: string): RosterUnit {

@@ -19,6 +19,7 @@ required=(
   "Tactics_${version}_x64_en-US.msi"
   "Tactics_${version}_amd64.deb"
   "Tactics-${version}-1.x86_64.rpm"
+  "latest.json" # what installed apps check for updates
 )
 mac=(
   "Tactics_${version}_universal.app.tar.gz"
@@ -50,7 +51,7 @@ cat >>"$notes" <<'FOOTER'
 
 Desktop builds of Tactics. Play in the browser (also on phones) instead: https://nerggnet.github.io/tactics/
 
-These builds are not code-signed. macOS: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway) the first time. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
+Already installed? The app offers new versions itself on its title screen. These builds are not code-signed. macOS: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway) the first time. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
 FOOTER
 
 # Only the newest version is "latest" (an older build may finish after a newer one).

@@ -1,4 +1,6 @@
-// Desktop shell for the game. The web build runs unchanged inside the window; the only
+// Desktop shell for the game. The web build runs unchanged inside the window. Updates come
+// from the latest GitHub release (tauri-plugin-updater, signed with the key whose public half
+// is in tauri.conf.json); the game offers them on the title screen. The only other
 // native code is save-file storage: one JSON file per save key in the app data folder
 // (on macOS: ~/Library/Application Support/io.github.nerggnet.tactics/saves/), and writing
 // a save backup to the Downloads folder.
@@ -67,8 +69,11 @@ fn export_backup(app: AppHandle, name: String, json: String) -> Result<String, S
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    .plugin(tauri_plugin_process::init())
     .invoke_handler(tauri::generate_handler![load_save, write_save, delete_save, export_backup])
     .setup(|app| {
+      #[cfg(desktop)]
+      app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
       if cfg!(debug_assertions) {
         app.handle().plugin(tauri_plugin_log::Builder::default().level(log::LevelFilter::Info).build())?;
       }

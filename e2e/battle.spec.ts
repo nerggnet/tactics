@@ -36,3 +36,12 @@ test("a Casual game is marked on its save slot", async ({ page }) => {
   await waitFor(page, "dialogue");
   expect((await readSave(page, "slot1"))?.campaign).toMatchObject({ mode: "casual" });
 });
+
+test("a Hard game is marked on its save slot", async ({ page }) => {
+  await openGame(page);
+  await press(page, "x", "x"); // New Game → slot 1
+  await waitFor(page, "mode");
+  await press(page, "ArrowDown", "ArrowDown", "x"); // Hard
+  await waitFor(page, "dialogue");
+  expect((await readSave(page, "slot1"))?.campaign).toMatchObject({ mode: "hard" });
+});

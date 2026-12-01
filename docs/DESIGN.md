@@ -271,7 +271,7 @@ The forecast is computed by the same engine function as the resolution, so it ne
   roster, their items are lost (GBA) or sent to the convoy *(tune later)*.
 - Death of a **lord** (story-critical unit) is an immediate Game Over.
 - Some story units may instead "retreat" (wounded, cannot be fielded again) — content-level flag.
-- **Casual mode** (fallen units return after the chapter) is an optional difficulty setting.
+- **Casual mode** (fallen units return after the chapter) and **Hard mode** (stronger enemies) are chosen at New Game.
   *(Open decision — see §11.)*
 
 ### 5.7 Items and inventory

@@ -4,16 +4,18 @@ import { content } from "../content";
 import { env, simulateCampaign, type CampaignReport } from "./campaignSim";
 
 const RUNS = Number(env("SIM_RUNS") ?? 8);
+/** SIM_MODE=hard simulates Hard mode. */
+const MODE = env("SIM_MODE") === "hard" ? "hard" : "classic";
 
 for (const resetOnDeath of [false, true]) it(`full campaign × ${RUNS}, ${resetOnDeath ? "restarting a chapter when someone dies" : "ironman"}`, () => {
   const runs: CampaignReport[] = [];
-  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath }));
+  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath, mode: MODE }));
 
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
   const f = (n: number, d = 1) => n.toFixed(d).padStart(5);
   const ids = [...new Set(runs.flatMap((r) => r.chapters.map((c) => c.chapterId)))];
   const lines = [
-    `Full campaign, ${RUNS} runs, ${resetOnDeath ? "restarting a chapter when someone dies (up to 5 tries)" : "ironman (deaths accepted)"} — finished: ${runs.filter((r) => r.finished).length}/${RUNS}`,
+    `Full campaign (${MODE}), ${RUNS} runs, ${resetOnDeath ? "restarting a chapter when someone dies (up to 5 tries)" : "ironman (deaths accepted)"} — finished: ${runs.filter((r) => r.finished).length}/${RUNS}`,
     "chapter  reached  won  tries  turns  deaths  roster  deploy  lvl(P)  lvl(E)  unarmed  wpnUses  recruits/promotions",
   ];
   for (const id of ids) {

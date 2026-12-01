@@ -16,12 +16,14 @@ import {
   chapterLines,
   newCampaign,
   prepareChapter,
+  type CampaignMode,
   type CampaignState,
 } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
 import type { SaveStore, Saves } from "../platform/saves";
+import { availableUpdate, onUpdateAvailable, startUpdates, type AppUpdate } from "../platform/updates";
 import { audio, type Sfx } from "./audio";
 import { BattleScene } from "./battleScene";
 import { DialogueScene } from "./dialogueScene";
@@ -108,6 +110,11 @@ export class Game {
   }
 
   private begin(): void {
+    // A new version found while the title screen is up appears on it straight away.
+    onUpdateAvailable(() => {
+      if (this.scene instanceof TitleScene) void this.showTitle();
+    });
+    startUpdates();
     if (this.options.epilogue) {
       this.slot = null;
       this.showFinale(finishedCampaign(this.content, this.options.epilogue));
@@ -280,15 +287,27 @@ export class Game {
       await this.saves.clearSuspend();
     }
     const canContinue = slots.some((s) => s.state === "ok");
+    const update = availableUpdate();
     this.show(
-      new TitleScene({ canResume, canContinue, ...(notice ? { notice } : {}) }, (choice) => {
-        if (choice === "resume") this.run(() => this.resume());
+      new TitleScene({ canResume, canContinue, ...(notice ? { notice } : {}), ...(update ? { update: update.label } : {}) }, (choice) => {
+        if (choice === "update" && update) this.installUpdate(update);
+        else if (choice === "resume") this.run(() => this.resume());
         else if (choice === "options") this.openOptions();
         else if (choice === "backup") this.showBackup();
         else if (choice === "help") this.show(new HelpScene(() => void this.showTitle()));
         else this.run(() => this.pickSlot(choice === "new" ? "new" : "continue"));
       }),
     );
+  }
+
+  /** Installs an update from the title screen (the game restarts when it's done). */
+  private installUpdate(update: AppUpdate): void {
+    const screen = new MessageScene("Updating", "Starting…", () => {}, false);
+    this.show(screen);
+    update.install((text) => screen.setBody(text)).catch((e: unknown) => {
+      console.error(e);
+      this.show(new MessageScene("The update failed", `${e instanceof Error ? e.message : String(e)}\nYou can keep playing this version.`, () => void this.showTitle()));
+    });
   }
 
   private async pickSlot(purpose: "new" | "continue"): Promise<void> {
@@ -307,7 +326,7 @@ export class Game {
     );
   }
 
-  private async newGame(slot: SlotId, mode: "classic" | "casual"): Promise<void> {
+  private async newGame(slot: SlotId, mode: CampaignMode): Promise<void> {
     this.slot = slot;
     const campaign = newCampaign(this.content, mode);
     await this.saves.saveCampaign(slot, campaign);
