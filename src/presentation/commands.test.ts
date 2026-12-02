@@ -60,6 +60,23 @@ describe("console commands", () => {
     expect(t.state.units.find((u) => u.id === "aren")).not.toHaveProperty("sleep");
   });
 
+  it("lists items by kind or text, with the ids 'give' takes", () => {
+    const t = setup();
+    const all = t.run("items");
+    expect(all).toContain("sword:");
+    expect(all.some((l) => l.includes("silver_sword") && l.includes("Silver Sword"))).toBe(true);
+    const swords = t.run("items swords");
+    expect(swords[0]).toBe("sword:");
+    expect(swords.filter((l) => l.endsWith(":"))).toEqual(["sword:"]);
+    expect(t.run("items staves")[0]).toBe("staff:");
+    const weapons = t.run("items weapons").filter((l) => l.endsWith(":"));
+    expect(weapons).toContain("lance:");
+    expect(weapons).not.toContain("staff:");
+    expect(weapons).not.toContain("consumable:");
+    expect(t.run("items silver").filter((l) => l.startsWith("  ")).every((l) => l.includes("silver"))).toBe(true);
+    expect(t.run("items nothing like this")[0]).toContain("No items match");
+  });
+
   it("gives items by id or name, to the convoy when the unit is full", () => {
     const t = setup();
     expect(t.run("give aren silver sword")[0]).toBe("Aren received Silver Sword");

@@ -8,7 +8,7 @@ import type { GameContent } from "../content/load";
 import { getItem, MAX_INVENTORY } from "../engine/items";
 import { evaluateOutcome, describeObjective } from "../engine/objectives";
 import { EXP_PER_LEVEL, gainExp, MAX_LEVEL, STAT_KEYS } from "../engine/progression";
-import type { Faction, GameState, Stats, UnitState } from "../engine/types";
+import type { Faction, GameState, ItemDef, Stats, UnitState } from "../engine/types";
 import { ANIMATION_SPEEDS, type AnimationSpeed } from "./settings";
 
 /** The battle in progress, as the console sees it. */
@@ -96,6 +96,34 @@ const describe = (host: ConsoleHost, u: UnitState): string[] => {
 function commit(b: BattleHandle, state: GameState, died: readonly UnitState[] = []): void {
   const outcome = state.outcome === "ongoing" ? evaluateOutcome(state, died) : state.outcome;
   b.update({ ...state, outcome, cheated: true });
+}
+
+/** Item kinds as a player might type them: "swords", "staves", "items" (consumables). */
+const KIND_WORDS: Readonly<Record<string, string>> = { staves: "staff", items: "consumable", consumables: "consumable" };
+const NOT_WEAPONS = new Set(["staff", "consumable"]);
+
+/**
+ * Items grouped by kind, one per line with the id 'give' takes. `filter` is a kind (singular
+ * or plural), "weapons", or text in the id or name.
+ */
+export function listItems(items: readonly ItemDef[], filter: string): string[] {
+  const f = filter.trim().toLowerCase();
+  const kinds = new Set(items.map((i) => i.kind as string));
+  const kind = KIND_WORDS[f] ?? (kinds.has(f) ? f : kinds.has(f.replace(/s$/, "")) ? f.replace(/s$/, "") : undefined);
+  const squash = (t: string) => t.toLowerCase().replace(/[\s_-]/g, "");
+  const shown = items.filter((i) =>
+    !f ? true : kind ? i.kind === kind : f === "weapons" ? !NOT_WEAPONS.has(i.kind) : squash(i.id).includes(squash(f)) || squash(i.name).includes(squash(f)),
+  );
+  if (shown.length === 0) return [`No items match '${filter}' (try 'items', 'items swords' or 'items weapons')`];
+  const lines: string[] = [];
+  for (const k of [...new Set(shown.map((i) => i.kind as string))]) {
+    lines.push(`${k}:`);
+    for (const i of shown.filter((x) => x.kind === k)) {
+      const rank = "rank" in i && i.rank ? `rank ${i.rank}` : "";
+      lines.push(`  ${i.id.padEnd(16)} ${i.name.padEnd(16)} ${rank.padEnd(7)} ${i.uses ? `${i.uses} use${i.uses === 1 ? "" : "s"}` : ""}`.trimEnd());
+    }
+  }
+  return [...lines, "Give one with e.g. 'give aren silver_sword' (or its name)."];
 }
 
 export const COMMANDS: Readonly<Record<string, Command>> = {
@@ -204,6 +232,11 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       return [`${u.name}: Lv ${u.level} → ${r.unit.level}`, ...describe(h, r.unit).slice(1, 2)];
     },
   },
+  items: {
+    usage: "items [kind|text]",
+    help: "List the items 'give' takes, e.g. 'items swords', 'items weapons', 'items silver'",
+    run: (h, args) => listItems(Object.values(h.content.data.items), args.join(" ")),
+  },
   give: {
     usage: "give [unit] <item>",
     help: "Give an item (by id or name); to the convoy if the unit is full",
@@ -227,7 +260,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
         commit(b!, { ...b!.state, convoy: [...b!.state.convoy, stack] });
         return [`${u.name}'s items are full: ${item.name} went to the convoy`];
       }
-      return [`No item '${args.join(" ")}' (try an id like 'silver_sword')`];
+      return [`No item '${args.join(" ")}' ('items' lists them)`];
     },
   },
   set: {
