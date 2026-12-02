@@ -21,7 +21,12 @@
     {
       "speaker": "Hilde",
       "side": "right",
-      "text": "Aren! Veyra's soldiers are marching on Brenn under General Kessler. They mean to burn the granary, and with it the whole valley's winter grain."
+      "text": "Aren! Veyra's soldiers are marching on Brenn under General Kessler."
+    },
+    {
+      "speaker": "Hilde",
+      "side": "right",
+      "text": "They mean to burn the granary, and with it the whole valley's winter grain."
     },
     {
       "speaker": "Aren",

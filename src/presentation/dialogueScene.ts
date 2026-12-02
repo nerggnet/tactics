@@ -9,6 +9,7 @@ import type { Anim } from "./animations";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
+import { DIALOGUE_WRAP_WIDTH } from "./dialogueText";
 import { label, readingSize } from "./ui";
 
 const CHARS_PER_MS = 0.05;
@@ -61,7 +62,7 @@ export class DialogueScene implements Scene {
       .rect(5, this.boxY + 1, SCREEN_W - 10, SCREEN_H - this.boxY - 6)
       .fill(PALETTE.panelFill);
     this.text.style.wordWrap = true;
-    this.text.style.wordWrapWidth = SCREEN_W - 24;
+    this.text.style.wordWrapWidth = DIALOGUE_WRAP_WIDTH; // room for DIALOGUE_MAX_LINES lines
     this.text.style.lineHeight = readingSize() + 3;
     this.text.position.set(12, this.boxY + 6);
     this.more.anchor.set(1, 1);

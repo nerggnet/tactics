@@ -129,7 +129,12 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Grey robes, and a king who doesn't wake... just like King Aldric. Veyra, the raiders, Quill, the warship: two kingdoms at war, both bleeding, and one man waiting to hold both crowns."
+      "text": "Grey robes, and a king who doesn't wake... just like King Aldric."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Veyra, the raiders, Quill, the warship: two kingdoms at war, both bleeding, and one man waiting to hold both crowns."
     },
     {
       "speaker": "Caius",

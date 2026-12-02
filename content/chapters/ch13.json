@@ -102,7 +102,20 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Three years, Your Majesty. Your brother ruled in your name. Your son... did not live to see you wake. He died believing he served you.",
+      "text": "Three years, Your Majesty. Your brother ruled in your name.",
+      "unless": "caius",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Your son... did not live to see you wake. He died believing he served you.",
       "unless": "caius",
       "fallback": [
         "bryn",
