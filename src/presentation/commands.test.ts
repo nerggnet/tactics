@@ -54,6 +54,10 @@ describe("console commands", () => {
     expect(t.state.units.find((u) => u.id === "aren")!.level).toBe(before + 3);
     t.run("set str 30");
     expect(t.state.units.find((u) => u.id === "aren")!.stats.str).toBe(30);
+    t.run("set aren sleep 2");
+    expect(t.state.units.find((u) => u.id === "aren")!.sleep).toBe(2);
+    t.run("set aren sleep 0");
+    expect(t.state.units.find((u) => u.id === "aren")).not.toHaveProperty("sleep");
   });
 
   it("gives items by id or name, to the convoy when the unit is full", () => {

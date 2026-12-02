@@ -121,7 +121,7 @@ and default to the unit under the cursor.
 |---|---|
 | `units [player\|enemy\|ally]`, `stats [unit]`, `objective` | Inspect the battle: units, stats/items/growths, objective, turn and RNG |
 | `heal [unit\|all]`, `refresh [unit\|all]` | Full HP; let units act again |
-| `level [unit] [n]`, `set [unit] <stat> <n>`, `give [unit] <item>` | Level up (rolling growths), set a stat, give an item |
+| `level [unit] [n]`, `set [unit] <stat> <n>`, `give [unit] <item>` | Level up (rolling growths), set a stat (or `sleep` turns), give an item |
 | `move [unit] <x> <y>`, `kill <unit\|enemies\|boss>`, `win`, `fog [on\|off]` | Teleport, remove units, win now, toggle fog of war |
 | `instantlevel [on\|off]` | Every action that gives EXP (fighting, healing, staffs) gives at least a full level, from now on in the campaign (until switched off) |
 | `restart` | Back to the chapter's preparations |

@@ -232,7 +232,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   },
   set: {
     usage: "set [unit] <stat> <n>",
-    help: "Set a stat (hp = current HP; maxhp, str, mag, skl, spd, lck, def, res, con, level)",
+    help: "Set a stat (hp = current HP; maxhp, str, mag, skl, spd, lck, def, res, con, level; sleep = turns asleep)",
     battle: true,
     run: (_h, args, b) => {
       const n = Number(args.at(-1));
@@ -244,6 +244,10 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       if (stat === "hp") next = { ...u, hp: Math.max(1, Math.min(u.stats.hp, n)) };
       else if (stat === "maxhp") next = { ...u, stats: { ...u.stats, hp: Math.max(1, n) }, hp: Math.min(u.hp, Math.max(1, n)) };
       else if (stat === "level") next = { ...u, level: Math.max(1, Math.min(MAX_LEVEL, n)) };
+      else if (stat === "sleep") {
+        const { sleep: _, ...awake } = u;
+        next = n > 0 ? { ...awake, sleep: n } : awake;
+      }
       else if (STAT_NAMES.includes(stat)) next = { ...u, stats: { ...u.stats, [stat]: Math.max(0, n) } as Stats };
       else return [`No stat '${stat}'`];
       commit(b!, replaceUnits(b!.state, [next]));

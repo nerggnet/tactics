@@ -7,30 +7,41 @@ import { factionColor } from "./sprites";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { label, Panel } from "./ui";
 
+const UNIT_WINDOW_W = 86;
+
 export class UnitInfoWindow extends Panel {
   private readonly title = label("", { bold: true });
+  /** A status such as "Asleep", at the right end of the name row. */
+  private readonly status = label("", { color: PALETTE.staffRange });
   private readonly className = label("", { color: PALETTE.textDim });
   private readonly hp = label("");
   private readonly bar = new Graphics();
 
   constructor() {
-    super(86, 34);
+    super(UNIT_WINDOW_W, 34);
     this.title.position.set(5, 3);
+    this.status.anchor.set(1, 0);
     this.className.position.set(5, 12);
     this.hp.position.set(5, 21);
-    this.addChild(this.title, this.className, this.hp, this.bar);
+    this.addChild(this.title, this.status, this.className, this.hp, this.bar);
   }
 
   show(unit: UnitState, className: string): void {
     this.title.text = unit.name;
-    this.className.text = `${className}  Lv${unit.level}${unit.sleep ? "  Asleep" : ""}`;
+    this.status.text = unit.sleep ? "Asleep" : "";
+    this.className.text = `${className}  Lv${unit.level}`;
+    // Wider than usual when a long name, status or class needs it.
+    const nameRow = this.title.width + (this.status.text ? 6 + this.status.width : 0);
+    const width = Math.max(UNIT_WINDOW_W, Math.ceil(Math.max(nameRow, this.className.width)) + 10);
+    if (width !== this.panelWidth) this.resize(width, this.panelHeight);
+    this.status.position.set(width - 5, 3);
     this.hp.text = `HP ${unit.hp}/${unit.stats.hp}`;
     const ratio = unit.stats.hp > 0 ? unit.hp / unit.stats.hp : 0;
     this.bar
       .clear()
-      .rect(50, 24, 31, 4)
+      .rect(50, 24, width - 55, 4)
       .fill(PALETTE.hpBack)
-      .rect(50, 24, Math.round(31 * ratio), 4)
+      .rect(50, 24, Math.round((width - 55) * ratio), 4)
       .fill(PALETTE.hpFill);
   }
 }
