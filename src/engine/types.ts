@@ -285,4 +285,11 @@ export type GameState = {
   readonly fog?: boolean;
   /** Set once the developer console changed this battle (it is then marked in the save). */
   readonly cheated?: boolean;
+  /**
+   * Casual mode: a fallen player unit keeps its items (they don't go to the convoy) and
+   * gets them back when it returns after the chapter.
+   */
+  readonly casual?: boolean;
+  /** Casual mode: the items each fallen player unit had when it fell. */
+  readonly fallenItems?: readonly { readonly unitId: string; readonly items: readonly ItemStack[] }[];
 };

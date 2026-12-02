@@ -211,16 +211,18 @@ describe("armory", () => {
 });
 
 describe("casual mode", () => {
-  it("brings fallen units back after the chapter (their items in the convoy); Classic loses them", () => {
+  it("brings fallen units back after the chapter, with their items; Classic loses them", () => {
     for (const mode of ["classic", "casual"] as const) {
       const prepared = prepareChapter(content, newCampaign(content, mode));
       const battle = createBattle(content, prepared, 1);
-      const final = ending(battle, { dead: ["bryn"], tweak: (u) => (u.id === "aren" ? { ...u, level: 9 } : u) });
+      expect(battle.casual).toBe(mode === "casual" ? true : undefined);
+      const items = [{ itemId: "vulnerary", uses: 1 }];
+      const final = { ...ending(battle, { dead: ["bryn"], tweak: (u) => (u.id === "aren" ? { ...u, level: 9 } : u) }), fallenItems: [{ unitId: "bryn", items }] };
       const next = finishChapter(content, prepared, final);
       const bryn = next.roster.find((u) => u.id === "bryn")!;
       if (mode === "casual") {
         expect(next.mode).toBe("casual");
-        expect(bryn).toEqual({ ...prepared.roster.find((u) => u.id === "bryn")!, inventory: [] }); // the items wait in the convoy
+        expect(bryn).toEqual({ ...prepared.roster.find((u) => u.id === "bryn")!, inventory: items }); // as they were when they fell
       } else {
         expect(next.mode).toBeUndefined();
         expect(bryn.status).toBe("dead");

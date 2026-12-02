@@ -285,8 +285,8 @@ The forecast is computed by the same engine function as the resolution, so it ne
   as it has room.
 - Death of a **lord** (story-critical unit) is an immediate Game Over.
 - Some story units may instead "retreat" (wounded, cannot be fielded again) — content-level flag.
-- **Classic** (permadeath), **Casual** (fallen units return after the chapter, without
-  the items that went to the convoy) or **Hard** (permadeath and stronger enemies) is
+- **Classic** (permadeath), **Casual** (fallen units return after the chapter, with the
+  stats they had before it and the items they had when they fell) or **Hard** (permadeath and stronger enemies) is
   chosen at New Game and can't be changed later.
 
 ### 5.7 Items and inventory
@@ -604,7 +604,7 @@ Proposed defaults are in **bold**; revisit before the milestone that needs them.
 | 3 | Resolution | ~~Open~~ **Decided: 240×160, 16 px tiles (GBA)** | M1 |
 | 4 | Fog of war | ~~Open~~ **Decided: per chapter** (`fog`), first used in chapter 8 | M6 |
 | 5 | Str/Mag | ~~Open~~ **Decided: separate stats** | M2 |
-| 6 | Dead unit's items | ~~Open~~ **Decided: to the convoy, as far as it has room** | M5 |
+| 6 | Dead unit's items | ~~Open~~ **Decided: to the convoy, as far as it has room** (Casual: they stay with the unit) | M5 |
 | 7 | Weapon durability | ~~Open~~ **Decided: yes, one use per strike attempt** | M2 |
 | 8 | Working title / app id | ~~Open~~ **Decided: "Tactics", `io.github.nerggnet.tactics`** (the title can still change; the app id should not, as it names the save folder) | M5 |
 | 9 | Story & setting | ~~Open~~ **Decided: a 13-chapter first campaign** (`content/chapters`) | M5 |

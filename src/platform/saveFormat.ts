@@ -114,6 +114,8 @@ const gameState = z.strictObject({
   convoy: z.array(stack),
   fog: z.boolean().optional(),
   cheated: z.boolean().optional(),
+  casual: z.boolean().optional(),
+  fallenItems: z.array(z.strictObject({ unitId: z.string(), items: z.array(stack) })).optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
   villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), lines: z.array(dialogueLine), visited: z.boolean() })),
   chests: z.array(z.strictObject({ at: pos, item: z.string() })),
@@ -226,6 +228,7 @@ function checkReferences(content: GameContent, c: CampaignState, battle?: GameSt
     cls(u.classId);
     u.inventory.forEach((s) => item(s.itemId));
   }
+  battle?.fallenItems?.forEach((f) => f.items.forEach((s) => item(s.itemId)));
   for (const t of new Set(battle?.map.terrain ?? [])) if (!content.data.terrain[t]) missing.push(`terrain '${t}'`);
   if (missing.length > 0) throw new SaveError(`refers to content that no longer exists: ${[...new Set(missing)].join(", ")}`);
 }

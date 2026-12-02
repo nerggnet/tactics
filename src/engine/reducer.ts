@@ -123,8 +123,14 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   const died = [a, d].filter((u) => u.hp <= 0);
   for (const u of died) events.push({ type: "unit-died", unitId: u.id });
   // A fallen player unit's items (as they are now) go to the convoy, as far as it has room.
+  // In Casual mode the unit keeps them instead, for when it returns after the chapter.
   let convoy = state.convoy;
+  let fallenItems = state.fallenItems;
   for (const u of died.filter((x) => x.faction === "player" && x.inventory.length > 0)) {
+    if (state.casual) {
+      fallenItems = [...(fallenItems ?? []), { unitId: u.id, items: u.inventory }];
+      continue;
+    }
     const room = Math.max(0, CONVOY_SIZE - convoy.length);
     const kept = u.inventory.slice(0, room);
     convoy = [...convoy, ...kept];
@@ -146,7 +152,7 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   const aFinal = award(a, d);
   const dFinal = award(d, a);
 
-  let next: GameState = { ...state, units: replaceUnits(state, [aFinal, dFinal]), rng, convoy };
+  let next: GameState = { ...state, units: replaceUnits(state, [aFinal, dFinal]), rng, convoy, ...(fallenItems ? { fallenItems } : {}) };
   const outcome = evaluateOutcome(next, died);
   if (outcome !== "ongoing") {
     next = { ...next, outcome };

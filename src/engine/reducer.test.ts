@@ -111,6 +111,18 @@ describe("attack", () => {
     expect(r2.events).toContainEqual({ type: "items-to-convoy", unitId: "p", itemIds: ["sword"], lost: ["lance"] });
   });
 
+  it("in Casual mode keeps a fallen player unit's items for its return instead", () => {
+    const p = makeUnit("p", "walker", "player", 0, 0, { items: ["sword", "lance"], hp: 1 });
+    const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], stats: { hp: 99, skl: 20 } });
+    const lord = makeUnit("lord", "walker", "player", 3, 2, { isLord: true });
+    const s = { ...makeState(map, [p, e, lord]), casual: true };
+    const r = ok(apply(testData, s, { type: "attack", unitId: "p", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "e" }));
+    expect(getUnit(r.state, "p")).toBeUndefined();
+    expect(r.state.convoy).toEqual([]);
+    expect(r.state.fallenItems).toEqual([{ unitId: "p", items: [{ itemId: "sword", uses: p.inventory[0]!.uses - 1 }, p.inventory[1]] }]);
+    expect(r.events.map((ev) => ev.type)).not.toContain("items-to-convoy");
+  });
+
   it("does not send enemies' items to the convoy", () => {
     const a = makeUnit("a", "walker", "player", 0, 0, { items: ["sword"], stats: sure });
     const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], hp: 1 });

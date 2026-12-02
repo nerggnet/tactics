@@ -8,7 +8,7 @@
 //   next     = finishChapter(content, prepared, finalBattleState)   // on victory
 // A defeat simply retries from the unprepared `campaign` again.
 
-import type { DialogueLine, ItemStack, RankType, Stats, UnitState } from "../engine/types";
+import type { DialogueLine, GameState, ItemStack, RankType, Stats, UnitState } from "../engine/types";
 import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/items";
 import type { GameContent } from "./load";
 
@@ -36,8 +36,8 @@ export type CampaignState = {
   /** Chapters won, in order. */
   readonly completed: readonly string[];
   /**
-   * Casual mode: units who fall rejoin after the chapter (with the stats and items they
-   * had before it). Hard: as Classic, against stronger enemies. Absent means Classic:
+   * Casual mode: units who fall rejoin after the chapter (with the stats they had before
+   * it and the items they had when they fell). Hard: as Classic, against stronger enemies. Absent means Classic:
    * fallen units are gone for good.
    */
   readonly mode?: "casual" | "hard";
@@ -105,14 +105,14 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 
 /**
  * After a victory: survivors keep their growth and items, deployed units that are
- * no longer on the field have fallen for good (in Casual mode they return as they were
- * before the chapter), and the convoy is taken from the battle — it holds the fallen
- * units' items.
+ * no longer on the field have fallen for good (in Casual mode they return with the stats
+ * they had before the chapter and their items), and the convoy is taken from the battle —
+ * in Classic and Hard it holds the fallen units' items.
  */
 export function finishChapter(
   content: GameContent,
   prepared: CampaignState,
-  final: { readonly units: readonly UnitState[]; readonly convoy: readonly ItemStack[]; readonly cheated?: boolean },
+  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems">,
 ): CampaignState {
   const chapterId = prepared.chapterId!;
   const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
@@ -132,8 +132,10 @@ export function finishChapter(
   const roster = prepared.roster.map((u): RosterUnit => {
     if (!deployed.has(u.id)) return u;
     const s = survivors.get(u.id);
-    // A fallen unit's items went to the convoy when it fell (see the engine's attack).
-    if (!s) return prepared.mode === "casual" ? { ...u, inventory: [] } : { ...u, status: "dead", diedIn: chapterId, inventory: [] };
+    // A fallen unit's items went to the convoy when it fell (see the engine's attack); in
+    // Casual mode they stayed with the unit (saves from before that have none here).
+    if (!s && prepared.mode === "casual") return { ...u, inventory: final.fallenItems?.find((f) => f.unitId === u.id)?.items ?? [] };
+    if (!s) return { ...u, status: "dead", diedIn: chapterId, inventory: [] };
     return grown(u, s);
   });
   // Characters recruited during the battle (e.g. by talking) join the roster.
