@@ -16,6 +16,9 @@ import type { Menu } from "../ui";
  */
 export type PendingMove = { unit: UnitState; range: MoveRange; threat: Threat; path: Pos[]; locked: boolean };
 
+/** Where a pending move ends (the last tile of its path). */
+export const destination = (move: PendingMove): Pos => move.path[move.path.length - 1]!;
+
 /** A weapon or staff slot and the units it can target from the destination. */
 export type TargetOption = { readonly slot: number; readonly targets: readonly UnitState[] };
 
