@@ -362,7 +362,7 @@ const CLASSES = {
   knight: { hair: BROWN, parts: [ARMOR, HELMET_BIG], weapon: "lance" },
   general: { hair: BROWN, parts: [CAPE_GOLD, ARMOR, GOLD_TRIM, HELMET_BIG], weapon: "axe" },
   mage: { hair: BLOND, parts: [ROBE, FACE, HAT_MAGE], weapon: "tome" },
-  sage: { hair: GREY, parts: [CAPE_GOLD, ROBE, GOLD_TRIM, FACE_BEARD, HAT_MAGE], weapon: "staff" },
+  sage: { hair: GREY, parts: [CAPE_GOLD, ROBE, GOLD_TRIM, FACE_BEARD, HAT_MAGE], weapon: "staff", battleWeapon: "tome" },
   cleric: { hair: BLOND, parts: [ROBE_WHITE, FACE_LONG], weapon: "staff" },
   bishop: { hair: GREY, parts: [CAPE, ROBE_WHITE, GOLD_TRIM, FACE, MITRE], weapon: "light" },
   monk: { hair: BLACK, parts: [MONK, FACE], weapon: "light" },
@@ -371,7 +371,7 @@ const CLASSES = {
   thief: { hair: BROWN, parts: [LEATHER, HOOD], weapon: "sword" },
   rogue: { hair: BROWN, parts: [CAPE, LEATHER, GOLD_TRIM, HOOD], weapon: "sword" },
   shaman: { hair: BLACK, parts: [ROBE_DARK, HOOD_DARK], weapon: "dark" },
-  druid: { hair: BLACK, parts: [CAPE_GOLD, ROBE_DARK, GOLD_TRIM, HOOD_DARK], weapon: "staff" },
+  druid: { hair: BLACK, parts: [CAPE_GOLD, ROBE_DARK, GOLD_TRIM, HOOD_DARK], weapon: "staff", battleWeapon: "dark" },
   pirate: { hair: BLACK, parts: [STRIPES, FACE, BANDANA], weapon: "axe" },
   corsair: { hair: BLACK, parts: [CAPE, STRIPES, FACE_BEARD, CAPTAIN_HAT], weapon: "axe" },
   nomad: { hair: BLACK, mount: HORSE_SAND, sand: true, parts: [LEATHER, FACE, TURBAN], weapon: "bow" },
@@ -457,9 +457,10 @@ const POSES = {
       "..........GG",
     ]],
   },
-  tome: { windup: [10, 4, ["RRR", "RGR", "rrr"]], strike: [12, 7, ["RRR", "RGR", "rrr"]] },
-  dark: { windup: [10, 4, ["DDD", "D3D", "ddd"]], strike: [12, 7, ["DDD", "D3D", "ddd"]] },
-  light: { windup: [10, 4, ["CCC", "CGC", "ccc"]], strike: [12, 7, ["CCC", "CGC", "ccc"]] },
+  // Tomes are raised, then held out with the spell glowing over the open pages.
+  tome: { windup: [10, 4, ["RRR", "RGR", "rrr"]], strike: [12, 5, [".Y.Y.", "..Y..", "RRR..", "RGR..", "rrr.."]] },
+  dark: { windup: [10, 4, ["DDD", "D3D", "ddd"]], strike: [12, 5, [".3.3.", "..3..", "DDD..", "D3D..", "ddd.."]] },
+  light: { windup: [10, 4, ["CCC", "CGC", "ccc"]], strike: [12, 5, [".G.G.", "..G..", "CCC..", "CGC..", "ccc.."]] },
 };
 
 /** Battle frames: the 16×16 figure drawn at (BATTLE.x, BATTLE.y) in a BATTLE.w×BATTLE.h frame. */
@@ -506,7 +507,10 @@ function frame(spec, faction, bob, pose = null) {
       }
     }
   }
-  const weapon = pose ? POSES[spec.weapon][pose] ?? WEAPONS[spec.weapon] : WEAPONS[spec.weapon];
+  // Battle poses use the weapon the class fights with (Sages and Druids carry a staff on the
+  // map but cast from a tome).
+  const kind = pose ? (spec.battleWeapon ?? spec.weapon) : spec.weapon;
+  const weapon = pose ? POSES[kind][pose] ?? WEAPONS[kind] : WEAPONS[kind];
   draw(c, weapon, pal, riderDy, pose ? lean : 0);
   c.outline(OUTLINE);
   // Keep rows 14–15 clear for the HP bar (map sprites only).
