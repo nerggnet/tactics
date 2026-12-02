@@ -9,6 +9,7 @@ import { PANEL_HEIGHT, SIDE_WIDTH, TouchControls } from "./touchControls";
 import { DevConsole } from "./devConsole";
 import { onRefit, wholePixels } from "./display";
 import { loadFonts } from "./fonts";
+import { preventZoom } from "../platform/noZoom";
 
 /** Longest frame we simulate, so a backgrounded tab doesn't cause a huge jump. */
 const MAX_FRAME_MS = 100;
@@ -20,6 +21,7 @@ const E2E_MAX_FRAME_MS = 1000;
 
 export async function startApp(mount: HTMLElement): Promise<void> {
   TextureStyle.defaultOptions.scaleMode = "nearest";
+  preventZoom();
 
   const app = new Application();
   // autoStart: false — the frame loop at the end of this function drives updates and
