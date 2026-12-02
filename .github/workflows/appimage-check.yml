@@ -33,7 +33,7 @@ jobs:
         run: |
           cd src-tauri/target/release/bundle/appimage
           ls -la
-          ./Tactics_*.AppImage --appimage-extract >/dev/null
+          ./Velden_*.AppImage --appimage-extract >/dev/null
           find squashfs-root -name 'libgst*.so*' | sed 's|.*/||' | sort | head -80
           find squashfs-root -name 'libgstapp.so' | grep -q . || { echo "libgstapp.so (appsrc/appsink) is missing"; exit 1; }
       - uses: actions/upload-artifact@v5

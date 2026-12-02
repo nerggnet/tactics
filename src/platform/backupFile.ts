@@ -7,8 +7,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { isDesktop } from "./saves";
 
-/** The backup's file name, dated: tactics-saves-2026-12-01.json. */
-export const backupFileName = (now = new Date()): string => `tactics-saves-${now.toISOString().slice(0, 10)}.json`;
+/** The backup's file name, dated: velden-saves-2026-12-01.json. */
+export const backupFileName = (now = new Date()): string => `velden-saves-${now.toISOString().slice(0, 10)}.json`;
 
 /** Saves the backup text as a file; returns a short message saying where it went. */
 export async function saveBackupFile(json: string, name = backupFileName()): Promise<string> {
@@ -20,7 +20,7 @@ export async function saveBackupFile(json: string, name = backupFileName()): Pro
   const touch = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   if (touch && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: "Tactics saves" });
+      await navigator.share({ files: [file], title: "Velden saves" });
       return "Shared the backup";
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return "Export cancelled";

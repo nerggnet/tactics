@@ -59,9 +59,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
-          releaseName: Tactics ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: Velden ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
           releaseBody: |
-            Desktop builds of Tactics. Play in the browser instead: https://nerggnet.github.io/tactics/
+            Desktop builds of Velden: The Serpent's Throne. Play in the browser instead: https://nerggnet.github.io/tactics/
 
             These builds are not code-signed. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
           releaseDraft: true

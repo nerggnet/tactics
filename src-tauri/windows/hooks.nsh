@@ -1,0 +1,53 @@
+; Hooks for the Windows (NSIS) installer: bundle > windows > nsis > installerHooks in
+; tauri.conf.json. Checked by .github/workflows/windows-check.yml.
+
+; Up to version 0.39 the game was called "Tactics", and the installer keys everything by
+; the product name: its folder (%LOCALAPPDATA%\Tactics), shortcuts and uninstall entry. So
+; installing "Velden" over it, e.g. by the in-game update, would leave the old game
+; installed next to the new one. Once Velden is installed, this removes the old install:
+; its program files, its uninstall entry and the shortcuts that point to it.
+;
+; The saves stay. They live in the app data folder (%APPDATA%\io.github.nerggnet.tactics),
+; named by the app id, which both versions share. The old uninstaller only deletes that
+; folder when a checkbox in its window is ticked; run silently, and with /UPDATE, it
+; never does.
+!macro NSIS_HOOK_POSTINSTALL
+  !define /ifndef OLD_UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tactics"
+  ReadRegStr $R0 SHCTX "${OLD_UNINSTKEY}" "InstallLocation"
+  ReadRegStr $R1 SHCTX "${OLD_UNINSTKEY}" "MainBinaryName"
+  ${If} $R0 != ""
+    ; Written with quotes around it: "C:\Users\...\Tactics".
+    StrCpy $R2 $R0 1
+    ${If} $R2 == '"'
+      StrCpy $R0 $R0 "" 1
+      StrCpy $R0 $R0 -1
+    ${EndIf}
+    ${If} $R1 == ""
+      StrCpy $R1 "tactics.exe"
+    ${EndIf}
+    ${If} $R0 != $INSTDIR
+      ; The shortcuts first: the check needs the old program to still be there.
+      !insertmacro IsShortcutTarget "$SMPROGRAMS\Tactics.lnk" "$R0\$R1"
+      Pop $R2
+      ${If} $R2 = 1
+        !insertmacro UnpinShortcut "$SMPROGRAMS\Tactics.lnk"
+        Delete "$SMPROGRAMS\Tactics.lnk"
+      ${EndIf}
+      !insertmacro IsShortcutTarget "$DESKTOP\Tactics.lnk" "$R0\$R1"
+      Pop $R2
+      ${If} $R2 = 1
+        !insertmacro UnpinShortcut "$DESKTOP\Tactics.lnk"
+        Delete "$DESKTOP\Tactics.lnk"
+      ${EndIf}
+      ${If} ${FileExists} "$R0\uninstall.exe"
+        ; _?= runs the uninstaller in place, so ExecWait really waits for it (it then
+        ; leaves itself and the folder behind: removed below).
+        ExecWait '"$R0\uninstall.exe" /S /UPDATE _?=$R0'
+        Delete "$R0\uninstall.exe"
+        RMDir "$R0"
+      ${EndIf}
+    ${EndIf}
+    DeleteRegKey SHCTX "${OLD_UNINSTKEY}"
+    DeleteRegKey SHCTX "Software\${MANUFACTURER}\Tactics"
+  ${EndIf}
+!macroend

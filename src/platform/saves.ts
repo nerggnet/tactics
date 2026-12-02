@@ -149,7 +149,7 @@ export class Saves {
   checkBackup(raw: unknown): { slots: SlotId[]; suspend: boolean; settings: boolean } {
     const b = raw as Partial<Backup> | null;
     if (!b || typeof b !== "object" || b.app !== "tactics" || b.kind !== "backup" || typeof b.entries !== "object" || b.entries === null) {
-      throw new SaveError("This file is not a Tactics backup");
+      throw new SaveError("This file is not a Velden backup");
     }
     if (typeof b.version !== "number" || b.version > 1) throw new SaveError("This backup is from a newer version of the game");
     const entries = b.entries as Record<string, unknown>;

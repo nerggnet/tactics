@@ -48,12 +48,12 @@ export class TitleScene implements Scene {
     };
     this.menu = new Menu(this.choices.map((c) => names[c]));
 
-    const title = label("TACTICS", { size: 28, bold: true, color: PALETTE.crit });
+    const title = label("VELDEN", { size: 28, bold: true, color: PALETTE.crit });
     title.anchor.set(0.5);
     // With every option shown (an update too) the menu needs the room: move the title up.
     const crowded = this.choices.length > 6;
     title.position.set(SCREEN_W / 2, crowded ? 24 : 38);
-    const subtitle = label("a turn-based tactics game  ·  working title", { size: 7, color: PALETTE.textDim });
+    const subtitle = label("The Serpent's Throne", { size: 9, color: PALETTE.textDim });
     subtitle.anchor.set(0.5);
     subtitle.position.set(SCREEN_W / 2, crowded ? 44 : 60);
     this.menu.position.set((SCREEN_W - this.menu.panelWidth) / 2, crowded ? 56 : 82);

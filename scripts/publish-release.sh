@@ -43,8 +43,8 @@ fi
 # The AppImage is published without a version in its name: it updates itself in place, so
 # a versioned file name would soon be wrong (and the latest one has a fixed download link).
 # Rename it and its signature, and point the update manifest at the new name.
-appimage="Tactics_${version}_amd64.AppImage"
-stable="Tactics-x86_64.AppImage"
+appimage="Velden_${version}_amd64.AppImage"
+stable="Velden-x86_64.AppImage"
 release_id="$(gh release view "$tag" --json databaseId -q .databaseId)"
 release_assets() { gh api "$repo/releases/$release_id/assets" --paginate --jq '.[] | "\(.id) \(.name)"'; }
 renamed=false
@@ -70,8 +70,8 @@ fi
 $renamed && echo "AppImage published as $stable"
 
 required=(
-  "Tactics_${version}_x64-setup.exe"
-  "Tactics_${version}_x64_en-US.msi"
+  "Velden_${version}_x64-setup.exe"
+  "Velden_${version}_x64_en-US.msi"
   "$stable" # Linux, any distribution; updates itself
   "latest.json" # what installed apps check for updates
 )
@@ -94,7 +94,7 @@ else
 fi
 cat >>"$notes" <<'FOOTER'
 
-Desktop builds of Tactics. Play in the browser (also on phones) instead: https://nerggnet.github.io/tactics/
+Desktop builds of Velden: The Serpent's Throne. Play in the browser (also on phones) instead: https://nerggnet.github.io/tactics/
 
 Already installed? The app offers new versions itself on its title screen. These builds are not code-signed. Windows: "More info" → "Run anyway" in the SmartScreen dialog.
 FOOTER
@@ -104,5 +104,5 @@ latest="$(gh release view --json tagName -q .tagName 2>/dev/null || echo v0.0.0)
 newest="$(printf '%s\n%s\n' "$latest" "$tag" | sort -V | tail -1)"
 mark=$([[ "$newest" == "$tag" ]] && echo true || echo false)
 
-gh release edit "$tag" --draft=false --latest="$mark" --title "Tactics $tag" --notes-file "$notes"
+gh release edit "$tag" --draft=false --latest="$mark" --title "Velden $tag" --notes-file "$notes"
 echo "Published $tag (latest: $mark)"

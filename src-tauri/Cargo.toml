@@ -1,7 +1,7 @@
 [package]
 name = "tactics"
 version = "0.39.0"
-description = "Desktop shell for the Tactics game"
+description = "Desktop shell for Velden: The Serpent's Throne"
 authors = ["nerggnet"]
 license = "MIT"
 repository = ""

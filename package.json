@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "A turn-based tactics RPG (working title).",
+  "description": "Velden: The Serpent's Throne, a turn-based tactics RPG.",
   "scripts": {
     "art": "node tools/pixelart/generate.mjs",
     "audio": "node tools/audio/render.mjs",

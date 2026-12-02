@@ -1,0 +1,94 @@
+name: Windows check
+
+# Started by hand (Actions → Windows check → Run workflow): builds the Windows installers
+# without making a release and checks that they update an installed 0.39, which was still
+# called "Tactics" (see src-tauri/windows/hooks.nsh). Afterwards exactly one game must be
+# installed, under the new name, with the saves kept. Keeps the installers as artifacts
+# for a week.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npx tauri build --bundles nsis,msi
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+      - name: Download 0.39 ("Tactics")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v0.39.0 -R ${{ github.repository }} -p "Tactics_0.39.0_x64-setup.exe" -p "Tactics_0.39.0_x64_en-US.msi" -D old
+
+      - name: "Setup (.exe): update an installed 0.39"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $uninstall = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+          $startMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+          Start-Process old\Tactics_0.39.0_x64-setup.exe -ArgumentList "/S" -Wait
+          Get-ItemProperty "$uninstall\Tactics" | Format-List DisplayName, DisplayVersion, InstallLocation, MainBinaryName
+          $oldDir = (Get-ItemProperty "$uninstall\Tactics").InstallLocation.Trim('"')
+          # A save, as the game writes them.
+          $saves = "$env:APPDATA\io.github.nerggnet.tactics\saves"
+          New-Item -ItemType Directory -Force $saves | Out-Null
+          Set-Content "$saves\slot1.json" '{"test": true}'
+
+          # The updater runs the new setup like this (passive mode shows only a progress bar).
+          $setup = Get-ChildItem src-tauri\target\release\bundle\nsis\*-setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList "/S", "/UPDATE" -Wait
+
+          $failed = @()
+          if (Test-Path "$uninstall\Tactics") { $failed += "the old uninstall entry is still there" }
+          if (Test-Path $oldDir) { $failed += "the old folder is still there: $oldDir ($(Get-ChildItem $oldDir -Name))" }
+          if (Test-Path "$startMenu\Tactics.lnk") { $failed += "the old Start menu shortcut is still there" }
+          if (-not (Test-Path "$uninstall\Velden")) { $failed += "Velden is not installed" }
+          else {
+            $new = Get-ItemProperty "$uninstall\Velden"
+            $new | Format-List DisplayName, DisplayVersion, InstallLocation, MainBinaryName
+            $exe = Join-Path $new.InstallLocation.Trim('"') $new.MainBinaryName
+            if (-not (Test-Path $exe)) { $failed += "the new program is missing: $exe" }
+          }
+          if (-not (Test-Path "$startMenu\Velden.lnk")) { $failed += "no Start menu shortcut for Velden" }
+          if (-not (Test-Path "$saves\slot1.json")) { $failed += "the saves are gone" }
+          Get-ChildItem $startMenu -Name
+          if ($failed.Count -gt 0) { $failed | ForEach-Object { Write-Error $_ -ErrorAction Continue }; exit 1 }
+          "The update replaced Tactics with Velden and kept the saves."
+
+      - name: "Installer (.msi): upgrade an installed 0.39"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installed = { Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" | Where-Object { $_.DisplayName -in "Tactics", "Velden" } }
+          Start-Process msiexec -ArgumentList "/i", "old\Tactics_0.39.0_x64_en-US.msi", "/qn", "/norestart" -Wait
+          & $installed | Format-Table DisplayName, DisplayVersion
+          $msi = Get-ChildItem src-tauri\target\release\bundle\msi\*.msi | Select-Object -First 1
+          Start-Process msiexec -ArgumentList "/i", "`"$($msi.FullName)`"", "/qn", "/norestart" -Wait
+          $after = @(& $installed)
+          $after | Format-Table DisplayName, DisplayVersion
+          if ($after.Count -ne 1 -or $after[0].DisplayName -ne "Velden") { Write-Error "expected only Velden to be installed"; exit 1 }
+          "The MSI upgraded Tactics to Velden."
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: windows-installers
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          retention-days: 7

@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Tactics",
+  "productName": "Velden",
   "version": "0.39.0",
   "identifier": "io.github.nerggnet.tactics",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Tactics",
+        "title": "Velden: The Serpent's Throne",
         "width": 960,
         "height": 640,
         "minWidth": 480,
@@ -50,6 +50,14 @@
     "linux": {
       "appimage": {
         "bundleMediaFramework": true
+      }
+    },
+    "windows": {
+      "wix": {
+        "upgradeCode": "50678769-11c3-581b-84dd-e98e9de96aef"
+      },
+      "nsis": {
+        "installerHooks": "windows/hooks.nsh"
       }
     }
   },

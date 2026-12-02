@@ -10,7 +10,7 @@ test("exports the saves and restores them in a fresh browser profile", async ({ 
   await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "x"); // Continue, New Game, How to Play, Backup & Restore
   await waitFor(page, "backup");
   const [download] = await Promise.all([page.waitForEvent("download"), press(page, "x")]);
-  expect(download.suggestedFilename()).toMatch(/^tactics-saves-\d{4}-\d\d-\d\d\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^velden-saves-\d{4}-\d\d-\d\d\.json$/);
   const file = testInfo.outputPath(download.suggestedFilename());
   await download.saveAs(file);
 

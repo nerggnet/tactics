@@ -25,7 +25,7 @@ export function backupActions(saves: Saves, restored: () => Promise<void>): Back
       try {
         raw = JSON.parse(text);
       } catch {
-        throw new Error("That file is not a Tactics backup");
+        throw new Error("That file is not a Velden backup");
       }
       const found = saves.checkBackup(raw);
       picked = raw;

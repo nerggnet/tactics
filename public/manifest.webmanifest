@@ -1,7 +1,7 @@
 {
-  "name": "Tactics",
-  "short_name": "Tactics",
-  "description": "A turn-based tactics RPG.",
+  "name": "Velden: The Serpent's Throne",
+  "short_name": "Velden",
+  "description": "A turn-based tactics RPG: win back the kingdom of Velden.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
