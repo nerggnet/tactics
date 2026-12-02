@@ -5,10 +5,8 @@ import type { Container } from "pixi.js";
 import { createBattle } from "../content/battle";
 import {
   campaignAt,
-  chapterNumber,
   deployedUnits,
   deploySlotCount,
-  epilogue,
   fallenInBattle,
   finishChapter,
   finishedCampaign,
@@ -30,7 +28,9 @@ import { DialogueScene } from "./dialogueScene";
 import type { Button, Input } from "./input";
 import { OptionsScene } from "./optionsScene";
 import { BackupScene, HelpScene, MessageScene, ModeScene, SlotScene, TitleScene } from "./menuScenes";
-import { backupFileName, pickBackupFile, requestPersistentStorage, saveBackupFile, storageStatus } from "../platform/backupFile";
+import { requestPersistentStorage } from "../platform/backupFile";
+import { backupActions } from "./backupActions";
+import { chapterHeading, chapterSummary, endingPages } from "./chapterText";
 import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
@@ -147,65 +147,15 @@ export class Game {
 
   /** Backup & Restore: export every save to a file, or replace them with a backup. */
   private showBackup(): void {
-    let picked: unknown = null;
-    this.show(
-      new BackupScene(
-        {
-          status: async () => {
-            const s = await storageStatus();
-            if (s === "disk") return "Saves are files on this computer. A backup is a single file you can keep or move to another computer.";
-            if (s === "persistent") return "This browser keeps the saves (persistent storage). A backup also lets you move them to another device.";
-            if (s === "best-effort")
-              return "The browser may clear these saves (Safari after a week without playing). Export a backup now and then, or add the game to your Home Screen.";
-            return "Export a backup now and then to keep your saves safe, or to move them to another device.";
-          },
-          exportSaves: async () => saveBackupFile(JSON.stringify(await this.saves.exportBackup(), null, 2), backupFileName()),
-          pickBackup: async () => {
-            const text = await pickBackupFile();
-            if (text === null) return null;
-            let raw: unknown;
-            try {
-              raw = JSON.parse(text);
-            } catch {
-              throw new Error("That file is not a Tactics backup");
-            }
-            const found = this.saves.checkBackup(raw);
-            picked = raw;
-            const parts = [
-              found.slots.length ? `slot${found.slots.length > 1 ? "s" : ""} ${found.slots.map((x) => x.slice(-1)).join(", ")}` : "",
-              found.suspend ? "a suspended chapter" : "",
-            ].filter(Boolean);
-            return `The backup has ${parts.join(" and ")}.`;
-          },
-          restore: async () => {
-            await this.saves.importBackup(picked);
-            picked = null;
-            this.applySettings(await loadSettings(this.store));
-            return "Saves restored.";
-          },
-        },
-        () => void this.showTitle(),
-      ),
-    );
+    const actions = backupActions(this.saves, async () => this.applySettings(await loadSettings(this.store)));
+    this.show(new BackupScene(actions, () => void this.showTitle()));
   }
 
   /** What is on screen, for end-to-end tests (?e2e). */
   debugInfo(): Record<string, unknown> {
     const s = this.scene;
-    const name =
-      s instanceof BattleScene ? "battle"
-      : s instanceof DialogueScene ? "dialogue"
-      : s instanceof PrepScene ? "prep"
-      : s instanceof TitleScene ? "title"
-      : s instanceof SlotScene ? "slots"
-      : s instanceof BackupScene ? "backup"
-      : s instanceof HelpScene ? "help"
-      : s instanceof ModeScene ? "mode"
-      : s instanceof OptionsScene ? "options"
-      : s instanceof MessageScene ? "message"
-      : s ? "other" : "none";
     return {
-      scene: name,
+      scene: sceneName(s),
       ...(s instanceof MessageScene ? { title: s.title, body: s.body } : {}),
       ...(s instanceof BattleScene ? { battle: s.debugInfo() } : {}),
       chapterId: this.campaign?.chapterId ?? null,
@@ -246,7 +196,6 @@ export class Game {
     };
   }
 
-  /** A tap or click in screen pixels: the scene's own handling, or A in dialogue and messages. */
   /**
    * Something threw (in a frame, a tap or a drag). Saves the battle in progress, clears the
    * screen and explains, instead of leaving a frozen game. If even that fails repeatedly,
@@ -284,6 +233,7 @@ export class Game {
     );
   }
 
+  /** A tap or click in screen pixels: the scene's own handling, or A in dialogue and messages. */
   tap(x: number, y: number): void {
     try {
       this.tapScene(x, y);
@@ -431,8 +381,7 @@ export class Game {
     const begin = () =>
       this.show(new PrepScene(this.content, prepared, slots, deployedUnits(prepared, slots).map((u) => u.id), fight));
     if (withIntro && chapter.intro.length > 0) {
-      const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-      this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), begin));
+      this.show(new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), begin));
     } else {
       begin();
     }
@@ -487,15 +436,7 @@ export class Game {
     }
 
     const fallen = fallenInBattle(this.content, prepared, final).map((u) => u.name);
-    const summary = [
-      this.slot ? `Progress saved to slot ${this.slot.slice(-1)}.` : "Progress is not saved in this run.",
-      fallen.length === 0
-        ? "Everyone made it through."
-        : next.mode === "casual"
-          ? `${fallen.join(", ")} fell, and will rejoin for the next chapter.`
-          : `Fallen: ${fallen.join(", ")}.`,
-      ...(final.cheated ? ["Cheats were used in this battle; the save is marked."] : []),
-    ].join("\n");
+    const summary = chapterSummary(this.slot, fallen, next.mode === "casual", final.cheated === true);
 
     const afterSummary = () => {
       if (next.chapterId) this.playChapter(next);
@@ -504,7 +445,7 @@ export class Game {
     const showSummary = () => this.show(new MessageScene(`${chapter.title}: complete`, summary, afterSummary), "keep");
 
     if (chapter.outro.length > 0) {
-      const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
+      const heading = chapterHeading(this.content, chapter.id);
       // The last chapter's outro already belongs to the ending.
       this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", next), this.allies(next), showSummary), next.chapterId ? "story" : "ending");
     } else {
@@ -515,30 +456,16 @@ export class Game {
   /** The final chapter's outro, then the epilogue. */
   private showFinale(campaign: CampaignState): void {
     const chapter = this.content.chapters[lastChapter(this.content)]!;
-    const heading = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-    this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign)), "ending");
+    this.show(new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign)), "ending");
   }
 
   /** After the final chapter: one page per surviving character, then the end. */
   private showEnding(campaign: CampaignState): void {
-    const { endings, fallen } = epilogue(this.content, campaign);
-    const end = () =>
-      this.show(
-        new MessageScene(
-          "The End",
-          [
-            "Thank you for playing!",
-            fallen.length > 0 ? `In memory of ${fallen.join(", ")}.` : "Everyone came home.",
-            ...(campaign.cheated ? ["(Cheats were used in this playthrough.)"] : []),
-          ].join("\n\n"),
-          () => void this.showTitle(),
-        ),
-        "ending",
-      );
+    const pages = endingPages(this.content, campaign);
     const page = (i: number): void => {
-      const e = endings[i];
-      if (!e) return end();
-      this.show(new MessageScene(e.name, e.text, () => page(i + 1)), "ending");
+      const p = pages[i]!;
+      const last = i === pages.length - 1;
+      this.show(new MessageScene(p.title, p.text, () => (last ? void this.showTitle() : page(i + 1))), "ending");
     };
     page(0);
   }
@@ -549,4 +476,22 @@ function menuSound(b: Button): Sfx {
   if (b === "a" || b === "start") return "select";
   if (b === "b") return "cancel";
   return "cursor";
+}
+
+/** A short name for the scene on screen (the end-to-end tests' view of the game). */
+function sceneName(s: Scene | null): string {
+  if (!s) return "none";
+  const names: Array<[new (...args: never[]) => Scene, string]> = [
+    [BattleScene, "battle"],
+    [DialogueScene, "dialogue"],
+    [PrepScene, "prep"],
+    [TitleScene, "title"],
+    [SlotScene, "slots"],
+    [BackupScene, "backup"],
+    [HelpScene, "help"],
+    [ModeScene, "mode"],
+    [OptionsScene, "options"],
+    [MessageScene, "message"],
+  ];
+  return names.find(([type]) => s instanceof type)?.[1] ?? "other";
 }
