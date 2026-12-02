@@ -278,12 +278,12 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   },
   instantlevel: {
     usage: "instantlevel [on|off]",
-    help: "Every action that gives EXP gives a level (this battle)",
+    help: "Every action that gives EXP gives a level (whole campaign)",
     battle: true,
     run: (_h, [v], b) => {
       const on = v === undefined ? !b!.state.instantLevel : v.toLowerCase() === "on";
       commit(b!, { ...b!.state, instantLevel: on });
-      return [on ? "Instant level-ups on: every action that gives EXP gives a level, for the rest of this battle" : "Instant level-ups off"];
+      return [on ? "Instant level-ups on: every action that gives EXP gives a level, from now on in this campaign" : "Instant level-ups off"];
     },
   },
   chapter: {

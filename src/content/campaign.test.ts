@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, takeFromArmory, lastChapter, newCampaign, prepareChapter, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, takeFromArmory, lastChapter, newCampaign, prepareChapter, withBattleCheats, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -229,6 +229,20 @@ describe("casual mode", () => {
       }
       expect(next.roster.find((u) => u.id === "aren")!.level).toBe(9); // survivors still grow
     }
+  });
+});
+
+describe("instant level-ups (console cheat)", () => {
+  it("carry over from a battle to the campaign and into the next battles; a replay keeps them too", () => {
+    const prepared = prepareChapter(content, newCampaign(content));
+    const battle = createBattle(content, prepared, 1);
+    expect(battle.instantLevel).toBeUndefined();
+    const next = finishChapter(content, prepared, { ...battle, instantLevel: true });
+    expect(next.instantLevel).toBe(true);
+    expect(createBattle(content, prepareChapter(content, next), 1).instantLevel).toBe(true);
+    expect(withBattleCheats(prepared, { instantLevel: true }).instantLevel).toBe(true);
+    expect(withBattleCheats(next, { instantLevel: false })).not.toHaveProperty("instantLevel");
+    expect(finishChapter(content, prepareChapter(content, next), { ...battle, instantLevel: false })).not.toHaveProperty("instantLevel");
   });
 });
 

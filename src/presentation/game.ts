@@ -14,6 +14,7 @@ import {
   chapterLines,
   newCampaign,
   prepareChapter,
+  withBattleCheats,
   type CampaignMode,
   type CampaignState,
 } from "../content/campaign";
@@ -174,7 +175,7 @@ export class Game {
       battle: () => (this.scene instanceof BattleScene ? this.scene.consoleHandle() : null),
       restart: () => {
         if (!(this.scene instanceof BattleScene) || !this.campaign?.chapterId) return false;
-        const campaign = this.campaign;
+        const campaign = withBattleCheats(this.campaign, this.scene.currentState);
         this.run(() => this.leaveBattle().then(() => this.playChapter(campaign, false)));
         return true;
       },
@@ -395,7 +396,7 @@ export class Game {
         battleScenes: () => this.settings.battleScenes,
         onOptions: () => this.openOptions(),
         onVictory: (final) => this.run(() => this.leaveBattle().then(() => this.chapterWon(prepared, final))),
-        onDefeat: () => this.run(() => this.leaveBattle().then(() => this.playChapter(this.campaign!, false))),
+        onDefeat: () => this.run(() => this.leaveBattle().then(() => this.playChapter(withBattleCheats(this.campaign!, scene.currentState), false))),
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {

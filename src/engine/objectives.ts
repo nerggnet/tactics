@@ -19,17 +19,24 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
     }
     case "defend": {
       const at = state.objective.at;
-      return state.units.some((u) => u.faction === "enemy" && samePos(u.pos, at)) ? "defeat" : "ongoing";
+      if (state.units.some((u) => u.faction === "enemy" && samePos(u.pos, at))) return "defeat";
+      return noEnemiesLeft(state, state.objective.turns) ? "victory" : "ongoing";
     }
+    case "survive":
+      // Won by the turn count, or early once there is nobody left to survive.
+      return noEnemiesLeft(state, state.objective.turns) ? "victory" : "ongoing";
     case "arrive": {
       const at = state.objective.at;
       return state.units.some((u) => u.faction === "player" && u.isLord && samePos(u.pos, at)) ? "victory" : "ongoing";
     }
     case "seize":
-    case "survive":
-      return "ongoing"; // won by the Seize action / by the turn count, not by kills
+      return "ongoing"; // won by the Seize action, not by kills
   }
 }
+
+/** No enemy on the map, and none still to arrive by the last turn of the objective. */
+const noEnemiesLeft = (state: GameState, lastTurn: number): boolean =>
+  !state.units.some((u) => u.faction === "enemy") && !state.reinforcements.some((r) => r.turn <= lastTurn && r.unit.faction === "enemy");
 
 /** Whether `unit` may seize when standing on `at`. */
 export function canSeize(objective: Objective, unit: UnitState, at: Pos): boolean {

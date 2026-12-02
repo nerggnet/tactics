@@ -219,4 +219,23 @@ describe("survive", () => {
     expect(r.state.outcome).toBe("victory");
     expect(r.events).toEqual([{ type: "battle-ended", outcome: "victory" }]);
   });
+
+  it("wins early once every enemy is defeated and no reinforcements are still to come", () => {
+    const a = makeUnit("a", "walker", "player", 0, 0, { items: ["sword"], stats: { str: 30, skl: 20 } });
+    const e = makeUnit("e", "walker", "enemy", 1, 0, { hp: 1 });
+    const later = makeUnit("r", "walker", "enemy", 3, 2);
+    const attack = { type: "attack", unitId: "a", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "e" } as const;
+    for (const objective of [{ type: "survive", turns: 5 }, { type: "defend", at: { x: 3, y: 0 }, turns: 5 }] as const) {
+      const s: GameState = { ...makeState(rows, [a, e]), objective };
+      const won = ok(apply(testData, s, attack));
+      expect(won.state.outcome).toBe("victory");
+      expect(won.events).toContainEqual({ type: "battle-ended", outcome: "victory" });
+      // A reinforcement still due by the last turn: hold on until it has come and gone.
+      const waiting = ok(apply(testData, { ...s, reinforcements: [{ turn: 4, unit: later }] }, attack));
+      expect(waiting.state.outcome).toBe("ongoing");
+      // One due only after the last turn doesn't count.
+      const tooLate = ok(apply(testData, { ...s, reinforcements: [{ turn: 6, unit: later }] }, attack));
+      expect(tooLate.state.outcome).toBe("victory");
+    }
+  });
 });

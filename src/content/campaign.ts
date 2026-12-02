@@ -43,6 +43,8 @@ export type CampaignState = {
   readonly mode?: "casual" | "hard";
   /** True once a battle in this campaign was changed with the developer console. */
   readonly cheated?: boolean;
+  /** Cheat (console `instantlevel`): every action that gives EXP gives a level, in every battle. */
+  readonly instantLevel?: boolean;
   /** Units chosen in the preparations screen, in deploy order (only while preparing a chapter). */
   readonly deployment?: readonly string[];
 };
@@ -112,7 +114,7 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 export function finishChapter(
   content: GameContent,
   prepared: CampaignState,
-  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems">,
+  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel">,
 ): CampaignState {
   const chapterId = prepared.chapterId!;
   const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
@@ -149,7 +151,17 @@ export function finishChapter(
     completed: [...prepared.completed, chapterId],
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
     ...(prepared.mode ? { mode: prepared.mode } : {}),
+    ...(final.instantLevel ? { instantLevel: true } : {}),
   };
+}
+
+/**
+ * The campaign with the campaign-wide cheats as the battle left them (the console switches
+ * them in a battle): for replaying a chapter after a defeat or a restart.
+ */
+export function withBattleCheats(campaign: CampaignState, battle: Pick<GameState, "instantLevel">): CampaignState {
+  const { instantLevel: _, ...rest } = campaign;
+  return battle.instantLevel ? { ...rest, instantLevel: true } : rest;
 }
 
 /** Deployed units who fell in the battle (in Casual mode they return after the chapter). */

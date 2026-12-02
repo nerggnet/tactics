@@ -65,6 +65,7 @@ const campaign = z.strictObject({
   completed: z.array(z.string()),
   deployment: z.array(z.string()).optional(),
   cheated: z.boolean().optional(),
+  instantLevel: z.boolean().optional(),
   mode: z.enum(["casual", "hard"]).optional(),
 });
 

@@ -11,7 +11,7 @@
   "hints": [
     {
       "on": "start",
-      "text": "Defend the granary: no enemy may stand on it until the last turn is over. Put a sturdy unit on it and block the way in."
+      "text": "Defend the granary: no enemy may stand on it until the last turn is over (or until every enemy is beaten). Put a sturdy unit on it and block the way in."
     }
   ],
   "recruits": [

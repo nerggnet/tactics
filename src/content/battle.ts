@@ -74,6 +74,7 @@ export function createBattle(
     chests: chapter.chests.map((c) => ({ at: objectPos(c.at), item: c.item })),
     ...(chapter.fog ? { fog: true } : {}),
     ...(campaign.mode === "casual" ? { casual: true } : {}),
+    ...(campaign.instantLevel ? { instantLevel: true } : {}),
     talks: chapter.talks.map((t) => {
       const target = chapter.enemies.find((e) => e.spawn === t.to)!;
       const def = target.unit ? content.units[target.unit] : undefined;
