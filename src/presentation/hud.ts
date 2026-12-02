@@ -5,7 +5,7 @@ import type { CombatantStats, Forecast } from "../engine/combat";
 import type { Faction, TerrainDef, UnitState } from "../engine/types";
 import { factionColor } from "./sprites";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
-import { label, Panel } from "./ui";
+import { fitText, label, Panel } from "./ui";
 
 const UNIT_WINDOW_W = 86;
 
@@ -90,6 +90,7 @@ export class PhaseBanner extends Container {
   /** Any title card, e.g. a chapter name. */
   showText(title: string, subtitle: string, color: number): void {
     this.title.text = title;
+    fitText(this.title, SCREEN_W - 16, 14);
     this.subtitle.text = subtitle;
     this.strip
       .clear()
@@ -292,6 +293,7 @@ export class ObjectivePanel extends Panel {
 
   show(chapterTitle: string, goal: string, turn: number): void {
     this.title.text = chapterTitle;
+    fitText(this.title, 170 - 12, 8);
     this.goal.text = goal;
     this.turn.text = `Turn ${turn}`;
     this.visible = true;

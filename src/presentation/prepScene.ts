@@ -12,7 +12,7 @@ import type { Scene } from "./scene";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { TransferSession } from "./transfer";
 import { TransferScreen } from "./transferScreen";
-import { label, Menu } from "./ui";
+import { fitText, label, Menu } from "./ui";
 
 const ROW_H = 11;
 const LIST_TOP = 24;
@@ -51,6 +51,7 @@ export class PrepScene implements Scene {
     this.deployment = [...initialDeployment];
     const chapterId = prepared.chapterId!;
     this.title.text = `Preparations · Chapter ${chapterNumber(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
+    fitText(this.title, SCREEN_W - 12, this.title.style.fontSize as number);
     this.title.position.set(6, 5);
     this.info.anchor.set(0.5, 1);
     this.info.position.set(SCREEN_W / 2, SCREEN_H - 3);

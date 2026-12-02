@@ -8,7 +8,7 @@ import type { SlotSummary } from "../platform/saves";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
-import { label, Menu, Panel, readingSize } from "./ui";
+import { fitText, label, Menu, Panel, readingSize } from "./ui";
 
 function backdrop(): Graphics {
   const g = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430);
@@ -219,6 +219,7 @@ export class MessageScene implements Scene {
     private readonly waitForA = true,
   ) {
     const t = label(title, { size: 16, bold: true, color: PALETTE.crit });
+    fitText(t, SCREEN_W - 16, 16); // e.g. "The Serpent's Throne: complete"
     t.anchor.set(0.5);
     t.position.set(SCREEN_W / 2, 50);
     const b = (this.bodyLabel = label(body, { color: PALETTE.text, size: readingSize() }));

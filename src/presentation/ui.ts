@@ -25,6 +25,16 @@ export function label(text: string, opts: LabelOptions = {}): Text {
   });
 }
 
+/**
+ * Shrinks `text`'s font, a point at a time down to `minSize`, until it is at most `maxWidth`
+ * wide: for one-line titles that come from content, such as chapter names. Starts again from
+ * `size`, so a shorter text set later gets its full size back.
+ */
+export function fitText(text: Text, maxWidth: number, size: number, minSize = 7): void {
+  text.style.fontSize = size;
+  while (text.width > maxWidth && (text.style.fontSize as number) > minSize) text.style.fontSize = (text.style.fontSize as number) - 1;
+}
+
 /** A GBA-style framed window. Add content as children after construction. */
 export class Panel extends Container {
   private readonly frame = new Graphics();
