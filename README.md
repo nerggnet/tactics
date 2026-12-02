@@ -26,9 +26,10 @@ stored as JSON files in the app's data folder (on macOS:
 
 **Downloads:** pushing a version tag (`git tag v0.7.0 && git push origin v0.7.0`) builds
 the Windows and Linux versions on GitHub Actions and publishes them as a release
-(`scripts/publish-release.sh`). On Linux: the `.deb` (Debian, Ubuntu) and `.rpm` (Fedora,
-openSUSE) install as packages; the **AppImage** runs on any distribution, e.g. Arch
-(`chmod +x Tactics_*.AppImage && ./Tactics_*.AppImage`), and updates itself in place. **No macOS downloads for now:** current macOS won't run an
+(`scripts/publish-release.sh`). On Linux the **AppImage** runs on any distribution
+(`chmod +x Tactics-x86_64.AppImage && ./Tactics-x86_64.AppImage`), with GStreamer bundled for
+sound, and updates itself in place; the latest is always at
+https://github.com/nerggnet/tactics/releases/latest/download/Tactics-x86_64.AppImage. **No macOS downloads for now:** current macOS won't run an
 app without a paid Apple Developer ID signature. Mac players can use the web version (it
 also works offline), or build the app themselves (below). The macOS build can be restored
 in `.github/workflows/release.yml` once the app is signed.

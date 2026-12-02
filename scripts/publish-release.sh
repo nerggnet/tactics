@@ -3,7 +3,7 @@
 # Used by .github/workflows/release.yml (needs GH_TOKEN); can also be run by hand:
 #   scripts/publish-release.sh v0.31.0
 #
-# - Checks the files: Windows (.exe, .msi), Linux (.deb, .rpm, .AppImage) and the update manifest
+# - Checks the files: Windows (.exe, .msi), the Linux AppImage and the update manifest
 #   (latest.json) are required. (No macOS builds for now: see release.yml.)
 # - Notes: docs/releases/<tag>.md if it exists, otherwise the commit subjects since the
 #   previous tag; plus the standard download/signing footer.
@@ -40,12 +40,39 @@ if [[ -n "$main_id" ]]; then
   done
 fi
 
+# The AppImage is published without a version in its name: it updates itself in place, so
+# a versioned file name would soon be wrong (and the latest one has a fixed download link).
+# Rename it and its signature, and point the update manifest at the new name.
+appimage="Tactics_${version}_amd64.AppImage"
+stable="Tactics-x86_64.AppImage"
+release_id="$(gh release view "$tag" --json databaseId -q .databaseId)"
+release_assets() { gh api "$repo/releases/$release_id/assets" --paginate --jq '.[] | "\(.id) \(.name)"'; }
+renamed=false
+for suffix in "" ".sig"; do
+  aid="$(release_assets | awk -v n="$appimage$suffix" '$2 == n { print $1 }')"
+  if [[ -n "$aid" ]]; then
+    gh api -X PATCH "$repo/releases/assets/$aid" -f name="$stable$suffix" >/dev/null
+    renamed=true
+  fi
+done
+manifest_id="$(release_assets | awk '$2 == "latest.json" { print $1 }')"
+if [[ -n "$manifest_id" ]]; then
+  dir="$(mktemp -d)"
+  gh api -H "Accept: application/octet-stream" "$repo/releases/assets/$manifest_id" >"$dir/latest.json"
+  if grep -qF "/$appimage\"" "$dir/latest.json"; then
+    sed -i.bak "s|/$appimage\"|/$stable\"|g" "$dir/latest.json"
+    gh api -X DELETE "$repo/releases/assets/$manifest_id"
+    gh api -X POST -H "Content-Type: application/octet-stream" \
+      "https://uploads.github.com/repos/$slug/releases/$release_id/assets?name=latest.json" --input "$dir/latest.json" >/dev/null
+    renamed=true
+  fi
+fi
+$renamed && echo "AppImage published as $stable"
+
 required=(
   "Tactics_${version}_x64-setup.exe"
   "Tactics_${version}_x64_en-US.msi"
-  "Tactics_${version}_amd64.deb"
-  "Tactics-${version}-1.x86_64.rpm"
-  "Tactics_${version}_amd64.AppImage" # any distribution (Arch, …); updates itself
+  "$stable" # Linux, any distribution; updates itself
   "latest.json" # what installed apps check for updates
 )
 assets="$(gh release view "$tag" --json assets -q '.assets[].name')"
