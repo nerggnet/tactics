@@ -15,6 +15,7 @@ npm run typecheck      # tsc for src and e2e
 npm test               # Vitest: engine, content, presentation logic
 npm run balance        # simulated Classic and Hard campaigns (CI fails on dead ends)
 npm run sim            # full-campaign simulation report (SIM_MODE=hard for Hard)
+npm run fixtures       # write this version's saves to src/platform/fixtures/ (releases)
 npm run e2e            # Playwright against the production build (about 1.5 min)
 npx playwright test e2e/fight.spec.ts   # a single e2e file
 npm run art            # regenerate assets/ from tools/pixelart
@@ -39,7 +40,8 @@ Rust/Tauri: put the toolchain on PATH first:
   Settings (`presentation/settings.ts`) give newer fields defaults. Saves written by
   released versions live in `src/platform/fixtures/<version>/`, and
   `saveFixtures.test.ts` checks they still load and play. Never edit those files. When a
-  release changes the save format, add that version's saves as a new folder.
+  release changes the save format, add that version's saves as a new folder: after the
+  version bump, `npm run fixtures` writes them (`src/sim/fixtures.sim.ts`).
 
 ## Testing notes
 
@@ -61,6 +63,7 @@ When asked to "bump the version, tag and publish a release":
 1. Write `docs/releases/vX.Y.Z.md`: player-facing notes, in the style of earlier ones.
 2. Bump the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`
    and the `tactics` entry in `src-tauri/Cargo.lock`, then run `npm install --package-lock-only`.
+   If saves hold anything new since the last fixtures, run `npm run fixtures` too.
 3. Commit "Release X.Y.Z", tag `vX.Y.Z`, push the commit and the tag.
 4. `release.yml` builds Windows (.exe, .msi) and Linux (AppImage). Then
    `scripts/publish-release.sh` renames the AppImage to `Velden-x86_64.AppImage`, checks

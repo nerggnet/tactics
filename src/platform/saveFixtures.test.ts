@@ -3,8 +3,8 @@
 // fixtures/<version>/ holds files exactly as that version stored them: three campaign
 // slots (Classic after chapter 6 with fallen units, Casual, Hard), a suspended battle, the
 // settings, and a backup file with all of them. Never edit them. When a release changes
-// what a save holds, add its saves as a new folder (made with that version's code), next to
-// the old ones — a change that breaks any of them fails here.
+// what a save holds, add its saves as a new folder with `npm run fixtures` (see
+// src/sim/fixtures.sim.ts), next to the old ones — a change that breaks any of them fails here.
 
 import { describe, expect, it } from "vitest";
 import { content } from "../content";
@@ -19,7 +19,7 @@ const files = import.meta.glob("./fixtures/*/*.json", { eager: true, import: "de
 const versions = [...new Set(Object.keys(files).map((path) => path.split("/")[2]!))];
 
 it("has saves from released versions", () => {
-  expect(versions).toContain("v0.39.0");
+  expect(versions).toEqual(expect.arrayContaining(["v0.39.0", "v1.0.0"]));
 });
 
 describe.each(versions)("saves from %s", (version) => {
@@ -39,8 +39,16 @@ describe.each(versions)("saves from %s", (version) => {
     expect(apply(content.data, battle, { type: "end-phase" }).ok).toBe(true);
   });
 
-  it("the suspended battle loads and goes on", () => {
-    const save = parseSuspendSave(content, file("suspend"));
+  it.each(["slot1", "slot2", "slot3"])("%s keeps everything it holds", (slot) => {
+    const raw = file(slot) as { campaign: unknown };
+    expect(parseCampaignSave(content, structuredClone(raw)).campaign).toEqual(raw.campaign);
+  });
+
+  it("the suspended battle loads and goes on, keeping everything it holds", () => {
+    const raw = file("suspend") as { battle: unknown; campaign: unknown };
+    const save = parseSuspendSave(content, structuredClone(raw));
+    expect(save.battle).toEqual(raw.battle);
+    expect(save.campaign).toEqual(raw.campaign);
     expect(save.battle.outcome).toBe("ongoing");
     expect(apply(content.data, save.battle, { type: "end-phase" }).ok).toBe(true);
   });

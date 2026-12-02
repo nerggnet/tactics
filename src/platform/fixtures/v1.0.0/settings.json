@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "animationSpeed": "fast",
+ "musicVolume": 3,
+ "sfxVolume": 7,
+ "keys": {
+  "up": [
+   "ArrowUp"
+  ],
+  "down": [
+   "ArrowDown"
+  ],
+  "left": [
+   "ArrowLeft"
+  ],
+  "right": [
+   "ArrowRight"
+  ],
+  "a": [
+   "KeyX"
+  ],
+  "b": [
+   "KeyZ",
+   "Escape"
+  ],
+  "l": [
+   "KeyA"
+  ],
+  "r": [
+   "KeyS"
+  ],
+  "start": [
+   "Enter"
+  ],
+  "select": [
+   "Backspace"
+  ]
+ },
+ "touchControls": "on",
+ "devConsole": false,
+ "largeText": true,
+ "wholePixels": false,
+ "battleScenes": "player"
+}

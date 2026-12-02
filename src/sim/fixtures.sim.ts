@@ -1,0 +1,90 @@
+// `npm run fixtures`: writes saves made by this version of the game to
+// src/platform/fixtures/v<version>/, for saveFixtures.test.ts. Run it when a release changes
+// what a save holds (see CLAUDE.md). It never overwrites an existing folder.
+//
+// The campaigns are played by the campaign simulation, so they hold what real play leaves:
+// - slot1: Classic after chapter 6, with fallen units
+// - slot2: Casual after chapter 3
+// - slot3: Hard after chapter 2, with instant level-ups on (a cheated campaign)
+// - suspend: Casual chapter 4, one round in, with a unit fallen (its items kept for later)
+// - settings: none of them the default
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { content } from "../content";
+import { createBattle } from "../content/battle";
+import { chapterOrder, type CampaignMode, type CampaignState } from "../content/campaign";
+import { decideAction } from "../engine/ai";
+import { apply } from "../engine/reducer";
+import type { GameState } from "../engine/types";
+import { MemoryStore, Saves } from "../platform/saves";
+import { DEFAULT_SETTINGS, saveSettings } from "../presentation/settings";
+import { simulateCampaign } from "./campaignSim";
+
+const version = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
+const out = `src/platform/fixtures/v${version}`;
+
+/** The campaign after `n` chapters, and the next chapter as prepared. */
+function campaignAfter(seed: number, mode: CampaignMode, n: number) {
+  const order = chapterOrder(content);
+  let after: CampaignState | null = null;
+  let prepared: CampaignState | null = null;
+  simulateCampaign(content, seed, {
+    mode,
+    onChapter: (chapter, _final, next) => {
+      const i = order.indexOf(chapter.chapterId!);
+      if (i === n - 1) after = next;
+      if (i === n) prepared = chapter;
+    },
+  });
+  if (!after || !prepared) throw new Error(`the ${mode} campaign did not get past chapter ${n + 1}`);
+  return { after: after as CampaignState, prepared: prepared as CampaignState };
+}
+
+/** A battle one round in: the player waits, the other sides act. */
+function oneRoundIn(prepared: CampaignState): GameState {
+  let s = createBattle(content, prepared, 4242);
+  const step = (a: Parameters<typeof apply>[2]) => {
+    const r = apply(content.data, s, a);
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+  };
+  step({ type: "end-phase" });
+  while (s.phase !== "player" && s.outcome === "ongoing") {
+    const next = s.units.find((u) => u.faction === s.phase && !u.hasActed);
+    step(next ? decideAction(content.data, s, next.id) : { type: "end-phase" });
+  }
+  return s;
+}
+
+/** The battle with one player unit (not the lord) fallen, as the reducer leaves a Casual battle. */
+function withFallen(state: GameState): GameState {
+  const fallen = state.units.find((u) => u.faction === "player" && !u.isLord && u.inventory.length > 0);
+  if (!fallen) throw new Error("no unit to fall");
+  expect(state.casual).toBe(true);
+  return {
+    ...state,
+    units: state.units.filter((u) => u.id !== fallen.id),
+    fallenItems: [...(state.fallenItems ?? []), { unitId: fallen.id, items: fallen.inventory }],
+  };
+}
+
+it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async () => {
+  if (existsSync(out)) throw new Error(`${out} exists already: saves of a released version are never changed`);
+  const store = new MemoryStore();
+  const saves = new Saves(store, content);
+  const classic = campaignAfter(1, "classic", 6);
+  const casual = campaignAfter(2, "casual", 3);
+  const hard = campaignAfter(3, "hard", 2);
+  await saves.saveCampaign("slot1", classic.after);
+  await saves.saveCampaign("slot2", casual.after);
+  await saves.saveCampaign("slot3", { ...hard.after, instantLevel: true, cheated: true });
+  await saves.suspend("slot2", casual.after, casual.prepared, withFallen(oneRoundIn(casual.prepared)));
+  await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
+
+  mkdirSync(out, { recursive: true });
+  for (const key of ["slot1", "slot2", "slot3", "suspend", "settings"]) {
+    writeFileSync(`${out}/${key}.json`, `${JSON.stringify(await store.load(key), null, 1)}\n`);
+  }
+  writeFileSync(`${out}/backup.json`, `${JSON.stringify(await saves.exportBackup(), null, 1)}\n`);
+});

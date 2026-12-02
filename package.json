@@ -1,6 +1,6 @@
 {
   "name": "tactics",
-  "version": "0.39.0",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -10,6 +10,7 @@
     "audio": "node tools/audio/render.mjs",
     "sim": "vitest run --config vitest.sim.config.ts --silent=false src/sim/campaign.sim.ts",
     "balance": "vitest run --config vitest.sim.config.ts --silent=false src/sim/balance.sim.ts",
+    "fixtures": "WRITE_FIXTURES=1 vitest run --config vitest.sim.config.ts src/sim/fixtures.sim.ts",
     "e2e": "playwright test",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

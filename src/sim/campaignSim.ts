@@ -366,16 +366,22 @@ function playBattle(content: GameContent, start: GameState, maxTurns: number): G
 const weaponUses = (content: GameContent, stacks: readonly ItemStack[]) =>
   stacks.reduce((n, s) => n + (isWeapon(getItem(content.data, s.itemId)) ? s.uses : 0), 0);
 
-/** Plays the whole campaign. */
 /**
  * Plays the whole campaign. `resetOnDeath`: like many players, restart a chapter when anyone
  * dies (after `maxRetries` tries the losses are accepted); otherwise only a lost battle is
- * retried (ironman).
+ * retried (ironman). `onChapter` sees each won chapter: as prepared, the battle's end, and
+ * the campaign after it (used to make save fixtures).
  */
 export function simulateCampaign(
   content: GameContent,
   seed: number,
-  { maxRetries = 5, maxTurns = 40, resetOnDeath = false, mode = "classic" as CampaignMode } = {},
+  {
+    maxRetries = 5,
+    maxTurns = 40,
+    resetOnDeath = false,
+    mode = "classic" as CampaignMode,
+    onChapter = undefined as ((prepared: CampaignState, final: GameState, next: CampaignState) => void) | undefined,
+  } = {},
 ): CampaignReport {
   let campaign = newCampaign(content, mode);
   const chapters: ChapterReport[] = [];
@@ -410,6 +416,7 @@ export function simulateCampaign(
       return { chapters, finished: false };
     }
     const next = finishChapter(content, prepared, final);
+    onChapter?.(prepared, final, next);
     const deaths = next.roster.filter((u) => u.diedIn === chapterId).map((u) => u.name);
     const alive = next.roster.filter((u) => u.status === "alive");
     chapters.push({
