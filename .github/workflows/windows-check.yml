@@ -41,9 +41,12 @@ jobs:
           $ErrorActionPreference = "Stop"
           $uninstall = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
           $startMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+          $desktop = [Environment]::GetFolderPath("Desktop")
           Start-Process old\Tactics_0.39.0_x64-setup.exe -ArgumentList "/S" -Wait
           Get-ItemProperty "$uninstall\Tactics" | Format-List DisplayName, DisplayVersion, InstallLocation, MainBinaryName
           $oldDir = (Get-ItemProperty "$uninstall\Tactics").InstallLocation.Trim('"')
+          $hadDesktop = Test-Path "$desktop\Tactics.lnk"
+          "Old shortcuts: Start menu $(Test-Path "$startMenu\Tactics.lnk"), desktop $hadDesktop"
           # A save, as the game writes them.
           $saves = "$env:APPDATA\io.github.nerggnet.tactics\saves"
           New-Item -ItemType Directory -Force $saves | Out-Null
@@ -65,6 +68,8 @@ jobs:
             if (-not (Test-Path $exe)) { $failed += "the new program is missing: $exe" }
           }
           if (-not (Test-Path "$startMenu\Velden.lnk")) { $failed += "no Start menu shortcut for Velden" }
+          if (Test-Path "$desktop\Tactics.lnk") { $failed += "the old desktop shortcut is still there" }
+          if ($hadDesktop -and -not (Test-Path "$desktop\Velden.lnk")) { $failed += "no desktop shortcut for Velden" }
           if (-not (Test-Path "$saves\slot1.json")) { $failed += "the saves are gone" }
           Get-ChildItem $startMenu -Name
           if ($failed.Count -gt 0) { $failed | ForEach-Object { Write-Error $_ -ErrorAction Continue }; exit 1 }

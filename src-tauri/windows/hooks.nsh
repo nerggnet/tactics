@@ -5,7 +5,8 @@
 ; the product name: its folder (%LOCALAPPDATA%\Tactics), shortcuts and uninstall entry. So
 ; installing "Velden" over it, e.g. by the in-game update, would leave the old game
 ; installed next to the new one. Once Velden is installed, this removes the old install:
-; its program files, its uninstall entry and the shortcuts that point to it.
+; its program files, its uninstall entry and the shortcuts that point to it. Where the old
+; game had a shortcut, Velden gets one instead (an update doesn't create shortcuts itself).
 ;
 ; The saves stay. They live in the app data folder (%APPDATA%\io.github.nerggnet.tactics),
 ; named by the app id, which both versions share. The old uninstaller only deletes that
@@ -32,12 +33,16 @@
       ${If} $R2 = 1
         !insertmacro UnpinShortcut "$SMPROGRAMS\Tactics.lnk"
         Delete "$SMPROGRAMS\Tactics.lnk"
+        CreateShortcut "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+        !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\${PRODUCTNAME}.lnk"
       ${EndIf}
       !insertmacro IsShortcutTarget "$DESKTOP\Tactics.lnk" "$R0\$R1"
       Pop $R2
       ${If} $R2 = 1
         !insertmacro UnpinShortcut "$DESKTOP\Tactics.lnk"
         Delete "$DESKTOP\Tactics.lnk"
+        CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+        !insertmacro SetLnkAppUserModelId "$DESKTOP\${PRODUCTNAME}.lnk"
       ${EndIf}
       ${If} ${FileExists} "$R0\uninstall.exe"
         ; _?= runs the uninstaller in place, so ExecWait really waits for it (it then
