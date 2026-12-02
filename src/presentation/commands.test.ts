@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chapterBattle } from "../content/battle";
 import { content } from "../content";
 import type { GameState } from "../engine/types";
-import { completions, runCommand, type BattleHandle, type ConsoleHost } from "./commands";
+import { completeLine, completions, runCommand, type BattleHandle, type ConsoleHost } from "./commands";
 
 function setup(chapter = "ch1") {
   let state: GameState = chapterBattle(content, chapter, 1);
@@ -25,7 +25,7 @@ function setup(chapter = "ch1") {
     setSpeed: (s) => void calls.push(`speed ${s}`),
   };
   const run = (line: string) => runCommand(host, line);
-  return { run, calls, get state() { return state; } };
+  return { run, host, calls, get state() { return state; } };
 }
 
 describe("console commands", () => {
@@ -138,5 +138,20 @@ describe("console commands", () => {
 
   it("completes command names", () => {
     expect(completions("he")).toEqual(["help", "heal"]);
+    expect(completeLine(setup().host, "giv")).toEqual({ text: "give ", options: [] });
+  });
+
+  it("completes items after give, by id or by name", () => {
+    const { host } = setup();
+    expect(completeLine(host, "give aren silver_s")).toEqual({ text: "give aren silver_sword ", options: [] });
+    expect(completeLine(host, "give aren mentor")).toEqual({ text: "give aren master_seal ", options: [] }); // by name
+    expect(completeLine(host, "give vuln")).toEqual({ text: "give vulnerary ", options: [] }); // unit omitted
+    const silver = completeLine(host, "give aren silv");
+    expect(silver.text).toBe("give aren silver_"); // as far as the matches agree
+    expect(silver.options).toEqual(expect.arrayContaining(["silver_sword", "silver_lance", "silver_bow"]));
+    expect(completeLine(host, "give are")).toEqual({ text: "give aren ", options: [] }); // the unit first
+    expect(completeLine(host, "give ar").options).toEqual(["aren", "enemy_archer1"]); // by id or name
+    expect(completeLine(host, "give aren ar").options).toEqual([]); // units only come first
+    expect(completeLine(host, "heal ar")).toEqual({ text: "heal ar", options: [] }); // no argument completion
   });
 });

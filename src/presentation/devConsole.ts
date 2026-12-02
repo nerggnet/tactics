@@ -1,8 +1,9 @@
 // The ":" developer console (enable it in Options): a command line over the bottom of the screen with an output
 // log. Press ":" to open it, Enter to run a command, Esc to close; ↑/↓ recall earlier
-// commands and Tab completes command names. The commands are in commands.ts.
+// commands and Tab completes command names and some arguments (e.g. items after 'give').
+// The commands are in commands.ts.
 
-import { completions, runCommand, type ConsoleHost } from "./commands";
+import { completeLine, runCommand, type ConsoleHost } from "./commands";
 
 const STYLE = `
 .devconsole { position: fixed; left: 0; right: 0; bottom: 0; max-height: 45%; display: flex; flex-direction: column;
@@ -102,11 +103,9 @@ export class DevConsole {
       this.field.value = this.history[this.historyIndex] ?? "";
     } else if (e.key === "Tab") {
       e.preventDefault();
-      const [word = "", ...rest] = this.field.value.split(" ");
-      if (rest.length > 0) return;
-      const options = completions(word);
-      if (options.length === 1) this.field.value = `${options[0]} `;
-      else if (options.length > 1) this.print([options.join("  ")], "dim");
+      const done = completeLine(this.host, this.field.value);
+      this.field.value = done.text;
+      if (done.options.length > 0) this.print([done.options.join("  ")], "dim");
     }
   }
 

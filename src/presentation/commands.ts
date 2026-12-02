@@ -42,7 +42,14 @@ type Command = {
   /** Needs a battle in progress. */
   readonly battle?: boolean;
   readonly run: (host: ConsoleHost, args: string[], b: BattleHandle | null) => string[];
+  /** Tab completion for argument `index` (0-based): the words it may be. */
+  readonly complete?: (host: ConsoleHost, index: number) => readonly Completion[];
 };
+
+/** A word Tab can insert, found by its own start or by the start of `name`. */
+type Completion = { readonly word: string; readonly name?: string };
+
+const squash = (t: string) => t.toLowerCase().replace(/[\s_-]/g, "");
 
 const STAT_NAMES = STAT_KEYS as readonly string[];
 
@@ -110,7 +117,6 @@ export function listItems(items: readonly ItemDef[], filter: string): string[] {
   const f = filter.trim().toLowerCase();
   const kinds = new Set(items.map((i) => i.kind as string));
   const kind = KIND_WORDS[f] ?? (kinds.has(f) ? f : kinds.has(f.replace(/s$/, "")) ? f.replace(/s$/, "") : undefined);
-  const squash = (t: string) => t.toLowerCase().replace(/[\s_-]/g, "");
   const shown = items.filter((i) =>
     !f ? true : kind ? i.kind === kind : f === "weapons" ? !NOT_WEAPONS.has(i.kind) : squash(i.id).includes(squash(f)) || squash(i.name).includes(squash(f)),
   );
@@ -241,11 +247,16 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     usage: "give [unit] <item>",
     help: "Give an item (by id or name); to the convoy if the unit is full",
     battle: true,
+    // The first argument may be the unit or the item; after that, only the item.
+    complete: (h, index) => {
+      const items = Object.values(h.content.data.items).map((i) => ({ word: i.id, name: i.name }));
+      const units = h.battle()?.state.units.map((u) => ({ word: u.id, name: u.name })) ?? [];
+      return index === 0 ? [...units, ...items] : items;
+    },
     run: (h, args, b) => {
       if (args.length === 0) return ["Give what? e.g. 'give aren silver_sword'"];
       const items = Object.values(h.content.data.items);
-      const want = (s: string) => s.toLowerCase().replace(/[\s_-]/g, "");
-      const tryItem = (s: string) => items.find((i) => want(i.id) === want(s) || want(i.name) === want(s));
+      const tryItem = (s: string) => items.find((i) => squash(i.id) === squash(s) || squash(i.name) === squash(s));
       // The item is the longest tail of the arguments that names one.
       for (let split = 0; split < args.length; split++) {
         const item = tryItem(args.slice(split).join(" "));
@@ -384,3 +395,29 @@ export function runCommand(host: ConsoleHost, line: string): string[] {
 
 /** Command names starting with `prefix` (for Tab completion). */
 export const completions = (prefix: string): string[] => Object.keys(COMMANDS).filter((c) => c.startsWith(prefix.toLowerCase()));
+
+/**
+ * Tab on the console line `text`: the line completed as far as the matches agree (a
+ * single match also gets a trailing space), and the matches to show when there are
+ * several. Completes the command name, then the arguments of commands that support it.
+ */
+export function completeLine(host: ConsoleHost, text: string): { text: string; options: string[] } {
+  const words = text.split(" ");
+  const last = words.at(-1)!;
+  const head = text.slice(0, text.length - last.length);
+  let options: string[];
+  if (words.length === 1) options = completions(last);
+  else {
+    const cmd = COMMANDS[words[0]!.toLowerCase()];
+    const index = words.slice(1).filter((w, i, all) => w !== "" || i === all.length - 1).length - 1;
+    const want = squash(last);
+    const found = (cmd?.complete?.(host, index) ?? []).filter((c) => squash(c.word).startsWith(want) || (c.name !== undefined && squash(c.name).startsWith(want)));
+    options = [...new Set(found.map((c) => c.word))];
+  }
+  if (options.length === 0) return { text, options: [] };
+  if (options.length === 1) return { text: `${head}${options[0]} `, options: [] };
+  // As far as the matches agree, but never shorter than what was typed.
+  let common = options[0]!;
+  for (const o of options) while (!o.startsWith(common)) common = common.slice(0, -1);
+  return { text: common.length > last.length ? head + common : text, options };
+}
