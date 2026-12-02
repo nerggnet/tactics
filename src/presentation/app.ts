@@ -12,6 +12,11 @@ import { loadFonts } from "./fonts";
 
 /** Longest frame we simulate, so a backgrounded tab doesn't cause a huge jump. */
 const MAX_FRAME_MS = 100;
+/**
+ * In the end-to-end tests (?e2e) frames may be much longer: CI machines draw slowly, and
+ * with the 100 ms cap their animations ran in slow motion (a fight took minutes).
+ */
+const E2E_MAX_FRAME_MS = 1000;
 
 export async function startApp(mount: HTMLElement): Promise<void> {
   TextureStyle.defaultOptions.scaleMode = "nearest";
@@ -133,10 +138,11 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   // The frame loop. Pixi's own ticker stops for good when a frame throws, which froze the
   // game; here the next frame is always scheduled first, and an error goes to the game,
   // which saves the battle and shows what happened.
+  const maxFrame = params.has("e2e") ? E2E_MAX_FRAME_MS : MAX_FRAME_MS;
   let last = performance.now();
   const frame = (now: number) => {
     requestAnimationFrame(frame);
-    const dt = Math.min(Math.max(0, now - last), MAX_FRAME_MS);
+    const dt = Math.min(Math.max(0, now - last), maxFrame);
     last = now;
     try {
       game.update(dt);

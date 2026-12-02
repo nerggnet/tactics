@@ -27,14 +27,12 @@ async function attack(page: Page) {
 }
 
 test("a fight plays on the battle screen, then the map shows the result", async ({ page }) => {
-  // CI machines draw slowly, and the game advances at most 100 ms per frame, so a fight can
-  // take far longer there than its few seconds.
-  test.setTimeout(180_000);
+  test.setTimeout(90_000);
   const errors = await openGame(page);
   const hp = await brigandNextToAren(page);
   await attack(page);
   await expect.poll(async () => (await info(page)).battle?.battleScreen, { timeout: 20_000 }).toBe(true);
-  const after = await waitFor(page, "battle", "browse", 150_000);
+  const after = await waitFor(page, "battle", "browse", 45_000);
   expect(after.battle!.battleScreen).toBe(false);
   const brigand = after.battle!.units.find((u) => u.id === "enemy_brigand1");
   expect(brigand === undefined || brigand.hp < hp).toBe(true); // hurt or defeated
@@ -42,7 +40,7 @@ test("a fight plays on the battle screen, then the map shows the result", async 
 });
 
 test("A skips to the end of a fight on the battle screen", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(90_000);
   const errors = await openGame(page);
   await brigandNextToAren(page);
   await attack(page);
@@ -50,7 +48,32 @@ test("A skips to the end of a fight on the battle screen", async ({ page }) => {
   const skipped = Date.now();
   await press(page, "x");
   // The fight jumps to its end; only the EXP bar and the fade-out remain.
-  await waitFor(page, "battle", "browse", 150_000);
-  expect(Date.now() - skipped).toBeLessThan(60_000);
+  await waitFor(page, "battle", "browse", 45_000);
+  expect(Date.now() - skipped).toBeLessThan(30_000);
+  expect(errors).toEqual([]);
+});
+
+test("a promotion plays its ceremony, then the battle goes on", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openGame(page);
+  await brigandNextToAren(page); // (turns the console on)
+  const cmd = async (c: string) => {
+    await page.keyboard.type(":");
+    await page.keyboard.type(c);
+    await press(page, "Enter", "Escape");
+  };
+  await cmd("set aren level 10");
+  await cmd("give aren master_seal");
+  await press(page, "x", "x");
+  const menu = (await waitFor(page, "battle", "action-menu")).battle!.menu!;
+  for (let i = 0; i < menu.indexOf("Item"); i++) await press(page, "ArrowDown");
+  await press(page, "x");
+  const items = (await waitFor(page, "battle", "item-menu")).battle!.menu!;
+  for (let i = 0; i < items.findIndex((m) => m.includes("Mentor Crest")); i++) await press(page, "ArrowDown");
+  await press(page, "x");
+  await waitFor(page, "battle", "item-action");
+  await press(page, "x"); // Use
+  await expect.poll(async () => (await info(page)).battle?.battleScreen, { timeout: 20_000 }).toBe(true);
+  await waitFor(page, "battle", "browse", 45_000);
   expect(errors).toEqual([]);
 });

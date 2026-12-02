@@ -13,7 +13,7 @@ import type { CombatPanel } from "../hud";
 import type { ExpPanel, LevelUpWindow, Toast } from "../progressUi";
 import type { UnitSprite } from "../sprites";
 import { PALETTE } from "../theme";
-import { battleScreenAnimations, hasBattleArt } from "./battleView";
+import { battleScreenAnimations, hasBattleArt, promotionAnimations } from "./battleView";
 import type { BattleScenes } from "../settings";
 
 /** What the animations draw on and update. */
@@ -148,11 +148,18 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         const unit = getUnit(state, ev.unitId);
         if (!unit) break;
         const header = `Promotion!  ${unit.name}: ${getClass(data, ev.classTo).name}`;
+        // The ceremony (with battle scenes on), then the gains on top of it.
+        const ceremony =
+          ctx.battleScenes === "off"
+            ? null
+            : promotionAnimations(data, state, ctx.hud, ctx.hud.getChildIndex(ctx.expPanel), unit, ev.classFrom, ev.classTo);
+        if (ceremony) anims.push(ceremony.open);
+        else anims.push(sound("levelup"));
         anims.push(
-          sound("levelup"),
           new Call(() => ctx.levelUpWindow.show(unit, 1, ev.stats, ev.gains, header)),
           new Delay(2600),
           new Call(() => ctx.levelUpWindow.hide()),
+          ...(ceremony?.close ?? []),
         );
         break;
       }

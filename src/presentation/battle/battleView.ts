@@ -9,7 +9,7 @@
 import { Container, Graphics, Sprite, TilingSprite, type Text, type Texture } from "pixi.js";
 import type { CombatantStats, Strike } from "../../engine/combat";
 import type { GameEvent } from "../../engine/actions";
-import { getUnit, manhattan, terrainAt } from "../../engine/grid";
+import { getClass, getUnit, manhattan, terrainAt } from "../../engine/grid";
 import type { Faction, GameData, GameState, UnitState, WeaponType } from "../../engine/types";
 import { Call, Delay, Tween, type Anim } from "../animations";
 import type { Button } from "../input";
@@ -431,4 +431,80 @@ class Parallel implements Anim {
     }
     return all;
   }
+}
+
+/**
+ * A promotion: the unit in its old class on its terrain, a glow building to a flash, and the
+ * new class standing in the light, with a banner. `open` (skippable) ends with the banner up;
+ * the caller shows the stat gains on top, then plays `close`.
+ */
+export function promotionAnimations(
+  data: GameData,
+  state: GameState,
+  layer: Container,
+  index: number,
+  unit: UnitState,
+  classFrom: string,
+  classTo: string,
+): { open: Anim; close: Anim[] } | null {
+  const before = { ...unit, classId: classFrom };
+  if (!hasBattleArt([before, unit])) return null;
+  const view = new Container({ label: BATTLE_SCREEN });
+  const terrain = terrainAt(data, state.map, unit.pos).id;
+  const oldFigure = new Fighter(before, "left");
+  const newFigure = new Fighter(unit, "left");
+  const centre = (SCREEN_W - BATTLE_FRAME.w * SCALE) / 2;
+  for (const f of [oldFigure, newFigure]) f.x = centre;
+  newFigure.visible = false;
+  const glow = new Graphics().circle(0, 0, 40).fill({ color: 0xfff4b0, alpha: 0.35 }).circle(0, 0, 24).fill({ color: 0xffffff, alpha: 0.5 });
+  glow.position.set(SCREEN_W / 2, GROUND_Y - 30);
+  glow.alpha = 0;
+  const whiteout = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0xffffff);
+  whiteout.alpha = 0;
+  const banner = new Graphics().rect(0, 0, SCREEN_W, 22).fill({ color: 0x000000, alpha: 0.55 });
+  banner.y = 10;
+  const title = label(`${unit.name}: ${getClass(data, classFrom).name}  →  ${getClass(data, classTo).name}`, { bold: true, color: PALETTE.crit });
+  title.anchor.set(0.5);
+  title.position.set(SCREEN_W / 2, 21);
+  banner.visible = title.visible = false;
+  // No fighters' panels here: the ground runs to the bottom of the screen, darkening.
+  const below = new Graphics()
+    .rect(0, PANEL_Y, SCREEN_W, SCREEN_H - PANEL_Y)
+    .fill(0x1a1626)
+    .rect(0, PANEL_Y, SCREEN_W, 3)
+    .fill({ color: 0x000000, alpha: 0.4 });
+  view.addChild(backdrop(terrain, terrain), below, glow, oldFigure, newFigure, whiteout, banner, title);
+  view.alpha = 0;
+
+  const anims: Anim[] = [
+    new Call(() => layer.addChildAt(view, Math.min(index, layer.children.length))),
+    new Tween(200, (t) => (view.alpha = t)),
+    new Delay(350),
+    new Call(() => audio.play("spell")),
+    // The light gathers…
+    new Tween(900, (t) => {
+      glow.alpha = t;
+      glow.scale.set(0.5 + t);
+      oldFigure.white = t;
+      whiteout.alpha = t * t * 0.9;
+    }),
+    // …flashes, and the new class stands in it.
+    new Call(() => {
+      oldFigure.visible = false;
+      newFigure.visible = true;
+      newFigure.white = 1;
+      audio.play("levelup");
+    }),
+    new Tween(600, (t) => {
+      whiteout.alpha = 0.9 * (1 - t);
+      newFigure.white = 1 - t;
+      glow.alpha = 1 - t * 0.6;
+    }),
+    new Call(() => (banner.visible = title.visible = true)),
+    new Delay(500),
+  ];
+  return {
+    open: new Sequence(anims, true),
+    close: [new Tween(200, (t) => (view.alpha = 1 - t)), new Call(() => view.destroy({ children: true }))],
+  };
 }
