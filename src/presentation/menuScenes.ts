@@ -17,7 +17,7 @@ function backdrop(): Graphics {
   return g;
 }
 
-export type TitleChoice = "update" | "resume" | "continue" | "new" | "help" | "backup" | "options";
+export type TitleChoice = "update" | "resume" | "continue" | "new" | "help" | "backup" | "credits" | "options";
 
 export class TitleScene implements Scene {
   readonly root = new Container();
@@ -35,6 +35,7 @@ export class TitleScene implements Scene {
       "new",
       "help",
       "backup",
+      "credits",
       "options",
     ];
     const names: Record<TitleChoice, string> = {
@@ -44,6 +45,7 @@ export class TitleScene implements Scene {
       new: "New Game",
       help: "How to Play",
       backup: "Backup & Restore",
+      credits: "Credits",
       options: "Options",
     };
     this.menu = new Menu(this.choices.map((c) => names[c]));
@@ -406,6 +408,45 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
       "Options → Text size makes the text larger.",
   },
 ];
+
+/** Credits: who made the game, with what, and the licenses. A or B goes back. */
+export class CreditsScene implements Scene {
+  readonly root = new Container();
+
+  constructor(private readonly onBack: () => void) {
+    const title = label("VELDEN", { size: 20, bold: true, color: PALETTE.crit });
+    title.anchor.set(0.5, 0);
+    title.position.set(SCREEN_W / 2, 8);
+    const subtitle = label(`The Serpent's Throne  ·  v${__APP_VERSION__}`, { size: 8, color: PALETTE.textDim });
+    subtitle.anchor.set(0.5, 0);
+    subtitle.position.set(SCREEN_W / 2, 32);
+    const size = 8;
+    const text = label(CREDITS, { color: PALETTE.text, size });
+    text.style.wordWrap = true;
+    text.style.wordWrapWidth = SCREEN_W - 20;
+    text.style.lineHeight = size + 3;
+    text.position.set(10, 50);
+    const footer = label("B back", { size: 7, color: PALETTE.textDim });
+    footer.anchor.set(0.5, 1);
+    footer.position.set(SCREEN_W / 2, SCREEN_H - 3);
+    this.root.addChild(backdrop(), title, subtitle, text, footer);
+  }
+
+  update(_dt: number, buttons: readonly Button[]): void {
+    if (buttons.some((b) => b === "a" || b === "b" || b === "start")) this.onBack();
+  }
+
+  tap(): void {
+    this.onBack();
+  }
+}
+
+const CREDITS =
+  "Made by Niclas Tenggren.\n\n" +
+  "Built with PixiJS, Vite and Tauri.\n" +
+  "Font: DejaVu Sans Mono, © Bitstream, Inc.\nand the DejaVu authors (Vera license).\n\n" +
+  "Free and open source (MIT License):\n" +
+  "github.com/nerggnet/tactics";
 
 export class HelpScene implements Scene {
   readonly root = new Container();

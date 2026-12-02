@@ -1,6 +1,7 @@
-# Tactics (working title)
+# Velden: The Serpent's Throne
 
-A turn-based tactics RPG in the spirit of classic handheld strategy games in TypeScript. See [docs/DESIGN.md](docs/DESIGN.md).
+A turn-based tactics RPG in the spirit of classic handheld strategy games, written in TypeScript. Aren of Velden leads
+a small army through thirteen battles to win back the kingdom from the usurper on the Serpent's Throne. See [docs/DESIGN.md](docs/DESIGN.md).
 
 **Play it:** https://nerggnet.github.io/tactics/ (deployed automatically on every push to `main`)
 
@@ -27,9 +28,10 @@ stored as JSON files in the app's data folder (on macOS:
 **Downloads:** pushing a version tag (`git tag v0.7.0 && git push origin v0.7.0`) builds
 the Windows and Linux versions on GitHub Actions and publishes them as a release
 (`scripts/publish-release.sh`). On Linux the **AppImage** runs on any distribution
-(`chmod +x Tactics-x86_64.AppImage && ./Tactics-x86_64.AppImage`), with GStreamer bundled for
+(`chmod +x Velden-x86_64.AppImage && ./Velden-x86_64.AppImage`), with GStreamer bundled for
 sound, and updates itself in place; the latest is always at
-https://github.com/nerggnet/tactics/releases/latest/download/Tactics-x86_64.AppImage. **No macOS downloads for now:** current macOS won't run an
+https://github.com/nerggnet/tactics/releases/latest/download/Velden-x86_64.AppImage (up to 0.39 the game was called
+"Tactics" and the file `Tactics-x86_64.AppImage`). **No macOS downloads for now:** current macOS won't run an
 app without a paid Apple Developer ID signature. Mac players can use the web version (it
 also works offline), or build the app themselves (below). The macOS build can be restored
 in `.github/workflows/release.yml` once the app is signed.
@@ -52,7 +54,7 @@ export PATH="$(brew --prefix rustup)/bin:$PATH" # add this line to your shell pr
 
 npm run desktop         # run in a window with hot reload
 TAURI_SIGNING_PRIVATE_KEY=~/.tauri/tactics-updater.key \
-  npm run desktop:build # build Tactics.app and a .dmg in src-tauri/target/release/bundle/
+  npm run desktop:build # build Velden.app and a .dmg in src-tauri/target/release/bundle/
 ```
 
 ## Controls

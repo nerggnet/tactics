@@ -1,4 +1,4 @@
-# Contributing to Tactics
+# Contributing to Velden: The Serpent's Throne
 
 Thanks for your interest! Bug reports, ideas and pull requests are all welcome.
 
@@ -59,7 +59,8 @@ The full picture is in [docs/DESIGN.md](docs/DESIGN.md). The rules that matter m
   generator rather than editing the PNGs (see [docs/ART.md](docs/ART.md)).
 - **Saves must keep loading.** If you change what a save holds, bump `SAVE_VERSION` in
   `src/platform/saveFormat.ts` and add a migration. New fields should be optional where
-  possible.
+  possible. Saves from released versions are kept as test fixtures
+  (`src/platform/fixtures/`), and `npm test` fails if any of them stops loading.
 
 ## Style
 

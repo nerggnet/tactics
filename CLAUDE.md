@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-An original turn-based tactics RPG in the style of GBA-era tactics games. It is built
+**Velden: The Serpent's Throne** (short: Velden; "Tactics" until 0.39) is an original
+turn-based tactics RPG in the style of GBA-era tactics games. It is built
 with TypeScript, PixiJS 8 and Vite, and ships on the web (GitHub Pages, also on phones) and
 as a Tauri v2 desktop app for Windows and Linux. Read [docs/DESIGN.md](docs/DESIGN.md) for
 the rules and architecture, the [README](README.md) for features and commands, and
@@ -35,7 +36,10 @@ Rust/Tauri: put the toolchain on PATH first:
   (Tiled), plus battle setup and the campaign (`campaign.ts`: Classic, Casual and Hard).
 - `src/platform/` holds saves (versioned and validated), updates and storage. When the
   shape of a save changes, bump `SAVE_VERSION` and add a migration, or add optional fields.
-  Settings (`presentation/settings.ts`) give newer fields defaults.
+  Settings (`presentation/settings.ts`) give newer fields defaults. Saves written by
+  released versions live in `src/platform/fixtures/<version>/`, and
+  `saveFixtures.test.ts` checks they still load and play. Never edit those files. When a
+  release changes the save format, add that version's saves as a new folder.
 
 ## Testing notes
 
@@ -59,7 +63,7 @@ When asked to "bump the version, tag and publish a release":
    and the `tactics` entry in `src-tauri/Cargo.lock`, then run `npm install --package-lock-only`.
 3. Commit "Release X.Y.Z", tag `vX.Y.Z`, push the commit and the tag.
 4. `release.yml` builds Windows (.exe, .msi) and Linux (AppImage). Then
-   `scripts/publish-release.sh` renames the AppImage to `Tactics-x86_64.AppImage`, checks
+   `scripts/publish-release.sh` renames the AppImage to `Velden-x86_64.AppImage`, checks
    the files and `latest.json`, and publishes. Watch the run; `release-retry.yml`
    re-runs failed jobs.
 
@@ -68,6 +72,10 @@ the `TAURI_SIGNING_PRIVATE_KEY` secret. The private key lives outside the repo
 (`~/.tauri/`). Never commit it.
 
 ## Conventions
+
+- The name players see is "Velden: The Serpent's Throne". Internal ids stay `tactics`:
+  the app id `io.github.nerggnet.tactics` (it names the save folder), the IndexedDB store,
+  the backup format, the repository and the web address. Don't rename them.
 
 - Commit messages: a short imperative subject, and a body explaining why.
 - Keep README, docs/DESIGN.md and docs/ART.md in step with features players can see.

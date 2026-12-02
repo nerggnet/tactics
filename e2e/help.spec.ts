@@ -11,6 +11,15 @@ test("How to Play pages through and returns to the title", async ({ page }) => {
   await waitFor(page, "title");
 });
 
+test("Credits shows the version and returns to the title", async ({ page }) => {
+  await openGame(page);
+  await press(page, "ArrowUp", "ArrowUp", "x"); // Credits, just above Options at the bottom
+  await waitFor(page, "credits");
+  if (process.env.SHOT) await page.locator("canvas").first().screenshot({ path: process.env.SHOT });
+  await press(page, "z");
+  await waitFor(page, "title");
+});
+
 test("chapter 1 shows its tips once, and any input dismisses them", async ({ page }) => {
   await openGame(page);
   const start = await startFirstBattle(page);

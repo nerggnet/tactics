@@ -1,6 +1,6 @@
-# Tactics — Design Document
+# Velden: The Serpent's Throne — Design Document
 
-*Working title. Status: playable — milestones 1–8 done: a 13-chapter campaign with pixel art, battle
+*Status: playable — milestones 1–8 done: a 13-chapter campaign with pixel art, battle
 screens, Classic/Casual/Hard modes, on the web (also phones) and on Windows/Linux. Last updated 2026-12-02.*
 
 ## 1. Vision
@@ -606,5 +606,5 @@ Proposed defaults are in **bold**; revisit before the milestone that needs them.
 | 5 | Str/Mag | ~~Open~~ **Decided: separate stats** | M2 |
 | 6 | Dead unit's items | ~~Open~~ **Decided: to the convoy, as far as it has room** (Casual: they stay with the unit) | M5 |
 | 7 | Weapon durability | ~~Open~~ **Decided: yes, one use per strike attempt** | M2 |
-| 8 | Working title / app id | ~~Open~~ **Decided: "Tactics", `io.github.nerggnet.tactics`** (the title can still change; the app id should not, as it names the save folder) | M5 |
+| 8 | Title / app id | ~~Open~~ **Decided: "Velden: The Serpent's Throne"** (short: Velden; "Tactics" until 0.39), app id `io.github.nerggnet.tactics` (unchanged: it names the save folder; the repository and web address keep `tactics` too) | M5 |
 | 9 | Story & setting | ~~Open~~ **Decided: a 13-chapter first campaign** (`content/chapters`) | M5 |

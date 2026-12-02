@@ -27,7 +27,7 @@ import { BattleScene } from "./battleScene";
 import { DialogueScene } from "./dialogueScene";
 import type { Button, Input } from "./input";
 import { OptionsScene } from "./optionsScene";
-import { BackupScene, HelpScene, MessageScene, ModeScene, SlotScene, TitleScene } from "./menuScenes";
+import { BackupScene, CreditsScene, HelpScene, MessageScene, ModeScene, SlotScene, TitleScene } from "./menuScenes";
 import { requestPersistentStorage } from "../platform/backupFile";
 import { backupActions } from "./backupActions";
 import { chapterHeading, chapterSummary, endingPages } from "./chapterText";
@@ -307,6 +307,7 @@ export class Game {
         else if (choice === "options") this.openOptions();
         else if (choice === "backup") this.showBackup();
         else if (choice === "help") this.show(new HelpScene(() => void this.showTitle()));
+        else if (choice === "credits") this.show(new CreditsScene(() => void this.showTitle()));
         else this.run(() => this.pickSlot(choice === "new" ? "new" : "continue"));
       }),
     );
@@ -489,6 +490,7 @@ function sceneName(s: Scene | null): string {
     [SlotScene, "slots"],
     [BackupScene, "backup"],
     [HelpScene, "help"],
+    [CreditsScene, "credits"],
     [ModeScene, "mode"],
     [OptionsScene, "options"],
     [MessageScene, "message"],

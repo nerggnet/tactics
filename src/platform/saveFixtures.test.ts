@@ -1,0 +1,63 @@
+// Saves written by released versions of the game must keep loading, and stay playable.
+//
+// fixtures/<version>/ holds files exactly as that version stored them: three campaign
+// slots (Classic after chapter 6 with fallen units, Casual, Hard), a suspended battle, the
+// settings, and a backup file with all of them. Never edit them. When a release changes
+// what a save holds, add its saves as a new folder (made with that version's code), next to
+// the old ones — a change that breaks any of them fails here.
+
+import { describe, expect, it } from "vitest";
+import { content } from "../content";
+import { createBattle } from "../content/battle";
+import { prepareChapter } from "../content/campaign";
+import { apply } from "../engine/reducer";
+import { DEFAULT_SETTINGS, parseSettings } from "../presentation/settings";
+import { parseCampaignSave, parseSuspendSave } from "./saveFormat";
+import { MemoryStore, Saves } from "./saves";
+
+const files = import.meta.glob("./fixtures/*/*.json", { eager: true, import: "default" }) as Record<string, unknown>;
+const versions = [...new Set(Object.keys(files).map((path) => path.split("/")[2]!))];
+
+it("has saves from released versions", () => {
+  expect(versions).toContain("v0.39.0");
+});
+
+describe.each(versions)("saves from %s", (version) => {
+  const file = (name: string) => {
+    const raw = files[`./fixtures/${version}/${name}.json`];
+    if (raw === undefined) throw new Error(`fixtures/${version}/${name}.json is missing`);
+    // A copy: loading must not depend on (or change) the shared module object.
+    return structuredClone(raw);
+  };
+
+  it.each(["slot1", "slot2", "slot3"])("%s loads, and its next chapter can be prepared and fought", (slot) => {
+    const { campaign } = parseCampaignSave(content, file(slot));
+    expect(campaign.chapterId).not.toBeNull();
+    const prepared = prepareChapter(content, campaign);
+    const battle = createBattle(content, prepared, 1);
+    expect(battle.units.some((u) => u.faction === "player")).toBe(true);
+    expect(apply(content.data, battle, { type: "end-phase" }).ok).toBe(true);
+  });
+
+  it("the suspended battle loads and goes on", () => {
+    const save = parseSuspendSave(content, file("suspend"));
+    expect(save.battle.outcome).toBe("ongoing");
+    expect(apply(content.data, save.battle, { type: "end-phase" }).ok).toBe(true);
+  });
+
+  it("the settings keep their values (not the defaults)", () => {
+    const raw = file("settings") as Record<string, unknown>;
+    const settings = parseSettings(raw);
+    expect(settings).not.toEqual(DEFAULT_SETTINGS);
+    for (const [key, value] of Object.entries(raw)) if (key !== "version") expect(settings).toHaveProperty(key, value);
+  });
+
+  it("the backup can be restored", async () => {
+    const store = new MemoryStore();
+    const saves = new Saves(store, content);
+    expect(saves.checkBackup(file("backup"))).toEqual({ slots: ["slot1", "slot2", "slot3"], suspend: true, settings: true });
+    await saves.importBackup(file("backup"));
+    expect((await saves.slots()).map((s) => s.state)).toEqual(["ok", "ok", "ok"]);
+    expect(await saves.loadSuspend()).not.toBeNull();
+  });
+});
