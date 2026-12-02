@@ -222,8 +222,9 @@ The forecast is computed by the same engine function as the resolution, so it ne
 
 ### 5.5 Experience and leveling
 
-- Levels 1–20 per class tier. 100 EXP = level up; leftover EXP carries over. At level 20
-  EXP stays at 0. Only player units with personal growths gain EXP.
+- Levels 1–30 per class tier (raised from 20: tier-1 units were still far below their
+  class caps at 20, and Mentor Crests are scarce). 100 EXP = level up; leftover EXP carries
+  over. At level 30 EXP stays at 0. Only player units with personal growths gain EXP.
 - **Combat EXP** (per combat, for every surviving player participant, attacking or defending;
   `diff` = enemy level − own level, result clamped to 1–100):
   - no hit landed: 1

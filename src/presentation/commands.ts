@@ -7,7 +7,7 @@ import { chapterOrder } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { getItem, MAX_INVENTORY } from "../engine/items";
 import { evaluateOutcome, describeObjective } from "../engine/objectives";
-import { EXP_PER_LEVEL, gainExp, STAT_KEYS } from "../engine/progression";
+import { EXP_PER_LEVEL, gainExp, MAX_LEVEL, STAT_KEYS } from "../engine/progression";
 import type { Faction, GameState, Stats, UnitState } from "../engine/types";
 import { ANIMATION_SPEEDS, type AnimationSpeed } from "./settings";
 
@@ -243,7 +243,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       let next: UnitState;
       if (stat === "hp") next = { ...u, hp: Math.max(1, Math.min(u.stats.hp, n)) };
       else if (stat === "maxhp") next = { ...u, stats: { ...u.stats, hp: Math.max(1, n) }, hp: Math.min(u.hp, Math.max(1, n)) };
-      else if (stat === "level") next = { ...u, level: Math.max(1, Math.min(20, n)) };
+      else if (stat === "level") next = { ...u, level: Math.max(1, Math.min(MAX_LEVEL, n)) };
       else if (STAT_NAMES.includes(stat)) next = { ...u, stats: { ...u.stats, [stat]: Math.max(0, n) } as Stats };
       else return [`No stat '${stat}'`];
       commit(b!, replaceUnits(b!.state, [next]));

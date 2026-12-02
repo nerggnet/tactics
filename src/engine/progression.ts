@@ -11,11 +11,12 @@ export const EXP_PER_LEVEL = 100;
  * gains about a level per chapter, enough to keep up with the enemies.
  */
 export const KILL_EXP = 35;
-export const MAX_LEVEL = 20;
+/** The highest level, in either class tier. Class caps still bound the stats. */
+export const MAX_LEVEL = 30;
 const MAX_WEAPON_EXP = RANK_THRESHOLDS.S;
 export const STAT_KEYS = ["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"] as const;
 
-/** Only player units with personal growths gain experience, until level 20. */
+/** Only player units with personal growths gain experience, until MAX_LEVEL. */
 export const gainsExp = (u: UnitState): boolean => u.faction === "player" && u.growths !== undefined && u.level < MAX_LEVEL;
 
 const clampExp = (n: number) => Math.max(1, Math.min(EXP_PER_LEVEL, n));

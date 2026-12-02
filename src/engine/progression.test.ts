@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameEvent } from "./actions";
 import { canWield } from "./items";
-import { combatExp, gainExp, gainWeaponExp } from "./progression";
+import { combatExp, gainExp, gainWeaponExp, MAX_LEVEL } from "./progression";
 import { apply } from "./reducer";
 import { makeState, makeUnit, testData } from "./testUtils";
 import type { Stats } from "./types";
@@ -52,9 +52,9 @@ describe("gainExp", () => {
     expect(a.rng).not.toBe(123);
   });
 
-  it("stops at level 20", () => {
-    const r = gainExp(testData, player({ level: 19, exp: 90 }), 50, 1);
-    expect(r.unit).toMatchObject({ level: 20, exp: 0 });
+  it("stops at MAX_LEVEL", () => {
+    const r = gainExp(testData, player({ level: MAX_LEVEL - 1, exp: 90 }), 50, 1);
+    expect(r.unit).toMatchObject({ level: MAX_LEVEL, exp: 0 });
     expect(gainExp(testData, r.unit, 50, 1).events).toEqual([]);
   });
 

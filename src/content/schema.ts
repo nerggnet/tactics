@@ -2,6 +2,7 @@
 // Shapes only; cross-references (e.g. a unit's class exists) are checked in load.ts.
 
 import { z } from "zod";
+import { MAX_LEVEL } from "../engine/progression";
 import { MOVE_TYPES, RANK_TYPES, RANKS, WEAPON_TYPES } from "../engine/types";
 
 export const idSchema = z.string().regex(/^[a-z0-9_]+$/, "ids use lowercase letters, digits and _");
@@ -132,7 +133,7 @@ export const unitFileSchema = z.array(
     id: idSchema,
     name: z.string().min(1),
     classId: idSchema,
-    level: z.int().min(1).max(20),
+    level: z.int().min(1).max(MAX_LEVEL),
     stats: statsSchema,
     growths: growthsSchema,
     items: inventorySchema,
@@ -165,7 +166,7 @@ const enemyShape = z.strictObject({
   /** Name of a spawn object in the map. */
   spawn: z.string().min(1),
   classId: idSchema.optional(),
-  level: z.int().min(1).max(20).optional(),
+  level: z.int().min(1).max(MAX_LEVEL).optional(),
   unit: idSchema.optional(),
   /** Defaults to the class (or character) name. */
   name: z.string().min(1).optional(),
