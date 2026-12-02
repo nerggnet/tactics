@@ -53,6 +53,19 @@ test("A skips to the end of a fight on the battle screen", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a tap skips to the end of a fight too (phones)", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openGame(page);
+  await brigandNextToAren(page);
+  await attack(page);
+  await expect.poll(async () => (await info(page)).battle?.battleScreen, { timeout: 20_000 }).toBe(true);
+  const skipped = Date.now();
+  await page.locator("canvas").first().click({ position: { x: 480, y: 200 } });
+  await waitFor(page, "battle", "browse", 45_000);
+  expect(Date.now() - skipped).toBeLessThan(30_000);
+  expect(errors).toEqual([]);
+});
+
 test("a promotion plays its ceremony, then the battle goes on", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = await openGame(page);

@@ -1,6 +1,7 @@
 # Tactics — Design Document
 
-*Working title. Status: in development — milestones 1–7 done; next: real art, more chapters. Last updated 2026-12-01.*
+*Working title. Status: playable — milestones 1–8 done: a 13-chapter campaign with pixel art, battle
+screens, Classic/Casual/Hard modes, on the web (also phones) and on Windows/Linux. Last updated 2026-12-02.*
 
 ## 1. Vision
 
@@ -35,9 +36,9 @@ pixel-perfect scaling, tile-based maps, chunky menu windows, short skippable ani
 | Tests | Vitest | Engine is tested headlessly; no rendering in tests. |
 | Content validation | Zod | Added in Milestone 3. Schemas validate all JSON content at load. |
 | Map editor | [Tiled](https://www.mapeditor.org/) | Maps exported as JSON into `/maps`. |
-| Pixel art (later) | Aseprite | |
+| Pixel art | Code: [`tools/pixelart/`](../tools/pixelart/) (`npm run art`) | PNGs in `assets/`; any file can be replaced by hand. See [ART.md](ART.md). |
 | Desktop shell | Tauri v2 | `src-tauri/`. Needs a Rust toolchain (`rustup`). `npm run desktop` / `npm run desktop:build`. |
-| Target platform | Desktop (macOS first; Windows/Linux via Tauri) | |
+| Target platforms | The browser (GitHub Pages; installable, works offline, also on phones); desktop builds for Windows and Linux (AppImage) | macOS builds are paused: without paid code signing they don't open. Both web and desktop update themselves. |
 
 ## 3. Architecture
 
@@ -108,35 +109,47 @@ The single most important rule: **the engine is pure and knows nothing about ren
 ## 4. Presentation
 
 - **Internal resolution:** 240×160 (GBA), 16×16 px tiles → 15×10 tiles visible.
-  Maps larger than the screen scroll with the cursor. *(Open decision — see §11.)*
-- **Scaling:** integer scale only, nearest-neighbour filtering, letterboxed in the window.
-- **Placeholder graphics** (until real art exists), drawn procedurally through the sprite registry:
-  - Units: 14×14 coloured box with the class letter. Blue = player, red = enemy,
-    green = allied NPC. Greyed out after acting. 1-px HP bar along the bottom.
-  - Terrain: flat colours with simple patterns (plains, forest, mountain, water, wall, fort,
-    village, gate, throne).
-  - Portraits: coloured square with the character's initials.
+  Maps larger than the screen scroll with the cursor.
+- **Scaling:** the game fills the window, keeping its 3:2 shape, and is drawn at the
+  screen's full resolution so text and shapes stay crisp; Options → Screen size → Whole
+  pixels uses the largest whole-number scale instead. Nearest-neighbour filtering. With
+  touch controls the game leaves room for them (below it in portrait, beside it in landscape).
+- **Graphics:** pixel art from `assets/` (terrain, map sprites with idle frames, battle
+  sprites, portraits; see [ART.md](ART.md)). Any missing file falls back to a placeholder
+  drawn by the sprite registry (a coloured box with the class letter or initials).
+  Blue = player, red = enemy, green = allied NPC; greyed out after acting.
+- **Text:** a bundled monospace font ("Tactics Mono", a DejaVu Sans Mono subset), so it
+  looks the same in every browser and on every desktop.
 - **Overlays:** blue movement range, red attack range, green staff range, toggleable
   enemy threat zone (all enemies or selected ones).
 - **Windows:** unit info (on hover), terrain info, combat forecast, action menu,
   full stat screen, dialogue box with portrait and name plate.
-- **Animations:** map-sprite movement along the path, map-level attack bumps and damage numbers.
-  Full battle-screen animations are a late, optional addition. All animations obey the
-  speed setting (normal / fast / instant), and holding B speeds them up further.
+- **Animations:** map-sprite movement along the path. Fights play on a **battle screen**
+  (the two fighters on the terrain they stand on, HP bars and names, then EXP and level-ups);
+  Options → Battle scenes chooses On, Your attacks (only fights the player starts) or Off (fights
+  play on the map, with attack bumps and damage numbers). A promotion has a short
+  ceremony. A, Start or a tap skips to the end of a fight. All animations obey the speed
+  setting (normal / fast / instant), and holding B speeds them up further.
 
 ### Controls
 
-Keyboard and gamepad first; mouse support is a bonus.
+Keyboard, gamepad, mouse and touch. The default keys are mGBA's; they can be changed
+under Options → Controls.
 
 | GBA | Keyboard | Function |
 |---|---|---|
 | D-pad | Arrow keys | Move cursor / navigate menus |
-| A | Z / Enter | Confirm / select |
-| B | X / Esc | Cancel / back; hold to speed up |
+| A | X | Confirm / select |
+| B | Z / Esc | Cancel / back; hold to speed up |
 | L | A | Cycle to next ready unit |
 | R | S | Unit stat screen |
-| Start | Space | Map menu (end turn, objectives, unit list, suspend, options) |
-| Select | Tab | Toggle enemy threat zone |
+| Start | Enter | Map menu (end turn, objectives, unit list, suspend, options) |
+| Select | Backspace | Toggle enemy threat zone |
+
+**Mouse and touch:** a tap moves the cursor to a tile, and a tap on the cursor's tile
+confirms; tapping a menu option chooses it and tapping outside cancels; dragging scrolls
+the map. On touch screens on-screen controls (D-pad and buttons) appear (Options → Touch
+controls), and the page never zooms on double taps or pinches.
 
 ## 5. Game rules
 
@@ -272,8 +285,9 @@ The forecast is computed by the same engine function as the resolution, so it ne
   as it has room.
 - Death of a **lord** (story-critical unit) is an immediate Game Over.
 - Some story units may instead "retreat" (wounded, cannot be fielded again) — content-level flag.
-- **Casual mode** (fallen units return after the chapter) and **Hard mode** (stronger enemies) are chosen at New Game.
-  *(Open decision — see §11.)*
+- **Classic** (permadeath), **Casual** (fallen units return after the chapter, without
+  the items that went to the convoy) or **Hard** (permadeath and stronger enemies) is
+  chosen at New Game and can't be changed later.
 
 ### 5.7 Items and inventory
 
@@ -478,7 +492,8 @@ interface SaveStore {            // raw key → JSON value storage
 - `IndexedDbStore` (via `idb-keyval`) in the browser — saves live in that browser's
   storage for the site; `MemoryStore` in tests.
 - `TauriFileStore` in the desktop build — one pretty-printed JSON file per key in the app
-  data folder (macOS: `~/Library/Application Support/io.github.nerggnet.tactics/saves/`),
+  data folder (Windows: `%APPDATA%\io.github.nerggnet.tactics\saves\`; Linux:
+  `~/.local/share/io.github.nerggnet.tactics/saves/`),
   via three small Rust commands in `src-tauri/src/lib.rs` (`load_save`, `write_save`,
   `delete_save`). Writes go to a temp file and are renamed, so a crash never leaves a
   half-written save; keys are restricted to `[a-z0-9_]`.
@@ -511,7 +526,14 @@ crashing. Never change the saved shape without bumping the version and adding a 
   state (golden tests). Replays from bug reports become regression tests.
 - **AI tests:** given a position, assert the chosen action; simulate full enemy phases.
 - **Content tests:** all JSON content passes schema validation and all cross-references resolve.
-- The presentation layer is verified manually.
+- **Campaign simulation and balance:** `npm run sim` plays the whole campaign with the
+  AI on both sides; `npm run balance` (in CI) checks that Classic and Hard have no dead
+  ends over several seeds.
+- **End-to-end tests** (Playwright, `e2e/`): the built game in a real browser, on a
+  desktop and a phone screen — a turn with the keyboard, touch controls and tapping,
+  fights and the battle screen, promotion, options, backups, offline play, the ending.
+  They run in CI before every deploy.
+- Look and feel are still checked by hand.
 
 ## 10. Milestones
 
@@ -551,7 +573,7 @@ Each milestone ends with something runnable.
 - Reinforcements, scripted events (talk, visit, villages, doors, chests).
 - Preparations screen (pick units, items with convoy and between units); rescue/drop; promotion.
 
-### M7 — Polish ✅ (tooling; the art itself is still to be drawn)
+### M7 — Polish ✅
 - Art pipeline: PNGs in `assets/` replace placeholder tiles, map sprites (with idle
   animation frames) and portraits — see [ART.md](ART.md).
 - Sound: synthesized effects and three chiptune loops (`src/presentation/audio.ts`,
@@ -559,9 +581,17 @@ Each milestone ends with something runnable.
 - Options: animation speed (Normal/Fast/Instant), music and sound volume, key rebinding
   (swaps on conflict); saved next to the saves. Hold B to fast-forward animations and
   enemy turns.
-- Packaging: GitHub Actions builds macOS (arm64 + x64), Windows and Linux desktop apps on
-  version tags into a draft release; unsigned for now.
-- Not done: full battle animation screens (optional), code signing/notarization.
+- Packaging: GitHub Actions builds the desktop apps on version tags into a release.
+
+### M8 — Release ✅
+- Pixel art for every terrain, class and character (`tools/pixelart`).
+- A 13-chapter campaign with an epilogue; Classic, Casual and Hard modes.
+- The web version on GitHub Pages: installable, works offline, updates itself;
+  on-screen touch controls for phones.
+- Battle screens with battle sprites, and the promotion ceremony.
+- Desktop releases for Windows (.exe, .msi) and Linux (AppImage), signed for the
+  built-in updater, which offers new versions on the title screen.
+- Not done: code signing (Windows SmartScreen warns), macOS builds (paused; they need paid signing).
 
 ## 11. Open decisions
 
@@ -570,11 +600,11 @@ Proposed defaults are in **bold**; revisit before the milestone that needs them.
 | # | Question | Options | Needed by |
 |---|---|---|---|
 | 1 | Hit RNG | ~~Open~~ **Decided: 2RN true hit** | M2 |
-| 2 | Casual mode | ~~Open~~ **Decided for now: classic only** (casual may come later) | M5 |
+| 2 | Casual mode | ~~Open~~ **Decided: Classic, Casual and Hard, chosen at New Game** | M5 |
 | 3 | Resolution | ~~Open~~ **Decided: 240×160, 16 px tiles (GBA)** | M1 |
 | 4 | Fog of war | ~~Open~~ **Decided: per chapter** (`fog`), first used in chapter 8 | M6 |
 | 5 | Str/Mag | ~~Open~~ **Decided: separate stats** | M2 |
-| 6 | Dead unit's items | ~~Open~~ **Decided: lost (GBA)** | M5 |
+| 6 | Dead unit's items | ~~Open~~ **Decided: to the convoy, as far as it has room** | M5 |
 | 7 | Weapon durability | ~~Open~~ **Decided: yes, one use per strike attempt** | M2 |
-| 8 | Working title / app id | `tactics` placeholder | M5 (Tauri app id, save folder) |
-| 9 | Story & setting | TBD — tone, cast, number of chapters for a first campaign | M5 |
+| 8 | Working title / app id | ~~Open~~ **Decided: "Tactics", `io.github.nerggnet.tactics`** (the title can still change; the app id should not, as it names the save folder) | M5 |
+| 9 | Story & setting | ~~Open~~ **Decided: a 13-chapter first campaign** (`content/chapters`) | M5 |
