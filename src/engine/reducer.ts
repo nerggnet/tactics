@@ -20,7 +20,7 @@ import {
   weaponReaches,
 } from "./items";
 import { canSeize, evaluateOutcome } from "./objectives";
-import { combatExp, gainExp, gainWeaponExp } from "./progression";
+import { combatExp, EXP_PER_LEVEL, gainExp, gainWeaponExp } from "./progression";
 import { canPromote, promote } from "./promotion";
 import type { Faction, GameData, GameState, Pos, Rect, StaffDef, UnitState } from "./types";
 
@@ -144,7 +144,7 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   if (d.hp > 0 && targetWeapon && struck(d.id)) d = gainWeaponExp(d, targetWeapon.kind, targetWeapon.wexp);
   const award = (u: UnitState, other: UnitState): UnitState => {
     if (u.hp <= 0) return u;
-    const r = gainExp(data, u, combatExp(u, other, landed(u.id), other.hp <= 0), rng);
+    const r = gainExp(data, u, expGain(state, u, combatExp(u, other, landed(u.id), other.hp <= 0)), rng);
     rng = r.rng;
     events.push(...r.events);
     return r.unit;
@@ -186,11 +186,15 @@ function applyStaff(data: GameData, state: GameState, action: Extract<Action, { 
   if (spent.broke) events.push({ type: "item-broke", unitId: unit.id, itemId: staff.id });
 
   const healer = gainWeaponExp({ ...unit, pos: end, inventory: spent.inventory, hasActed: true }, "staff", staff.wexp);
-  const r = gainExp(data, healer, staff.exp, state.rng);
+  const r = gainExp(data, healer, expGain(state, healer, staff.exp), state.rng);
   events.push(...r.events);
   const units = replaceUnits(state, [r.unit, { ...target, hp: target.hp + amount }]);
   return done({ ...state, units, rng: r.rng }, events);
 }
+
+/** EXP from an action; with the `instantlevel` cheat at least enough for the next level. */
+const expGain = (state: GameState, unit: UnitState, amount: number): number =>
+  state.instantLevel && amount > 0 ? Math.max(amount, EXP_PER_LEVEL - unit.exp) : amount;
 
 /** Sleep staff: on a hit, the hostile target sleeps through its next `staff.sleep` phases. */
 function applySleep(
@@ -212,7 +216,7 @@ function applySleep(
   if (spent.broke) events.push({ type: "item-broke", unitId: unit.id, itemId: staff.id });
 
   const caster = gainWeaponExp({ ...unit, pos: end, inventory: spent.inventory, hasActed: true }, "staff", staff.wexp);
-  const r = gainExp(data, caster, hit ? staff.exp : 1, rng);
+  const r = gainExp(data, caster, expGain(state, caster, hit ? staff.exp : 1), rng);
   events.push(...r.events);
   const sleeper: UnitState = hit ? { ...target, sleep: staff.sleep! } : target;
   return done({ ...state, units: replaceUnits(state, [r.unit, sleeper]), rng: r.rng }, events);

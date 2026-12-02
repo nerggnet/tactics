@@ -115,6 +115,7 @@ const gameState = z.strictObject({
   fog: z.boolean().optional(),
   cheated: z.boolean().optional(),
   casual: z.boolean().optional(),
+  instantLevel: z.boolean().optional(),
   fallenItems: z.array(z.strictObject({ unitId: z.string(), items: z.array(stack) })).optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
   villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), lines: z.array(dialogueLine), visited: z.boolean() })),

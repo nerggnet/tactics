@@ -84,6 +84,14 @@ describe("console commands", () => {
     expect(t.state.fog).toBe(true);
   });
 
+  it("toggles instant level-ups", () => {
+    const t = setup();
+    t.run("instantlevel");
+    expect(t.state).toMatchObject({ instantLevel: true, cheated: true });
+    t.run("instantlevel off");
+    expect(t.state.instantLevel).toBe(false);
+  });
+
   it("passes chapter jumps, the ending and speed to the host", () => {
     const t = setup();
     expect(t.run("chapter").length).toBeGreaterThanOrEqual(13);

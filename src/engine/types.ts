@@ -290,6 +290,8 @@ export type GameState = {
    * gets them back when it returns after the chapter.
    */
   readonly casual?: boolean;
+  /** Cheat (console `instantlevel`): every EXP gain is at least a full level. */
+  readonly instantLevel?: boolean;
   /** Casual mode: the items each fallen player unit had when it fell. */
   readonly fallenItems?: readonly { readonly unitId: string; readonly items: readonly ItemStack[] }[];
 };

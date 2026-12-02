@@ -123,6 +123,18 @@ describe("attack", () => {
     expect(r.events.map((ev) => ev.type)).not.toContain("items-to-convoy");
   });
 
+  it("with the instantlevel cheat, an action that gives EXP gives a level", () => {
+    const growths = { hp: 100, str: 100, mag: 100, skl: 100, spd: 100, lck: 100, def: 100, res: 100, con: 0 };
+    const a = makeUnit("a", "walker", "player", 0, 0, { items: ["sword"], stats: sure, growths, exp: 30 });
+    const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], stats: { hp: 99 } });
+    const attack = { type: "attack", unitId: "a", path: [{ x: 0, y: 0 }], weaponSlot: 0, targetId: "e" } as const;
+    const normal = ok(apply(testData, makeState(map, [a, e]), attack));
+    expect(getUnit(normal.state, "a")!.level).toBe(1);
+    const cheat = ok(apply(testData, { ...makeState(map, [a, e]), instantLevel: true }, attack));
+    expect(cheat.events).toContainEqual(expect.objectContaining({ type: "exp-gained", unitId: "a", amount: 70 }));
+    expect(getUnit(cheat.state, "a")).toMatchObject({ level: 2, exp: 0 });
+  });
+
   it("does not send enemies' items to the convoy", () => {
     const a = makeUnit("a", "walker", "player", 0, 0, { items: ["sword"], stats: sure });
     const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], hp: 1 });
