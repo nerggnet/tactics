@@ -1,25 +1,30 @@
 name: Deploy to GitHub Pages
 
 # On every push to main: unit tests and a build, end-to-end tests, then the deploy.
+# Pull requests run the same checks without deploying.
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Only one deployment at a time; a newer push supersedes a queued one.
+# Only one deployment at a time; a newer push supersedes a queued one. Each pull request
+# has its own group, so it never cancels a deploy.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions: # configure-pages reads the Pages settings (pull requests get read-only tokens anyway)
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,7 +38,9 @@ jobs:
       - run: npm run balance
       - run: npm run build
       - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
@@ -50,7 +57,7 @@ jobs:
       - run: npm ci
       # Ubuntu's package mirrors occasionally refuse connections: try the install up to 3 times.
       - run: for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "retrying in 20 s"; sleep 20; done; exit 1
-      - run: npx tsc --noEmit -p e2e
+      - run: npm run typecheck
       - run: npm run e2e
         env:
           CI: "true"
@@ -62,8 +69,12 @@ jobs:
           retention-days: 7
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: [build, e2e]
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

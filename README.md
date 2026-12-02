@@ -226,3 +226,13 @@ by `npm test`; mistakes are reported with file and path. See
 To add a chapter: draw a map in Tiled using `maps/terrain-tileset.json` (add `deploy` and
 `spawn` objects), save it as `maps/<name>.json`, add `content/chapters/<id>.json`, and point
 the previous chapter's `next` at it.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Niclas Tenggren — the code and the game's content (art, maps, story,
+music). The bundled font, DejaVu Sans Mono, has its own free license:
+[assets/fonts/LICENSE-DejaVu.txt](assets/fonts/LICENSE-DejaVu.txt).
