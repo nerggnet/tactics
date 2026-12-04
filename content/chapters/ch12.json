@@ -3,6 +3,27 @@
   "title": "Varn Keep",
   "map": "ch12",
   "par": 7,
+  "gold": 2000,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "sleep",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
   "next": "ch13",
   "objective": {
     "type": "seize",
@@ -150,8 +171,6 @@
     }
   ],
   "convoy": [
-    "vulnerary",
-    "vulnerary",
     "elixir"
   ],
   "enemies": [
@@ -324,7 +343,7 @@
   "villages": [
     {
       "at": "village1",
-      "item": "elixir",
+      "gold": 2000,
       "lines": [
         {
           "speaker": "Villager",

@@ -68,6 +68,14 @@ describe("loadContent", () => {
     expect(problems(files({ chapters: { "ch1.json": a } }))).toContainEqual(expect.stringContaining("first chapter"));
   });
 
+  it("reports shop items that are unknown or have no price", () => {
+    const shopping = { ...clone(ch1), shop: ["vulnerary", "banana", "master_seal"] };
+    const { next: _n, ...lonely } = shopping;
+    const found = problems(files({ chapters: { "ch1.json": lonely } }));
+    expect(found).toContain("content/chapters/ch1.json: shop: unknown item 'banana'");
+    expect(found).toContain("content/chapters/ch1.json: shop: 'master_seal' has no price");
+  });
+
   it("loads supports and reports bad pairs", () => {
     const lines = [{ speaker: "Aren", side: "left", text: "Hello." }];
     const pair = (a: string, b: string) => ({ units: [a, b], C: lines, B: lines, A: lines, ending: "The end." });

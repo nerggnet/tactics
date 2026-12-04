@@ -3,7 +3,7 @@
 // does. The player side follows a few "careful human" policies the AI lacks:
 //
 // - preparations: watch support conversations, promote with Mentor Crests, re-arm unarmed
-//   units from the convoy and deploy the strongest units;
+//   units from the convoy, buy healing and better weapons, and deploy the strongest units;
 // - optional recruits are talked into joining at the start of the battle;
 // - the lord stays out of enemy reach, advances only onto safe tiles towards a seize or
 //   arrive goal, and takes the goal as soon as it can;
@@ -15,6 +15,7 @@ import { createBattle } from "../content/battle";
 import { armoryFor, chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { raiseBond, supportList } from "../content/supports";
+import { buyItem, shopStock } from "../content/shop";
 import { decideAction } from "../engine/ai";
 import { manhattan, posKey, samePos } from "../engine/grid";
 import { forecast } from "../engine/combat";
@@ -109,7 +110,7 @@ function prepare(content: GameContent, campaign: CampaignState): { prepared: Cam
     return { ...u, inventory };
   });
 
-  // Armoury: fresh basic weapons when worn down, a Heal staff for healers, a Salve each.
+  // Armoury: fresh basic weapons when worn down, and a Heal staff for healers.
   roster = roster.map((u) => {
     if (u.status !== "alive") return u;
     const asUnit = u as unknown as UnitState;
@@ -122,16 +123,65 @@ function prepare(content: GameContent, campaign: CampaignState): { prepared: Cam
     const basicWeapon = offer.find((id) => isWeapon(getItem(data, id)));
     if (basicWeapon && weaponUses < 15) take(basicWeapon);
     if (offer.includes("heal") && !inv.some((st) => canUseStaff(data, asUnit, st))) take("heal");
-    if (!inv.some((st) => st.itemId === "vulnerary" || st.itemId === "elixir")) take("vulnerary");
     return { ...u, inventory: inv };
   });
 
-  // Deploy the lords and then the strongest units.
+  // Deploy the lords and then the strongest units; they shop first.
   const slots = deploySlotCount(content, c.chapterId!);
   const alive = roster.filter((u) => u.status === "alive");
   const order = [...alive.filter((u) => u.isLord), ...alive.filter((u) => !u.isLord).sort((a, b) => effectiveLevel(content, b) - effectiveLevel(content, a))];
-  c = { ...c, roster, convoy, deployment: order.slice(0, slots).map((u) => u.id) };
-  return { prepared: c, promoted };
+  const deployment = order.slice(0, slots).map((u) => u.id);
+  c = shop(content, { ...c, roster, convoy }, deployment);
+  return { prepared: { ...c, deployment }, promoted };
+}
+
+/** Keeps this much gold back when buying weapons, for next chapter's healing. */
+const RESERVE = 600;
+
+/**
+ * The shop: two healing items for each deployed unit (elixirs when the purse allows), then
+ * for each in turn the strongest weapon on sale it can wield at full speed, if that beats
+ * what it carries.
+ */
+function shop(content: GameContent, campaign: CampaignState, deployment: readonly string[]): CampaignState {
+  const data = content.data;
+  let c = campaign;
+  const unit = (id: string) => c.roster.find((u) => u.id === id)!;
+  const buy = (itemId: string, unitId: string) => {
+    const r = buyItem(content, c, itemId, unitId);
+    if (typeof r !== "string") c = r;
+  };
+  const stock = shopStock(content, c);
+  const heals = (itemId: string) => {
+    const item = getItem(data, itemId);
+    return isConsumable(item) && item.heal !== undefined;
+  };
+  // Healing: up to two items each, elixirs once the purse is comfortable.
+  for (const id of deployment) {
+    for (let n = unit(id).inventory.filter((s) => heals(s.itemId)).length; n < 2; n++) {
+      const rich = stock.includes("elixir") && (c.gold ?? 0) >= (getItem(data, "elixir").price ?? 0) + 2000;
+      if (rich) buy("elixir", id);
+      else if (stock.includes("vulnerary")) buy("vulnerary", id);
+    }
+  }
+  const might = (itemId: string) => {
+    const item = getItem(data, itemId);
+    return isWeapon(item) ? item.might : 0;
+  };
+  // A heavier weapon than the unit can swing at full speed costs more than it gains.
+  const light = (itemId: string, u: UnitState) => {
+    const item = getItem(data, itemId);
+    return isWeapon(item) && item.weight <= u.stats.con;
+  };
+  for (const id of deployment) {
+    const u = unit(id) as unknown as UnitState;
+    const best = Math.max(0, ...u.inventory.filter((s) => canWield(data, u, s)).map((s) => might(s.itemId)));
+    const upgrade = stock
+      .filter((itemId) => canWield(data, u, { itemId, uses: 1 }) && might(itemId) > best && light(itemId, u) && (getItem(data, itemId).price ?? Infinity) + RESERVE <= (c.gold ?? 0))
+      .sort((a, b) => might(b) - might(a))[0];
+    if (upgrade) buy(upgrade, id);
+  }
+  return c;
 }
 
 /** Talk-recruits join right away (as if the right unit walked over on turn 1). */

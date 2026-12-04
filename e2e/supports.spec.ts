@@ -18,7 +18,7 @@ test("a support conversation in preparations raises the pair's rank, and is save
   await waitFor(page, "dialogue");
   await press(page, "Enter"); // skip the intro
   const prep = (await waitFor(page, "prep")).prep!;
-  expect(prep.menu).toEqual(["Pick Units", "Items", "Armory", "Supports (new)", "Fight!"]);
+  expect(prep.menu).toEqual(["Pick Units", "Items", "Armory", "Shop", "Supports (new)", "Fight!"]);
 
   await press(page, "ArrowUp", "ArrowUp", "x"); // Supports
   // Every pair with both in the army is listed; Ilse and Tove haven't earned anything yet.

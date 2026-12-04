@@ -59,6 +59,11 @@ export function applyVisit(data: GameData, state: GameState, action: Extract<Act
     next = { ...next, convoy: g.convoy };
     events.push({ type: "item-gained", unitId: unit.id, itemId: village.item, toConvoy: g.toConvoy });
   }
+  if (village.gold) {
+    const total = (next.gold ?? 0) + village.gold;
+    next = { ...next, gold: total };
+    events.push({ type: "gold-gained", unitId: unit.id, amount: village.gold, total });
+  }
   return done({ ...next, units: replaceUnits(next, [visitor]) }, events);
 }
 

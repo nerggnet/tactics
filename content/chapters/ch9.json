@@ -3,6 +3,26 @@
   "title": "Port Hale",
   "map": "ch9",
   "par": 9,
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
   "next": "ch10",
   "objective": {
     "type": "arrive",
@@ -100,8 +120,6 @@
     }
   ],
   "convoy": [
-    "vulnerary",
-    "vulnerary",
     "elixir"
   ],
   "allies": [

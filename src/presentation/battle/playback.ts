@@ -171,6 +171,9 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
       case "item-gained":
         anims.push(...toastAnims(ctx, `${ev.toConvoy ? "Sent to convoy" : "Got"}: ${getItem(data, ev.itemId).name}`));
         break;
+      case "gold-gained":
+        anims.push(...toastAnims(ctx, `Got ${ev.amount} gold (${ev.total} in all)`));
+        break;
       case "terrain-changed":
         anims.push(new Call(() => ctx.redrawTerrain()));
         break;

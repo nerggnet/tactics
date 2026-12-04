@@ -475,6 +475,7 @@ export class Game {
       best: best ? { name: next.roster.find((u) => u.id === best.unitId)?.name ?? best.unitId, kills: best.kills } : null,
       casual: next.mode === "casual",
       cheated: final.cheated === true,
+      gold: { reward: chapter.gold, total: next.gold ?? 0 },
     });
 
     const afterSummary = () => {

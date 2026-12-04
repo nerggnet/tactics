@@ -7,7 +7,7 @@ export type Info = {
   title?: string;
   body?: string;
   chapterId: string | null;
-  prep?: { view: string; menu: string[]; rows: string[] };
+  prep?: { view: string; menu: string[]; rows: string[]; hint: string; gold: number; inventories: Record<string, string[]> };
   heading?: string;
   battle?: { mode: string; menu: string[] | null; battleScreen: boolean; phase: string; turn: number; outcome: string; hint: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
 };

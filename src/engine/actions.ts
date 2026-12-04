@@ -104,6 +104,8 @@ export type GameEvent =
   | { readonly type: "level-up"; readonly unitId: string; readonly level: number; readonly gains: Stats; readonly stats: Stats }
   | { readonly type: "dialogue"; readonly lines: readonly DialogueLine[] }
   | { readonly type: "item-gained"; readonly unitId: string; readonly itemId: string; readonly toConvoy: boolean }
+  /** The army's purse grew by `amount` (a village); `total` is what it holds now. */
+  | { readonly type: "gold-gained"; readonly unitId: string; readonly amount: number; readonly total: number }
   | { readonly type: "terrain-changed"; readonly at: Pos; readonly terrain: string }
   /** Raiders burned the village at `at`; its reward is lost. */
   | { readonly type: "village-razed"; readonly at: Pos }

@@ -12,6 +12,7 @@
       1
     ],
     "uses": 46,
+    "price": 460,
     "rank": "E"
   },
   {
@@ -27,6 +28,7 @@
       1
     ],
     "uses": 30,
+    "price": 560,
     "rank": "E"
   },
   {
@@ -42,6 +44,7 @@
       1
     ],
     "uses": 45,
+    "price": 360,
     "rank": "E"
   },
   {
@@ -57,6 +60,7 @@
       1
     ],
     "uses": 30,
+    "price": 450,
     "rank": "E"
   },
   {
@@ -72,6 +76,7 @@
       2
     ],
     "uses": 20,
+    "price": 400,
     "rank": "E"
   },
   {
@@ -87,6 +92,7 @@
       1
     ],
     "uses": 45,
+    "price": 270,
     "rank": "E"
   },
   {
@@ -102,6 +108,7 @@
       2
     ],
     "uses": 20,
+    "price": 300,
     "rank": "E"
   },
   {
@@ -117,6 +124,7 @@
       1
     ],
     "uses": 20,
+    "price": 800,
     "rank": "E",
     "effective": [
       "armor"
@@ -135,6 +143,7 @@
       2
     ],
     "uses": 45,
+    "price": 540,
     "effective": [
       "flier"
     ],
@@ -153,6 +162,7 @@
       2
     ],
     "uses": 40,
+    "price": 560,
     "rank": "E"
   },
   {
@@ -168,6 +178,7 @@
       1
     ],
     "uses": 30,
+    "price": 600,
     "rank": "D"
   },
   {
@@ -183,6 +194,7 @@
       1
     ],
     "uses": 30,
+    "price": 480,
     "rank": "D"
   },
   {
@@ -198,6 +210,7 @@
       1
     ],
     "uses": 30,
+    "price": 360,
     "rank": "D"
   },
   {
@@ -206,6 +219,7 @@
     "kind": "staff",
     "heal": 10,
     "uses": 30,
+    "price": 600,
     "rank": "E",
     "wexp": 2,
     "exp": 11
@@ -216,6 +230,7 @@
     "kind": "staff",
     "heal": 20,
     "uses": 20,
+    "price": 1000,
     "rank": "D",
     "wexp": 3,
     "exp": 13
@@ -225,14 +240,16 @@
     "name": "Salve",
     "kind": "consumable",
     "heal": 10,
-    "uses": 3
+    "uses": 3,
+    "price": 300
   },
   {
     "id": "elixir",
     "name": "Elixir",
     "kind": "consumable",
     "heal": 99,
-    "uses": 3
+    "uses": 3,
+    "price": 2400
   },
   {
     "id": "door_key",
@@ -241,7 +258,8 @@
     "opens": [
       "door"
     ],
-    "uses": 1
+    "uses": 1,
+    "price": 300
   },
   {
     "id": "chest_key",
@@ -250,7 +268,8 @@
     "opens": [
       "chest"
     ],
-    "uses": 1
+    "uses": 1,
+    "price": 300
   },
   {
     "id": "master_seal",
@@ -272,6 +291,7 @@
       1
     ],
     "uses": 20,
+    "price": 1500,
     "rank": "A"
   },
   {
@@ -287,6 +307,7 @@
       1
     ],
     "uses": 20,
+    "price": 1200,
     "rank": "A"
   },
   {
@@ -302,6 +323,7 @@
       2
     ],
     "uses": 30,
+    "price": 600,
     "rank": "E"
   },
   {
@@ -317,6 +339,7 @@
       2
     ],
     "uses": 20,
+    "price": 2000,
     "rank": "B"
   },
   {
@@ -332,6 +355,7 @@
       2
     ],
     "uses": 35,
+    "price": 500,
     "rank": "E"
   },
   {
@@ -347,6 +371,7 @@
       2
     ],
     "uses": 20,
+    "price": 1600,
     "rank": "A",
     "effective": [
       "flier"
@@ -365,6 +390,7 @@
       1
     ],
     "uses": 30,
+    "price": 3000,
     "rank": "B",
     "brave": true
   },
@@ -381,6 +407,7 @@
       1
     ],
     "uses": 30,
+    "price": 2500,
     "rank": "B",
     "brave": true
   },
@@ -397,6 +424,7 @@
       1
     ],
     "uses": 20,
+    "price": 1800,
     "rank": "C"
   },
   {
@@ -412,6 +440,7 @@
       1
     ],
     "uses": 30,
+    "price": 2800,
     "rank": "B",
     "brave": true
   },
@@ -440,6 +469,7 @@
       5
     ],
     "uses": 3,
+    "price": 3000,
     "rank": "D",
     "wexp": 3,
     "exp": 15

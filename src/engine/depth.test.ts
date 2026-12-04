@@ -100,6 +100,16 @@ describe("villages", () => {
     expect(r.state.convoy.map((i) => i.itemId)).toEqual(["vulnerary"]);
     expect(r.events.find((e) => e.type === "item-gained")).toMatchObject({ toConvoy: true });
   });
+
+  it("adds a village's gold to the army's purse", () => {
+    const rich: GameState = { ...s, gold: 250, villages: [{ ...s.villages[0]!, item: null, gold: 1000 }] };
+    const r = ok(rich, visit);
+    expect(r.state.gold).toBe(1250);
+    expect(r.events.find((e) => e.type === "gold-gained")).toEqual({ type: "gold-gained", unitId: "u", amount: 1000, total: 1250 });
+    // From an empty purse too.
+    const { gold: _, ...poor } = rich;
+    expect(ok(poor, visit).state.gold).toBe(1000);
+  });
 });
 
 describe("doors and chests", () => {

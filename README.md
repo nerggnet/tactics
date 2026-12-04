@@ -163,6 +163,14 @@ the first time something new comes up (selecting and moving, the forecast, the e
 and each new kind of objective).
 
 
+**Gold and the shop:** a new campaign starts with 1,200 gold; every chapter won pays a reward
+(shown in the summary), and some villages give gold. The preparations screen's **Shop** sells
+that chapter's stock, which grows through the campaign (Salves, steel and later silver
+weapons, staves, keys, Elixirs), to a unit or the convoy, and buys back anything with a price
+for half of it, less for worn items (A twice to sell). The **Armory** stays free, for basic
+weapons and the Heal staff, so the army is never left unarmed. Mentor Crests and tonics can't
+be bought or sold.
+
 **Supports:** some pairs of characters grow closer when they fight side by side: a point each
 time they end a player phase next to each other, and each time one of them fights with the
 other alongside. With enough points, their next conversation (C, B, then A) appears under

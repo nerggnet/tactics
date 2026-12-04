@@ -93,6 +93,8 @@ export type ClassDef = {
 export type WeaponDef = {
   readonly id: string;
   readonly name: string;
+  /** Shop price when new; without one it can be neither bought nor sold. */
+  readonly price?: number;
   readonly kind: WeaponType;
   readonly might: number;
   readonly hit: number;
@@ -114,6 +116,8 @@ export type WeaponDef = {
 export type StaffDef = {
   readonly id: string;
   readonly name: string;
+  /** Shop price when new; without one it can be neither bought nor sold. */
+  readonly price?: number;
   readonly kind: "staff";
   /** Healing staff: HP restored = user's Mag + heal. */
   readonly heal?: number;
@@ -131,6 +135,8 @@ export type StaffDef = {
 export type ConsumableDef = {
   readonly id: string;
   readonly name: string;
+  /** Shop price when new; without one it can be neither bought nor sold. */
+  readonly price?: number;
   readonly kind: "consumable";
   readonly uses: number;
   /** HP restored when used (99 = full). */
@@ -239,10 +245,12 @@ export type DialogueLine = {
   readonly fallback?: readonly string[] | undefined;
 };
 
-/** A village a player unit can visit once, for an item and/or some dialogue. */
+/** A village a player unit can visit once, for an item, gold and/or some dialogue. */
 export type Village = {
   readonly at: Pos;
   readonly item: string | null;
+  /** Gold for the army's purse. */
+  readonly gold?: number;
   readonly lines: readonly DialogueLine[];
   readonly visited: boolean;
 };
@@ -298,6 +306,8 @@ export type GameState = {
   readonly tally?: Readonly<Record<string, Tally>>;
   /** Support pairs with both units deployed (absent = none). */
   readonly bonds?: readonly BattleBond[];
+  /** The army's gold, carried into battle (villages may add to it); absent = none. */
+  readonly gold?: number;
 };
 
 /**

@@ -3,6 +3,26 @@
   "title": "The Serpent's Throne",
   "map": "ch13",
   "par": 8,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "sleep",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
   "objective": {
     "type": "defeat",
     "target": "boss"
@@ -154,9 +174,7 @@
     }
   ],
   "convoy": [
-    "elixir",
-    "elixir",
-    "vulnerary"
+    "elixir"
   ],
   "enemies": [
     {

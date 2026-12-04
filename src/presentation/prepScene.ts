@@ -5,6 +5,7 @@ import { Container, Graphics, type Text } from "pixi.js";
 import { armoryFor, chapterNumber, takeFromArmory, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { BOND_POINTS, nextRank, supportList } from "../content/supports";
+import { buyItem, sellItem, sellValue, shopStock } from "../content/shop";
 import { CONVOY_SIZE } from "../engine/act";
 import { getItem, MAX_INVENTORY, partitionItems } from "../engine/items";
 import type { ItemStack } from "../engine/types";
@@ -29,6 +30,12 @@ type View =
   | { kind: "armory-unit"; index: number }
   | { kind: "armory-item"; unitId: string; index: number; message: string }
   | { kind: "supports"; index: number }
+  | { kind: "shop"; index: number }
+  | { kind: "buy-item"; index: number; message: string }
+  | { kind: "buy-to"; itemId: string; index: number }
+  | { kind: "sell-from"; index: number }
+  /** `confirm`: the item index waiting for a second A. */
+  | { kind: "sell-item"; unitId: string | null; index: number; confirm: number | null; message: string }
   | { kind: "transfer"; unitId: string; partnerId: string | null; session: TransferSession };
 
 export class PrepScene implements Scene {
@@ -82,7 +89,14 @@ export class PrepScene implements Scene {
 
   /** What is on screen, for end-to-end tests (?e2e): the view, the menu and the list rows. */
   debugInfo(): Record<string, unknown> {
-    return { view: this.view.kind, menu: this.menu.options, rows: this.rows.map((t) => t.text).filter((t) => t !== "") };
+    return {
+      view: this.view.kind,
+      menu: this.menu.options,
+      rows: this.rows.map((t) => t.text).filter((t) => t !== ""),
+      hint: this.info.text,
+      gold: this.campaign.gold ?? 0,
+      inventories: Object.fromEntries(this.alive().map((u) => [u.id, u.inventory.map((s) => s.itemId)])),
+    };
   }
 
   private alive(): RosterUnit[] {
@@ -91,7 +105,7 @@ export class PrepScene implements Scene {
 
   private makeMenu(): Menu {
     const supports = this.onSupport ? [supportList(this.content, this.campaign).some((s) => s.ready) ? SUPPORTS_NEW : "Supports"] : [];
-    const m = new Menu(["Pick Units", "Items", "Armory", ...supports, "Fight!"]);
+    const m = new Menu(["Pick Units", "Items", "Armory", "Shop", ...supports, "Fight!"]);
     m.position.set((SCREEN_W - m.panelWidth) / 2, 56);
     return m;
   }
@@ -111,6 +125,10 @@ export class PrepScene implements Scene {
           if (choice === "Fight!") return this.fight();
           if (choice.startsWith("Supports")) {
             this.view = { kind: "supports", index: 0 };
+            break;
+          }
+          if (choice === "Shop") {
+            this.view = { kind: "shop", index: 0 };
             break;
           }
           this.view =
@@ -172,6 +190,75 @@ export class PrepScene implements Scene {
         break;
       }
 
+      case "shop":
+        if (b === "up" || b === "down") v.index = 1 - v.index;
+        else if (b === "a") this.view = v.index === 0 ? { kind: "buy-item", index: 0, message: "" } : { kind: "sell-from", index: 0 };
+        else if (b === "b") this.view = { kind: "menu" };
+        break;
+
+      case "buy-item": {
+        const stock = shopStock(this.content, this.campaign);
+        if ((b === "up" || b === "down") && stock.length > 0) {
+          v.index = (v.index + (b === "up" ? -1 : 1) + stock.length) % stock.length;
+          v.message = "";
+        } else if (b === "a" && stock[v.index]) {
+          const price = getItem(this.content.data, stock[v.index]!).price ?? 0;
+          if (price > (this.campaign.gold ?? 0)) v.message = "Not enough gold";
+          else this.view = { kind: "buy-to", itemId: stock[v.index]!, index: 0 };
+        } else if (b === "b") this.view = { kind: "shop", index: 0 };
+        break;
+      }
+
+      case "buy-to": {
+        const owners = this.owners();
+        const back = (message: string): View => ({ kind: "buy-item", index: Math.max(0, shopStock(this.content, this.campaign).indexOf(v.itemId)), message });
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + owners.length) % owners.length;
+        else if (b === "a") {
+          const r = buyItem(this.content, this.campaign, v.itemId, owners[v.index]!.id);
+          if (typeof r === "string") this.view = back(r);
+          else {
+            this.campaign = r;
+            const name = getItem(this.content.data, v.itemId).name;
+            this.view = back(owners[v.index]!.id ? `${owners[v.index]!.name} got ${name}` : `${name} sent to the convoy`);
+          }
+        } else if (b === "b") this.view = back("");
+        break;
+      }
+
+      case "sell-from": {
+        const owners = this.owners();
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + owners.length) % owners.length;
+        else if (b === "a") this.view = { kind: "sell-item", unitId: owners[v.index]!.id, index: 0, confirm: null, message: "" };
+        else if (b === "b") this.view = { kind: "shop", index: 1 };
+        break;
+      }
+
+      case "sell-item": {
+        const items = this.itemsOf(v.unitId);
+        if ((b === "up" || b === "down") && items.length > 0) {
+          v.index = (v.index + (b === "up" ? -1 : 1) + items.length) % items.length;
+          v.confirm = null;
+          v.message = "";
+        } else if (b === "a" && items[v.index]) {
+          const value = sellValue(this.content, items[v.index]!);
+          if (value === null) v.message = "The shop won't buy that";
+          else if (v.confirm !== v.index) {
+            v.confirm = v.index;
+            v.message = `Sell for ${value} gold? A: yes`;
+          } else {
+            const r = sellItem(this.content, this.campaign, v.unitId, v.index);
+            if (typeof r === "string") v.message = r;
+            else {
+              this.campaign = r;
+              v.message = `Sold ${getItem(this.content.data, items[v.index]!.itemId).name} for ${value} gold`;
+              v.index = Math.max(0, Math.min(v.index, this.itemsOf(v.unitId).length - 1));
+            }
+            v.confirm = null;
+          }
+        } else if (b === "b") this.view = { kind: "sell-from", index: Math.max(0, this.owners().findIndex((o) => o.id === v.unitId)) };
+        break;
+      }
+
       case "transfer":
         this.afterTransfer(v, v.session.handle(b));
         break;
@@ -210,12 +297,29 @@ export class PrepScene implements Scene {
           ? armoryFor(this.content, this.unitById(v.unitId)).length
           : v.kind === "supports"
             ? supportList(this.content, this.campaign).length
-            : this.alive().length;
+            : v.kind === "shop"
+              ? 2
+              : v.kind === "buy-item"
+                ? shopStock(this.content, this.campaign).length
+                : v.kind === "buy-to" || v.kind === "sell-from"
+                  ? this.owners().length
+                  : v.kind === "sell-item"
+                    ? this.itemsOf(v.unitId).length
+                    : this.alive().length;
     const r = Math.floor((y - LIST_TOP) / ROW_H);
     const row = Math.max(0, v.index - VISIBLE + 1) + r;
     if (y < LIST_TOP || r >= VISIBLE || row >= count) return this.handle("b");
     v.index = row;
     this.handle("a");
+  }
+
+  /** Convoy first, then every living unit (who a purchase goes to, or whose items to sell). */
+  private owners(): Array<{ id: string | null; name: string }> {
+    return [{ id: null, name: "Convoy" }, ...this.alive().map((u) => ({ id: u.id, name: u.name }))];
+  }
+
+  private itemsOf(unitId: string | null): readonly ItemStack[] {
+    return unitId === null ? this.campaign.convoy : this.unitById(unitId).inventory;
   }
 
   /** Convoy first, then the other living units. */
@@ -265,6 +369,8 @@ export class PrepScene implements Scene {
     return { ...this.campaign, deployment: order.map((u) => u.id) };
   }
 
+  private gold = (): string => `${this.campaign.gold ?? 0} gold`;
+
   private itemLabel = (s: ItemStack) => `${getItem(this.content.data, s.itemId).name.padEnd(11)} ${String(s.uses).padStart(2)}`;
 
   private render(): void {
@@ -281,7 +387,7 @@ export class PrepScene implements Scene {
     let index = -1;
     let hint = "";
     if (v.kind === "menu") {
-      hint = `${this.deployment.length}/${this.slots} units deployed  ·  Start: fight`;
+      hint = `${this.deployment.length}/${this.slots} units deployed  ·  ${this.gold()}  ·  Start: fight`;
     } else if (v.kind === "units") {
       lines = this.alive().map((u) => {
         const mark = this.deployment.includes(u.id) ? "✓" : " ";
@@ -309,6 +415,34 @@ export class PrepScene implements Scene {
       });
       index = v.index;
       hint = `${unit.name} ${unit.inventory.length}/${MAX_INVENTORY}${v.message ? `  ·  ${v.message}` : ""}  ·  A: take  ·  B: back`;
+    } else if (v.kind === "shop") {
+      lines = ["Buy", "Sell"];
+      index = v.index;
+      hint = `${this.gold()}  ·  B: back`;
+    } else if (v.kind === "buy-item") {
+      const stock = shopStock(this.content, this.campaign);
+      lines = stock.map((id) => {
+        const item = getItem(this.content.data, id);
+        return `${item.name.padEnd(13)} ${String(item.uses).padStart(2)} ${item.uses === 1 ? "use " : "uses"} ${String(item.price ?? 0).padStart(6)}`;
+      });
+      index = stock.length > 0 ? v.index : -1;
+      hint = stock.length === 0 ? `Nothing for sale here  ·  B: back` : `${this.gold()}${v.message ? `  ·  ${v.message}` : "  ·  A: buy  ·  B: back"}`;
+    } else if (v.kind === "buy-to") {
+      lines = this.owners().map((o) => (o.id ? `${o.name.padEnd(8)} ${this.unitById(o.id).inventory.length}/${MAX_INVENTORY}` : `Convoy   ${this.campaign.convoy.length}/${CONVOY_SIZE}`));
+      index = v.index;
+      hint = `${getItem(this.content.data, v.itemId).name}: who gets it?  ·  B: back`;
+    } else if (v.kind === "sell-from") {
+      lines = this.owners().map((o) => (o.id ? `${o.name.padEnd(8)} ${this.unitById(o.id).inventory.length} items` : `Convoy   ${this.campaign.convoy.length} items`));
+      index = v.index;
+      hint = `Sell whose items?  ·  ${this.gold()}`;
+    } else if (v.kind === "sell-item") {
+      const items = this.itemsOf(v.unitId);
+      lines = items.map((s) => {
+        const value = sellValue(this.content, s);
+        return `${this.itemLabel(s)}  ${value === null ? "     -" : String(value).padStart(6)}`;
+      });
+      index = items.length > 0 ? v.index : -1;
+      hint = items.length === 0 ? "Nothing to sell  ·  B: back" : `${this.gold()}  ·  ${v.message || "A: sell  ·  B: back"}`;
     } else if (v.kind === "supports") {
       const list = supportList(this.content, this.campaign);
       const name = (id: string) => this.unitById(id).name;

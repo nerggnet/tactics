@@ -211,7 +211,8 @@ describe("armory", () => {
 
   it("offers only gear the unit can use", () => {
     for (const id of ARMORY) expect(content.data.items[id], id).toBeDefined();
-    expect(armoryFor(content, unit(p, "tove"))).toEqual(expect.arrayContaining(["iron_bow", "vulnerary"]));
+    expect(armoryFor(content, unit(p, "tove"))).toContain("iron_bow");
+    expect(ARMORY).not.toContain("vulnerary"); // healing items come from the shop
     expect(armoryFor(content, unit(p, "tove"))).not.toContain("iron_sword");
     expect(armoryFor(content, unit(p, "sela"))).toContain("heal");
   });

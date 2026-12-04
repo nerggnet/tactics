@@ -3,6 +3,23 @@
   "title": "The Ashen Coast",
   "map": "ch7",
   "par": 10,
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra"
+  ],
   "next": "ch8",
   "objective": {
     "type": "rout"
@@ -77,10 +94,7 @@
       "text": "Then this isn't over. But tonight, Velden sleeps safe."
     }
   ],
-  "convoy": [
-    "vulnerary",
-    "vulnerary"
-  ],
+  "convoy": [],
   "enemies": [
     {
       "spawn": "pirate1",
@@ -212,7 +226,7 @@
   "villages": [
     {
       "at": "village1",
-      "item": "elixir",
+      "gold": 1500,
       "lines": [
         {
           "speaker": "Fisherman",

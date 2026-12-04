@@ -3,6 +3,13 @@
   "title": "Border Bridge",
   "map": "ch1",
   "par": 8,
+  "gold": 800,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword"
+  ],
   "next": "ch2",
   "objective": {
     "type": "rout"

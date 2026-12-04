@@ -296,6 +296,23 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - A unit can reach A with one partner only. A pair at A who both survive get one ending page
   (their own endings are left out), with their fights and kills counted together.
 
+### 5.5e Gold and the shop
+
+- The campaign has `gold` (a new one starts with `START_GOLD`, 1,200). A battle carries it
+  (`GameState.gold`): a village with `gold` adds to it (`gold-gained` event), and winning adds
+  the chapter's `gold` reward (`finishChapter`).
+- Items have a `price` (when new); without one they can't be bought or sold (Mentor Crests,
+  tonics, the Serpent Coil, the ballista's bolts). The shop pays half the price, in
+  proportion to the uses left (`src/content/shop.ts`).
+- Each chapter's `shop` lists what its preparations sell; the loader checks every entry has
+  a price. Bought items go to a unit or the convoy.
+- The **Armory** (`ARMORY`) is free and unlimited, but only basic weapons and the Heal
+  staff: its job is that weapon wear never leaves the army unarmed. Healing items cost gold.
+- Tuning (1.3): chapter convoys lost their generic Salves and most Elixirs, replaced by the
+  rewards. With the simulation's player shopping like a careful human (two healing items per
+  deployed unit, weapons it can swing at full speed), 16-campaign runs finish as often as 1.2's.
+  Without the starting gold, chapter 2 became a wall (one Salve for the whole army).
+
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
@@ -387,6 +404,7 @@ All problems are collected and reported together, each prefixed with file and pa
 | `content/terrain.json` | `id, name, avoid, def, moveCost{foot, armor, horse, flier}` (`null` = impassable) |
 | `content/classes.json` | `id, name, letter` (placeholder glyph)`, moveType, mov, weaponTypes` (incl. `"staff"`)`, baseStats, growths, caps` |
 | `content/items.json` | By `kind` — weapon (`sword`…`dark`): `might, hit, crit, weight, range[min,max], uses, rank, wexp, effective?`; `"staff"`: `heal, range, uses, rank, wexp, exp`; `"consumable"`: `heal, uses` |
+| (chapters) `gold`, `shop` | Reward for winning, and the preparations shop's stock (item ids with a `price`) |
 | `content/supports.json` | Support pairs: `units` (two unit ids), `C`, `B`, `A` (dialogue lines), `ending` |
 | `content/units.json` | Playable characters: `id, name, classId, level, stats, growths, items, ranks` (e.g. `{"sword": "D"}`)`, isLord?` |
 | `content/chapters/*.json` | One file per chapter (below) |
@@ -545,7 +563,8 @@ Development runs started with `?chapter=` are not saved and cannot suspend.
 Every save has `version` (currently 2; v1 → v2 adds the battle's reinforcements and map
 events and the suspend save's `prepared` campaign). Smaller additions are optional fields
 instead, so older saves load unchanged: e.g. 1.1's unit `records`, the campaign's `history`
-and the battle's `tally`, and 1.2's `bonds` (campaign and battle). Loading runs migrations `v1 → v2 → … → current`
+and the battle's `tally`, 1.2's `bonds` (campaign and battle), and 1.3's `gold` (campaign,
+battle and villages). Loading runs migrations `v1 → v2 → … → current`
 (`MIGRATIONS` in `src/platform/saveFormat.ts`), then validates the whole file with Zod and
 checks that every chapter, class, item and terrain it mentions still exists. A save from a
 newer game version or a damaged/incompatible save is shown as "unreadable" instead of

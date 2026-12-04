@@ -66,14 +66,19 @@ export type CampaignState = {
   readonly history?: readonly ChapterResult[];
   /** Support pairs' points and ranks, by pair key (content/supports.ts); absent until the first points. */
   readonly bonds?: Readonly<Record<string, Bond>>;
+  /** The army's gold (absent = none). */
+  readonly gold?: number;
 };
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
 
 export type CampaignMode = "classic" | "casual" | "hard";
 
+/** Gold a new campaign starts with: enough to stock the first chapter's healing. */
+export const START_GOLD = 1200;
+
 export function newCampaign(content: GameContent, mode: CampaignMode = "classic"): CampaignState {
-  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], ...(mode !== "classic" ? { mode } : {}) };
+  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], gold: START_GOLD, ...(mode !== "classic" ? { mode } : {}) };
 }
 
 function recruit(content: GameContent, unitId: string): RosterUnit {
@@ -133,7 +138,7 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 export function finishChapter(
   content: GameContent,
   prepared: CampaignState,
-  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds">,
+  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds" | "gold">,
 ): CampaignState {
   const chapterId = prepared.chapterId!;
   const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
@@ -167,6 +172,8 @@ export function finishChapter(
     .map((s) => grown(withRecords(recruit(content, s.id), final.tally?.[s.id]), s));
   const fallen = [...deployed].filter((id) => !survivors.has(id)).length;
   const bonds = bondsAfterBattle(prepared, final.bonds);
+  // The battle carries the purse (villages add to it); winning adds the chapter's reward.
+  const gold = (final.gold ?? prepared.gold ?? 0) + content.chapters[chapterId]!.gold;
 
   return {
     chapterId: content.chapters[chapterId]!.next ?? null,
@@ -175,6 +182,7 @@ export function finishChapter(
     completed: [...prepared.completed, chapterId],
     history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen }],
     ...(bonds ? { bonds } : {}),
+    ...(gold > 0 ? { gold } : {}),
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
     ...(prepared.mode ? { mode: prepared.mode } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),
@@ -318,12 +326,13 @@ export function lastChapter(content: GameContent): string {
 }
 
 /**
- * The armoury in preparations: basic gear, free and unlimited, so weapon wear never leaves
- * the army empty-handed (special weapons stay scarce).
+ * The armoury in preparations: basic weapons and the Heal staff, free and unlimited, so weapon
+ * wear never leaves the army empty-handed. Anything better, and healing items, cost gold in
+ * the shop (content/shop.ts).
  */
-export const ARMORY: readonly string[] = ["iron_sword", "iron_lance", "iron_axe", "iron_bow", "fire", "shade", "spark", "heal", "vulnerary"];
+export const ARMORY: readonly string[] = ["iron_sword", "iron_lance", "iron_axe", "iron_bow", "fire", "shade", "spark", "heal"];
 
-/** Armoury items `unit` can use (its class and weapon rank allow them; anyone can carry a vulnerary). */
+/** Armoury items `unit` can use (its class and weapon rank allow them). */
 export function armoryFor(content: GameContent, unit: RosterUnit): string[] {
   return ARMORY.filter((id) => {
     const item = getItem(content.data, id);

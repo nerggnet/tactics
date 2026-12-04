@@ -3,6 +3,21 @@
   "title": "Brenn",
   "map": "ch5",
   "par": 6,
+  "gold": 1000,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer"
+  ],
   "next": "ch6",
   "objective": {
     "type": "defend",
@@ -87,10 +102,7 @@
       "text": "Then we go. And this time, we bring Brenn's voice with us."
     }
   ],
-  "convoy": [
-    "vulnerary",
-    "vulnerary"
-  ],
+  "convoy": [],
   "enemies": [
     {
       "spawn": "soldier1",
@@ -205,7 +217,7 @@
   "villages": [
     {
       "at": "village1",
-      "item": "elixir",
+      "gold": 1000,
       "lines": [
         {
           "speaker": "Baker",

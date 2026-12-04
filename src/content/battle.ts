@@ -64,6 +64,7 @@ export function createBattle(
   const bonds = battleBonds(content, campaign, party.map((u) => u.id));
   return {
     ...(bonds.length > 0 ? { bonds } : {}),
+    ...(campaign.gold ? { gold: campaign.gold } : {}),
     map: parsed.map,
     units: [...party, ...allies, ...enemies],
     turn: 1,
@@ -73,7 +74,7 @@ export function createBattle(
     rng: seed,
     convoy: campaign.convoy,
     reinforcements: chapter.reinforcements.map((r) => ({ turn: r.turn, unit: enemyUnit(content, chapter, r, hard(r)) })),
-    villages: chapter.villages.map((v) => ({ at: objectPos(v.at), item: v.item ?? null, lines: v.lines, visited: false })),
+    villages: chapter.villages.map((v) => ({ at: objectPos(v.at), item: v.item ?? null, ...(v.gold ? { gold: v.gold } : {}), lines: v.lines, visited: false })),
     chests: chapter.chests.map((c) => ({ at: objectPos(c.at), item: c.item })),
     ...(chapter.fog ? { fog: true } : {}),
     ...(campaign.mode === "casual" ? { casual: true } : {}),

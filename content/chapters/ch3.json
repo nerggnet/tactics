@@ -3,6 +3,17 @@
   "title": "Hold the Pass",
   "map": "ch3",
   "par": 8,
+  "gold": 1000,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance"
+  ],
   "next": "ch4",
   "objective": {
     "type": "survive",
@@ -96,9 +107,7 @@
     }
   ],
   "convoy": [
-    "vulnerary",
-    "vulnerary",
-    "elixir"
+    "vulnerary"
   ],
   "enemies": [
     {

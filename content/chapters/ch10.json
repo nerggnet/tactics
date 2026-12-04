@@ -3,6 +3,26 @@
   "title": "The Gray Sea",
   "map": "ch10",
   "par": 6,
+  "gold": 1800,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
   "next": "ch11",
   "objective": {
     "type": "defeat",
@@ -80,8 +100,6 @@
     }
   ],
   "convoy": [
-    "vulnerary",
-    "vulnerary",
     "power_tonic"
   ],
   "enemies": [

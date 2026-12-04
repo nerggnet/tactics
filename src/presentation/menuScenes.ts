@@ -403,8 +403,8 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "Between battles",
     text:
-      "In the preparations pick who fights, trade items, use the convoy, and take free basic gear from the " +
-      "Armory. Units gain EXP and level up; a Mentor Crest promotes a unit at level 10 or higher. " +
+      "In the preparations pick who fights, trade items, use the convoy, take free basic weapons from the " +
+      "Armory, and buy or sell in the Shop with the gold you win. Units gain EXP and level up; a Mentor Crest promotes a unit at level 10 or higher. " +
       "Pairs who fight side by side grow closer: watch their talks under Supports, and they hit and dodge " +
       "better near each other. Back up your saves from the title screen.",
   },

@@ -3,6 +3,26 @@
   "title": "The Glass Desert",
   "map": "ch11",
   "par": 15,
+  "gold": 2000,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
   "next": "ch12",
   "objective": {
     "type": "seize",
@@ -90,8 +110,7 @@
   ],
   "convoy": [
     "brave_sword",
-    "keen_blade",
-    "vulnerary"
+    "keen_blade"
   ],
   "enemies": [
     {

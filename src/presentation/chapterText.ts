@@ -21,6 +21,8 @@ export type ChapterSummary = {
   readonly best: { readonly name: string; readonly kills: number } | null;
   readonly casual: boolean;
   readonly cheated: boolean;
+  /** Gold paid for the victory, and what the army has now. */
+  readonly gold?: { readonly reward: number; readonly total: number };
 };
 
 /** The message after a won chapter: turns and rank, who did best, who fell, where it was saved. */
@@ -29,6 +31,7 @@ export function chapterSummary(s: ChapterSummary): string {
   return [
     `Rank ${rank} · ${s.turns} ${s.turns === 1 ? "turn" : "turns"} (par ${s.par})`,
     ...(s.best ? [`Best: ${s.best.name}, ${s.best.kills} defeated`] : []),
+    ...(s.gold && s.gold.reward > 0 ? [`Reward: ${s.gold.reward} gold (${s.gold.total} in all)`] : []),
     s.fallen.length === 0
       ? "Everyone made it through."
       : s.casual

@@ -3,6 +3,21 @@
   "title": "Duskwood",
   "map": "ch4",
   "par": 8,
+  "gold": 1000,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer"
+  ],
   "next": "ch5",
   "objective": {
     "type": "defeat",
@@ -82,10 +97,7 @@
       "text": "Then let her know. We march on the capital."
     }
   ],
-  "convoy": [
-    "vulnerary",
-    "vulnerary"
-  ],
+  "convoy": [],
   "allies": [
     {
       "spawn": "hilde",

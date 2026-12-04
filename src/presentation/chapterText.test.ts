@@ -16,6 +16,8 @@ describe("chapter texts", () => {
       "Rank A · 1 turn (par 1)\nFallen: Bryn.\nProgress is not saved in this run.\nCheats were used in this battle; the save is marked.",
     );
     expect(chapterSummary({ ...won, fallen: ["Bryn", "Ilse"], casual: true })).toContain("Bryn, Ilse fell, and will rejoin");
+    expect(chapterSummary({ ...won, gold: { reward: 800, total: 1450 } })).toContain("\nReward: 800 gold (1450 in all)\n");
+    expect(chapterSummary({ ...won, gold: { reward: 0, total: 1450 } })).not.toContain("Reward");
   });
 
   it("ends with a page per survivor, then The End remembering the fallen", () => {

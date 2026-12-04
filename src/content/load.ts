@@ -196,6 +196,8 @@ export function loadContent(files: ContentFiles): GameContent {
     for (const id of ch.recruits) if (!units[id]) report(file, `recruits: unknown unit '${id}'`);
     if (map && map.deploySlots.length === 0) report(file, `map '${ch.map}' has no deploy slots`);
     checkItems(file, "convoy", ch.convoy);
+    checkItems(file, "shop", ch.shop);
+    for (const id of ch.shop) if (items[id] && !items[id].price) report(file, `shop: '${id}' has no price`);
 
     const object = (where: string, name: string, type?: string) => {
       const obj = map?.objects.get(name);

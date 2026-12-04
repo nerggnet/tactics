@@ -81,6 +81,8 @@ export const itemFileSchema = z.array(
         weight: z.int().min(0),
         range: rangeSchema,
         uses: z.int().min(1),
+        /** Shop price when new; without one the item can be neither bought nor sold. */
+        price: z.int().min(1).optional(),
         rank: rankSchema.default("E"),
         wexp: z.int().min(0).default(1),
         effective: z.array(z.enum(MOVE_TYPES)).optional(),
@@ -99,6 +101,8 @@ export const itemFileSchema = z.array(
         sleep: z.int().min(1).optional(),
         range: rangeSchema.default([1, 1]),
         uses: z.int().min(1),
+        /** Shop price when new; without one the item can be neither bought nor sold. */
+        price: z.int().min(1).optional(),
         rank: rankSchema.default("E"),
         wexp: z.int().min(0).default(1),
         exp: z.int().min(0).max(100),
@@ -110,6 +114,8 @@ export const itemFileSchema = z.array(
         name: z.string().min(1),
         kind: z.literal("consumable"),
         uses: z.int().min(1),
+        /** Shop price when new; without one the item can be neither bought nor sold. */
+        price: z.int().min(1).optional(),
         /** HP restored (99 = full). */
         heal: z.int().min(1).optional(),
         /** A key for doors and/or chests. */
@@ -215,6 +221,10 @@ export const chapterFileSchema = z.strictObject({
   next: idSchema.optional(),
   /** Turns a good player needs; the chapter's rank compares the turns taken with it. */
   par: z.int().min(1),
+  /** Gold paid to the army for winning the chapter. */
+  gold: z.int().min(0).default(0),
+  /** What the shop in this chapter's preparations sells. */
+  shop: z.array(idSchema).default([]),
   objective: z.discriminatedUnion("type", [
     z.strictObject({ type: z.literal("rout") }),
     /** `at` names an object in the map's object layer. */
@@ -251,7 +261,9 @@ export const chapterFileSchema = z.strictObject({
   reinforcements: z.array(reinforcementSchema).default([]),
   /** Villages a player unit can visit once. `at` names a map object on a village tile. */
   villages: z
-    .array(z.strictObject({ at: z.string().min(1), item: idSchema.optional(), lines: z.array(dialogueLineSchema).default([]) }))
+    .array(
+      z.strictObject({ at: z.string().min(1), item: idSchema.optional(), gold: z.int().min(1).optional(), lines: z.array(dialogueLineSchema).default([]) }),
+    )
     .default([]),
   /** Contents of chests. `at` names a map object on a chest tile. */
   chests: z.array(z.strictObject({ at: z.string().min(1), item: idSchema })).default([]),

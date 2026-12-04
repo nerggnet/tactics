@@ -3,6 +3,25 @@
   "title": "Saltmere",
   "map": "ch8",
   "par": 7,
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance"
+  ],
   "next": "ch9",
   "fog": true,
   "objective": {
@@ -104,10 +123,7 @@
       "text": "Then we'll need ships. And allies."
     }
   ],
-  "convoy": [
-    "vulnerary",
-    "vulnerary"
-  ],
+  "convoy": [],
   "enemies": [
     {
       "spawn": "cav1",
