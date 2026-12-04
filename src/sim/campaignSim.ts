@@ -271,7 +271,7 @@ function escapeAction(content: GameContent, state: GameState, unit: UnitState): 
  * positions (a key without the map and the enemies let one battle's distances leak into
  * another, so results depended on what had been simulated before).
  */
-const distanceCache = new WeakMap<GameState["map"], Map<string, Map<string, number>>>();
+let distanceCache = new WeakMap<GameState["map"], Map<string, Map<string, number>>>();
 function walkDistance(content: GameContent, state: GameState, unit: UnitState, sources: readonly Pos[]): Map<string, number> {
   const others = state.units.filter((u) => u.id !== unit.id && u.faction !== "player");
   const key = `${unit.classId}:${sources.map(posKey).join(";")}:${others.map((u) => posKey(u.pos)).join(";")}`;
@@ -424,7 +424,10 @@ function holdAction(content: GameContent, state: GameState, unit: UnitState): Ac
 /** Plays one battle to the end with the AI on both sides (lord policy above). */
 function playBattle(content: GameContent, start: GameState, maxTurns: number): GameState {
   let s: GameState = start;
+  // Every battle starts from scratch: nothing the simulation remembers may carry over from
+  // another battle (determinism.sim.ts).
   lordHome.clear();
+  distanceCache = new WeakMap();
   const step = (a: Action) => {
     const before = s;
     const r = apply(content.data, s, a);
