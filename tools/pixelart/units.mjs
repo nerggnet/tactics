@@ -383,7 +383,7 @@ const CLASSES = {
   knight: { hair: BROWN, parts: [ARMOR, HELMET_BIG], weapon: "lance" },
   general: { hair: BROWN, parts: [CAPE_GOLD, ARMOR, GOLD_TRIM, HELMET_BIG], weapon: "axe" },
   mage: { hair: BLOND, parts: [ROBE, FACE, HAT_MAGE], weapon: "tome" },
-  sage: { hair: GREY, parts: [CAPE_GOLD, ROBE, GOLD_TRIM, FACE_BEARD, HAT_MAGE], weapon: "staff", battleWeapon: "tome" },
+  sage: { hair: GREY, parts: [CAPE_GOLD, ROBE, GOLD_TRIM, FACE_BEARD, HAT_MAGE], weapon: "staff" },
   cleric: { hair: BLOND, parts: [ROBE_WHITE, FACE_LONG], weapon: "staff" },
   bishop: { hair: GREY, parts: [CAPE, ROBE_WHITE, GOLD_TRIM, FACE, MITRE], weapon: "light" },
   monk: { hair: BLACK, parts: [MONK, FACE], weapon: "light" },
@@ -392,7 +392,7 @@ const CLASSES = {
   thief: { hair: BROWN, parts: [LEATHER, HOOD], weapon: "sword" },
   rogue: { hair: BROWN, parts: [CAPE, LEATHER, GOLD_TRIM, HOOD], weapon: "sword" },
   shaman: { hair: BLACK, parts: [ROBE_DARK, HOOD_DARK], weapon: "dark" },
-  druid: { hair: BLACK, parts: [CAPE_GOLD, ROBE_DARK, GOLD_TRIM, HOOD_DARK], weapon: "staff", battleWeapon: "dark" },
+  druid: { hair: BLACK, parts: [CAPE_GOLD, ROBE_DARK, GOLD_TRIM, HOOD_DARK], weapon: "staff" },
   pirate: { hair: BLACK, parts: [STRIPES, FACE, BANDANA], weapon: "axe" },
   corsair: { hair: BLACK, parts: [CAPE, STRIPES, FACE_BEARD, CAPTAIN_HAT], weapon: "axe" },
   nomad: { hair: BLACK, mount: HORSE_SAND, sand: true, parts: [LEATHER, FACE, TURBAN], weapon: "bow" },
@@ -402,7 +402,7 @@ const CLASSES = {
   drake_knight: { hair: RED, mount: DRAKE, parts: [ARMOR, HELMET], weapon: "axe" },
   ranger: { hair: BROWN, parts: [QUIVER, CAPE, LEATHER, FACE, HEADBAND], weapon: "bow" },
   mage_knight: { hair: BLOND, mount: HORSE, parts: [CAPE, ROBE, FACE, HAT_MAGE], weapon: "tome" },
-  templar: { hair: BLOND, mount: HORSE, parts: [CAPE_GOLD, ROBE_WHITE, FACE_LONG], weapon: "staff", battleWeapon: "light" },
+  templar: { hair: BLOND, mount: HORSE, parts: [CAPE_GOLD, ROBE_WHITE, FACE_LONG], weapon: "staff" },
   blademaster: { hair: RED, parts: [CAPE, LEATHER, GOLD_TRIM, FACE_SPIKY, HEADBAND], weapon: "sword" },
   nightblade: { hair: BLACK, parts: [CAPE, ROBE_DARK, HOOD_DARK], weapon: "sword" },
   warlock: { hair: BLACK, parts: [CAPE, ROBE_DARK, GOLD_TRIM, FACE_BEARD, HAT_MAGE], weapon: "dark" },
@@ -411,107 +411,18 @@ const CLASSES = {
 
 const MOUNT_RIDER_SHIFT = -1; // riders sit higher on a horse
 
-// Battle poses (the close-up battle screen): each weapon wound up, then striking. Positions
-// are in the 16×16 sprite's coordinates; battle frames have room around it (see BATTLE).
-const POSES = {
-  sword: {
-    windup: [6, -2, [
-      "M.....",
-      ".M....",
-      "..M...",
-      "...M..",
-      "....M.",
-      "...GGG",
-      ".....B",
-    ]],
-    strike: [8, 6, [
-      ".G.........",
-      "BGMMMMMMMMM",
-      ".G.........",
-    ]],
-  },
-  lance: {
-    windup: [-2, 7, [
-      "............M..",
-      "WWWWWWWWWWWMMMM",
-      "............M..",
-    ]],
-    strike: [4, 7, [
-      "............M..",
-      "WWWWWWWWWWWMMMM",
-      "............M..",
-    ]],
-  },
-  axe: {
-    windup: [6, -3, [
-      "MMM...",
-      "mMW...",
-      ".MW...",
-      "...W..",
-      "....W.",
-      ".....W",
-      ".....W",
-    ]],
-    strike: [10, 7, [
-      "WWWWWWMM",
-      "......MM",
-      "......Mm",
-      "......M.",
-    ]],
-  },
-  bow: {
-    windup: [7, 3, [
-      "....W",
-      "...WW",
-      "..C.W",
-      "MMMMMMW",
-      "..C.W",
-      "...WW",
-      "....W",
-    ]],
-    strike: [12, 3, [
-      ".W",
-      "CWW",
-      "C.W",
-      "C.W",
-      "C.W",
-      "CWW",
-      ".W",
-    ]],
-  },
-  staff: {
-    windup: [11, -3, [
-      "GG", "GG", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W", ".W",
-    ]],
-    strike: [6, 7, [
-      "WWWWWWWWWWGG",
-      "..........GG",
-    ]],
-  },
-  // Tomes are raised, then held out with the spell glowing over the open pages.
-  tome: { windup: [10, 4, ["RRR", "RGR", "rrr"]], strike: [12, 5, [".Y.Y.", "..Y..", "RRR..", "RGR..", "rrr.."]] },
-  dark: { windup: [10, 4, ["DDD", "D3D", "ddd"]], strike: [12, 5, [".3.3.", "..3..", "DDD..", "D3D..", "ddd.."]] },
-  light: { windup: [10, 4, ["CCC", "CGC", "ccc"]], strike: [12, 5, [".G.G.", "..G..", "CCC..", "CGC..", "ccc.."]] },
-};
-
-/** Battle frames: the 16×16 figure drawn at (BATTLE.x, BATTLE.y) in a BATTLE.w×BATTLE.h frame. */
-export const BATTLE = { w: 24, h: 20, x: 4, y: 4 };
-
 function draw(c, [x, y, rows], pal, dy = 0, dx = 0) {
   c.grid(x + dx, y + dy, rows, pal);
 }
 
-/**
- * One frame of a class in a faction's colours, facing right. `bob` lifts the upper body by 1.
- * `pose` (battle frames) holds the weapon wound up or striking, leaning back or forward.
- */
-function frame(spec, faction, bob, pose = null) {
+/** One frame of a class in a faction's colours, facing right. `bob` lifts the upper body by 1. */
+function frame(spec, faction, bob) {
   const pal = { ...BASE, ...FACTIONS[faction], ...spec.hair };
   if (spec.sand) Object.assign(pal, { N: BASE.Y, n: BASE.y });
-  const c = pose ? new Canvas(BATTLE.w, BATTLE.h) : new Canvas(16, 16);
-  const ox = pose ? BATTLE.x : 0;
-  const oy = pose ? BATTLE.y : 0;
-  const lean = pose === "windup" ? -1 : pose === "strike" ? 1 : 0;
+  const c = new Canvas(16, 16);
+  const ox = 0;
+  const oy = 0;
+  const lean = 0;
   const draw = (cv, part, pl, dy = 0, dx = 0) => cv.grid(part[0] + dx + ox, part[1] + dy + oy, part[2], pl);
   const mounted = Boolean(spec.mount);
   const riderDy = (mounted ? MOUNT_RIDER_SHIFT : 0) + (bob ? 1 : 0);
@@ -539,28 +450,11 @@ function frame(spec, faction, bob, pose = null) {
       }
     }
   }
-  // Battle poses use the weapon the class fights with (Sages and Druids carry a staff on the
-  // map but cast from a tome).
-  const kind = pose ? (spec.battleWeapon ?? spec.weapon) : spec.weapon;
-  const weapon = pose ? POSES[kind][pose] ?? WEAPONS[kind] : WEAPONS[kind];
-  draw(c, weapon, pal, riderDy, pose ? lean : 0);
+  draw(c, WEAPONS[spec.weapon], pal, riderDy, 0);
   c.outline(OUTLINE);
-  // Keep rows 14–15 clear for the HP bar (map sprites only).
-  if (!pose) c.rect(0, 14, 16, 2, null);
+  // Keep rows 14–15 clear for the HP bar.
+  c.rect(0, 14, 16, 2, null);
   return c;
-}
-
-/** Battle-screen strips (3 frames of BATTLE.w×BATTLE.h: ready, wind-up, strike); enemies face left. */
-export function battleSprites() {
-  const out = {};
-  for (const [id, spec] of Object.entries(CLASSES)) {
-    for (const faction of Object.keys(FACTIONS)) {
-      const strip = new Canvas(BATTLE.w * 3, BATTLE.h);
-      ["ready", "windup", "strike"].forEach((pose, i) => strip.draw(frame(spec, faction, false, pose), i * BATTLE.w, 0, { flip: faction === "enemy" }));
-      out[`${id}_${faction}`] = strip;
-    }
-  }
-  return out;
 }
 
 /** A 2-frame idle strip (32×16) for each class and faction; enemies face left. */

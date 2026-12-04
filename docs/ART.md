@@ -55,14 +55,25 @@ Class ids — base: `lord`, `cavalier`, `pegasus`, `archer`, `fighter`, `brigand
 `nightblade`, `warlock`, `reaver`,
 `bishop`, `general`, `sage`, `rogue`, `druid`, `corsair`, `nomad_trooper`.
 
-## Battle sprites — `assets/battle/<classId>_<faction>.png`
+## Battle sprites — `assets/battle/<classId>.png` and `fighters.json`
 
-The close-up battle screen draws the fighters at 3×. Each file is a strip of three
-**24×20 frames**: *ready*, *wind-up* and *strike*, facing right for player and ally units
-and left for enemies. The 16×16 figure sits at (4, 4) in each frame, with its feet on
-row 17; the extra room is for raised and thrust weapons. Without a battle sprite the
-battle screen uses the map sprite (one pose); `npm run art` generates them all
-(`POSES` in `tools/pixelart/units.mjs` holds each weapon's wind-up and strike).
+The close-up battle screen draws the fighters pixel for pixel, at the game's own 240×160
+(since 2.1; before, 16×16 figures were blown up 3×). Each class has one sheet of
+**96×80 frames** in the player's colours, facing right; the game swaps the army colours for
+enemies and allies (the three tones of `FACTION_RAMP` must appear nowhere else) and mirrors
+enemies. `assets/battle/fighters.json` lists, per class, the frames, where the feet are
+(34, 76), whether it is mounted, and its animations: `idle`, `dodge`, `hit`, and for each
+weapon type it fights with `ready_<type>`, `attack_<type>`, `crit_<type>` and, for lances and
+axes, `throw_<type>`. A step is `[frame, ms, event?]`; the events are `dash` (the fighter
+runs forward), `hit` (the blow lands), `launch` (a shot or spell leaves) and `back`.
+
+`npm run art` generates them all with `tools/pixelart/fighters.mjs`: a jointed figure
+(torso, two-part arms and legs, head, hair, headgear, cape, mount) drawn from three-tone
+ramps, lit from the top left and outlined, posed by joint angles. `SPECS` says how each
+class looks, `animations()` holds the keyframes for each weapon (sword slash, lance thrust,
+axe chop, bow draw, cast, throw; a longer critical version of each), so one set of poses
+animates every class. The effects (slash arcs, thrust streaks, dust, arrows, fire, light,
+darkness) are drawn by the battle screen itself (`src/presentation/battle/battleView.ts`).
 
 ## Font — `assets/fonts/`
 

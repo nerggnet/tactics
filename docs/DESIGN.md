@@ -127,7 +127,8 @@ The single most important rule: **the engine is pure and knows nothing about ren
 - **Windows:** unit info (on hover), terrain info, combat forecast, action menu,
   full stat screen, dialogue box with portrait and name plate.
 - **Animations:** map-sprite movement along the path. Fights play on a **battle screen**
-  (the two fighters on the terrain they stand on, HP bars and names, then EXP and level-ups);
+  (the two fighters on the terrain they stand on, HP bars and names, then EXP and level-ups),
+  drawn at the screen's own resolution with an animation per weapon (see ART.md, battle sprites);
   Options → Battle scenes chooses On, Your attacks (only fights the player starts) or Off (fights
   play on the map, with attack bumps and damage numbers). A promotion has a short
   ceremony. A, Start or a tap skips to the end of a fight. All animations obey the speed

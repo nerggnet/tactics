@@ -1,7 +1,9 @@
 // The battle screen: a close-up of a fight, as in the GBA games. The two fighters stand on
-// their terrain (yours on the left facing right, the enemy on the right facing left), wind
-// up and strike in turn — melee fighters dash in, archers and throwers send a projectile,
-// mages a spell — with flashes, shakes, damage numbers and draining HP bars below.
+// their terrain (yours on the left facing right, the enemy on the right facing left) and play
+// the animation of the weapon in hand (battle/fighterArt.ts): swords dash in and slash, lances
+// thrust, axes chop, bows draw and loose, throwers hurl, and magic is cast. Each weapon has
+// its own effects (slash arcs, thrust streaks, dust, fire, light, darkness), a critical blow
+// its own animation, and the target dodges or reels; HP bars drain below.
 //
 // It is played as a list of animations (see playback.ts) on top of the map, which the
 // battle scene keeps underneath; Options → Battle scenes: Off shows fights on the map.
@@ -13,26 +15,25 @@ import { getClass, getUnit, manhattan, terrainAt } from "../../engine/grid";
 import type { Faction, GameData, GameState, UnitState, WeaponType } from "../../engine/types";
 import { Call, Delay, Tween, type Anim } from "../animations";
 import type { Button } from "../input";
-import { art, BATTLE_FRAME } from "../art";
+import { art } from "../art";
+import { fighterArt, type FighterStep } from "./fighterArt";
 import { audio } from "../audio";
 import { PALETTE, SCREEN_H, SCREEN_W, TERRAIN_COLORS } from "../theme";
 import { label } from "../ui";
 
 type CombatEvent = Extract<GameEvent, { type: "combat" }>;
 
-/** Fighters are drawn at 3× (24×20 frames → 72×60). */
-const SCALE = 3;
-/** The ground line the fighters stand on, and the top of the info panels. */
+/** The ground line behind the fighters, and the top of the info panels. */
 const GROUND_Y = 102;
 const PANEL_Y = 118;
-/** Feet are on row 17 of a battle frame. */
-const FEET = 18;
-/** Where each side's frame starts (x), and how far a melee fighter dashes in. */
-const HOME_X = { left: 18, right: SCREEN_W - 18 - BATTLE_FRAME.w * SCALE } as const;
-const DASH = 58;
+/** Where the fighters stand: their feet, on the ground strip. */
+const FEET_Y = GROUND_Y + 9;
+const HOME_X = { left: 70, right: SCREEN_W - 70 } as const;
+/** How close a melee attacker comes to its target (feet to feet). */
+const REACH = 46;
 
 const MELEE: ReadonlySet<WeaponType> = new Set(["sword", "lance", "axe"]);
-const SPELL_COLORS: Partial<Record<WeaponType, number>> = { anima: 0xff7a30, light: 0xfff0a0, dark: 0xa050e0 };
+const MAGIC: ReadonlySet<WeaponType> = new Set(["anima", "light", "dark"]);
 const INDOOR = new Set(["floor", "pillar", "throne", "door", "gate", "chest", "chest_empty", "wall"]);
 const SIDE_FILL: Readonly<Record<Faction, number>> = { player: 0x1c2c6c, ally: 0x1c5a2c, enemy: 0x6a1c26 };
 
@@ -41,42 +42,90 @@ export const BATTLE_SCREEN = "battle-screen";
 
 /** Whether a battle screen can be shown for these units (it needs their artwork). */
 export function hasBattleArt(units: readonly UnitState[]): boolean {
-  return units.every((u) => art.battle(u.classId, u.faction) ?? art.unit(u.classId, u.faction));
+  return units.every((u) => fighterArt(u.classId, u.faction) ?? art.unit(u.classId, u.faction));
 }
 
-/** One fighter: its poses, a white flash on top, and where it stands. */
+/** Stand-in animations for a fighter without battle art (its map sprite, scaled up). */
+const PLAIN: Readonly<Record<string, readonly FighterStep[]>> = {
+  idle: [[0, 400]],
+  dodge: [[0, 300]],
+  hit: [[0, 300]],
+  attack: [[0, 150], [0, 90, "dash"], [0, 90, "hit"], [0, 120], [0, 60, "back"]],
+  ranged: [[0, 150], [0, 80, "launch"], [0, 200]],
+};
+
+/** One fighter: its frames, a white flash on top, where it stands, and an idle loop. */
 class Fighter extends Container {
   private readonly body: Sprite;
   private readonly flash: Sprite;
-  private readonly frames: Texture[];
+  private readonly frames: readonly Texture[];
+  private readonly anims: Readonly<Record<string, readonly FighterStep[]>>;
   readonly home: number;
+  /** Mounted fighters are longer: they stop further from their target. */
+  readonly reach: number;
+  /** Set while an action plays (the idle loop waits). */
+  acting = false;
+  private idleAt = 0;
 
   constructor(
     readonly unit: UnitState,
     readonly side: "left" | "right",
+    x: number = HOME_X[side],
   ) {
     super();
-    const poses = art.battle(unit.classId, unit.faction);
-    // Without battle art, the map sprite stands in (one pose), placed like a battle frame's figure.
-    this.frames = poses ?? [art.unit(unit.classId, unit.faction)![0]!];
+    const fa = fighterArt(unit.classId, unit.faction);
+    // Without battle art, the map sprite stands in (one pose, three times its size).
+    this.frames = fa?.frames ?? [art.unit(unit.classId, unit.faction)![0]!];
+    this.anims = fa?.anims ?? PLAIN;
+    this.reach = REACH + (fa?.mounted ? 18 : 0);
     this.body = new Sprite(this.frames[0]!);
     this.flash = new Sprite(this.frames[0]!);
     this.flash.blendMode = "add";
     this.flash.alpha = 0;
-    if (!poses) {
-      this.body.position.set(4, 4);
-      this.flash.position.set(4, 4);
+    for (const sprite of [this.body, this.flash]) {
+      if (fa) sprite.anchor.set(fa.feet.x / fa.size.w, fa.feet.y / fa.size.h);
+      else {
+        sprite.anchor.set(0.5, 0.95);
+        sprite.scale.set(3);
+      }
+      // Fighters on the right face left.
+      sprite.scale.x *= side === "left" ? 1 : -1;
     }
-    this.addChild(this.body, this.flash);
-    this.scale.set(SCALE);
-    this.home = HOME_X[side];
-    this.position.set(this.home, GROUND_Y - FEET * SCALE);
+    // A soft shadow under the feet (a mount's is longer).
+    const shadow = new Graphics().ellipse(fa?.mounted ? this.facing * 2 : 0, 0, fa?.mounted ? 24 : 13, 2.5).fill({ color: 0x000000, alpha: 0.25 });
+    this.addChild(shadow, this.body, this.flash);
+    this.home = x;
+    this.position.set(x, FEET_Y);
+    this.show(this.steps("idle")[0]![0]);
   }
 
-  pose(p: "ready" | "windup" | "strike"): void {
-    const t = this.frames[{ ready: 0, windup: 1, strike: 2 }[p]] ?? this.frames[0]!;
+  /** An animation's steps, or the nearest stand-in. */
+  steps(name: string): readonly FighterStep[] {
+    const base = name.split("_")[0]!;
+    return this.anims[name] ?? this.anims[base] ?? PLAIN[base === "throw" || base === "crit" ? "attack" : base] ?? PLAIN.idle!;
+  }
+
+  has(name: string): boolean {
+    return name in this.anims;
+  }
+
+  show(frame: number): void {
+    const t = this.frames[frame] ?? this.frames[0]!;
     this.body.texture = t;
     this.flash.texture = t;
+  }
+
+  /** Advances the idle loop while nothing else plays. */
+  tick(dtMs: number): void {
+    if (this.acting) return;
+    const idle = this.steps("idle");
+    const total = idle.reduce((n, s) => n + s[1], 0);
+    this.idleAt = (this.idleAt + dtMs) % total;
+    let t = this.idleAt;
+    for (const [frame, ms] of idle) {
+      if (t < ms) return this.show(frame);
+      t -= ms;
+    }
   }
 
   /** 0–1: how white the fighter is (hit flashes). */
@@ -84,18 +133,49 @@ class Fighter extends Container {
     this.flash.alpha = v;
   }
 
-  /** The point a projectile leaves from / aims at (screen pixels). */
+  /** Where a shot or spell leaves from (screen pixels). */
   get hand(): { x: number; y: number } {
-    return { x: this.x + (this.side === "left" ? 18 : 6) * SCALE, y: this.y + 11 * SCALE };
+    return { x: this.x + this.facing * 20, y: this.y - 34 };
   }
   get centre(): { x: number; y: number } {
-    return { x: this.x + 12 * SCALE, y: this.y + 10 * SCALE };
+    return { x: this.x + this.facing * 2, y: this.y - 28 };
+  }
+  /** About the top of the head, for numbers that pop up. */
+  get top(): number {
+    return this.y - 58;
   }
 
   /** +1 when facing right (the left fighter), −1 otherwise. */
   get facing(): 1 | -1 {
     return this.side === "left" ? 1 : -1;
   }
+}
+
+/**
+ * Plays `steps` on a fighter. Steps marked "dash" carry it to `dashTo` (spread over their
+ * time); a "back" step returns it home. Returns the animations up to (and showing) the step
+ * where the blow lands or the shot leaves, and those after it.
+ */
+function playSteps(f: Fighter, steps: readonly FighterStep[], dashTo: number | null): { before: Anim[]; after: Anim[] } {
+  const event = steps.findIndex((s) => s[2] === "hit" || s[2] === "launch");
+  const dashMs = steps.reduce((n, s) => n + (s[2] === "dash" ? s[1] : 0), 0);
+  let ran = 0;
+  const step = ([frame, ms, ev]: FighterStep, held: boolean): Anim[] => {
+    const out: Anim[] = [new Call(() => f.show(frame))];
+    if (ev === "dash" && dashTo !== null) {
+      const from = ran;
+      ran += ms;
+      out.push(new Tween(ms, (t) => (f.x = f.home + (dashTo - f.home) * Math.min(1, (from + t * ms) / dashMs))));
+    } else if (ev === "back" && dashTo !== null) {
+      out.push(new Tween(Math.max(ms, 130), (t) => (f.x = dashTo + (f.home - dashTo) * t)));
+    } else if (!held) out.push(new Delay(ms));
+    return out;
+  };
+  const cut = event < 0 ? steps.length : event + 1;
+  return {
+    before: steps.slice(0, cut).flatMap((s, i) => step(s, i === event)),
+    after: steps.slice(cut).flatMap((s) => step(s, false)),
+  };
 }
 
 /** Name, weapon, numbers and HP bar for one side. */
@@ -158,22 +238,76 @@ class SidePanel extends Container {
   }
 }
 
-/** Sky and ground behind the fighters, from the terrain each one stands on. */
+/** The kind of place a fight is in, from the terrain the two stand on (the more striking one wins). */
+type Scenery = "indoor" | "forest" | "mountain" | "desert" | "sea" | "plains";
+const SCENERY: Readonly<Record<string, Scenery>> = {
+  forest: "forest",
+  mountain: "mountain",
+  peak: "mountain",
+  fort: "mountain",
+  sand: "desert",
+  oasis: "desert",
+  sea: "sea",
+  shallows: "sea",
+  water: "sea",
+  bridge: "sea",
+};
+function sceneryOf(left: string, right: string): Scenery {
+  if (INDOOR.has(left) && INDOOR.has(right)) return "indoor";
+  const order: Scenery[] = ["sea", "desert", "mountain", "forest"];
+  return order.find((k) => SCENERY[left] === k || SCENERY[right] === k) ?? "plains";
+}
+
+/** Sky, distant scenery and the ground the fighters stand on, drawn at the screen's own pixels. */
 function backdrop(leftTerrain: string, rightTerrain: string): Container {
   const c = new Container();
-  const indoor = INDOOR.has(leftTerrain) && INDOOR.has(rightTerrain);
-  const sky = new Graphics();
-  const bands = indoor ? [0x1a1626, 0x221c30, 0x2a2238, 0x332a42] : [0x3a64b8, 0x5684d0, 0x78a4e0, 0x9cc4ee];
+  const scene = sceneryOf(leftTerrain, rightTerrain);
+  const g = new Graphics();
+  const bands =
+    scene === "indoor"
+      ? [0x1a1626, 0x221c30, 0x2a2238, 0x332a42]
+      : scene === "desert"
+        ? [0x5a8ad0, 0x7aa4dc, 0xa8c4e4, 0xe8d4a8]
+        : [0x3a64b8, 0x5684d0, 0x78a4e0, 0x9cc4ee];
   const bandH = Math.ceil(GROUND_Y / bands.length);
-  bands.forEach((color, i) => sky.rect(0, i * bandH, SCREEN_W, bandH).fill(color));
-  if (indoor) {
-    // Stone pillars in the gloom.
-    for (let x = 20; x < SCREEN_W; x += 60) sky.rect(x, 10, 10, GROUND_Y - 10).fill({ color: 0x3c3450, alpha: 0.7 });
+  bands.forEach((color, i) => g.rect(0, i * bandH, SCREEN_W, bandH).fill(color));
+  if (scene === "indoor") {
+    // Stone walls: courses of brick, pillars and banners.
+    for (let y = 4; y < GROUND_Y; y += 8) for (let x = (y / 8) % 2 ? 0 : 10; x < SCREEN_W; x += 20) g.rect(x, y, 19, 1).fill({ color: 0x0e0c18, alpha: 0.5 });
+    for (let x = 14; x < SCREEN_W; x += 56) {
+      g.rect(x, 6, 12, GROUND_Y - 6).fill(0x3c3450).rect(x, 6, 3, GROUND_Y - 6).fill(0x4c4462).rect(x + 10, 6, 2, GROUND_Y - 6).fill(0x2a2438);
+      g.rect(x + 26, 14, 10, 26).fill(0x8a2c2c).poly([x + 26, 40, x + 31, 46, x + 36, 40]).fill(0x8a2c2c).rect(x + 26, 14, 10, 2).fill(0xf0c43c);
+    }
   } else {
-    // Distant hills.
-    for (let x = -20; x < SCREEN_W; x += 50) sky.ellipse(x + 25, GROUND_Y - 2, 40, 14 + ((x / 50) % 2) * 6).fill({ color: 0x5c8a6a, alpha: 0.8 });
+    // Clouds.
+    for (const [x, y, w] of [[30, 14, 22], [120, 8, 30], [196, 18, 18]] as const) {
+      g.ellipse(x, y, w / 2, 4).fill({ color: 0xffffff, alpha: 0.75 }).ellipse(x + w / 4, y - 3, w / 3, 4).fill({ color: 0xffffff, alpha: 0.75 });
+    }
+    const horizon = GROUND_Y;
+    if (scene === "mountain") {
+      for (const [x, h, w] of [[20, 52, 40], [70, 64, 46], [130, 48, 38], [180, 60, 44], [232, 44, 34]] as const) {
+        g.poly([x - w, horizon, x, horizon - h, x + w, horizon]).fill(0x6a6a88);
+        g.poly([x - 8, horizon - h + 10, x, horizon - h, x + 8, horizon - h + 10]).fill(0xeef0f6);
+      }
+      for (let x = -20; x < SCREEN_W; x += 50) g.ellipse(x + 25, horizon - 2, 40, 12).fill({ color: 0x5c8a6a, alpha: 0.9 });
+    } else if (scene === "forest") {
+      for (let x = -6; x < SCREEN_W + 10; x += 12) {
+        const h = 26 + ((x * 7) % 13);
+        g.rect(x + 4, horizon - 10, 3, 10).fill(0x3a2a1c);
+        g.poly([x - 4, horizon - 8, x + 5, horizon - h, x + 15, horizon - 8]).fill(x % 24 === 0 ? 0x2a6a34 : 0x2e7a3c);
+      }
+    } else if (scene === "desert") {
+      for (const [x, w, h] of [[30, 70, 16], [140, 90, 22], [230, 60, 14]] as const) g.ellipse(x, horizon, w, h).fill(0xd8b878);
+      for (const [x, w, h] of [[90, 60, 10], [200, 50, 8]] as const) g.ellipse(x, horizon, w, h).fill(0xe8c888);
+    } else if (scene === "sea") {
+      g.rect(0, horizon - 22, SCREEN_W, 22).fill(0x2a5aa8);
+      for (let y = horizon - 20; y < horizon; y += 5) for (let x = (y % 10) * 2; x < SCREEN_W; x += 22) g.rect(x, y, 8, 1).fill({ color: 0x9cc4ee, alpha: 0.8 });
+    } else {
+      // Distant hills.
+      for (let x = -20; x < SCREEN_W; x += 50) g.ellipse(x + 25, horizon - 2, 40, 14 + ((x / 50) % 2) * 6).fill({ color: 0x5c8a6a, alpha: 0.8 });
+    }
   }
-  c.addChild(sky);
+  c.addChild(g);
   ([[leftTerrain, 0], [rightTerrain, SCREEN_W / 2]] as const).forEach(([terrain, x]) => {
     const tile = art.tile(terrain);
     const h = PANEL_Y - GROUND_Y;
@@ -187,7 +321,11 @@ function backdrop(leftTerrain: string, rightTerrain: string): Container {
     }
   });
   // A dark edge where the ground meets the sky.
-  c.addChild(new Graphics().rect(0, GROUND_Y, SCREEN_W, 1).fill({ color: 0x000000, alpha: 0.35 }));
+  c.addChild(
+    new Graphics()
+      .rect(0, GROUND_Y, SCREEN_W, 1)
+      .fill({ color: 0x000000, alpha: 0.35 }),
+  );
   return c;
 }
 
@@ -240,9 +378,24 @@ export function battleScreenAnimations(
   }
   anims.push(new Delay(300));
   return {
-    open: new Sequence(anims, true),
+    open: new Clock(new Sequence(anims, true), [a, d]),
     close: [new Tween(180, (t) => (view.alpha = 1 - t)), new Call(() => view.destroy({ children: true }))],
   };
+}
+
+/** Runs a sequence while keeping the fighters' idle loops going. */
+class Clock implements Anim {
+  constructor(
+    private readonly seq: Sequence,
+    private readonly fighters: readonly Fighter[],
+  ) {}
+  handle(button: Button): void {
+    this.seq.handle(button);
+  }
+  update(dtMs: number): boolean {
+    for (const f of this.fighters) f.tick(dtMs);
+    return this.seq.update(dtMs);
+  }
 }
 
 /** Plays animations one after another; a skippable one jumps to its end on A or Start (silently). */
@@ -275,7 +428,7 @@ export class Sequence implements Anim {
   }
 }
 
-/** Wind-up, the blow (a dash, a projectile or a spell), its effect, and the way back. */
+/** The striker's animation for this blow (with its effect), the target's reaction, and the way back. */
 function strikeAnims(
   striker: Fighter,
   target: Fighter,
@@ -289,27 +442,34 @@ function strikeAnims(
 ): Anim[] {
   // Swords, lances and axes dash in; at range (javelins, hand axes) they're thrown.
   const melee = MELEE.has(kind) && !ranged;
-  const anims: Anim[] = [new Call(() => striker.pose("windup")), new Delay(strike.crit ? 320 : 170)];
+  const thrown = (kind === "lance" || kind === "axe") && ranged;
+  const name = thrown ? `throw_${kind}` : `${strike.crit ? "crit" : "attack"}_${kind}`;
+  const steps = striker.has(name) ? striker.steps(name) : striker.steps(melee ? "attack" : "ranged");
+  const { before, after } = playSteps(striker, steps, melee ? target.x - striker.facing * striker.reach : null);
+  const anims: Anim[] = [new Call(() => (striker.acting = true)), ...before.slice(0, 2)];
   if (strike.crit) {
-    // A gleam before a critical hit.
+    // A gleam as a critical blow winds up.
     anims.push(new Tween(160, (t) => (striker.white = Math.sin(t * Math.PI) * 0.9)));
   }
-  if (melee) {
-    anims.push(
-      new Call(() => audio.play("swing")),
-      new Tween(90, (t) => (striker.x = striker.home + striker.facing * DASH * t)),
-      new Call(() => striker.pose("strike")),
-    );
-  } else {
-    anims.push(new Call(() => striker.pose("strike")), ...projectile(striker, target, kind, fx));
-  }
-  anims.push(...impact(target, panel, strike, fx, whiteout, view), new Delay(140));
-  if (strike.weaponBroke) anims.push(...popup(fx, "Broke!", PALETTE.disadvantage, striker.centre.x, striker.y + 8));
-  anims.push(new Call(() => striker.pose("ready")));
-  if (melee) anims.push(new Tween(130, (t) => (striker.x = striker.home + striker.facing * DASH * (1 - t))));
+  anims.push(...before.slice(2));
+  if (melee) anims.push(new Call(() => audio.play("swing")), ...meleeFx(kind, striker, target, strike, fx));
+  else if (MAGIC.has(kind)) anims.push(...spell(kind, striker, target, strike.crit, fx));
+  else anims.push(...projectile(striker, target, kind, strike.crit, fx));
+  anims.push(...impact(target, panel, strike, fx, whiteout, view));
+  if (strike.weaponBroke) anims.push(...popup(fx, "Broke!", PALETTE.disadvantage, striker.centre.x, striker.top + 8));
+  anims.push(
+    ...after,
+    new Call(() => {
+      striker.acting = false;
+      striker.x = striker.home;
+    }),
+  );
   if (strike.targetHpAfter <= 0) {
     anims.push(
-      new Call(() => audio.play("death")),
+      new Call(() => {
+        target.acting = true;
+        audio.play("death");
+      }),
       new Tween(650, (t) => {
         target.white = t < 0.6 ? (Math.floor(t * 12) % 2 === 0 ? 0.9 : 0) : 0;
         target.alpha = t < 0.5 ? 1 : 1 - (t - 0.5) * 2;
@@ -320,44 +480,184 @@ function strikeAnims(
   return anims;
 }
 
-/** An arrow (bows), a spinning weapon (thrown) or a glowing orb (magic) flying across. */
-function projectile(from: Fighter, to: Fighter, kind: WeaponType, fx: Container): Anim[] {
+/** The trail of a melee blow: a slash arc (swords), a thrust's streaks (lances), a chop and its dust (axes). */
+function meleeFx(kind: WeaponType, striker: Fighter, target: Fighter, strike: Strike, fx: Container): Anim[] {
+  const { x, y } = target.centre;
+  const dir = striker.facing;
+  const g = new Graphics();
+  const color = strike.crit ? PALETTE.crit : 0xffffff;
+  if (kind === "sword") {
+    for (const [r, w] of strike.crit ? [[22, 3], [16, 2]] : [[19, 2]]) g.arc(0, 0, r!, -1.9, 0.9).stroke({ color, width: w!, alpha: 0.9 });
+    g.position.set(x - dir * 6, y);
+  } else if (kind === "lance") {
+    for (const dy of strike.crit ? [-6, -2, 2, 6] : [-3, 0, 3]) g.moveTo(-30, dy).lineTo(-4 - Math.abs(dy), dy).stroke({ color, width: 1, alpha: 0.85 });
+    g.circle(0, 0, strike.crit ? 5 : 3).fill({ color, alpha: 0.8 });
+    g.position.set(x - dir * 6, y);
+  } else {
+    g.arc(0, 0, strike.crit ? 22 : 17, -2.4, 0.2).stroke({ color, width: strike.crit ? 3 : 2, alpha: 0.9 });
+    g.position.set(x - dir * 4, y - 6);
+  }
+  g.scale.x = dir;
+  const trail: Anim[] = [
+    new Call(() => fx.addChild(g)),
+    new Tween(strike.crit ? 240 : 170, (t) => {
+      g.alpha = 1 - t;
+      if (kind === "lance") g.x = x - dir * (6 - t * 8);
+    }),
+    new Call(() => g.destroy()),
+  ];
+  if (kind !== "axe") return trail;
+  // Axes shake the ground: dust thrown up at the target's feet.
+  const dust = new Graphics();
+  for (const [dx, r] of [[-10, 4], [-4, 5], [4, 5], [10, 4]] as const) dust.circle(dx, 0, r).fill({ color: 0xd8c8a0, alpha: 0.75 });
+  dust.position.set(target.x, FEET_Y - 2);
+  return [
+    new Call(() => fx.addChild(dust)),
+    new Parallel([
+      new Sequence(trail),
+      new Tween(strike.crit ? 380 : 280, (t) => {
+        dust.scale.set(0.6 + t * (strike.crit ? 1.4 : 0.9), 0.6 + t * 0.5);
+        dust.alpha = 1 - t;
+      }),
+    ]),
+    new Call(() => dust.destroy()),
+  ];
+}
+
+/** An arrow (bows) or a spinning weapon (thrown) flying across; a critical shot glows. */
+function projectile(from: Fighter, to: Fighter, kind: WeaponType, crit: boolean, fx: Container): Anim[] {
   const start = from.hand;
   const end = to.centre;
-  const color = SPELL_COLORS[kind];
   const g = new Graphics();
-  if (color !== undefined) g.circle(0, 0, 4).fill({ color, alpha: 0.5 }).circle(0, 0, 2.5).fill(color).circle(0, 0, 1).fill(0xffffff);
-  else if (kind === "bow") g.rect(-6, -0.5, 10, 1).fill(0xe8d6a0).poly([4, -2, 7, 0, 4, 2]).fill(0xd8dce8);
-  else g.rect(-3, -3, 6, 6).fill(0xd8dce8).rect(-1, -1, 2, 2).fill(0x62381a);
+  if (kind === "bow") {
+    if (crit) g.rect(-14, -1.5, 16, 3).fill({ color: PALETTE.crit, alpha: 0.5 });
+    g.rect(-9, -0.5, 13, 1).fill(0xe8d6a0).poly([4, -2, 8, 0, 4, 2]).fill(0xd8dce8).poly([-9, -2, -6, -0.5, -9, 0]).fill(0xf2eee2).poly([-9, 1, -6, 0.5, -9, 3]).fill(0xf2eee2);
+  } else if (kind === "lance") {
+    g.rect(-12, -0.5, 18, 1).fill(0x9a6232).poly([6, -2, 11, 0, 6, 2]).fill(0xd8dce8);
+  } else {
+    g.rect(-1, -6, 2, 10).fill(0x9a6232).poly([1, -6, 6, -4, 6, 1, 1, -1]).fill(0xd8dce8);
+  }
   g.scale.x = from.facing;
-  const ms = color !== undefined ? 320 : 220;
+  const spin = kind === "axe";
+  const ms = kind === "bow" ? 200 : 260;
   return [
     new Call(() => {
       fx.addChild(g);
-      audio.play(color !== undefined ? "spell" : kind === "bow" ? "arrow" : "swing");
+      audio.play(kind === "bow" ? "arrow" : "swing");
     }),
     new Tween(ms, (t) => {
-      g.position.set(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t - Math.sin(t * Math.PI) * (kind === "bow" ? 6 : 10));
-      if (color === undefined && kind !== "bow") g.rotation = t * 12;
+      g.position.set(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t - Math.sin(t * Math.PI) * (kind === "bow" ? 4 : 12));
+      if (spin) g.rotation = t * 14 * from.facing;
     }),
     new Call(() => g.destroy()),
+  ];
+}
+
+/** Magic: a fireball and its burst (anima), a column of light (light), darkness welling up around the target (dark). */
+function spell(kind: WeaponType, from: Fighter, to: Fighter, crit: boolean, fx: Container): Anim[] {
+  const { x, y } = to.centre;
+  const size = crit ? 1.4 : 1;
+  const sound = new Call(() => audio.play("spell"));
+  if (kind === "anima") {
+    const start = from.hand;
+    const ball = new Graphics().circle(0, 0, 5).fill({ color: 0xff7a30, alpha: 0.6 }).circle(0, 0, 3.5).fill(0xffb040).circle(0, 0, 1.5).fill(0xfff4b0);
+    const burst = new Graphics();
+    for (const [r, c, a] of [[16, 0xc83a20, 0.55], [11, 0xff7a30, 0.75], [6, 0xffd060, 0.9]] as const) burst.circle(0, 0, r * size).fill({ color: c, alpha: a });
+    burst.position.set(x, y);
+    return [
+      sound,
+      new Call(() => fx.addChild(ball)),
+      new Tween(300, (t) => {
+        ball.position.set(start.x + (x - start.x) * t, start.y + (y - start.y) * t - Math.sin(t * Math.PI) * 6);
+        ball.scale.set(1 + t * 0.4);
+      }),
+      new Call(() => {
+        ball.destroy();
+        fx.addChild(burst);
+      }),
+      new Tween(260, (t) => {
+        burst.scale.set(0.4 + t * 0.8);
+        burst.alpha = 1 - t * t;
+      }),
+      new Call(() => burst.destroy()),
+    ];
+  }
+  if (kind === "light") {
+    const column = new Graphics().rect(-7 * size, -FEET_Y, 14 * size, FEET_Y).fill({ color: 0xfff6c8, alpha: 0.55 }).rect(-3 * size, -FEET_Y, 6 * size, FEET_Y).fill({ color: 0xffffff, alpha: 0.85 });
+    column.position.set(to.x, FEET_Y);
+    const sparks = new Graphics();
+    for (let i = 0; i < 8; i++) sparks.rect(Math.cos(i * 0.8) * 14 * size, Math.sin(i * 1.3) * 18, 2, 2).fill(0xfff4b0);
+    sparks.position.set(x, y);
+    return [
+      sound,
+      new Call(() => fx.addChild(column, sparks)),
+      new Tween(420, (t) => {
+        column.scale.y = Math.min(1, t * 3);
+        column.alpha = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+        sparks.alpha = 1 - t;
+        sparks.y = y - t * 12;
+      }),
+      new Call(() => {
+        column.destroy();
+        sparks.destroy();
+      }),
+    ];
+  }
+  // Dark: a ring of shadow rising from the ground and closing in on the target.
+  const ring = new Graphics();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    ring.circle(Math.cos(a) * 18 * size, Math.sin(a) * 8, 3.5).fill({ color: i % 2 ? 0x6a3aa0 : 0x2a1a40, alpha: 0.85 });
+  }
+  const core = new Graphics().circle(0, 0, 7 * size).fill({ color: 0x1a0a2a, alpha: 0.8 }).circle(0, 0, 3 * size).fill(0xa050e0);
+  return [
+    sound,
+    new Call(() => {
+      ring.position.set(to.x, FEET_Y - 4);
+      core.position.set(x, y);
+      core.alpha = 0;
+      fx.addChild(ring, core);
+    }),
+    new Tween(440, (t) => {
+      ring.rotation = t * 4;
+      ring.y = FEET_Y - 4 - t * 24;
+      ring.scale.set(1 - t * 0.6);
+      core.alpha = t;
+      core.scale.set(0.5 + t);
+    }),
+    new Call(() => ring.destroy()),
+    new Tween(160, (t) => {
+      core.alpha = 1 - t;
+      core.scale.set(1.5 + t);
+    }),
+    new Call(() => core.destroy()),
   ];
 }
 
 /** What happens to the target: a hit (flash, shake, number, HP), a critical, or a dodge. */
 function impact(target: Fighter, panel: SidePanel, strike: Strike, fx: Container, whiteout: Graphics, view: Container): Anim[] {
   const { x, y } = target.centre;
+  const react = (name: string): Anim => {
+    const steps = target.steps(name);
+    return new Sequence([
+      new Call(() => (target.acting = true)),
+      ...steps.flatMap(([frame, ms]) => [new Call(() => target.show(frame)), new Delay(ms)]),
+      new Call(() => (target.acting = false)),
+    ]);
+  };
   if (!strike.hit) {
     return [
       new Call(() => audio.play("miss")),
-      ...popup(fx, "MISS", PALETTE.textDim, x, target.y + 4, [
-        new Tween(260, (t) => (target.x = target.home - target.facing * 14 * Math.sin(t * Math.PI))),
+      ...popup(fx, "MISS", PALETTE.textDim, x, target.top, [
+        react("dodge"),
+        new Tween(320, (t) => (target.x = target.home - target.facing * 12 * Math.sin(t * Math.PI))),
       ]),
     ];
   }
   const from = panel.value;
   const effects: Anim[] = [
     spark(fx, x, y, strike.crit),
+    react("hit"),
     new Tween(200, (t) => {
       target.white = 1 - t;
       target.x = target.home + (t < 0.8 ? (Math.floor(t * 14) % 2 === 0 ? 2 : -2) * (strike.crit ? 2 : 1) : 0);
@@ -372,7 +672,7 @@ function impact(target: Fighter, panel: SidePanel, strike: Strike, fx: Container
     }),
     ...(strike.crit ? [new Tween(120, (t) => (whiteout.alpha = 0.8 * (1 - t)))] : []),
     ...(strike.crit ? [new Tween(180, (t) => (view.x = (Math.floor(t * 10) % 2 === 0 ? 3 : -3) * (1 - t)))] : []),
-    ...popup(fx, text, strike.crit ? PALETTE.crit : PALETTE.text, x, target.y + 4, effects),
+    ...popup(fx, text, strike.crit ? PALETTE.crit : PALETTE.text, x, target.top, effects),
   ];
 }
 
@@ -451,10 +751,8 @@ export function promotionAnimations(
   if (!hasBattleArt([before, unit])) return null;
   const view = new Container({ label: BATTLE_SCREEN });
   const terrain = terrainAt(data, state.map, unit.pos).id;
-  const oldFigure = new Fighter(before, "left");
-  const newFigure = new Fighter(unit, "left");
-  const centre = (SCREEN_W - BATTLE_FRAME.w * SCALE) / 2;
-  for (const f of [oldFigure, newFigure]) f.x = centre;
+  const oldFigure = new Fighter(before, "left", SCREEN_W / 2 - 8);
+  const newFigure = new Fighter(unit, "left", SCREEN_W / 2 - 8);
   newFigure.visible = false;
   const glow = new Graphics().circle(0, 0, 40).fill({ color: 0xfff4b0, alpha: 0.35 }).circle(0, 0, 24).fill({ color: 0xffffff, alpha: 0.5 });
   glow.position.set(SCREEN_W / 2, GROUND_Y - 30);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { Action } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
@@ -86,13 +86,30 @@ describe("chapter 2", () => {
 });
 
 describe("classes", () => {
-  it("each have map and battle sprites for every side", () => {
-    const missing = Object.keys(content.data.classes).flatMap((id) =>
-      ["player", "enemy", "ally"].flatMap((side) =>
-        [`assets/units/${id}_${side}.png`, `assets/battle/${id}_${side}.png`].filter((f) => !existsSync(f)),
-      ),
-    );
+  it("each have map sprites for every side and a battle sheet", () => {
+    const missing = Object.keys(content.data.classes).flatMap((id) => [
+      ...["player", "enemy", "ally"].map((side) => `assets/units/${id}_${side}.png`).filter((f) => !existsSync(f)),
+      ...(existsSync(`assets/battle/${id}.png`) ? [] : [`assets/battle/${id}.png`]),
+    ]);
     expect(missing, "run npm run art").toEqual([]);
+  });
+
+  it("each have a battle animation for every weapon type they fight with", () => {
+    const fighters = JSON.parse(readFileSync("assets/battle/fighters.json", "utf8")) as {
+      classes: Record<string, { count: number; anims: Record<string, Array<[number, number, string?]>> }>;
+    };
+    for (const cls of Object.values(content.data.classes)) {
+      const meta = fighters.classes[cls.id];
+      expect(meta, cls.id).toBeDefined();
+      for (const anim of ["idle", "dodge", "hit"]) expect(meta!.anims[anim], `${cls.id} ${anim}`).toBeDefined();
+      for (const t of cls.weaponTypes.filter((w) => w !== "staff")) {
+        const attack = meta!.anims[`attack_${t}`];
+        expect(attack, `${cls.id} attack_${t}`).toBeDefined();
+        // The blow lands (or the shot leaves) exactly once, and every frame exists.
+        expect(attack!.filter((s) => s[2] === "hit" || s[2] === "launch"), `${cls.id} ${t}`).toHaveLength(1);
+        for (const [frame] of Object.values(meta!.anims).flat()) expect(frame).toBeLessThan(meta!.count);
+      }
+    }
   });
 
   it("each have a skill, except the enemies' rank and file", () => {

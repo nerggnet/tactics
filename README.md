@@ -149,9 +149,12 @@ them). `SIM_MODE=hard npm run sim` simulates Hard mode; the CI balance
 check also plays four Hard campaigns and fails if any chapter becomes a dead end.
 
 
-**Battle scenes:** fights play on a close-up battle screen: both fighters on their terrain,
-winding up and striking (melee fighters dash in, archers and mages shoot), with the hit,
-damage and crit numbers and HP bars below; EXP and level-ups show on it too. Hold B to speed
+**Battle scenes:** fights play on a close-up battle screen, drawn pixel for pixel: both
+fighters in scenery that matches the terrain (forest, mountains, desert, sea, castle halls),
+each with an animation for the weapon in hand (swords dash in and slash, lances thrust, axes
+leap and chop, bows draw, javelins and hand axes are thrown, tomes cast fire, light or
+darkness), a longer one for a critical hit, and dodges and flinches; the hit, damage and
+crit numbers and HP bars are below; EXP and level-ups show on it too. Hold B to speed
 it up, or press A or Start to skip to the end. *Options → Battle scenes* chooses **On**,
 **Your attacks** (enemy attacks play on the map, which keeps enemy phases short) or **Off**
 (everything on the map, as with Animation speed: Instant).

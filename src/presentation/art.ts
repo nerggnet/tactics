@@ -4,7 +4,7 @@
 //   assets/units/<classId>.png              16×16 map sprite, or a strip of 16×16 frames (animated)
 //   assets/units/<classId>_<faction>.png    same, for one faction only (player, enemy, ally)
 //   assets/portraits/<unitId>.png           portrait (any size; scaled to fit), also matched by name
-//   assets/battle/<classId>_<faction>.png   battle-screen poses: ready, wind-up, strike (24×20 each)
+//   assets/battle/<classId>.png             battle-screen frames (see battle/fighterArt.ts and fighters.json)
 //
 // See docs/ART.md. Missing files simply keep the procedural placeholders.
 
@@ -35,8 +35,6 @@ export function indexArt(paths: Readonly<Record<string, string>>): ArtIndex {
 }
 
 export const FRAME = 16;
-/** Battle-screen frames: the 16×16 figure with room around it for weapons. */
-export const BATTLE_FRAME = { w: 24, h: 20 } as const;
 
 class Art {
   private readonly index = indexArt(FILES);
@@ -87,14 +85,9 @@ class Art {
     return Array.from({ length: count }, (_, i) => new Texture({ source: tex.source, frame: new Rectangle(i * FRAME, 0, FRAME, Math.min(FRAME, tex.height)) }));
   }
 
-  /** Battle-screen poses for a unit (ready, wind-up, strike), or null to use the map sprite. */
-  battle(classId: string, faction: Faction): Texture[] | null {
-    const id = classId.toLowerCase();
-    const tex = this.texture(this.index.battle.get(`${id}_${faction}`) ?? this.index.battle.get(id));
-    if (!tex) return null;
-    const { w, h } = BATTLE_FRAME;
-    const count = Math.max(1, Math.floor(tex.width / w));
-    return Array.from({ length: count }, (_, i) => new Texture({ source: tex.source, frame: new Rectangle(i * w, 0, w, Math.min(h, tex.height)) }));
+  /** A class's battle-screen sheet (player colours, facing right), or null. */
+  battleSheet(classId: string): Texture | null {
+    return this.texture(this.index.battle.get(classId.toLowerCase()));
   }
 
   /** A portrait by unit id or display name. */

@@ -1,20 +1,30 @@
 // Generates the game's pixel art into assets/ (run with `npm run art`).
 //   assets/tiles/<terrainId>.png            terrain tiles
 //   assets/units/<classId>_<faction>.png    2-frame idle strips per class and faction
-//   assets/battle/<classId>_<faction>.png   battle-screen poses (ready, wind-up, strike)
+//   assets/battle/<classId>.png             battle-screen frames (player colours, facing right)
+//   assets/battle/fighters.json             their size, feet and animations, and the faction ramps
 //   assets/portraits/<name>.png             portraits by unit id or speaker name
 import { tiles } from "./tiles.mjs";
-import { battleSprites, unitSprites } from "./units.mjs";
+import { unitSprites } from "./units.mjs";
+import { FACTION_RAMP, fighterSheet } from "./fighters.mjs";
 import { portraits } from "./portraits.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const root = new URL("../../assets/", import.meta.url).pathname;
 let n = 0;
 for (const [id, c] of Object.entries(tiles())) (c.save(`${root}tiles/${id}.png`), n++);
 for (const [id, c] of Object.entries(unitSprites())) (c.save(`${root}units/${id}.png`), n++);
-for (const [id, c] of Object.entries(battleSprites())) (c.save(`${root}battle/${id}.png`), n++);
+const classes = JSON.parse(readFileSync(new URL("../../content/classes.json", import.meta.url)));
+const fighters = { factions: FACTION_RAMP, classes: {} };
+for (const c of classes) {
+  const { sheet, meta } = fighterSheet(c.id, c.weaponTypes);
+  sheet.save(`${root}battle/${c.id}.png`);
+  fighters.classes[c.id] = meta;
+  n++;
+}
+writeFileSync(`${root}battle/fighters.json`, `${JSON.stringify(fighters)}\n`);
 for (const [id, c] of Object.entries(portraits())) (c.save(`${root}portraits/${id}.png`), n++);
 // The Tiled tileset image: one tile per terrain, in the tileset's order.
-import { readFileSync } from "node:fs";
 import { Canvas } from "./canvas.mjs";
 const tileset = JSON.parse(readFileSync(new URL("../../maps/terrain-tileset.json", import.meta.url)));
 const t = tiles();
