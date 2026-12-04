@@ -249,6 +249,9 @@ function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec, hard
     ...(e.zone ? { aiZone: parsed.objects.get(e.zone)!.rect } : {}),
     ...(e.exit ? { aiExit: rectTiles(parsed.objects.get(e.exit)!.rect) } : {}),
     ...(e.boss ? { isBoss: true } : {}),
+    ...(e.trait ? { trait: e.trait } : {}),
+    // Hard: the elite (promoted enemies and bosses) fight with their class skills.
+    ...(hard && (cls.tier === 2 || e.boss) ? { skilled: true } : {}),
   };
 }
 

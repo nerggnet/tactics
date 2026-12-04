@@ -1,6 +1,6 @@
 // Full-screen unit stat page (R on a unit). Up/Down cycles units of the same faction.
 
-import { skillOf } from "../engine/skills";
+import { RALLY, REGENERATE_PERCENT, skillOf } from "../engine/skills";
 import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { art } from "./art";
 import { battleStats } from "../engine/combat";
@@ -9,7 +9,7 @@ import { equippedWeapon, getItem, rankFor } from "../engine/items";
 import type { GameData, RankType, Stats, UnitState } from "../engine/types";
 import { factionColor } from "./sprites";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
-import { label } from "./ui";
+import { fitText, label } from "./ui";
 
 const STAT_ROWS: ReadonlyArray<readonly [keyof Stats, string]> = [
   ["str", "Str"],
@@ -113,10 +113,14 @@ export class StatScreen extends Container {
     }
 
     this.unitName.text = unit.name;
-    // Skills are the player's (enemies of the same class don't have them).
+    // Skills are the player's (enemies of the same class don't have them, except skilled ones on
+    // Hard); a boss's trait shows in the same place.
     const skill = skillOf(data, unit);
-    this.className.text = skill ? `${cls.name} · ${skill.name}` : cls.name;
-    this.skillText.text = skill ? skill.text : "";
+    const trait = unit.trait === "rally" ? RALLY : unit.trait === "regenerate" ? { name: "Regenerate", text: `Heals ${REGENERATE_PERCENT}% of its HP each phase` } : null;
+    const shown = [skill, trait].filter((x) => x !== null && x !== undefined);
+    this.className.text = [cls.name, ...shown.map((x) => x!.name)].join(" · ");
+    this.skillText.text = shown.map((x) => x!.text).join(" · ");
+    fitText(this.skillText, SCREEN_W - 16, 7, 6);
     this.level.text = unit.growths ? `Lv ${unit.level}  E ${unit.exp}` : `Lv ${unit.level}`;
     this.hp.text = `HP ${unit.hp}/${unit.stats.hp}`;
 

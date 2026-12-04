@@ -192,6 +192,7 @@
       ],
       "ai": "stationary",
       "boss": true,
+      "trait": "regenerate",
       "bonus": {
         "hp": 10,
         "mag": 3,

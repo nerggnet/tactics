@@ -24,7 +24,7 @@ import { canSeize, evaluateOutcome } from "./objectives";
 import { applyEscape } from "./escape";
 import { combatExp, EXP_PER_LEVEL, gainExp, gainWeaponExp } from "./progression";
 import { canPromote, promote, promotionOptions } from "./promotion";
-import { staffHeal } from "./skills";
+import { REGENERATE_PERCENT, staffHeal } from "./skills";
 import type { Faction, GameData, GameState, Pos, Rect, StaffDef, UnitState } from "./types";
 
 export { CONVOY_SIZE, type ApplyResult };
@@ -417,9 +417,9 @@ function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
   // At every phase change all units return to their ready state (GBA behaviour:
   // player units un-grey when the enemy phase begins).
   let units = state.units.map((u) => (u.hasActed || u.hasMoved ? { ...u, hasActed: false, hasMoved: false } : u));
-  // Healing terrain (oases) restores units of the faction whose phase begins.
+  // Healing terrain (oases), and a boss's Regenerate, restore units of the faction whose phase begins.
   units = units.map((u) => {
-    const heal = u.faction === phase ? terrainAt(data, state.map, u.pos).heal : undefined;
+    const heal = u.faction === phase ? Math.max(terrainAt(data, state.map, u.pos).heal ?? 0, u.trait === "regenerate" ? REGENERATE_PERCENT : 0) || undefined : undefined;
     if (!heal || u.hp >= u.stats.hp) return u;
     const amount = Math.min(u.stats.hp - u.hp, Math.ceil((u.stats.hp * heal) / 100));
     events.push({ type: "healed", unitId: u.id, byId: u.id, amount, hpAfter: u.hp + amount });

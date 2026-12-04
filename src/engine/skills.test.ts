@@ -134,3 +134,32 @@ describe("promotion choices", () => {
     expect(r.events.find((e) => e.type === "promoted")).toMatchObject({ classFrom: "walker", classTo: "rider" });
   });
 });
+
+describe("Hard mode's skilled enemies and boss traits", () => {
+  it("a skilled enemy uses its class skill; an ordinary one doesn't", () => {
+    const data = withSkills({ walker: "keen" });
+    const e = makeUnit("e", "walker", "enemy", 2, 0, { items: ["lance"] });
+    const s = makeState(map, [e]);
+    expect(combatMods(data, s, e, true).hit).toBe(0);
+    expect(combatMods(data, s, { ...e, skilled: true }, true).hit).toBe(10);
+  });
+
+  it("Rally lifts the boss's allies within 3 tiles (not the boss), and shows by name", () => {
+    const boss = makeUnit("boss", "walker", "enemy", 0, 0, { trait: "rally" });
+    const near = makeUnit("near", "walker", "enemy", 2, 1);
+    const far = makeUnit("far", "walker", "enemy", 6, 2);
+    const s = makeState(map, [boss, near, far]);
+    expect(combatMods(testData, s, near, true)).toMatchObject({ hit: 10, avoid: 10, names: ["Rally"] });
+    expect(combatMods(testData, s, far, true).hit).toBe(0);
+    expect(combatMods(testData, s, boss, true).hit).toBe(0);
+  });
+
+  it("Regenerate heals a fifth of the boss's HP as its phase begins", () => {
+    const boss = makeUnit("boss", "walker", "enemy", 0, 0, { trait: "regenerate", hp: 5, stats: { hp: 30 } });
+    const p = makeUnit("p", "walker", "player", 6, 2);
+    const r = apply(testData, makeState(map, [p, boss]), { type: "end-phase" });
+    if (!r.ok) throw new Error(r.error);
+    expect(getUnit(r.state, "boss")!.hp).toBe(11);
+    expect(r.events).toContainEqual({ type: "healed", unitId: "boss", byId: "boss", amount: 6, hpAfter: 11 });
+  });
+});

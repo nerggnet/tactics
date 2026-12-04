@@ -210,6 +210,8 @@ export type ItemStack = { readonly itemId: string; readonly uses: number };
  * thief: never fights; opens a chest, then runs for one of its `aiExit` tiles and escapes with it.
  * travel: never fights; walks to one of its `aiExit` tiles and waits there (escorted units).
  */
+export type BossTrait = "rally" | "regenerate";
+
 export type AiProfile = "aggressive" | "stationary" | "zone" | "thief" | "travel";
 
 export type UnitState = {
@@ -246,6 +248,10 @@ export type UnitState = {
   readonly aiExit?: readonly Pos[];
   /** What a thief took from chests: lost if it escapes, recovered by whoever defeats it. */
   readonly stolen?: readonly ItemStack[];
+  /** An enemy (or ally) that uses its class skill, as the player's units do (Hard mode). */
+  readonly skilled?: boolean;
+  /** A boss trait: Rally (allies within 3 tiles get +10 hit and avoid) or Regenerate (heals a fifth of its HP each phase). */
+  readonly trait?: BossTrait;
   /** An ally this unit has rescued and is carrying (off the map while carried). */
   readonly carrying?: UnitState;
   /** Asleep: skips this many more of its own phases and cannot counter-attack. */

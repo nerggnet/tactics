@@ -109,6 +109,8 @@ const unitStateBase = z.strictObject({
   aiTriggered: z.boolean().optional(),
   aiExit: z.array(pos).optional(),
   stolen: z.array(stack).optional(),
+  skilled: z.boolean().optional(),
+  trait: z.enum(["rally", "regenerate"]).optional(),
   sleep: int.min(1).optional(),
 });
 const unitState: z.ZodType<UnitStateShape> = unitStateBase.extend({ carrying: z.lazy(() => unitState).optional() });

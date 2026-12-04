@@ -227,6 +227,8 @@ const enemyShape = z.strictObject({
   exit: z.string().min(1).optional(),
   /** Bosses give extra experience. */
   boss: z.boolean().optional(),
+  /** A boss trait: rally (an aura of +10 hit and avoid for allies within 3) or regenerate (heals a fifth of its HP each phase). */
+  trait: z.enum(["rally", "regenerate"]).optional(),
   /** Added on top of the class's stats at this level (bosses). */
   bonus: statsShape(z.int()).partial().optional(),
 });

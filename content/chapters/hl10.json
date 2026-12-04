@@ -120,6 +120,7 @@
       "name": "Hakon",
       "ai": "stationary",
       "boss": true,
+      "trait": "rally",
       "bonus": {
         "hp": 4
       }

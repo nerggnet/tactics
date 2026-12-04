@@ -248,6 +248,7 @@
       ],
       "ai": "stationary",
       "boss": true,
+      "trait": "rally",
       "bonus": {
         "hp": 8,
         "mag": 3,
