@@ -66,7 +66,7 @@ export type CampaignState = {
   readonly history?: readonly ChapterResult[];
   /** Support pairs' points and ranks, by pair key (content/supports.ts); absent until the first points. */
   readonly bonds?: Readonly<Record<string, Bond>>;
-  /** The army's gold (absent = none). */
+  /** The army's gold (absent in campaigns from before 1.3, which get START_GOLD at their next chapter). */
   readonly gold?: number;
 };
 
@@ -107,6 +107,8 @@ export function prepareChapter(content: GameContent, campaign: CampaignState): C
   const known = new Set(campaign.roster.map((u) => u.id));
   return {
     ...campaign,
+    // A campaign from before gold (1.3) gets the starting purse once; from then on it always has `gold`.
+    gold: campaign.gold ?? START_GOLD,
     roster: [...campaign.roster, ...chapter.recruits.filter((id) => !known.has(id)).map((id) => recruit(content, id))],
     convoy: [...campaign.convoy, ...chapter.convoy.map((id) => stack(content, id))],
   };
@@ -182,7 +184,7 @@ export function finishChapter(
     completed: [...prepared.completed, chapterId],
     history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen }],
     ...(bonds ? { bonds } : {}),
-    ...(gold > 0 ? { gold } : {}),
+    gold,
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
     ...(prepared.mode ? { mode: prepared.mode } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),

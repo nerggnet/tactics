@@ -16,6 +16,16 @@ describe("gold", () => {
     expect(newCampaign(content).gold).toBe(START_GOLD);
   });
 
+  it("is given once to a campaign from before gold existed, at its next chapter", () => {
+    const { gold: _, ...old } = newCampaign(content);
+    expect(prepareChapter(content, old).gold).toBe(START_GOLD);
+    // A purse spent down to nothing stays empty, and a won chapter always records the purse.
+    expect(prepareChapter(content, { ...newCampaign(content), gold: 0 }).gold).toBe(0);
+    const last = Object.values(content.chapters).find((c) => !c.next)!;
+    const ended = finishChapter(content, { ...start, chapterId: last.id, gold: 0 }, { ...createBattle(content, start, 1), gold: 0 });
+    expect(ended.gold).toBe(0);
+  });
+
   it("goes into battle, and comes out with the chapter's reward added", () => {
     const battle = createBattle(content, start, 1);
     expect(battle.gold).toBe(START_GOLD);

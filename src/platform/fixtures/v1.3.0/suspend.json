@@ -1,0 +1,2452 @@
+{
+ "version": 2,
+ "kind": "suspend",
+ "savedAt": "2026-12-04T08:18:47.878Z",
+ "slot": "slot2",
+ "campaign": {
+  "chapterId": "ch4",
+  "roster": [
+   {
+    "id": "aren",
+    "name": "Aren",
+    "classId": "lord",
+    "level": 1,
+    "exp": 74,
+    "stats": {
+     "hp": 20,
+     "str": 5,
+     "mag": 0,
+     "skl": 7,
+     "spd": 8,
+     "lck": 6,
+     "def": 5,
+     "res": 1,
+     "con": 6
+    },
+    "growths": {
+     "hp": 80,
+     "str": 45,
+     "mag": 5,
+     "skl": 60,
+     "spd": 60,
+     "lck": 50,
+     "def": 30,
+     "res": 30,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 41
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "sword": 34
+    },
+    "isLord": true,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 9,
+     "kills": 1
+    }
+   },
+   {
+    "id": "bryn",
+    "name": "Bryn",
+    "classId": "cavalier",
+    "level": 3,
+    "exp": 36,
+    "stats": {
+     "hp": 23,
+     "str": 6,
+     "mag": 0,
+     "skl": 5,
+     "spd": 6,
+     "lck": 4,
+     "def": 6,
+     "res": 0,
+     "con": 9
+    },
+    "growths": {
+     "hp": 85,
+     "str": 45,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 25,
+     "def": 30,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_lance",
+      "uses": 41
+     },
+     {
+      "itemId": "iron_sword",
+      "uses": 38
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "door_key",
+      "uses": 1
+     }
+    ],
+    "weaponRanks": {
+     "sword": 7,
+     "lance": 34
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 13,
+     "kills": 3
+    }
+   },
+   {
+    "id": "ilse",
+    "name": "Ilse",
+    "classId": "pegasus",
+    "level": 3,
+    "exp": 11,
+    "stats": {
+     "hp": 19,
+     "str": 4,
+     "mag": 0,
+     "skl": 7,
+     "spd": 11,
+     "lck": 7,
+     "def": 4,
+     "res": 8,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 35,
+     "mag": 5,
+     "skl": 50,
+     "spd": 60,
+     "lck": 55,
+     "def": 20,
+     "res": 35,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "slim_lance",
+      "uses": 11
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "iron_lance",
+      "uses": 45
+     }
+    ],
+    "weaponRanks": {
+     "lance": 41
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 16,
+     "kills": 3
+    }
+   },
+   {
+    "id": "tove",
+    "name": "Tove",
+    "classId": "archer",
+    "level": 2,
+    "exp": 16,
+    "stats": {
+     "hp": 18,
+     "str": 5,
+     "mag": 0,
+     "skl": 6,
+     "spd": 6,
+     "lck": 4,
+     "def": 4,
+     "res": 1,
+     "con": 7
+    },
+    "growths": {
+     "hp": 75,
+     "str": 45,
+     "mag": 0,
+     "skl": 55,
+     "spd": 40,
+     "lck": 35,
+     "def": 25,
+     "res": 15,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_bow",
+      "uses": 38
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "bow": 34
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 9,
+     "kills": 2
+    }
+   },
+   {
+    "id": "sela",
+    "name": "Sela",
+    "classId": "cleric",
+    "level": 1,
+    "exp": 71,
+    "stats": {
+     "hp": 18,
+     "str": 0,
+     "mag": 3,
+     "skl": 2,
+     "spd": 4,
+     "lck": 6,
+     "def": 2,
+     "res": 7,
+     "con": 4
+    },
+    "growths": {
+     "hp": 65,
+     "str": 5,
+     "mag": 55,
+     "skl": 35,
+     "spd": 45,
+     "lck": 55,
+     "def": 20,
+     "res": 50,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "heal",
+      "uses": 24
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "staff": 43
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 5,
+     "kills": 0
+    }
+   },
+   {
+    "id": "dagny",
+    "name": "Dagny",
+    "classId": "fighter",
+    "level": 5,
+    "exp": 87,
+    "stats": {
+     "hp": 26,
+     "str": 8,
+     "mag": 0,
+     "skl": 5,
+     "spd": 5,
+     "lck": 3,
+     "def": 5,
+     "res": 1,
+     "con": 11
+    },
+    "growths": {
+     "hp": 85,
+     "str": 55,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 30,
+     "def": 20,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "hand_axe",
+      "uses": 13
+     },
+     {
+      "itemId": "hammer",
+      "uses": 14
+     },
+     {
+      "itemId": "iron_axe",
+      "uses": 42
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "axe": 45
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 15,
+     "kills": 7
+    }
+   },
+   {
+    "id": "liv",
+    "name": "Liv",
+    "classId": "mage",
+    "level": 3,
+    "exp": 0,
+    "stats": {
+     "hp": 19,
+     "str": 1,
+     "mag": 6,
+     "skl": 6,
+     "spd": 7,
+     "lck": 5,
+     "def": 2,
+     "res": 6,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 10,
+     "mag": 60,
+     "skl": 45,
+     "spd": 55,
+     "lck": 40,
+     "def": 15,
+     "res": 45,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "fire",
+      "uses": 40
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "anima": 31
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 1,
+     "combats": 0,
+     "kills": 0
+    }
+   }
+  ],
+  "convoy": [
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_sword",
+    "uses": 30
+   },
+   {
+    "itemId": "javelin",
+    "uses": 20
+   },
+   {
+    "itemId": "elixir",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_lance",
+    "uses": 30
+   },
+   {
+    "itemId": "mend",
+    "uses": 20
+   },
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   }
+  ],
+  "completed": [
+   "ch1",
+   "ch2",
+   "ch3"
+  ],
+  "history": [
+   {
+    "chapterId": "ch1",
+    "turns": 13,
+    "fallen": 1
+   },
+   {
+    "chapterId": "ch2",
+    "turns": 12,
+    "fallen": 0
+   },
+   {
+    "chapterId": "ch3",
+    "turns": 8,
+    "fallen": 0
+   }
+  ],
+  "bonds": {
+   "aren+bryn": {
+    "points": 8
+   },
+   "ilse+tove": {
+    "points": 2
+   }
+  },
+  "gold": 1000,
+  "mode": "casual"
+ },
+ "prepared": {
+  "chapterId": "ch4",
+  "roster": [
+   {
+    "id": "aren",
+    "name": "Aren",
+    "classId": "lord",
+    "level": 1,
+    "exp": 74,
+    "stats": {
+     "hp": 20,
+     "str": 5,
+     "mag": 0,
+     "skl": 7,
+     "spd": 8,
+     "lck": 6,
+     "def": 5,
+     "res": 1,
+     "con": 6
+    },
+    "growths": {
+     "hp": 80,
+     "str": 45,
+     "mag": 5,
+     "skl": 60,
+     "spd": 60,
+     "lck": 50,
+     "def": 30,
+     "res": 30,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 41
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "sword": 34
+    },
+    "isLord": true,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 9,
+     "kills": 1
+    }
+   },
+   {
+    "id": "bryn",
+    "name": "Bryn",
+    "classId": "cavalier",
+    "level": 3,
+    "exp": 36,
+    "stats": {
+     "hp": 23,
+     "str": 6,
+     "mag": 0,
+     "skl": 5,
+     "spd": 6,
+     "lck": 4,
+     "def": 6,
+     "res": 0,
+     "con": 9
+    },
+    "growths": {
+     "hp": 85,
+     "str": 45,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 25,
+     "def": 30,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_lance",
+      "uses": 41
+     },
+     {
+      "itemId": "iron_sword",
+      "uses": 38
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "door_key",
+      "uses": 1
+     }
+    ],
+    "weaponRanks": {
+     "sword": 7,
+     "lance": 34
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 13,
+     "kills": 3
+    }
+   },
+   {
+    "id": "ilse",
+    "name": "Ilse",
+    "classId": "pegasus",
+    "level": 3,
+    "exp": 11,
+    "stats": {
+     "hp": 19,
+     "str": 4,
+     "mag": 0,
+     "skl": 7,
+     "spd": 11,
+     "lck": 7,
+     "def": 4,
+     "res": 8,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 35,
+     "mag": 5,
+     "skl": 50,
+     "spd": 60,
+     "lck": 55,
+     "def": 20,
+     "res": 35,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "slim_lance",
+      "uses": 11
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "iron_lance",
+      "uses": 45
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "lance": 41
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 16,
+     "kills": 3
+    }
+   },
+   {
+    "id": "tove",
+    "name": "Tove",
+    "classId": "archer",
+    "level": 2,
+    "exp": 16,
+    "stats": {
+     "hp": 18,
+     "str": 5,
+     "mag": 0,
+     "skl": 6,
+     "spd": 6,
+     "lck": 4,
+     "def": 4,
+     "res": 1,
+     "con": 7
+    },
+    "growths": {
+     "hp": 75,
+     "str": 45,
+     "mag": 0,
+     "skl": 55,
+     "spd": 40,
+     "lck": 35,
+     "def": 25,
+     "res": 15,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_bow",
+      "uses": 38
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "bow": 34
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 9,
+     "kills": 2
+    }
+   },
+   {
+    "id": "sela",
+    "name": "Sela",
+    "classId": "cleric",
+    "level": 1,
+    "exp": 71,
+    "stats": {
+     "hp": 18,
+     "str": 0,
+     "mag": 3,
+     "skl": 2,
+     "spd": 4,
+     "lck": 6,
+     "def": 2,
+     "res": 7,
+     "con": 4
+    },
+    "growths": {
+     "hp": 65,
+     "str": 5,
+     "mag": 55,
+     "skl": 35,
+     "spd": 45,
+     "lck": 55,
+     "def": 20,
+     "res": 50,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "heal",
+      "uses": 24
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "staff": 43
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 3,
+     "combats": 5,
+     "kills": 0
+    }
+   },
+   {
+    "id": "dagny",
+    "name": "Dagny",
+    "classId": "fighter",
+    "level": 5,
+    "exp": 87,
+    "stats": {
+     "hp": 26,
+     "str": 8,
+     "mag": 0,
+     "skl": 5,
+     "spd": 5,
+     "lck": 3,
+     "def": 5,
+     "res": 1,
+     "con": 11
+    },
+    "growths": {
+     "hp": 85,
+     "str": 55,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 30,
+     "def": 20,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "hand_axe",
+      "uses": 13
+     },
+     {
+      "itemId": "hammer",
+      "uses": 14
+     },
+     {
+      "itemId": "iron_axe",
+      "uses": 42
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "axe": 45
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 15,
+     "kills": 7
+    }
+   },
+   {
+    "id": "liv",
+    "name": "Liv",
+    "classId": "mage",
+    "level": 3,
+    "exp": 0,
+    "stats": {
+     "hp": 19,
+     "str": 1,
+     "mag": 6,
+     "skl": 6,
+     "spd": 7,
+     "lck": 5,
+     "def": 2,
+     "res": 6,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 10,
+     "mag": 60,
+     "skl": 45,
+     "spd": 55,
+     "lck": 40,
+     "def": 15,
+     "res": 45,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "fire",
+      "uses": 40
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "anima": 31
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 1,
+     "combats": 0,
+     "kills": 0
+    }
+   }
+  ],
+  "convoy": [
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_sword",
+    "uses": 30
+   },
+   {
+    "itemId": "javelin",
+    "uses": 20
+   },
+   {
+    "itemId": "elixir",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_lance",
+    "uses": 30
+   },
+   {
+    "itemId": "mend",
+    "uses": 20
+   },
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   }
+  ],
+  "completed": [
+   "ch1",
+   "ch2",
+   "ch3"
+  ],
+  "history": [
+   {
+    "chapterId": "ch1",
+    "turns": 13,
+    "fallen": 1
+   },
+   {
+    "chapterId": "ch2",
+    "turns": 12,
+    "fallen": 0
+   },
+   {
+    "chapterId": "ch3",
+    "turns": 8,
+    "fallen": 0
+   }
+  ],
+  "bonds": {
+   "aren+bryn": {
+    "points": 8,
+    "rank": "C"
+   },
+   "ilse+tove": {
+    "points": 2
+   }
+  },
+  "gold": 400,
+  "mode": "casual",
+  "deployment": [
+   "aren",
+   "dagny",
+   "bryn",
+   "ilse",
+   "liv",
+   "tove",
+   "sela"
+  ]
+ },
+ "battle": {
+  "bonds": [
+   {
+    "a": "aren",
+    "b": "bryn",
+    "level": 1,
+    "points": 0
+   },
+   {
+    "a": "ilse",
+    "b": "tove",
+    "level": 0,
+    "points": 0
+   },
+   {
+    "a": "liv",
+    "b": "sela",
+    "level": 0,
+    "points": 0
+   }
+  ],
+  "gold": 400,
+  "map": {
+   "width": 22,
+   "height": 16,
+   "terrain": [
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "mountain",
+    "mountain",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "peak",
+    "peak",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "peak",
+    "peak",
+    "peak",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "peak",
+    "peak",
+    "forest",
+    "plains",
+    "plains",
+    "village",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "plains",
+    "plains",
+    "mountain",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "wall",
+    "floor",
+    "chest",
+    "floor",
+    "wall",
+    "plains",
+    "plains",
+    "mountain",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "wall",
+    "chest",
+    "floor",
+    "floor",
+    "door",
+    "plains",
+    "plains",
+    "mountain",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "plains",
+    "plains",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "fort",
+    "plains",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "village",
+    "plains",
+    "plains",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "forest",
+    "peak",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "forest",
+    "forest",
+    "peak",
+    "peak",
+    "peak",
+    "water",
+    "water",
+    "water",
+    "water",
+    "bridge",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "mountain",
+    "mountain",
+    "peak",
+    "peak",
+    "peak",
+    "peak",
+    "water",
+    "water",
+    "water",
+    "water",
+    "bridge",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "mountain",
+    "mountain",
+    "peak",
+    "peak",
+    "peak",
+    "peak"
+   ]
+  },
+  "units": [
+   {
+    "id": "aren",
+    "name": "Aren",
+    "classId": "lord",
+    "faction": "player",
+    "level": 1,
+    "exp": 74,
+    "pos": {
+     "x": 3,
+     "y": 12
+    },
+    "hp": 20,
+    "stats": {
+     "hp": 20,
+     "str": 5,
+     "mag": 0,
+     "skl": 7,
+     "spd": 8,
+     "lck": 6,
+     "def": 5,
+     "res": 1,
+     "con": 6
+    },
+    "growths": {
+     "hp": 80,
+     "str": 45,
+     "mag": 5,
+     "skl": 60,
+     "spd": 60,
+     "lck": 50,
+     "def": 30,
+     "res": 30,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 41
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "sword": 34
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "isLord": true
+   },
+   {
+    "id": "bryn",
+    "name": "Bryn",
+    "classId": "cavalier",
+    "faction": "player",
+    "level": 3,
+    "exp": 36,
+    "pos": {
+     "x": 2,
+     "y": 13
+    },
+    "hp": 23,
+    "stats": {
+     "hp": 23,
+     "str": 6,
+     "mag": 0,
+     "skl": 5,
+     "spd": 6,
+     "lck": 4,
+     "def": 6,
+     "res": 0,
+     "con": 9
+    },
+    "growths": {
+     "hp": 85,
+     "str": 45,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 25,
+     "def": 30,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_lance",
+      "uses": 41
+     },
+     {
+      "itemId": "iron_sword",
+      "uses": 38
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "door_key",
+      "uses": 1
+     }
+    ],
+    "weaponRanks": {
+     "sword": 7,
+     "lance": 34
+    },
+    "hasActed": false,
+    "hasMoved": false
+   },
+   {
+    "id": "ilse",
+    "name": "Ilse",
+    "classId": "pegasus",
+    "faction": "player",
+    "level": 3,
+    "exp": 11,
+    "pos": {
+     "x": 3,
+     "y": 13
+    },
+    "hp": 19,
+    "stats": {
+     "hp": 19,
+     "str": 4,
+     "mag": 0,
+     "skl": 7,
+     "spd": 11,
+     "lck": 7,
+     "def": 4,
+     "res": 8,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 35,
+     "mag": 5,
+     "skl": 50,
+     "spd": 60,
+     "lck": 55,
+     "def": 20,
+     "res": 35,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "slim_lance",
+      "uses": 11
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "iron_lance",
+      "uses": 45
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "lance": 41
+    },
+    "hasActed": false,
+    "hasMoved": false
+   },
+   {
+    "id": "liv",
+    "name": "Liv",
+    "classId": "mage",
+    "faction": "player",
+    "level": 3,
+    "exp": 0,
+    "pos": {
+     "x": 1,
+     "y": 11
+    },
+    "hp": 19,
+    "stats": {
+     "hp": 19,
+     "str": 1,
+     "mag": 6,
+     "skl": 6,
+     "spd": 7,
+     "lck": 5,
+     "def": 2,
+     "res": 6,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 10,
+     "mag": 60,
+     "skl": 45,
+     "spd": 55,
+     "lck": 40,
+     "def": 15,
+     "res": 45,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "fire",
+      "uses": 40
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "anima": 31
+    },
+    "hasActed": false,
+    "hasMoved": false
+   },
+   {
+    "id": "tove",
+    "name": "Tove",
+    "classId": "archer",
+    "faction": "player",
+    "level": 2,
+    "exp": 16,
+    "pos": {
+     "x": 0,
+     "y": 12
+    },
+    "hp": 18,
+    "stats": {
+     "hp": 18,
+     "str": 5,
+     "mag": 0,
+     "skl": 6,
+     "spd": 6,
+     "lck": 4,
+     "def": 4,
+     "res": 1,
+     "con": 7
+    },
+    "growths": {
+     "hp": 75,
+     "str": 45,
+     "mag": 0,
+     "skl": 55,
+     "spd": 40,
+     "lck": 35,
+     "def": 25,
+     "res": 15,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_bow",
+      "uses": 38
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "bow": 34
+    },
+    "hasActed": false,
+    "hasMoved": false
+   },
+   {
+    "id": "sela",
+    "name": "Sela",
+    "classId": "cleric",
+    "faction": "player",
+    "level": 1,
+    "exp": 71,
+    "pos": {
+     "x": 1,
+     "y": 13
+    },
+    "hp": 18,
+    "stats": {
+     "hp": 18,
+     "str": 0,
+     "mag": 3,
+     "skl": 2,
+     "spd": 4,
+     "lck": 6,
+     "def": 2,
+     "res": 7,
+     "con": 4
+    },
+    "growths": {
+     "hp": 65,
+     "str": 5,
+     "mag": 55,
+     "skl": 35,
+     "spd": 45,
+     "lck": 55,
+     "def": 20,
+     "res": 50,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "heal",
+      "uses": 24
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "staff": 43
+    },
+    "hasActed": false,
+    "hasMoved": false
+   },
+   {
+    "id": "ally_hilde",
+    "name": "Hilde",
+    "classId": "fighter",
+    "faction": "ally",
+    "level": 5,
+    "exp": 0,
+    "pos": {
+     "x": 9,
+     "y": 10
+    },
+    "hp": 23,
+    "stats": {
+     "hp": 23,
+     "str": 7,
+     "mag": 0,
+     "skl": 3,
+     "spd": 5,
+     "lck": 1,
+     "def": 3,
+     "res": 0,
+     "con": 11
+    },
+    "inventory": [
+     {
+      "itemId": "iron_axe",
+      "uses": 43
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "axe": 1
+    },
+    "hasActed": false,
+    "hasMoved": false
+   },
+   {
+    "id": "ally_militia",
+    "name": "Militia",
+    "classId": "fighter",
+    "faction": "ally",
+    "level": 3,
+    "exp": 0,
+    "pos": {
+     "x": 7,
+     "y": 9
+    },
+    "hp": 22,
+    "stats": {
+     "hp": 22,
+     "str": 6,
+     "mag": 0,
+     "skl": 3,
+     "spd": 5,
+     "lck": 0,
+     "def": 2,
+     "res": 0,
+     "con": 11
+    },
+    "inventory": [
+     {
+      "itemId": "iron_axe",
+      "uses": 45
+     }
+    ],
+    "weaponRanks": {
+     "axe": 1
+    },
+    "hasActed": false,
+    "hasMoved": false
+   },
+   {
+    "id": "enemy_wren",
+    "name": "Wren",
+    "classId": "thief",
+    "faction": "enemy",
+    "level": 4,
+    "exp": 0,
+    "pos": {
+     "x": 12,
+     "y": 2
+    },
+    "hp": 18,
+    "stats": {
+     "hp": 18,
+     "str": 4,
+     "mag": 0,
+     "skl": 8,
+     "spd": 12,
+     "lck": 7,
+     "def": 3,
+     "res": 1,
+     "con": 6
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 46
+     }
+    ],
+    "weaponRanks": {
+     "sword": 1
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "zone",
+    "aiZone": {
+     "x": 6,
+     "y": 0,
+     "w": 12,
+     "h": 6
+    }
+   },
+   {
+    "id": "enemy_soldier1",
+    "name": "Soldier",
+    "classId": "soldier",
+    "faction": "enemy",
+    "level": 2,
+    "exp": 0,
+    "pos": {
+     "x": 9,
+     "y": 1
+    },
+    "hp": 19,
+    "stats": {
+     "hp": 19,
+     "str": 5,
+     "mag": 0,
+     "skl": 2,
+     "spd": 2,
+     "lck": 0,
+     "def": 4,
+     "res": 0,
+     "con": 6
+    },
+    "inventory": [
+     {
+      "itemId": "iron_lance",
+      "uses": 45
+     }
+    ],
+    "weaponRanks": {
+     "lance": 1
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "zone",
+    "aiZone": {
+     "x": 6,
+     "y": 0,
+     "w": 12,
+     "h": 6
+    }
+   },
+   {
+    "id": "enemy_archer1",
+    "name": "Archer",
+    "classId": "archer",
+    "faction": "enemy",
+    "level": 2,
+    "exp": 0,
+    "pos": {
+     "x": 11,
+     "y": 2
+    },
+    "hp": 18,
+    "stats": {
+     "hp": 18,
+     "str": 4,
+     "mag": 0,
+     "skl": 4,
+     "spd": 3,
+     "lck": 0,
+     "def": 3,
+     "res": 0,
+     "con": 7
+    },
+    "inventory": [
+     {
+      "itemId": "iron_bow",
+      "uses": 45
+     }
+    ],
+    "weaponRanks": {
+     "bow": 1
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "zone",
+    "aiZone": {
+     "x": 6,
+     "y": 0,
+     "w": 12,
+     "h": 6
+    }
+   },
+   {
+    "id": "enemy_knight1",
+    "name": "Knight",
+    "classId": "knight",
+    "faction": "enemy",
+    "level": 2,
+    "exp": 0,
+    "pos": {
+     "x": 6,
+     "y": 4
+    },
+    "hp": 18,
+    "stats": {
+     "hp": 18,
+     "str": 5,
+     "mag": 0,
+     "skl": 2,
+     "spd": 0,
+     "lck": 0,
+     "def": 9,
+     "res": 0,
+     "con": 13
+    },
+    "inventory": [
+     {
+      "itemId": "iron_lance",
+      "uses": 45
+     }
+    ],
+    "weaponRanks": {
+     "lance": 1
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "zone",
+    "aiZone": {
+     "x": 6,
+     "y": 0,
+     "w": 12,
+     "h": 6
+    }
+   },
+   {
+    "id": "enemy_brigand1",
+    "name": "Brigand",
+    "classId": "brigand",
+    "faction": "enemy",
+    "level": 1,
+    "exp": 0,
+    "pos": {
+     "x": 5,
+     "y": 9
+    },
+    "hp": 20,
+    "stats": {
+     "hp": 20,
+     "str": 5,
+     "mag": 0,
+     "skl": 1,
+     "spd": 3,
+     "lck": 0,
+     "def": 2,
+     "res": 0,
+     "con": 10
+    },
+    "inventory": [
+     {
+      "itemId": "iron_axe",
+      "uses": 45
+     }
+    ],
+    "weaponRanks": {
+     "axe": 1
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "zone",
+    "aiZone": {
+     "x": 3,
+     "y": 8,
+     "w": 15,
+     "h": 4
+    }
+   },
+   {
+    "id": "enemy_archer2",
+    "name": "Archer",
+    "classId": "archer",
+    "faction": "enemy",
+    "level": 1,
+    "exp": 0,
+    "pos": {
+     "x": 13,
+     "y": 9
+    },
+    "hp": 17,
+    "stats": {
+     "hp": 17,
+     "str": 4,
+     "mag": 0,
+     "skl": 4,
+     "spd": 3,
+     "lck": 0,
+     "def": 3,
+     "res": 0,
+     "con": 7
+    },
+    "inventory": [
+     {
+      "itemId": "iron_bow",
+      "uses": 45
+     }
+    ],
+    "weaponRanks": {
+     "bow": 1
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "zone",
+    "aiZone": {
+     "x": 3,
+     "y": 8,
+     "w": 15,
+     "h": 4
+    }
+   },
+   {
+    "id": "enemy_mage1",
+    "name": "Mage",
+    "classId": "mage",
+    "faction": "enemy",
+    "level": 1,
+    "exp": 0,
+    "pos": {
+     "x": 15,
+     "y": 10
+    },
+    "hp": 16,
+    "stats": {
+     "hp": 16,
+     "str": 0,
+     "mag": 1,
+     "skl": 2,
+     "spd": 3,
+     "lck": 0,
+     "def": 1,
+     "res": 3,
+     "con": 5
+    },
+    "inventory": [
+     {
+      "itemId": "fire",
+      "uses": 40
+     }
+    ],
+    "weaponRanks": {
+     "anima": 1
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "zone",
+    "aiZone": {
+     "x": 3,
+     "y": 8,
+     "w": 15,
+     "h": 4
+    }
+   },
+   {
+    "id": "enemy_boss",
+    "name": "Ostrom",
+    "classId": "paladin",
+    "faction": "enemy",
+    "level": 4,
+    "exp": 0,
+    "pos": {
+     "x": 20,
+     "y": 9
+    },
+    "hp": 28,
+    "stats": {
+     "hp": 28,
+     "str": 8,
+     "mag": 0,
+     "skl": 7,
+     "spd": 7,
+     "lck": 1,
+     "def": 7,
+     "res": 1,
+     "con": 9
+    },
+    "inventory": [
+     {
+      "itemId": "steel_lance",
+      "uses": 30
+     },
+     {
+      "itemId": "javelin",
+      "uses": 20
+     }
+    ],
+    "weaponRanks": {
+     "lance": 31
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "stationary",
+    "isBoss": true
+   },
+   {
+    "id": "enemy_guard",
+    "name": "Knight",
+    "classId": "knight",
+    "faction": "enemy",
+    "level": 3,
+    "exp": 0,
+    "pos": {
+     "x": 19,
+     "y": 8
+    },
+    "hp": 19,
+    "stats": {
+     "hp": 19,
+     "str": 6,
+     "mag": 0,
+     "skl": 3,
+     "spd": 0,
+     "lck": 0,
+     "def": 10,
+     "res": 0,
+     "con": 13
+    },
+    "inventory": [
+     {
+      "itemId": "steel_lance",
+      "uses": 30
+     }
+    ],
+    "weaponRanks": {
+     "lance": 31
+    },
+    "hasActed": false,
+    "hasMoved": false,
+    "ai": "stationary"
+   },
+   {
+    "id": "enemy_cleric1",
+    "name": "Cleric",
+    "classId": "cleric",
+    "faction": "enemy",
+    "level": 2,
+    "exp": 0,
+    "pos": {
+     "x": 21,
+     "y": 8
+    },
+    "hp": 17,
+    "stats": {
+     "hp": 17,
+     "str": 0,
+     "mag": 3,
+     "skl": 1,
+     "spd": 2,
+     "lck": 1,
+     "def": 1,
+     "res": 7,
+     "con": 4
+    },
+    "inventory": [
+     {
+      "itemId": "heal",
+      "uses": 30
+     }
+    ],
+    "weaponRanks": {
+     "staff": 1
+    },
+    "hasActed": false,
+    "hasMoved": false
+   }
+  ],
+  "turn": 2,
+  "phase": "player",
+  "objective": {
+   "type": "defeat",
+   "targetId": "enemy_boss"
+  },
+  "outcome": "ongoing",
+  "rng": 1767628858,
+  "convoy": [
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_sword",
+    "uses": 30
+   },
+   {
+    "itemId": "javelin",
+    "uses": 20
+   },
+   {
+    "itemId": "elixir",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_lance",
+    "uses": 30
+   },
+   {
+    "itemId": "mend",
+    "uses": 20
+   },
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   }
+  ],
+  "reinforcements": [
+   {
+    "turn": 3,
+    "unit": {
+     "id": "enemy_r3a",
+     "name": "Brigand",
+     "classId": "brigand",
+     "faction": "enemy",
+     "level": 2,
+     "exp": 0,
+     "pos": {
+      "x": 4,
+      "y": 15
+     },
+     "hp": 21,
+     "stats": {
+      "hp": 21,
+      "str": 6,
+      "mag": 0,
+      "skl": 1,
+      "spd": 3,
+      "lck": 0,
+      "def": 2,
+      "res": 0,
+      "con": 10
+     },
+     "inventory": [
+      {
+       "itemId": "iron_axe",
+       "uses": 45
+      }
+     ],
+     "weaponRanks": {
+      "axe": 1
+     },
+     "hasActed": false,
+     "hasMoved": false
+    }
+   },
+   {
+    "turn": 3,
+    "unit": {
+     "id": "enemy_r3b",
+     "name": "Brigand",
+     "classId": "brigand",
+     "faction": "enemy",
+     "level": 2,
+     "exp": 0,
+     "pos": {
+      "x": 11,
+      "y": 15
+     },
+     "hp": 21,
+     "stats": {
+      "hp": 21,
+      "str": 6,
+      "mag": 0,
+      "skl": 1,
+      "spd": 3,
+      "lck": 0,
+      "def": 2,
+      "res": 0,
+      "con": 10
+     },
+     "inventory": [
+      {
+       "itemId": "hand_axe",
+       "uses": 20
+      }
+     ],
+     "weaponRanks": {
+      "axe": 1
+     },
+     "hasActed": false,
+     "hasMoved": false
+    }
+   },
+   {
+    "turn": 5,
+    "unit": {
+     "id": "enemy_r5a",
+     "name": "Cavalier",
+     "classId": "cavalier",
+     "faction": "enemy",
+     "level": 1,
+     "exp": 0,
+     "pos": {
+      "x": 21,
+      "y": 7
+     },
+     "hp": 20,
+     "stats": {
+      "hp": 20,
+      "str": 5,
+      "mag": 0,
+      "skl": 3,
+      "spd": 4,
+      "lck": 0,
+      "def": 5,
+      "res": 0,
+      "con": 9
+     },
+     "inventory": [
+      {
+       "itemId": "iron_lance",
+       "uses": 45
+      }
+     ],
+     "weaponRanks": {
+      "lance": 1
+     },
+     "hasActed": false,
+     "hasMoved": false
+    }
+   },
+   {
+    "turn": 5,
+    "unit": {
+     "id": "enemy_r5b",
+     "name": "Cavalier",
+     "classId": "cavalier",
+     "faction": "enemy",
+     "level": 1,
+     "exp": 0,
+     "pos": {
+      "x": 21,
+      "y": 6
+     },
+     "hp": 20,
+     "stats": {
+      "hp": 20,
+      "str": 5,
+      "mag": 0,
+      "skl": 3,
+      "spd": 4,
+      "lck": 0,
+      "def": 5,
+      "res": 0,
+      "con": 9
+     },
+     "inventory": [
+      {
+       "itemId": "iron_sword",
+       "uses": 46
+      }
+     ],
+     "weaponRanks": {
+      "sword": 1
+     },
+     "hasActed": false,
+     "hasMoved": false
+    }
+   }
+  ],
+  "villages": [
+   {
+    "at": {
+     "x": 3,
+     "y": 3
+    },
+    "item": "chest_key",
+    "lines": [
+     {
+      "speaker": "Old woman",
+      "side": "right",
+      "text": "The soldiers locked up the old chapel. Whatever's inside, they wanted it hidden. This key might help."
+     }
+    ],
+    "visited": false
+   },
+   {
+    "at": {
+     "x": 1,
+     "y": 12
+    },
+    "item": "door_key",
+    "lines": [
+     {
+      "speaker": "Boy",
+      "side": "right",
+      "text": "Mum says the chapel door sticks. She said you'd need this!"
+     }
+    ],
+    "visited": false
+   }
+  ],
+  "chests": [
+   {
+    "at": {
+     "x": 16,
+     "y": 4
+    },
+    "item": "silver_sword"
+   },
+   {
+    "at": {
+     "x": 15,
+     "y": 5
+    },
+    "item": "elixir"
+   }
+  ],
+  "casual": true,
+  "talks": [
+   {
+    "fromId": "ilse",
+    "toId": "enemy_wren",
+    "lines": [
+     {
+      "speaker": "Ilse",
+      "side": "left",
+      "text": "You're no soldier. What's a kid like you doing with Ostrom's men?"
+     },
+     {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "They pay in bread. Bread's hard to come by since they burned the granaries."
+     },
+     {
+      "speaker": "Ilse",
+      "side": "left",
+      "text": "We've got bread. And we could use someone who's good with locks."
+     },
+     {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "...Fine. But I keep whatever I find in that chapel."
+     }
+    ],
+    "recruitAs": {
+     "id": "wren",
+     "growths": {
+      "hp": 60,
+      "str": 35,
+      "mag": 5,
+      "skl": 45,
+      "spd": 60,
+      "lck": 50,
+      "def": 15,
+      "res": 20,
+      "con": 0
+     },
+     "weaponRanks": {
+      "sword": 31
+     }
+    }
+   }
+  ],
+  "fallenItems": [
+   {
+    "unitId": "dagny",
+    "items": [
+     {
+      "itemId": "hand_axe",
+      "uses": 13
+     },
+     {
+      "itemId": "hammer",
+      "uses": 14
+     },
+     {
+      "itemId": "iron_axe",
+      "uses": 42
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ]
+   }
+  ]
+ }
+}

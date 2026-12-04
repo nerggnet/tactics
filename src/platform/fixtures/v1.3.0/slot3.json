@@ -1,0 +1,399 @@
+{
+ "version": 2,
+ "kind": "campaign",
+ "savedAt": "2026-12-04T08:18:47.876Z",
+ "campaign": {
+  "chapterId": "ch3",
+  "roster": [
+   {
+    "id": "aren",
+    "name": "Aren",
+    "classId": "lord",
+    "level": 1,
+    "exp": 85,
+    "stats": {
+     "hp": 20,
+     "str": 5,
+     "mag": 0,
+     "skl": 7,
+     "spd": 8,
+     "lck": 6,
+     "def": 5,
+     "res": 1,
+     "con": 6
+    },
+    "growths": {
+     "hp": 80,
+     "str": 45,
+     "mag": 5,
+     "skl": 60,
+     "spd": 60,
+     "lck": 50,
+     "def": 30,
+     "res": 30,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 41
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 2
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "sword": 35
+    },
+    "isLord": true,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 4,
+     "kills": 1
+    }
+   },
+   {
+    "id": "bryn",
+    "name": "Bryn",
+    "classId": "cavalier",
+    "level": 2,
+    "exp": 85,
+    "stats": {
+     "hp": 21,
+     "str": 6,
+     "mag": 0,
+     "skl": 6,
+     "spd": 6,
+     "lck": 3,
+     "def": 7,
+     "res": 0,
+     "con": 9
+    },
+    "growths": {
+     "hp": 85,
+     "str": 45,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 25,
+     "def": 30,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_lance",
+      "uses": 35
+     },
+     {
+      "itemId": "iron_sword",
+      "uses": 38
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "door_key",
+      "uses": 1
+     }
+    ],
+    "weaponRanks": {
+     "sword": 6,
+     "lance": 37
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 12,
+     "kills": 2
+    }
+   },
+   {
+    "id": "ilse",
+    "name": "Ilse",
+    "classId": "pegasus",
+    "level": 2,
+    "exp": 49,
+    "stats": {
+     "hp": 19,
+     "str": 4,
+     "mag": 0,
+     "skl": 7,
+     "spd": 10,
+     "lck": 7,
+     "def": 5,
+     "res": 6,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 35,
+     "mag": 5,
+     "skl": 50,
+     "spd": 60,
+     "lck": 55,
+     "def": 20,
+     "res": 35,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "slim_lance",
+      "uses": 17
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "lance": 38
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 9,
+     "kills": 2
+    }
+   },
+   {
+    "id": "tove",
+    "name": "Tove",
+    "classId": "archer",
+    "level": 3,
+    "exp": 75,
+    "stats": {
+     "hp": 19,
+     "str": 5,
+     "mag": 0,
+     "skl": 8,
+     "spd": 8,
+     "lck": 5,
+     "def": 4,
+     "res": 2,
+     "con": 7
+    },
+    "growths": {
+     "hp": 75,
+     "str": 45,
+     "mag": 0,
+     "skl": 55,
+     "spd": 40,
+     "lck": 35,
+     "def": 25,
+     "res": 15,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_bow",
+      "uses": 28
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "bow": 41
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 14,
+     "kills": 3
+    }
+   },
+   {
+    "id": "sela",
+    "name": "Sela",
+    "classId": "cleric",
+    "level": 2,
+    "exp": 15,
+    "stats": {
+     "hp": 18,
+     "str": 1,
+     "mag": 3,
+     "skl": 3,
+     "spd": 4,
+     "lck": 6,
+     "def": 3,
+     "res": 7,
+     "con": 4
+    },
+    "growths": {
+     "hp": 65,
+     "str": 5,
+     "mag": 55,
+     "skl": 35,
+     "spd": 45,
+     "lck": 55,
+     "def": 20,
+     "res": 50,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "heal",
+      "uses": 20
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     }
+    ],
+    "weaponRanks": {
+     "staff": 51
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 5,
+     "kills": 0
+    }
+   },
+   {
+    "id": "dagny",
+    "name": "Dagny",
+    "classId": "fighter",
+    "level": 4,
+    "exp": 15,
+    "stats": {
+     "hp": 24,
+     "str": 8,
+     "mag": 0,
+     "skl": 5,
+     "spd": 5,
+     "lck": 3,
+     "def": 4,
+     "res": 1,
+     "con": 11
+    },
+    "growths": {
+     "hp": 85,
+     "str": 55,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 30,
+     "def": 20,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "hammer",
+      "uses": 14
+     },
+     {
+      "itemId": "hand_axe",
+      "uses": 17
+     },
+     {
+      "itemId": "iron_axe",
+      "uses": 44
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "axe": 41
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 1,
+     "combats": 10,
+     "kills": 3
+    }
+   }
+  ],
+  "convoy": [
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_sword",
+    "uses": 30
+   },
+   {
+    "itemId": "javelin",
+    "uses": 20
+   },
+   {
+    "itemId": "elixir",
+    "uses": 3
+   },
+   {
+    "itemId": "steel_lance",
+    "uses": 30
+   },
+   {
+    "itemId": "mend",
+    "uses": 20
+   },
+   {
+    "itemId": "iron_sword",
+    "uses": 39
+   },
+   {
+    "itemId": "steel_sword",
+    "uses": 30
+   },
+   {
+    "itemId": "chest_key",
+    "uses": 1
+   }
+  ],
+  "completed": [
+   "ch1",
+   "ch2"
+  ],
+  "history": [
+   {
+    "chapterId": "ch1",
+    "turns": 10,
+    "fallen": 0
+   },
+   {
+    "chapterId": "ch2",
+    "turns": 16,
+    "fallen": 0
+   }
+  ],
+  "bonds": {
+   "ilse+tove": {
+    "points": 8
+   },
+   "aren+bryn": {
+    "points": 1
+   }
+  },
+  "gold": 1200,
+  "mode": "hard",
+  "instantLevel": true,
+  "cheated": true
+ }
+}
