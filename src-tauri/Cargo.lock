@@ -3350,7 +3350,7 @@ dependencies = [
 
 [[package]]
 name = "tactics"
-version = "3.0.1"
+version = "3.0.2"
 dependencies = [
  "log",
  "serde",
