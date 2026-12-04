@@ -24,21 +24,27 @@ import { simulateCampaign } from "./campaignSim";
 const version = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
 const out = `src/platform/fixtures/v${version}`;
 
-/** The campaign after `n` chapters, and the next chapter as prepared. */
+/**
+ * The campaign after `n` chapters, and the next chapter as prepared: from the first simulated
+ * campaign (seed `seed`, then the following ones) that gets that far. Which seeds do changes
+ * as the game is tuned, so a fixed seed alone would break this script.
+ */
 function campaignAfter(seed: number, mode: CampaignMode, n: number) {
   const order = chapterOrder(content);
-  let after: CampaignState | null = null;
-  let prepared: CampaignState | null = null;
-  simulateCampaign(content, seed, {
-    mode,
-    onChapter: (chapter, _final, next) => {
-      const i = order.indexOf(chapter.chapterId!);
-      if (i === n - 1) after = next;
-      if (i === n) prepared = chapter;
-    },
-  });
-  if (!after || !prepared) throw new Error(`the ${mode} campaign did not get past chapter ${n + 1}`);
-  return { after: after as CampaignState, prepared: prepared as CampaignState };
+  for (let s = seed; s < seed + 50; s++) {
+    let after: CampaignState | null = null;
+    let prepared: CampaignState | null = null;
+    simulateCampaign(content, s, {
+      mode,
+      onChapter: (chapter, _final, next) => {
+        const i = order.indexOf(chapter.chapterId!);
+        if (i === n - 1) after = next;
+        if (i === n) prepared = chapter;
+      },
+    });
+    if (after && prepared) return { after: after as CampaignState, prepared: prepared as CampaignState };
+  }
+  throw new Error(`no ${mode} campaign got past chapter ${n + 1}`);
 }
 
 /** A battle one round in: the player waits, the other sides act. */
