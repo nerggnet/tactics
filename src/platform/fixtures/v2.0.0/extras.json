@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "supports": [
+  "aren+bryn:C",
+  "aren+liv:C",
+  "dagny+hilde:C",
+  "ilse+tove:C",
+  "ilse+wren:C",
+  "liv+sela:C"
+ ],
+ "met": [
+  "aren",
+  "bryn",
+  "dagny",
+  "edda",
+  "halvard",
+  "hilde",
+  "ilse",
+  "liv",
+  "maren",
+  "runa",
+  "sela",
+  "signe",
+  "sigrun",
+  "tove",
+  "wren",
+  "ysolde"
+ ]
+}
