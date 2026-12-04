@@ -27,6 +27,17 @@
     "silver_lance",
     "silver_bow"
   ],
+  "mapShops": [
+    {
+      "at": "shop",
+      "items": [
+        "vulnerary",
+        "elixir",
+        "steel_sword",
+        "silver_lance"
+      ]
+    }
+  ],
   "next": "ch12",
   "objective": {
     "type": "seize",

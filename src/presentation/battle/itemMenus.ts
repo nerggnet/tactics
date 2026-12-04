@@ -3,6 +3,7 @@
 // scene, which provides the host (state, mode changes, performing actions).
 
 import type { Action } from "../../engine/actions";
+import { shopAt } from "../../engine/field";
 import { getClass, getUnit } from "../../engine/grid";
 import { canWield, equippedWeapon, getItem, isConsumable, MAX_INVENTORY } from "../../engine/items";
 import { computeMoveRange } from "../../engine/movement";
@@ -171,14 +172,47 @@ export class ItemMenus {
       ? { type: "trade", unitId: move.unit.id, path: move.path, targetId: partnerId, keep: session.keep }
       : { type: "supply", unitId: move.unit.id, path: move.path, keep: session.keep };
     this.host.perform(action, move.unit.id, () => {
-      // The move is now committed: the unit can still act, but not move again.
-      const unit = getUnit(this.host.state(), move.unit.id)!;
-      move.unit = unit;
-      move.path = [unit.pos];
-      move.range = computeMoveRange(this.host.data, this.host.state(), unit, 0);
-      move.threat = unitThreat(this.host.data, this.host.state(), unit, move.range);
-      move.locked = true;
+      this.commitMove(move);
       this.host.openActionMenu(move);
     });
+  }
+
+  /** After a trade, supply or purchase the move is committed: the unit can still act, but not move again. */
+  private commitMove(move: PendingMove): void {
+    const unit = getUnit(this.host.state(), move.unit.id)!;
+    move.unit = unit;
+    move.path = [unit.pos];
+    move.range = computeMoveRange(this.host.data, this.host.state(), unit, 0);
+    move.threat = unitThreat(this.host.data, this.host.state(), unit, move.range);
+    move.locked = true;
+  }
+
+  /** The shop under the unit: its stock with prices (greyed when the purse is short), and the purse. */
+  openShop(move: PendingMove, index = 0): void {
+    const state = this.host.state();
+    const shop = shopAt(state, move.path[move.path.length - 1]!);
+    if (!shop) return this.host.openActionMenu(move);
+    const gold = state.gold ?? 0;
+    const prices = shop.items.map((id) => getItem(this.host.data, id).price ?? 0);
+    const labels = [...shop.items.map((id, i) => `${getItem(this.host.data, id).name.padEnd(11)} ${String(prices[i]).padStart(5)}`), `Gold ${String(gold).padStart(12)}`];
+    const affordable = [...prices.map((p) => p <= gold), false];
+    const menu = new Menu(labels, affordable.map((a) => !a));
+    menu.select(Math.min(index, shop.items.length - 1));
+    this.host.enterMode({ kind: "shop-menu", move, menu, items: shop.items, affordable });
+  }
+
+  handleShop(mode: Extract<Mode, { kind: "shop-menu" }>, button: Button): void {
+    const { move, menu } = mode;
+    if (button === "up" || button === "down") menu.move(button === "up" ? -1 : 1);
+    else if (button === "b") this.host.openActionMenu(move);
+    else if (button === "a") {
+      const i = menu.selectedIndex;
+      if (!mode.affordable[i]) return;
+      const action: Action = { type: "buy", unitId: move.unit.id, path: move.path, itemId: mode.items[i]! };
+      this.host.perform(action, move.unit.id, () => {
+        this.commitMove(move);
+        this.openShop(move, i);
+      });
+    }
   }
 }

@@ -5,12 +5,12 @@
   "name": "terrain",
   "tilewidth": 16,
   "tileheight": 16,
-  "tilecount": 22,
-  "columns": 22,
+  "tilecount": 23,
+  "columns": 23,
   "margin": 0,
   "spacing": 0,
   "image": "terrain.png",
-  "imagewidth": 352,
+  "imagewidth": 368,
   "imageheight": 16,
   "tiles": [
     {
@@ -230,6 +230,16 @@
           "name": "terrain",
           "type": "string",
           "value": "shallows"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "shop"
         }
       ]
     }

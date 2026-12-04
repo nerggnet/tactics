@@ -3,7 +3,7 @@
 // in fog), so the battle scene only has to show them.
 
 import { dropTiles, rescueTargets } from "../../engine/carry";
-import { openableFrom, talksFrom, villageAt } from "../../engine/field";
+import { openableFrom, shopAt, talksFrom, villageAt } from "../../engine/field";
 import { areAllied, manhattan } from "../../engine/grid";
 import { getItem, usableStaffSlots, weaponReaches } from "../../engine/items";
 import { canSeize } from "../../engine/objectives";
@@ -59,6 +59,7 @@ export function actionMenu(data: GameData, state: GameState, seen: Seen, unit: U
     ...(attackOptions(data, state, seen, unit, from).length > 0 ? ["Attack"] : []),
     ...(staffOptions(data, state, seen, unit, from).length > 0 ? ["Staff"] : []),
     ...(villageAt(state, from) ? ["Visit"] : []),
+    ...(unit.faction === "player" && shopAt(state, from) ? ["Shop"] : []),
     ...(openableFrom(data, state, unit, from).length > 0 ? ["Open"] : []),
     ...(unit.carrying
       ? dropTiles(data, state, unit, from).length > 0

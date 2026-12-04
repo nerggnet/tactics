@@ -329,6 +329,8 @@ export const chapterFileSchema = z.strictObject({
       z.strictObject({ at: z.string().min(1), item: idSchema.optional(), gold: z.int().min(1).optional(), lines: z.array(dialogueLineSchema).default([]) }),
     )
     .default([]),
+  /** Shops on the map (2.5): `at` names a map object on a shop tile; `items` is what it sells. */
+  mapShops: z.array(z.strictObject({ at: z.string().min(1), items: z.array(idSchema).min(1) })).default([]),
   /** Contents of chests. `at` names a map object on a chest tile. */
   chests: z.array(z.strictObject({ at: z.string().min(1), item: idSchema })).default([]),
   /** Conversations a player unit (`from`) can start next to an enemy (`to`, its spawn name). */

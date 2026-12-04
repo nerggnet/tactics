@@ -22,6 +22,17 @@
     "chest_key",
     "hammer"
   ],
+  "mapShops": [
+    {
+      "at": "shop",
+      "items": [
+        "vulnerary",
+        "javelin",
+        "hand_axe",
+        "iron_bow"
+      ]
+    }
+  ],
   "next": "ch6",
   "objective": {
     "type": "defend",

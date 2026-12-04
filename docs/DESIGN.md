@@ -94,7 +94,7 @@ The single most important rule: **the engine is pure and knows nothing about ren
     progression.ts  EXP, level-ups, weapon ranks
     promotion.ts    Mentor Crest promotion
     carry.ts        rescue and drop
-    field.ts        villages, doors, chests, talk
+    field.ts        villages, map shops, doors, chests, talk
     act.ts          helpers shared by the action handlers
     rng.ts          seeded PRNG, 1RN/2RN rolls
     objectives.ts   win/lose evaluation
@@ -313,6 +313,11 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - The campaign has `gold` (a new one starts with `START_GOLD`, 1,200). A battle carries it
   (`GameState.gold`): a village with `gold` adds to it (`gold-gained` event), and winning adds
   the chapter's `gold` reward (`finishChapter`).
+- **Shops on the map** (2.5): a chapter's `mapShops` (`{ at, items }`, `at` a map object on a
+  `shop` tile) become `GameState.shops`. A player unit on one may `buy` (`item-bought` event):
+  the item goes to the unit or the convoy, the purse pays the price, and the unit's move is
+  fixed (like Trade: it can still act). Unlimited stock. Brenn, Saltmere and the Glass Desert
+  have one; the Frugal rule leaves them out. The simulation doesn't shop.
 - Items have a `price` (when new); without one they can't be bought or sold (Mentor Crests,
   tonics, the Serpent Coil, the ballista's bolts). The shop pays half the price, in
   proportion to the uses left (`src/content/shop.ts`).
@@ -336,9 +341,16 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - `engine/skills.ts` (`combatMods`) adds them up for one side of a fight; `forecast` uses
   them, so the forecast, the AI and the fight agree, and names the skills that took effect.
   The stat screen shows a unit's skill and folds unconditional ones into its numbers.
-- **Skills belong to the player's army.** Enemies and green allies of the same class have
-  none: the chapters are balanced without them (with enemy skills, 4 of 16 simulated
-  campaigns finished instead of 12; Bulwark bosses and Seafarer pirates dominated).
+- **Skills belong to the player's army** in Classic and Casual. Enemies and green allies of
+  the same class have none: the chapters are balanced without them (with enemy skills, 4 of
+  16 simulated campaigns finished instead of 12; Bulwark bosses and Seafarer pirates
+  dominated). On **Hard** (2.5), promoted enemies and bosses get theirs (`UnitState.skilled`,
+  set in `createBattle`; `skillOf` honours it): 8 (coast) and 12 (mountains) of 16 simulated
+  Hard campaigns restarting on deaths still finish, against 9 and 14 without.
+- **Boss traits** (any mode; `trait` on a chapter's enemy, `UnitState.trait`): *Rally*, an
+  aura of +10 hit and avoid for the boss's allies within 3 tiles (in `combatMods`, so the
+  forecast names it), and *Regenerate*, `REGENERATE_PERCENT` (20) of max HP back at the start
+  of its phase. Veyra, Corvane and Hakon rally; Draven and Malachar regenerate.
 - `promotesTo` lists one or two classes. With two, the Mentor Crest's Use asks which
   (`use-item` carries `promoteTo`), describing each class's weapons, Mov and skill. Nine
   promoted classes were added in 1.4 for the second options (Great Knight, Drake Knight,
@@ -552,7 +564,8 @@ All problems are collected and reported together, each prefixed with file and pa
 - `allies`: computer-controlled green units on the player's side (same format as
   enemies), acting in their own Ally Phase after the enemy phase; losing them has no penalty.
 - More chapter fields: `reinforcements` (enemies plus `turn`), `villages`
-  (`{ at, item?, lines }`), `chests` (`{ at, item }`), `talks`
+  (`{ at, item?, lines }`), `mapShops` (`{ at, items }`), `chests` (`{ at, item }`), `trait`
+  on an enemy (`rally`, `regenerate`), `talks`
   (`{ from, to, lines, recruit }`), `ai: "zone"` + `zone` and `ai: "thief"` + `exit` on
   enemies, and `branches` / `road` for a fork in the road (§5.5h).
 - Classes: `tier`, `promotesTo`, `promotionGains`, `picksLocks` (thieves open doors and
@@ -777,12 +790,13 @@ Each milestone ends with something runnable.
   rules; music for each road; the Extras menu.
 - A whole-campaign end-to-end test (`e2e/campaign.spec.ts`) plays both roads from New Game
   to The End.
-- Not done (see the roadmap): shops on maps, a separate camp screen, enemy skills.
+- Not done (see the roadmap): shops on maps, a separate camp screen, enemy skills (the
+  first and last came in 2.5).
 
 ### Next — 3.0
 - Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md): battle scenes at full resolution (2.1, done),
   housekeeping, chapter select and New Game+, generated maps and challenge rules, enemy
-  skills on Hard and boss traits, living maps, portrait expressions and backdrops,
+  skills on Hard, boss traits and map shops (2.5, done), living maps, portrait expressions and backdrops,
   colour-blind options, and a follow-up campaign, shipped as releases 2.1 to 3.0.
 
 ## 11. Open decisions

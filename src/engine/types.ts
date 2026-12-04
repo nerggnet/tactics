@@ -316,6 +316,9 @@ export type Village = {
 
 export type Chest = { readonly at: Pos; readonly item: string };
 
+/** A shop on the map: a player unit standing on it can buy `items` (no limit on stock). */
+export type Shop = { readonly at: Pos; readonly items: readonly string[] };
+
 /** A conversation `fromId` can start next to `toId`; may recruit the target. */
 export type Talk = {
   readonly fromId: string;
@@ -347,6 +350,8 @@ export type GameState = {
   readonly reinforcements: readonly Reinforcement[];
   readonly villages: readonly Village[];
   readonly chests: readonly Chest[];
+  /** Shops on the map (absent = none). */
+  readonly shops?: readonly Shop[];
   readonly talks: readonly Talk[];
   /** Fog of war: the player only sees what their units can see. */
   readonly fog?: boolean;

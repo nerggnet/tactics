@@ -112,6 +112,43 @@ describe("villages", () => {
   });
 });
 
+describe("shops on the map", () => {
+  const data = { ...testData, items: { ...testData.items, vulnerary: { ...testData.items.vulnerary!, price: 300 } } };
+  const u = makeUnit("u", "walker", "player", 0, 0);
+  const s: GameState = { ...makeState(open6, [u]), gold: 700, shops: [{ at: { x: 1, y: 0 }, items: ["vulnerary", "sword"] }] };
+  const buy = (unitId = "u", path = [{ x: 0, y: 0 }, { x: 1, y: 0 }]): Action => ({ type: "buy", unitId, path, itemId: "vulnerary" });
+  const run = (state: GameState, action: Action) => apply(data, state, action);
+
+  it("sells an item for gold, and the unit may buy again and act but not move", () => {
+    const r = run(s, buy());
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.gold).toBe(400);
+    expect(r.events.at(-1)).toEqual({ type: "item-bought", unitId: "u", itemId: "vulnerary", price: 300, total: 400, toConvoy: false });
+    const after = getUnit(r.state, "u")!;
+    expect(after).toMatchObject({ pos: { x: 1, y: 0 }, hasMoved: true, hasActed: false });
+    expect(after.inventory).toEqual([{ itemId: "vulnerary", uses: 3 }]);
+    const again = run(r.state, buy("u", [{ x: 1, y: 0 }]));
+    expect(again.ok && again.state.gold).toBe(100);
+    // Out of gold now.
+    if (!again.ok) throw new Error(again.error);
+    expect(run(again.state, buy("u", [{ x: 1, y: 0 }])).ok).toBe(false);
+  });
+
+  it("refuses away from a shop, items it does not sell or without a price, and enemies", () => {
+    expect(run(s, buy("u", [{ x: 0, y: 0 }])).ok).toBe(false);
+    expect(run(s, { type: "buy", unitId: "u", path: [{ x: 0, y: 0 }, { x: 1, y: 0 }], itemId: "axe" }).ok).toBe(false);
+    expect(run(s, { type: "buy", unitId: "u", path: [{ x: 0, y: 0 }, { x: 1, y: 0 }], itemId: "sword" }).ok).toBe(false);
+    const foe = makeUnit("e", "walker", "enemy", 0, 1);
+    expect(run({ ...s, units: [u, foe], phase: "enemy" }, buy("e", [{ x: 0, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 0 }])).ok).toBe(false);
+  });
+
+  it("sends the item to the convoy when the unit's hands are full", () => {
+    const full = { ...u, inventory: Array.from({ length: 5 }, () => ({ itemId: "sword", uses: 1 })) };
+    const r = run({ ...s, units: [full] }, buy());
+    expect(r.ok && r.state.convoy).toEqual([{ itemId: "vulnerary", uses: 3 }]);
+  });
+});
+
 describe("doors and chests", () => {
   const rows = ["..D...", "C.....", "......", "......"];
 

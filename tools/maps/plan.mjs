@@ -23,7 +23,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 export const LEGEND = {
   ".": "plains", f: "forest", "^": "mountain", A: "peak", "~": "water", "=": "bridge", "#": "wall", F: "fort",
   v: "village", T: "throne", _: "floor", I: "pillar", G: "gate", D: "door", C: "chest", c: "chest_empty",
-  s: "sea", r: "ruins", B: "ballista", d: "sand", o: "oasis", w: "shallows",
+  s: "sea", r: "ruins", B: "ballista", d: "sand", o: "oasis", w: "shallows", "$": "shop",
 };
 
 const TILESET = JSON.parse(readFileSync(new URL("../../maps/terrain-tileset.json", import.meta.url), "utf8"));

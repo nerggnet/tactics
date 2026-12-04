@@ -4,10 +4,12 @@ import { actingUnit, done, fail, giveItem, replaceUnits, setTerrain, type ApplyR
 import type { Action, GameEvent } from "./actions";
 import { getClass, getUnit, manhattan, samePos, terrainAt } from "./grid";
 import { getItem, spendUse } from "./items";
-import type { Chest, ConsumableDef, GameData, GameState, Pos, Talk, UnitState, Village } from "./types";
+import type { Chest, ConsumableDef, GameData, GameState, Pos, Shop, Talk, UnitState, Village } from "./types";
 
 export const villageAt = (state: GameState, p: Pos): Village | undefined =>
   state.villages.find((v) => !v.visited && samePos(v.at, p));
+
+export const shopAt = (state: GameState, p: Pos): Shop | undefined => state.shops?.find((s) => samePos(s.at, p));
 
 export const chestAt = (state: GameState, p: Pos): Chest | undefined => state.chests.find((c) => samePos(c.at, p));
 
@@ -145,4 +147,25 @@ export function applyTalk(data: GameData, state: GameState, action: Extract<Acti
   }
   const talks = state.talks.filter((t) => t !== talk && t.toId !== target.id);
   return done({ ...state, units, talks }, events);
+}
+
+export function applyBuy(data: GameData, state: GameState, action: Extract<Action, { type: "buy" }>): ApplyResult {
+  const acting = actingUnit(data, state, action.unitId, action.path);
+  if ("error" in acting) return fail(acting.error);
+  const { unit, end, moved } = acting;
+  if (unit.faction !== "player") return fail("Only player units buy at shops");
+  const shop = shopAt(state, end);
+  if (!shop) return fail("There is no shop here");
+  if (!shop.items.includes(action.itemId)) return fail("The shop does not sell that");
+  const item = getItem(data, action.itemId);
+  const price = item.price ?? 0;
+  const gold = state.gold ?? 0;
+  if (!item.price || price > gold) return fail("Not enough gold");
+  const g = giveItem(state, { ...unit, pos: end, hasMoved: true }, { itemId: item.id, uses: item.uses });
+  const total = gold - price;
+  const next: GameState = { ...state, gold: total, convoy: g.convoy };
+  return done({ ...next, units: replaceUnits(next, [g.unit]) }, [
+    ...moved,
+    { type: "item-bought", unitId: unit.id, itemId: item.id, price, total, toConvoy: g.toConvoy },
+  ]);
 }

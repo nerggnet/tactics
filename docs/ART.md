@@ -25,7 +25,7 @@ file to a new folder.
 
 `plains`, `forest`, `mountain`, `peak`, `water`, `bridge`, `wall`, `fort`, `village`,
 `throne`, `floor`, `pillar`, `gate`, `door`, `chest`, `chest_empty`, `sea`, `ruins`,
-`ballista`, `sand`, `oasis`, `shallows`
+`ballista`, `sand`, `oasis`, `shallows`, `shop`
 
 (the list in `content/terrain.json` is authoritative). `chest` / `chest_empty` and `door`
 / `floor` are swapped when opened, so draw them as matching pairs. A rising tide turns flats

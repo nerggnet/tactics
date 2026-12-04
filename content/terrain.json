@@ -291,5 +291,18 @@
       "flier": 1,
       "pirate": 1
     }
+  },
+  {
+    "id": "shop",
+    "name": "Shop",
+    "avoid": 10,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1,
+      "pirate": 1
+    }
   }
 ]

@@ -142,7 +142,8 @@ A new game starts with a choice of mode: **Classic** (fallen units are lost for 
 **Casual** (fallen units leave the battle but rejoin after the chapter, with their items and
 the stats they had before it; if Aren falls, the battle is still lost) or **Hard** (Classic
 against tougher enemies: one level higher in chapters 1–3 and for promoted enemies, two levels
-higher otherwise, and stronger named commanders). The save slot shows "Casual" or "Hard"; the
+higher otherwise, and stronger named commanders; promoted enemies and bosses also fight with
+their class skills). The save slot shows "Casual" or "Hard"; the
 mode can't be changed later. In Casual mode, **Rewind** in the map menu takes the battle back
 to the start of one of the last five turns (while it's running: a resumed battle starts without
 them). `SIM_MODE=hard npm run sim` simulates Hard mode; the CI balance
@@ -209,7 +210,9 @@ that chapter's stock, which grows through the campaign (Salves, steel and later 
 weapons, staves, keys, Elixirs), to a unit or the convoy, and buys back anything with a price
 for half of it, less for worn items (A twice to sell). The **Armory** stays free, for basic
 weapons and the Heal staff, so the army is never left unarmed. Mentor Crests and tonics can't
-be bought or sold.
+be bought or sold. Brenn, Saltmere and the Glass Desert also have a **shop on the map**: a unit
+standing on it chooses **Shop** to buy from its stock in the middle of the battle (as often as
+the purse allows; it can still act afterwards, but no longer move). Frugal shuts these too.
 
 **Supports:** some pairs of characters grow closer when they fight side by side: a point each
 time they end a player phase next to each other, and each time one of them fights with the
@@ -259,7 +262,7 @@ Before each battle, the **preparations** screen lets you choose who deploys and 
 items between units and the convoy.
 
 Unit commands appear when they apply: Attack, Staff, Talk (recruit some enemies), Visit
-(villages), Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use,
+(villages), Shop (shops on the map), Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use,
 equip, discard; a Mentor Crest promotes at level 10+), Trade, Supply (convoy), Seize, Wait.
 
 **Classes and skills:** every class of your army has a skill, shown on the stat screen (R)
@@ -268,8 +271,10 @@ Skills are always on and never random: flat bonuses (Keen Eye: +10 hit), bonuses
 situation (Charge: +3 damage attacking after a 4+ tile move; Bulwark: +3 Def and Res when
 attacked; Fury below half HP; Woodsman in forests), an aura (Aren's Inspire: allies within 2
 tiles get +5 hit and avoid) or a rule (Steadfast: never struck twice; Shroud: never critted;
-Scales: no weapon is effective against it; Mercy: staves heal more; Lockpick). Enemies don't
-have skills. Promoting with a Mentor Crest offers two classes for every class but the lord's,
+Scales: no weapon is effective against it; Mercy: staves heal more; Lockpick). Enemies have
+skills only on Hard, and only promoted ones and bosses. Some bosses have a **trait**, shown on
+their stat screen: *Rally* (allies within 3 tiles get +10 hit and avoid, named in the
+forecast) or *Regenerate* (a fifth of its HP back at the start of its phase). Promoting with a Mentor Crest offers two classes for every class but the lord's,
 each described with its weapons, Mov and skill: a Cavalier becomes a Paladin or a Great
 Knight, a Thief a Rogue (who keeps Lockpick) or a Nightblade (who strikes harder but can't
 open locks), and so on.

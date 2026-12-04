@@ -76,3 +76,17 @@ describe("the shop", () => {
     expect(sellItem(content, start, "aren", 9)).toBe("No such item");
   });
 });
+
+describe("shops on the map", () => {
+  it("open in their chapters, on a shop tile, and stay shut on Frugal", () => {
+    for (const id of ["ch5", "ch8", "ch11"]) {
+      const c = prepareChapter(content, { ...newCampaign(content), chapterId: id });
+      const battle = createBattle(content, c, 1);
+      expect(battle.shops?.length, id).toBe(1);
+      const at = battle.shops![0]!.at;
+      expect(battle.map.terrain[at.y * battle.map.width + at.x]).toBe("shop");
+      expect(createBattle(content, { ...c, rules: { frugal: true } }, 1).shops).toBeUndefined();
+    }
+    expect(createBattle(content, start, 1).shops).toBeUndefined();
+  });
+});

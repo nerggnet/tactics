@@ -11,7 +11,7 @@
   "tileheight": 16,
   "compressionlevel": -1,
   "nextlayerid": 3,
-  "nextobjectid": 27,
+  "nextobjectid": 26,
   "tilesets": [
     {
       "firstgid": 1,
@@ -244,7 +244,7 @@
         1,
         1,
         1,
-        1,
+        23,
         1,
         1,
         1,
@@ -596,11 +596,22 @@
           "visible": true
         },
         {
-          "id": 26,
+          "id": 24,
           "name": "village1",
           "type": "village",
           "x": 80,
           "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 25,
+          "name": "shop",
+          "type": "shop",
+          "x": 224,
+          "y": 160,
           "width": 16,
           "height": 16,
           "rotation": 0,

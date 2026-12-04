@@ -255,6 +255,12 @@ export function loadContent(files: ContentFiles): GameContent {
       object(`villages[${i}]`, v.at);
       if (v.item) checkItems(file, `villages[${i}]`, [v.item]);
     });
+    ch.mapShops.forEach((m, i) => {
+      const obj = object(`mapShops[${i}]`, m.at);
+      checkItems(file, `mapShops[${i}]`, m.items);
+      for (const id of m.items) if (items[id] && !items[id].price) report(file, `mapShops[${i}]: '${id}' has no price`);
+      if (obj && map && map.map.terrain[obj.pos.y * map.map.width + obj.pos.x] !== "shop") report(file, `mapShops[${i}]: object '${m.at}' is not on a shop tile`);
+    });
     ch.chests.forEach((c, i) => {
       const obj = object(`chests[${i}]`, c.at);
       checkItems(file, `chests[${i}]`, [c.item]);

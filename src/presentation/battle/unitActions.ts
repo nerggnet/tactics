@@ -100,6 +100,8 @@ export class UnitActions {
       }
       case "Visit":
         return act({ type: "visit", unitId: unit.id, path });
+      case "Shop":
+        return items.openShop(move);
       case "Open":
         return this.pickTile(move, openableFrom(data, state, unit, dest), (p) => {
           const lock = terrainAt(data, state.map, p).lock!;

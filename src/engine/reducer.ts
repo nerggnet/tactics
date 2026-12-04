@@ -5,7 +5,7 @@ import { applyDrop, applyRescue } from "./carry";
 import { resolveCombat, statusHitRate } from "./combat";
 import { armedAt, returnSiegeWeapon, weaponChoices } from "./siege";
 import { rollPercent } from "./rng";
-import { applyOpen, applyTalk, applyVisit } from "./field";
+import { applyBuy, applyOpen, applyTalk, applyVisit } from "./field";
 import { areAllied, getClass, getUnit, manhattan, terrainAt, unitAt } from "./grid";
 import {
   canUseStaff,
@@ -72,6 +72,8 @@ function applyAction(data: GameData, state: GameState, action: Action): ApplyRes
       return applySupply(data, state, action);
     case "visit":
       return applyVisit(data, state, action);
+    case "buy":
+      return applyBuy(data, state, action);
     case "open":
       return applyOpen(data, state, action);
     case "talk":

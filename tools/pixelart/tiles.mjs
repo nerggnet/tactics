@@ -201,6 +201,30 @@ function village() {
   return c;
 }
 
+// A merchant's stall: a striped awning over a counter, a coin sign by the door.
+function shop() {
+  const c = grass(73);
+  c.grid(2, 2, [
+    ".kkkkkkkkkk.",
+    "kbwbwbwbwbwk",
+    "kbwbwbwbwbwk",
+    "kkkkkkkkkkkk",
+    ".kcccccccck.",
+    ".kc.ddd..ck.",
+    ".kc.ddd..ck.",
+    ".kttttttttk.",
+    ".kTTTTTTTTk.",
+    ".kccccccc.k.",
+    ".kkkkkkkkkk.",
+  ], { k: "#40281c", b: "#3a6ac8", w: "#efe0c0", c: "#a8784a", d: "#5a3418", t: "#c89a5a", T: "#8a5a30" });
+  // goods on the counter
+  c.set(5, 9, "#e04040").set(7, 9, "#f0d040").set(9, 9, "#60c060");
+  // coin sign
+  c.set(13, 6, "#40281c").set(13, 7, "#f0d040").set(14, 7, "#f0d040").set(13, 8, "#c8a020").set(14, 8, "#c8a020");
+  c.set(10, 14, "#b89a6a").set(10, 15, "#b89a6a");
+  return c;
+}
+
 function throne() {
   const c = floor(81);
   c.grid(3, 1, [
@@ -395,5 +419,6 @@ export function tiles() {
     sand: sand(5),
     oasis: oasis(),
     shallows: shallows(),
+    shop: shop(),
   };
 }

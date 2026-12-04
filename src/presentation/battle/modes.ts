@@ -33,6 +33,7 @@ export type Mode =
   | { kind: "staff-menu"; move: PendingMove; menu: Menu; options: readonly TargetOption[] }
   | { kind: "staff-select"; move: PendingMove; option: TargetOption; index: number; viaStaffMenu: boolean }
   | { kind: "item-menu"; move: PendingMove; menu: Menu }
+  | { kind: "shop-menu"; move: PendingMove; menu: Menu; items: readonly string[]; affordable: readonly boolean[] }
   | { kind: "item-action"; move: PendingMove; slot: number; menu: Menu; enabled: readonly boolean[] }
   | { kind: "trade-select"; move: PendingMove; partners: readonly UnitState[]; index: number }
   | { kind: "transfer"; move: PendingMove; session: TransferSession; partnerId: string | null }

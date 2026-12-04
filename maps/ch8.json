@@ -11,7 +11,7 @@
   "tileheight": 16,
   "compressionlevel": -1,
   "nextlayerid": 3,
-  "nextobjectid": 36,
+  "nextobjectid": 37,
   "tilesets": [
     {
       "firstgid": 1,
@@ -128,7 +128,7 @@
         1,
         1,
         1,
-        1,
+        23,
         1,
         1,
         1,
@@ -776,6 +776,17 @@
           "y": 80,
           "width": 80,
           "height": 64,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 36,
+          "name": "shop",
+          "type": "shop",
+          "x": 160,
+          "y": 64,
+          "width": 16,
+          "height": 16,
           "rotation": 0,
           "visible": true
         }

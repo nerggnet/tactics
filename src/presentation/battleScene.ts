@@ -212,6 +212,7 @@ export class BattleScene implements Scene {
       case "staff-menu":
       case "item-menu":
       case "item-action":
+      case "shop-menu":
       case "promote-menu":
       case "map-menu":
       case "rewind-menu":
@@ -335,6 +336,10 @@ export class BattleScene implements Scene {
 
       case "promote-menu":
         this.items.handlePromoteMenu(mode, button);
+        return;
+
+      case "shop-menu":
+        this.items.handleShop(mode, button);
         return;
 
       case "trade-select":
@@ -664,6 +669,7 @@ export class BattleScene implements Scene {
       phase: this.state.phase,
       turn: this.state.turn,
       outcome: this.state.outcome,
+      gold: this.state.gold ?? 0,
       hint: this.hud.hint.current,
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },

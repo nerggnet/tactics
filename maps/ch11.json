@@ -11,7 +11,7 @@
   "tileheight": 16,
   "compressionlevel": -1,
   "nextlayerid": 3,
-  "nextobjectid": 32,
+  "nextobjectid": 33,
   "tilesets": [
     {
       "firstgid": 1,
@@ -192,7 +192,7 @@
         1,
         20,
         20,
-        20,
+        23,
         20,
         20,
         20,
@@ -730,6 +730,17 @@
           "type": "spawn",
           "x": 224,
           "y": 240,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 32,
+          "name": "shop",
+          "type": "shop",
+          "x": 128,
+          "y": 112,
           "width": 16,
           "height": 16,
           "rotation": 0,

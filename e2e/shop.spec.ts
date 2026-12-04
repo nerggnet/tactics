@@ -36,3 +36,46 @@ test("the shop in preparations: buy for a unit, then sell it back with a second 
   expect(sold.inventories.aren).toEqual(before);
   expect(errors).toEqual([]);
 });
+
+test("a shop on the map in Saltmere: a unit on it buys, then can still act but not move", async ({ page }) => {
+  test.setTimeout(90_000);
+  await openGame(page);
+  await press(page, "ArrowUp", "x"); // Options: turn the developer console on
+  await waitFor(page, "options");
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight", "z");
+  await waitFor(page, "title");
+  const errors = await openGame(page, "chapter=ch8");
+  await waitFor(page, "dialogue");
+  await press(page, "Enter"); // skip the intro
+  await waitFor(page, "prep");
+  await press(page, "ArrowUp", "x"); // Fight!
+  const start = (await waitFor(page, "battle", "browse")).battle!;
+  const aren = start.units.find((u) => u.id === "aren")!;
+
+  // Put Aren next to the shop (10, 4), walk the cursor over and move him onto it.
+  await page.keyboard.type(":");
+  await page.keyboard.type("move aren 9 4");
+  await press(page, "Enter", "Escape");
+  for (let x = aren.pos.x; x < 9; x++) await press(page, "ArrowRight");
+  for (let y = aren.pos.y; y < 4; y++) await press(page, "ArrowDown");
+  await press(page, "x");
+  await waitFor(page, "battle", "move-select");
+  await press(page, "ArrowRight", "x");
+  const menu = (await waitFor(page, "battle", "action-menu")).battle!.menu!;
+  expect(menu).toContain("Shop");
+  for (let i = 0; i < menu.indexOf("Shop"); i++) await press(page, "ArrowDown");
+  await press(page, "x");
+  const shop = (await waitFor(page, "battle", "shop-menu")).battle!;
+  expect(shop.menu![0]).toMatch(/^Salve\s+300$/);
+  expect(shop.menu!.at(-1)).toMatch(new RegExp(`^Gold\\s+${start.gold}$`));
+  await press(page, "x"); // buy a Salve
+  const bought = (await waitFor(page, "battle", "shop-menu")).battle!;
+  expect(bought.gold).toBe(start.gold - 300);
+  expect(bought.units.find((u) => u.id === "aren")!.items.at(-1)).toBe("vulnerary");
+  await press(page, "z"); // back to the action menu: the move is now fixed
+  const after = (await waitFor(page, "battle", "action-menu")).battle!;
+  expect(after.menu).toContain("Wait");
+  await press(page, "z"); // B cannot undo the move any more
+  expect((await info(page)).battle!.mode).toBe("action-menu");
+  expect(errors).toEqual([]);
+});

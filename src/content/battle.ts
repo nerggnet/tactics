@@ -75,6 +75,8 @@ export function createBattle(
     reinforcements: chapter.reinforcements.filter(present).map((r) => ({ turn: r.turn, unit: enemyUnit(content, chapter, r, hard(r), plus(r)) })),
     villages: chapter.villages.map((v) => ({ at: objectPos(v.at), item: v.item ?? null, ...(v.gold ? { gold: v.gold } : {}), lines: v.lines, visited: false })),
     chests: chapter.chests.map((c) => ({ at: objectPos(c.at), item: c.item })),
+    // Frugal (a challenge rule) shuts the shops; a replay keeps them (nothing bought is kept).
+    ...(chapter.mapShops.length > 0 && !campaign.rules?.frugal ? { shops: chapter.mapShops.map((m) => ({ at: objectPos(m.at), items: m.items })) } : {}),
     ...(chapter.fog ? { fog: true } : {}),
     ...(chapter.storm ? { storm: { every: chapter.storm.every, blowing: false } } : {}),
     ...(campaign.mode === "casual" ? { casual: true } : {}),

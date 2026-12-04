@@ -26,6 +26,18 @@
     "silver_sword",
     "silver_lance"
   ],
+  "mapShops": [
+    {
+      "at": "shop",
+      "items": [
+        "vulnerary",
+        "door_key",
+        "chest_key",
+        "hammer",
+        "fire"
+      ]
+    }
+  ],
   "next": "ch9",
   "fog": true,
   "objective": {

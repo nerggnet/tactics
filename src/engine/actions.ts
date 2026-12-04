@@ -49,6 +49,11 @@ export type Action =
     }
   /** Like trade, but with the convoy: `keep` indexes into [...unit.inventory, ...convoy]. */
   | { readonly type: "supply"; readonly unitId: string; readonly path: readonly Pos[]; readonly keep: readonly number[] }
+  /**
+   * Move onto a shop and buy `itemId` with the army's gold: it goes to the unit, or the convoy
+   * when the unit's hands are full. The unit may buy more and still act, but no longer move.
+   */
+  | { readonly type: "buy"; readonly unitId: string; readonly path: readonly Pos[]; readonly itemId: string }
   /** Move onto an unvisited village and visit it. Ends the turn. */
   | { readonly type: "visit"; readonly unitId: string; readonly path: readonly Pos[] }
   /**
@@ -111,6 +116,8 @@ export type GameEvent =
   | { readonly type: "item-gained"; readonly unitId: string; readonly itemId: string; readonly toConvoy: boolean }
   /** The army's purse grew by `amount` (a village); `total` is what it holds now. */
   | { readonly type: "gold-gained"; readonly unitId: string; readonly amount: number; readonly total: number }
+  /** A unit bought `itemId` at a shop for `price`; the purse now holds `total`. */
+  | { readonly type: "item-bought"; readonly unitId: string; readonly itemId: string; readonly price: number; readonly total: number; readonly toConvoy: boolean }
   | { readonly type: "terrain-changed"; readonly at: Pos; readonly terrain: string }
   /** Raiders burned the village at `at`; its reward is lost. */
   | { readonly type: "village-razed"; readonly at: Pos }
