@@ -180,6 +180,7 @@ export class Game {
       ...(s instanceof ExtrasScene ? { extras: s.debugInfo() } : {}),
       ...(s instanceof FinishedScene ? { finished: s.debugInfo() } : {}),
       ...(s instanceof ModeScene ? { mode: s.debugInfo() } : {}),
+      ...(s instanceof DialogueScene ? { dialogue: s.debugInfo() } : {}),
       ...(s instanceof DialogueScene ? { heading: s.heading } : {}),
       chapterId: this.campaign?.chapterId ?? null,
     };

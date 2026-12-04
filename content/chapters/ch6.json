@@ -57,7 +57,8 @@
         "tove",
         "dagny",
         "sela"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Bryn",
@@ -74,14 +75,16 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "For Velden. For Brenn. For everyone she's burned. Forward!"
+      "text": "For Velden. For Brenn. For everyone she's burned. Forward!",
+      "face": "angry"
     }
   ],
   "outro": [
     {
       "speaker": "Veyra",
       "side": "right",
-      "text": "You think removing me changes anything? My friends across the sea have only just begun..."
+      "text": "You think removing me changes anything? My friends across the sea have only just begun...",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
@@ -91,7 +94,8 @@
     {
       "speaker": "King Aldric",
       "side": "right",
-      "text": "Aren of Velden... I feel as though I have slept for months. A man in grey robes came to my chamber, and then... nothing."
+      "text": "Aren of Velden... I feel as though I have slept for months. A man in grey robes came to my chamber, and then... nothing.",
+      "face": "worried"
     },
     {
       "speaker": "Liv",
@@ -101,12 +105,14 @@
         "sela",
         "bryn",
         "tove"
-      ]
+      ],
+      "face": "surprised"
     },
     {
       "speaker": "King Aldric",
       "side": "right",
-      "text": "I owe you my throne, Aren. My people owe you far more."
+      "text": "I owe you my throne, Aren. My people owe you far more.",
+      "face": "smile"
     },
     {
       "speaker": "Aren",
@@ -127,7 +133,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then we go home."
+      "text": "Then we go home.",
+      "face": "smile"
     },
     {
       "speaker": "Liv",
@@ -137,7 +144,8 @@
         "bryn",
         "sela",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Bryn",
@@ -383,12 +391,14 @@
         {
           "speaker": "Sigrun",
           "side": "right",
-          "text": "For the king. Or so I was told. I haven't seen him since spring."
+          "text": "For the king. Or so I was told. I haven't seen him since spring.",
+          "face": "worried"
         },
         {
           "speaker": "Aren",
           "side": "left",
-          "text": "He's locked away while Veyra rules in his name. Help us free him."
+          "text": "He's locked away while Veyra rules in his name. Help us free him.",
+          "face": "angry"
         },
         {
           "speaker": "Sigrun",

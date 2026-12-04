@@ -54,22 +54,26 @@
         "tove",
         "runa",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Vesna",
       "side": "right",
-      "text": "You came a long way to die in a hole, lord of Velden."
+      "text": "You came a long way to die in a hole, lord of Velden.",
+      "face": "smile"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Who are you?"
+      "text": "Who are you?",
+      "face": "surprised"
     },
     {
       "speaker": "Vesna",
       "side": "right",
-      "text": "A servant of the serpent. And the serpent wants this tunnel closed, with you inside it."
+      "text": "A servant of the serpent. And the serpent wants this tunnel closed, with you inside it.",
+      "face": "smile"
     },
     {
       "speaker": "Sela",
@@ -80,19 +84,22 @@
         "liv",
         "aldo",
         "bryn"
-      ]
+      ],
+      "face": "surprised"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then we run. Through the tunnels and out the far end, all of us. Nobody gets left behind!"
+      "text": "Then we run. Through the tunnels and out the far end, all of us. Nobody gets left behind!",
+      "face": "worried"
     }
   ],
   "outro": [
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Is everyone out?"
+      "text": "Is everyone out?",
+      "face": "worried"
     },
     {
       "speaker": "Bryn",
@@ -102,7 +109,8 @@
         "tove",
         "eskil",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Eskil",
@@ -118,12 +126,14 @@
         "runa",
         "sela",
         "bryn"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Grey robes in King Aldric's palace, and grey robes here. The same hand, every time."
+      "text": "Grey robes in King Aldric's palace, and grey robes here. The same hand, every time.",
+      "face": "angry"
     }
   ],
   "convoy": [],

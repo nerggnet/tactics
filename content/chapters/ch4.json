@@ -42,7 +42,8 @@
         "bryn",
         "ilse",
         "liv"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -52,12 +53,14 @@
     {
       "speaker": "Hilde",
       "side": "right",
-      "text": "Brenn village sent us. Ostrom's men burned our granary on their way through. We fight with you."
+      "text": "Brenn village sent us. Ostrom's men burned our granary on their way through. We fight with you.",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Glad to have you. Keep to the road, and watch the trees."
+      "text": "Glad to have you. Keep to the road, and watch the trees.",
+      "face": "smile"
     },
     {
       "speaker": "Liv",
@@ -76,12 +79,14 @@
     {
       "speaker": "Ostrom",
       "side": "right",
-      "text": "You think this ends with me? The Chancellor signed every one of those orders..."
+      "text": "You think this ends with me? The Chancellor signed every one of those orders...",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Chancellor Veyra?"
+      "text": "Chancellor Veyra?",
+      "face": "surprised"
     },
     {
       "speaker": "Liv",
@@ -93,7 +98,8 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -295,7 +301,8 @@
         {
           "speaker": "Boy",
           "side": "right",
-          "text": "Mum says the chapel door sticks. She said you'd need this!"
+          "text": "Mum says the chapel door sticks. She said you'd need this!",
+          "face": "smile"
         }
       ]
     }
@@ -324,7 +331,8 @@
         {
           "speaker": "Wren",
           "side": "right",
-          "text": "They pay in bread. Bread's hard to come by since they burned the granaries."
+          "text": "They pay in bread. Bread's hard to come by since they burned the granaries.",
+          "face": "angry"
         },
         {
           "speaker": "Ilse",
@@ -334,7 +342,8 @@
         {
           "speaker": "Wren",
           "side": "right",
-          "text": "...Fine. But I keep whatever I find in that chapel."
+          "text": "...Fine. But I keep whatever I find in that chapel.",
+          "face": "smile"
         }
       ]
     }

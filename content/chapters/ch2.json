@@ -35,12 +35,14 @@
     {
       "speaker": "Dagny",
       "side": "right",
-      "text": "You're the ones who cleared the bridge? Good. Hald's men burned my farm. I want in."
+      "text": "You're the ones who cleared the bridge? Good. Hald's men burned my farm. I want in.",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "We could use another axe. Welcome, Dagny."
+      "text": "We could use another axe. Welcome, Dagny.",
+      "face": "smile"
     },
     {
       "speaker": "Bryn",
@@ -74,12 +76,14 @@
         "ilse",
         "dagny",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "A royal seal? Then this goes deeper than brigands."
+      "text": "A royal seal? Then this goes deeper than brigands.",
+      "face": "surprised"
     },
     {
       "speaker": "Bryn",
@@ -90,7 +94,8 @@
         "tove",
         "ilse",
         "dagny"
-      ]
+      ],
+      "face": "smile"
     }
   ],
   "convoy": [
@@ -212,7 +217,8 @@
         {
           "speaker": "Girl",
           "side": "right",
-          "text": "Hald hid treasure in the fort. This key opens his chests. Don't tell him I took it!"
+          "text": "Hald hid treasure in the fort. This key opens his chests. Don't tell him I took it!",
+          "face": "smile"
         }
       ]
     }
@@ -241,7 +247,8 @@
         {
           "speaker": "Rook",
           "side": "right",
-          "text": "Hald pays, I fight. ...Except he never paid me last month."
+          "text": "Hald pays, I fight. ...Except he never paid me last month.",
+          "face": "angry"
         },
         {
           "speaker": "Aren",
@@ -251,7 +258,8 @@
         {
           "speaker": "Rook",
           "side": "right",
-          "text": "Ha. Fine. My sword is yours, for now."
+          "text": "Ha. Fine. My sword is yours, for now.",
+          "face": "smile"
         }
       ]
     }

@@ -621,6 +621,9 @@ Each chapter has `intro` (before the battle) and `outro` (after a victory) lines
 - `speaker` is the displayed name; names of the player's units get an ally-coloured
   placeholder portrait (initials), anyone else an enemy colour.
 - The scene types text out; A finishes the line or advances, Start skips the scene.
+- `"face"`: the speaker's expression on that line, `smile`, `angry`, `worried` or
+  `surprised` (absent: neutral), from the portrait's face strip. The key story lines are
+  tagged; a test checks every tagged speaker has a strip.
 - `"if": "<unit id>"` shows a line only while that character is alive in the army, and
   `"unless": "<unit id>"` only while they are not (never recruited, or fallen). This is
   how a story beat changes with permadeath and optional recruits (chapter 12's reveal

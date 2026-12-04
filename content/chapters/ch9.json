@@ -62,7 +62,8 @@
     {
       "speaker": "Halvard",
       "side": "right",
-      "text": "Lord Aren! Captain Halvard of the Gull. Robed folk landed at dawn and put half my crew to sleep with a wave of a staff!"
+      "text": "Lord Aren! Captain Halvard of the Gull. Robed folk landed at dawn and put half my crew to sleep with a wave of a staff!",
+      "face": "worried"
     },
     {
       "speaker": "Sela",
@@ -86,12 +87,14 @@
     {
       "speaker": "Halvard",
       "side": "right",
-      "text": "All aboard! Cast off!"
+      "text": "All aboard! Cast off!",
+      "face": "smile"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Whoever sent those sorcerers knew exactly where we'd be."
+      "text": "Whoever sent those sorcerers knew exactly where we'd be.",
+      "face": "worried"
     },
     {
       "speaker": "Sela",
@@ -102,12 +105,14 @@
         "aldo",
         "tove",
         "bryn"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Grey robes... King Aldric spoke of a man in grey. The same hand, again."
+      "text": "Grey robes... King Aldric spoke of a man in grey. The same hand, again.",
+      "face": "surprised"
     },
     {
       "speaker": "Liv",

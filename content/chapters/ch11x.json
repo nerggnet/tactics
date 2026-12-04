@@ -56,12 +56,14 @@
     {
       "speaker": "Rashid",
       "side": "right",
-      "text": "Aren. My people's well, at the Singing Dunes. Varnhold's riders are coming to take it, for siding with you."
+      "text": "Aren. My people's well, at the Singing Dunes. Varnhold's riders are coming to take it, for siding with you.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then we stand with your people, as you stood with us."
+      "text": "Then we stand with your people, as you stood with us.",
+      "face": "smile"
     },
     {
       "speaker": "Rashid",
@@ -83,17 +85,20 @@
     {
       "speaker": "Rashid",
       "side": "right",
-      "text": "The riders are gone, and the well is ours. My people won't forget this."
+      "text": "The riders are gone, and the well is ours. My people won't forget this.",
+      "face": "smile"
     },
     {
       "speaker": "Bakr",
       "side": "right",
-      "text": "The Regent... will want to know who taught the desert to fight back..."
+      "text": "The Regent... will want to know who taught the desert to fight back...",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Let him wonder. Keep the well safe, Rashid. We march on Varn Keep."
+      "text": "Let him wonder. Keep the well safe, Rashid. We march on Varn Keep.",
+      "face": "smile"
     }
   ],
   "convoy": [],
@@ -213,7 +218,8 @@
         {
           "speaker": "Smith",
           "side": "right",
-          "text": "My best blade. It sings louder than the dunes."
+          "text": "My best blade. It sings louder than the dunes.",
+          "face": "smile"
         }
       ]
     }

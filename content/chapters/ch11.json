@@ -77,7 +77,8 @@
       "text": "Sand... my horse will sink to the knees. Armour fares no better.",
       "fallback": [
         "corin"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Liv",
@@ -124,7 +125,8 @@
       "speaker": "Aren",
       "side": "left",
       "text": "The camp is ours. Rashid, will your people stand with us?",
-      "if": "rashid"
+      "if": "rashid",
+      "face": "smile"
     },
     {
       "speaker": "Rashid",
@@ -334,7 +336,8 @@
         {
           "speaker": "Rashid",
           "side": "right",
-          "text": "Varnhold pays my tribe to watch. My tribe pays their tax in sons. I have not decided which debt I mean to settle."
+          "text": "Varnhold pays my tribe to watch. My tribe pays their tax in sons. I have not decided which debt I mean to settle.",
+          "face": "angry"
         },
         {
           "speaker": "Ilse",
@@ -344,7 +347,8 @@
         {
           "speaker": "Rashid",
           "side": "right",
-          "text": "...You fly well, for someone who's never seen a desert. Very well. Show me what your prince can do."
+          "text": "...You fly well, for someone who's never seen a desert. Very well. Show me what your prince can do.",
+          "face": "smile"
         }
       ]
     }

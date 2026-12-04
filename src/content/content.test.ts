@@ -123,3 +123,21 @@ describe("classes", () => {
     }
   });
 });
+
+describe("faces", () => {
+  it("every line with an expression has a speaker with a strip of faces", () => {
+    const tagged = new Set<string>();
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (node && typeof node === "object") {
+        const o = node as { speaker?: unknown; face?: unknown };
+        if (typeof o.speaker === "string" && o.face) tagged.add(o.speaker.toLowerCase());
+        Object.values(node).forEach(walk);
+      }
+    };
+    walk(Object.values(content.chapters));
+    expect(tagged.size).toBeGreaterThan(30);
+    const missing = [...tagged].filter((s) => !existsSync(`assets/portraits/${s}.faces.png`));
+    expect(missing).toEqual([]);
+  });
+});

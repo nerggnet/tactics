@@ -79,7 +79,8 @@
         "liv",
         "tove",
         "bryn"
-      ]
+      ],
+      "face": "surprised"
     },
     {
       "speaker": "Sela",
@@ -92,7 +93,8 @@
         "liv",
         "tove",
         "bryn"
-      ]
+      ],
+      "face": "surprised"
     },
     {
       "speaker": "Aren",
@@ -105,13 +107,15 @@
       "speaker": "Caius",
       "side": "right",
       "text": "Lower your weapons, all of you. The keep is theirs.",
-      "if": "caius"
+      "if": "caius",
+      "face": "worried"
     },
     {
       "speaker": "Caius",
       "side": "right",
       "text": "Three years ago my father fell asleep and never woke. Malachar, my uncle, called it a fever and took the regency.",
-      "if": "caius"
+      "if": "caius",
+      "face": "worried"
     },
     {
       "speaker": "Caius",
@@ -141,7 +145,8 @@
         "tove",
         "sela",
         "ilse"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Liv",
@@ -154,7 +159,8 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "angry"
     },
     {
       "speaker": "Liv",
@@ -183,19 +189,22 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Grey robes, and a king who doesn't wake... just like King Aldric."
+      "text": "Grey robes, and a king who doesn't wake... just like King Aldric.",
+      "face": "surprised"
     },
     {
       "speaker": "Aren",
       "side": "left",
       "text": "Veyra, the raiders, Quill, the warship: two kingdoms at war, both bleeding, and one man waiting to hold both crowns.",
-      "after": "ch10"
+      "after": "ch10",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
       "text": "Veyra, her steward, the sorcerers in the mines: two kingdoms at war, both bleeding, and one man waiting to hold both crowns.",
-      "after": "hl10"
+      "after": "hl10",
+      "face": "angry"
     },
     {
       "speaker": "Caius",
@@ -409,7 +418,8 @@
         {
           "speaker": "Girl",
           "side": "right",
-          "text": "Are you the ones from across the sea? Papa says the prince is kind. Please don't hurt him."
+          "text": "Are you the ones from across the sea? Papa says the prince is kind. Please don't hurt him.",
+          "face": "worried"
         }
       ]
     },
@@ -440,17 +450,20 @@
         {
           "speaker": "Caius",
           "side": "right",
-          "text": "So the lord from across the sea comes to my door. Strike, then. My father's orders were clear."
+          "text": "So the lord from across the sea comes to my door. Strike, then. My father's orders were clear.",
+          "face": "angry"
         },
         {
           "speaker": "Aren",
           "side": "left",
-          "text": "Your father's orders? We've followed a trail of serpent seals all the way from Velden. Who signs them?"
+          "text": "Your father's orders? We've followed a trail of serpent seals all the way from Velden. Who signs them?",
+          "face": "angry"
         },
         {
           "speaker": "Caius",
           "side": "right",
-          "text": "The seal is my father's. But I haven't heard his voice in three years. Only the Regent's, reading his commands aloud."
+          "text": "The seal is my father's. But I haven't heard his voice in three years. Only the Regent's, reading his commands aloud.",
+          "face": "worried"
         },
         {
           "speaker": "Aren",
@@ -460,7 +473,8 @@
         {
           "speaker": "Caius",
           "side": "right",
-          "text": "...Malachar. Uncle, what have you done? Hold! I'll hear this lord out, and if he's right, my lance is his."
+          "text": "...Malachar. Uncle, what have you done? Hold! I'll hear this lord out, and if he's right, my lance is his.",
+          "face": "surprised"
         }
       ]
     }

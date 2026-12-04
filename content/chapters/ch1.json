@@ -47,7 +47,8 @@
     {
       "speaker": "Bryn",
       "side": "right",
-      "text": "The brigands still hold the bridge, Aren. Two days now, and nothing crosses."
+      "text": "The brigands still hold the bridge, Aren. Two days now, and nothing crosses.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -67,19 +68,22 @@
     {
       "speaker": "Sela",
       "side": "right",
-      "text": "Fight carefully. I can mend wounds, but I can't bring anyone back."
+      "text": "Fight carefully. I can mend wounds, but I can't bring anyone back.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then nobody falls today. Forward!"
+      "text": "Then nobody falls today. Forward!",
+      "face": "smile"
     }
   ],
   "outro": [
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "The bridge is ours again."
+      "text": "The bridge is ours again.",
+      "face": "smile"
     },
     {
       "speaker": "Bryn",
@@ -90,7 +94,8 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",

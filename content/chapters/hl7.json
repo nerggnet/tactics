@@ -67,12 +67,14 @@
     {
       "speaker": "Runa",
       "side": "right",
-      "text": "Travellers! Please, help us. A steward came to the abbey last night with a band of thieves."
+      "text": "Travellers! Please, help us. A steward came to the abbey last night with a band of thieves.",
+      "face": "worried"
     },
     {
       "speaker": "Runa",
       "side": "right",
-      "text": "They're breaking open our vaults as we speak."
+      "text": "They're breaking open our vaults as we speak.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -87,19 +89,22 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Glad to have you, Runa. Everyone: get to the vaults before they do!"
+      "text": "Glad to have you, Runa. Everyone: get to the vaults before they do!",
+      "face": "smile"
     }
   ],
   "outro": [
     {
       "speaker": "Lothar",
       "side": "right",
-      "text": "Mercy! I only carried the letters. I never read a word of them!"
+      "text": "Mercy! I only carried the letters. I never read a word of them!",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then you won't mind if we do."
+      "text": "Then you won't mind if we do.",
+      "face": "smile"
     },
     {
       "speaker": "Liv",
@@ -115,7 +120,8 @@
       "speaker": "Runa",
       "side": "right",
       "text": "A crowned serpent? Pilgrims from Varnhold wear that sign. It's their royal seal.",
-      "if": "runa"
+      "if": "runa",
+      "face": "surprised"
     },
     {
       "speaker": "Lothar",
@@ -125,7 +131,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Grey robes... King Aldric spoke of a man in grey. Then we follow them over the mountains."
+      "text": "Grey robes... King Aldric spoke of a man in grey. Then we follow them over the mountains.",
+      "face": "angry"
     }
   ],
   "convoy": [],

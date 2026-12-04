@@ -5,12 +5,13 @@
 //   assets/units/<classId>.png              16×16 map sprite, or a strip of 16×16 frames (animated)
 //   assets/units/<classId>_<faction>.png    same, for one faction only (player, enemy, ally)
 //   assets/portraits/<unitId>.png           portrait (any size; scaled to fit), also matched by name
+//   assets/portraits/<unitId>.faces.png     its expressions: a strip of equal frames in FACES order
 //   assets/battle/<classId>.png             battle-screen frames (see battle/fighterArt.ts and fighters.json)
 //
 // See docs/ART.md. Missing files simply keep the procedural placeholders.
 
 import { Assets, Rectangle, Texture } from "pixi.js";
-import type { Faction } from "../engine/types";
+import { FACES, type Face, type Faction } from "../engine/types";
 
 const FILES = import.meta.glob("../../assets/**/*.png", { eager: true, query: "?url", import: "default" }) as Record<
   string,
@@ -101,9 +102,18 @@ class Art {
     return this.texture(this.index.battle.get(classId.toLowerCase()));
   }
 
-  /** A portrait by unit id or display name. */
-  portrait(idOrName: string): Texture | null {
-    return this.texture(this.index.portraits.get(idOrName.toLowerCase()));
+  /**
+   * A portrait by unit id or display name, with expression `face` when it has one
+   * (portraits/<name>.faces.png, a strip in FACES order); otherwise the plain portrait.
+   */
+  portrait(idOrName: string, face: Face = "neutral"): Texture | null {
+    const name = idOrName.toLowerCase();
+    const strip = face === "neutral" ? null : this.texture(this.index.portraits.get(`${name}.faces`));
+    if (strip) {
+      const w = strip.width / FACES.length;
+      return new Texture({ source: strip.source, frame: new Rectangle(FACES.indexOf(face) * w, 0, w, strip.height) });
+    }
+    return this.texture(this.index.portraits.get(name));
   }
 }
 

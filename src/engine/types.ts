@@ -300,7 +300,13 @@ export type DialogueLine = {
    * these characters still in the army says the line instead; without one it is skipped.
    */
   readonly fallback?: readonly string[] | undefined;
+  /** The speaker's expression (absent: neutral). */
+  readonly face?: Face | undefined;
 };
+
+/** Portrait expressions (2.7). */
+export const FACES = ["neutral", "smile", "angry", "worried", "surprised"] as const;
+export type Face = (typeof FACES)[number];
 
 /** A village a player unit can visit once, for an item, gold and/or some dialogue. */
 export type Village = {

@@ -45,34 +45,40 @@
     {
       "speaker": "Eskil",
       "side": "right",
-      "text": "Smoke over Kettlegard. That's my village. Ulfar's leftovers must have gone there when the pass fell."
+      "text": "Smoke over Kettlegard. That's my village. Ulfar's leftovers must have gone there when the pass fell.",
+      "face": "worried"
     },
     {
       "speaker": "Signe",
       "side": "right",
-      "text": "Eskil! You came back! And you brought... an army?"
+      "text": "Eskil! You came back! And you brought... an army?",
+      "face": "surprised"
     },
     {
       "speaker": "Eskil",
       "side": "right",
-      "text": "Signe. Are you hurt? Where is everyone?"
+      "text": "Signe. Are you hurt? Where is everyone?",
+      "face": "worried"
     },
     {
       "speaker": "Signe",
       "side": "right",
-      "text": "Hiding in the houses. I've held them off from the air, but there are too many."
+      "text": "Hiding in the houses. I've held them off from the air, but there are too many.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Not any more. Everyone: get to the houses before they burn!"
+      "text": "Not any more. Everyone: get to the houses before they burn!",
+      "face": "angry"
     }
   ],
   "outro": [
     {
       "speaker": "Signe",
       "side": "right",
-      "text": "Kettlegard's still standing. Thank you, all of you."
+      "text": "Kettlegard's still standing. Thank you, all of you.",
+      "face": "smile"
     },
     {
       "speaker": "Signe",
@@ -83,12 +89,14 @@
       "speaker": "Eskil",
       "side": "right",
       "text": "She means she's coming. There's no arguing with her.",
-      "if": "eskil"
+      "if": "eskil",
+      "face": "smile"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Welcome, Signe."
+      "text": "Welcome, Signe.",
+      "face": "smile"
     }
   ],
   "convoy": [],

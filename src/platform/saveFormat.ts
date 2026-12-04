@@ -10,7 +10,7 @@ import { GROUND_RECIPES } from "../content/mapgen";
 import type { CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
-import { RANK_TYPES } from "../engine/types";
+import { FACES, RANK_TYPES } from "../engine/types";
 
 export const SAVE_VERSION = 2;
 export const SLOTS = ["slot1", "slot2", "slot3"] as const;
@@ -84,7 +84,7 @@ const campaign = z.strictObject({
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });
-const dialogueLine = z.strictObject({ speaker: z.string(), side: z.enum(["left", "right"]), text: z.string() });
+const dialogueLine = z.strictObject({ speaker: z.string(), side: z.enum(["left", "right"]), text: z.string(), face: z.enum(FACES).optional() });
 
 type UnitStateShape = z.infer<typeof unitStateBase> & { carrying?: UnitStateShape | undefined };
 const unitStateBase = z.strictObject({

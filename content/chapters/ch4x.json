@@ -55,12 +55,14 @@
     {
       "speaker": "Hanne",
       "side": "right",
-      "text": "Bless you, lord. Our cart is slow, but it rolls. Keep those cutthroats off us until we reach the road."
+      "text": "Bless you, lord. Our cart is slow, but it rolls. Keep those cutthroats off us until we reach the road.",
+      "face": "smile"
     },
     {
       "speaker": "Wren",
       "side": "right",
-      "text": "Stay close to the cart. They'll go for the old woman before they go for you."
+      "text": "Stay close to the cart. They'll go for the old woman before they go for you.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -72,13 +74,15 @@
     {
       "speaker": "Hanne",
       "side": "right",
-      "text": "The road! We're free. The burners will remember Velden's lord, and his thief."
+      "text": "The road! We're free. The burners will remember Velden's lord, and his thief.",
+      "face": "smile"
     },
     {
       "speaker": "Wren",
       "side": "right",
       "text": "Former thief.",
-      "if": "wren"
+      "if": "wren",
+      "face": "smile"
     },
     {
       "speaker": "Aren",

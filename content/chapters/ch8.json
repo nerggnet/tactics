@@ -79,7 +79,8 @@
         "ilse",
         "sela",
         "bryn"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Bryn",
@@ -102,7 +103,8 @@
     {
       "speaker": "Quill",
       "side": "right",
-      "text": "Too late... the letters left with the evening tide. My employer knows your name now, Aren."
+      "text": "Too late... the letters left with the evening tide. My employer knows your name now, Aren.",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
@@ -112,7 +114,8 @@
     {
       "speaker": "Quill",
       "side": "right",
-      "text": "Across the sea... a crown that wants this kingdom weak..."
+      "text": "Across the sea... a crown that wants this kingdom weak...",
+      "face": "worried"
     },
     {
       "speaker": "Liv",
@@ -134,7 +137,8 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -371,12 +375,14 @@
         {
           "speaker": "Liv",
           "side": "left",
-          "text": "Edda? You were the best healer at the academy. Why are you guarding smugglers?"
+          "text": "Edda? You were the best healer at the academy. Why are you guarding smugglers?",
+          "face": "surprised"
         },
         {
           "speaker": "Edda",
           "side": "right",
-          "text": "Quill holds my brother's debts. If I leave, they come for him."
+          "text": "Quill holds my brother's debts. If I leave, they come for him.",
+          "face": "worried"
         },
         {
           "speaker": "Liv",
@@ -386,7 +392,8 @@
         {
           "speaker": "Edda",
           "side": "right",
-          "text": "...Then I'll make sure of it."
+          "text": "...Then I'll make sure of it.",
+          "face": "smile"
         }
       ]
     }

@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { MAX_LEVEL } from "../engine/progression";
-import { MOVE_TYPES, RANK_TYPES, RANKS, WEAPON_TYPES } from "../engine/types";
+import { FACES, MOVE_TYPES, RANK_TYPES, RANKS, WEAPON_TYPES } from "../engine/types";
 
 export const idSchema = z.string().regex(/^[a-z0-9_]+$/, "ids use lowercase letters, digits and _");
 
@@ -191,6 +191,8 @@ export const dialogueLineSchema = z.strictObject({
   after: idSchema.optional(),
   /** If the speaker has fallen or was never recruited, the first of these still in the army speaks instead; otherwise the line is skipped. */
   fallback: z.array(idSchema).min(1).optional(),
+  /** The speaker's expression on this line (2.7); absent: neutral. */
+  face: z.enum(FACES).optional(),
 });
 
 /** content/supports.json: support pairs, their conversations by rank, and their shared ending. */

@@ -36,12 +36,14 @@
     {
       "speaker": "Liv",
       "side": "right",
-      "text": "Aren of Velden? I left the capital three days ago. The royal army is right behind me."
+      "text": "Aren of Velden? I left the capital three days ago. The royal army is right behind me.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "The royal army? Coming here?"
+      "text": "The royal army? Coming here?",
+      "face": "surprised"
     },
     {
       "speaker": "Liv",
@@ -51,7 +53,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "These are the king's own people!"
+      "text": "These are the king's own people!",
+      "face": "angry"
     },
     {
       "speaker": "Bryn",
@@ -85,7 +88,8 @@
         "bryn",
         "sela",
         "liv"
-      ]
+      ],
+      "face": "smile"
     },
     {
       "speaker": "Aren",
@@ -274,12 +278,14 @@
         {
           "speaker": "Sela",
           "side": "left",
-          "text": "Brother Aldo? You taught me my first prayer. What are you doing with these soldiers?"
+          "text": "Brother Aldo? You taught me my first prayer. What are you doing with these soldiers?",
+          "face": "surprised"
         },
         {
           "speaker": "Aldo",
           "side": "right",
-          "text": "Sela... They told us we were marching against bandits. These are farmers."
+          "text": "Sela... They told us we were marching against bandits. These are farmers.",
+          "face": "worried"
         },
         {
           "speaker": "Sela",
@@ -289,7 +295,8 @@
         {
           "speaker": "Aldo",
           "side": "right",
-          "text": "...Yes. I'll mend your wounds instead of theirs."
+          "text": "...Yes. I'll mend your wounds instead of theirs.",
+          "face": "smile"
         }
       ]
     }

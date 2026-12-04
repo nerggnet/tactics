@@ -42,7 +42,8 @@
         "sela",
         "ilse",
         "dagny"
-      ]
+      ],
+      "face": "surprised"
     },
     {
       "speaker": "Tove",
@@ -54,7 +55,8 @@
         "liv",
         "sela",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -70,7 +72,8 @@
         "bryn",
         "liv",
         "sela"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -82,7 +85,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "The coast is clear. For now."
+      "text": "The coast is clear. For now.",
+      "face": "smile"
     },
     {
       "speaker": "Liv",
@@ -99,7 +103,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then this isn't over. But tonight, Velden sleeps safe."
+      "text": "Then this isn't over. But tonight, Velden sleeps safe.",
+      "face": "smile"
     }
   ],
   "convoy": [],
@@ -239,7 +244,8 @@
         {
           "speaker": "Fisherman",
           "side": "right",
-          "text": "You beat them here! Take this, and our thanks."
+          "text": "You beat them here! Take this, and our thanks.",
+          "face": "smile"
         }
       ]
     },
@@ -283,7 +289,8 @@
         {
           "speaker": "Healer",
           "side": "right",
-          "text": "Bless you. Here, for your wounded."
+          "text": "Bless you. Here, for your wounded.",
+          "face": "smile"
         }
       ]
     }
@@ -297,7 +304,8 @@
         {
           "speaker": "Tove",
           "side": "left",
-          "text": "Maren? From Saltmere? You used to sell us fish!"
+          "text": "Maren? From Saltmere? You used to sell us fish!",
+          "face": "surprised"
         },
         {
           "speaker": "Maren",
@@ -307,12 +315,14 @@
         {
           "speaker": "Tove",
           "side": "left",
-          "text": "These are your neighbours you're burning."
+          "text": "These are your neighbours you're burning.",
+          "face": "angry"
         },
         {
           "speaker": "Maren",
           "side": "right",
-          "text": "...Gods. You're right. Point me at Grell."
+          "text": "...Gods. You're right. Point me at Grell.",
+          "face": "worried"
         }
       ]
     }

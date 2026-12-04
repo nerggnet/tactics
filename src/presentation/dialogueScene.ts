@@ -4,7 +4,7 @@
 import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { art } from "./art";
 import type { Container as PixiContainer } from "pixi.js";
-import type { DialogueLine } from "../engine/types";
+import type { DialogueLine, Face } from "../engine/types";
 import type { Anim } from "./animations";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
@@ -16,7 +16,7 @@ const CHARS_PER_MS = 0.05;
 const PORTRAIT_W = 52;
 const PORTRAIT_H = 60;
 
-type Portrait = { box: Graphics; initials: Text; picture: Sprite; speaker: string | null };
+type Portrait = { box: Graphics; initials: Text; picture: Sprite; speaker: string | null; face: Face };
 
 export class DialogueScene implements Scene {
   readonly root = new Container();
@@ -53,7 +53,7 @@ export class DialogueScene implements Scene {
       const picture = new Sprite();
       picture.position.set(x + 1, this.portraitY + 1);
       this.root.addChild(box, picture, initials);
-      return { box, initials, picture, speaker: null };
+      return { box, initials, picture, speaker: null, face: "neutral" };
     };
 
     const textBox = new Graphics()
@@ -83,6 +83,7 @@ export class DialogueScene implements Scene {
     if (!line) return;
     this.shown = 0;
     this.portraits[line.side].speaker = line.speaker;
+    this.portraits[line.side].face = line.face ?? "neutral";
 
     for (const side of ["left", "right"] as const) {
       const p = this.portraits[side];
@@ -99,7 +100,7 @@ export class DialogueScene implements Scene {
       p.box.alpha = active ? 1 : 0.45;
       p.initials.alpha = active ? 1 : 0.45;
       // Artwork, if any, replaces the initials (scaled to fit the frame).
-      const portrait = art.portrait(p.speaker);
+      const portrait = art.portrait(p.speaker, p.face);
       p.picture.visible = portrait !== null;
       p.initials.visible = portrait === null;
       if (portrait) {
@@ -115,6 +116,12 @@ export class DialogueScene implements Scene {
     this.nameplate.clear().rect(x, this.boxY - 11, w, 12).fill(PALETTE.panelBorder).rect(x + 1, this.boxY - 10, w - 2, 11).fill(PALETTE.highlight);
     this.name.position.set(x + 6, this.boxY - 10);
     this.text.text = "";
+  }
+
+  /** The line on screen, for end-to-end tests (?e2e). */
+  debugInfo(): Record<string, unknown> {
+    const line = this.line;
+    return { index: this.index, speaker: line?.speaker ?? null, face: line ? this.portraits[line.side].face : null };
   }
 
   update(dtMs: number, buttons: readonly Button[]): void {

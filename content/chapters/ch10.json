@@ -42,7 +42,8 @@
     {
       "speaker": "Halvard",
       "side": "right",
-      "text": "Sails on the horizon! A warship, flying no colours at all."
+      "text": "Sails on the horizon! A warship, flying no colours at all.",
+      "face": "surprised"
     },
     {
       "speaker": "Liv",
@@ -54,22 +55,26 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then we don't wait for them. Halvard, bring us alongside!"
+      "text": "Then we don't wait for them. Halvard, bring us alongside!",
+      "face": "angry"
     },
     {
       "speaker": "Halvard",
       "side": "right",
-      "text": "Ha! Boarding planks ready! And mind their ballistae: those bolts go clean through a hull."
+      "text": "Ha! Boarding planks ready! And mind their ballistae: those bolts go clean through a hull.",
+      "face": "smile"
     },
     {
       "speaker": "Tove",
       "side": "right",
-      "text": "Put me on one of ours and I'll return the favour."
+      "text": "Put me on one of ours and I'll return the favour.",
+      "face": "smile"
     }
   ],
   "outro": [
@@ -98,7 +103,8 @@
         "maren",
         "bryn",
         "sela"
-      ]
+      ],
+      "face": "smile"
     },
     {
       "speaker": "Aren",
@@ -295,7 +301,8 @@
         {
           "speaker": "Ysolde",
           "side": "right",
-          "text": "...A cause. Haven't had one of those in years. Fine."
+          "text": "...A cause. Haven't had one of those in years. Fine.",
+          "face": "smile"
         }
       ]
     }

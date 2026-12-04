@@ -51,7 +51,8 @@
         "ilse",
         "runa",
         "bryn"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Bryn",
@@ -79,12 +80,14 @@
     {
       "speaker": "Ulfar",
       "side": "right",
-      "text": "Bah... the grey ones paid in gold. Gold's no use to a dead man."
+      "text": "Bah... the grey ones paid in gold. Gold's no use to a dead man.",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "The grey ones? Where did they go?"
+      "text": "The grey ones? Where did they go?",
+      "face": "surprised"
     },
     {
       "speaker": "Ulfar",
@@ -95,7 +98,8 @@
       "speaker": "Eskil",
       "side": "right",
       "text": "The Deepway runs right under the Wolfspine. Come out the far end, and you're in Varnhold.",
-      "if": "eskil"
+      "if": "eskil",
+      "face": "worried"
     },
     {
       "speaker": "Liv",
@@ -105,7 +109,8 @@
         "bryn",
         "sela",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Aren",
@@ -297,7 +302,8 @@
         {
           "speaker": "Eskil",
           "side": "right",
-          "text": "Ulfar pays me to guide his men, not to shoot travellers. I don't like what I'm guarding."
+          "text": "Ulfar pays me to guide his men, not to shoot travellers. I don't like what I'm guarding.",
+          "face": "worried"
         },
         {
           "speaker": "Tove",
@@ -307,7 +313,8 @@
         {
           "speaker": "Eskil",
           "side": "right",
-          "text": "...Fair. The name's Eskil. Mind the ice on the left path."
+          "text": "...Fair. The name's Eskil. Mind the ice on the left path.",
+          "face": "smile"
         }
       ]
     }

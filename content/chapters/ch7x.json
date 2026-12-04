@@ -53,7 +53,8 @@
     {
       "speaker": "Fishwife",
       "side": "right",
-      "text": "You saved our villages, every last one. So hear this: Grell's men hid their plunder on Gull Rock."
+      "text": "You saved our villages, every last one. So hear this: Grell's men hid their plunder on Gull Rock.",
+      "face": "smile"
     },
     {
       "speaker": "Aren",
@@ -63,7 +64,8 @@
     {
       "speaker": "Fishwife",
       "side": "right",
-      "text": "At low tide the sand runs right across. But the sea comes back fast, and their boats don't need sand."
+      "text": "At low tide the sand runs right across. But the sea comes back fast, and their boats don't need sand.",
+      "face": "worried"
     },
     {
       "speaker": "Tove",
@@ -72,7 +74,8 @@
       "fallback": [
         "ilse",
         "bryn"
-      ]
+      ],
+      "face": "smile"
     },
     {
       "speaker": "Aren",
@@ -84,12 +87,14 @@
     {
       "speaker": "Ottla",
       "side": "right",
-      "text": "Grell said you'd be busy saving fishing huts. Grell was wrong about a lot of things."
+      "text": "Grell said you'd be busy saving fishing huts. Grell was wrong about a lot of things.",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Everything in this cave goes back to the people you robbed."
+      "text": "Everything in this cave goes back to the people you robbed.",
+      "face": "angry"
     },
     {
       "speaker": "Bryn",
@@ -99,7 +104,8 @@
         "liv",
         "sela",
         "aren"
-      ]
+      ],
+      "face": "surprised"
     }
   ],
   "convoy": [],

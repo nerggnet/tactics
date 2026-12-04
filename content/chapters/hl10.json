@@ -73,7 +73,8 @@
     {
       "speaker": "Hakon",
       "side": "right",
-      "text": "The Regent... will hear of this..."
+      "text": "The Regent... will hear of this...",
+      "face": "angry"
     },
     {
       "speaker": "Liv",
@@ -85,13 +86,15 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "surprised"
     },
     {
       "speaker": "Torvald",
       "side": "right",
       "text": "The Regent. Nobody has seen the king himself in three years. Only his seal, in the Regent's hand.",
-      "if": "torvald"
+      "if": "torvald",
+      "face": "worried"
     },
     {
       "speaker": "Torvald",
@@ -303,17 +306,20 @@
         {
           "speaker": "Torvald",
           "side": "right",
-          "text": "Velden's colours, at Highgate. So it's true. The Regent's war has come home."
+          "text": "Velden's colours, at Highgate. So it's true. The Regent's war has come home.",
+          "face": "surprised"
         },
         {
           "speaker": "Aren",
           "side": "left",
-          "text": "We never wanted a war. Someone in your court has been paying for one."
+          "text": "We never wanted a war. Someone in your court has been paying for one.",
+          "face": "worried"
         },
         {
           "speaker": "Torvald",
           "side": "right",
-          "text": "Someone in my court ordered our own border villages burned, and blamed Velden. I'm Torvald. I've held this wall for twenty years."
+          "text": "Someone in my court ordered our own border villages burned, and blamed Velden. I'm Torvald. I've held this wall for twenty years.",
+          "face": "angry"
         },
         {
           "speaker": "Aren",

@@ -52,17 +52,20 @@
     {
       "speaker": "Hilde",
       "side": "right",
-      "text": "Aren! Veyra's soldiers are marching on Brenn under General Kessler."
+      "text": "Aren! Veyra's soldiers are marching on Brenn under General Kessler.",
+      "face": "worried"
     },
     {
       "speaker": "Hilde",
       "side": "right",
-      "text": "They mean to burn the granary, and with it the whole valley's winter grain."
+      "text": "They mean to burn the granary, and with it the whole valley's winter grain.",
+      "face": "worried"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then they'll have to go through us."
+      "text": "Then they'll have to go through us.",
+      "face": "angry"
     },
     {
       "speaker": "Bryn",
@@ -84,7 +87,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Welcome to the army, Hilde. Nobody touches that granary."
+      "text": "Welcome to the army, Hilde. Nobody touches that granary.",
+      "face": "smile"
     }
   ],
   "outro": [
@@ -97,7 +101,8 @@
         "tove",
         "dagny",
         "sela"
-      ]
+      ],
+      "face": "smile"
     },
     {
       "speaker": "Liv",
@@ -251,12 +256,14 @@
         {
           "speaker": "Bryn",
           "side": "left",
-          "text": "Corin? We trained together under Lord Velden. Since when do you burn granaries?"
+          "text": "Corin? We trained together under Lord Velden. Since when do you burn granaries?",
+          "face": "angry"
         },
         {
           "speaker": "Corin",
           "side": "right",
-          "text": "Since the Chancellor started paying our wages instead of the king, it seems."
+          "text": "Since the Chancellor started paying our wages instead of the king, it seems.",
+          "face": "worried"
         },
         {
           "speaker": "Bryn",
@@ -266,7 +273,8 @@
         {
           "speaker": "Corin",
           "side": "right",
-          "text": "...I always did ride better beside you. All right."
+          "text": "...I always did ride better beside you. All right.",
+          "face": "smile"
         }
       ]
     }

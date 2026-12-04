@@ -40,7 +40,8 @@
       "speaker": "Caius",
       "side": "right",
       "text": "The palace. I grew up in these halls. Malachar will be on the throne; he has sat there since the day my father fell asleep.",
-      "if": "caius"
+      "if": "caius",
+      "face": "worried"
     },
     {
       "speaker": "Liv",
@@ -80,19 +81,22 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Everyone who followed us here... this is the last fight. Let's all walk out of it."
+      "text": "Everyone who followed us here... this is the last fight. Let's all walk out of it.",
+      "face": "smile"
     }
   ],
   "outro": [
     {
       "speaker": "Malachar",
       "side": "right",
-      "text": "Two crowns... I held them both, for a moment... and you... a lord of a muddy border..."
+      "text": "Two crowns... I held them both, for a moment... and you... a lord of a muddy border...",
+      "face": "angry"
     },
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "A border you tried to burn. It's over, Malachar."
+      "text": "A border you tried to burn. It's over, Malachar.",
+      "face": "angry"
     },
     {
       "speaker": "Sela",
@@ -104,25 +108,29 @@
         "liv",
         "bryn",
         "tove"
-      ]
+      ],
+      "face": "surprised"
     },
     {
       "speaker": "King Edmar",
       "side": "right",
       "text": "...Caius? My son? How long have I slept?",
-      "if": "caius"
+      "if": "caius",
+      "face": "surprised"
     },
     {
       "speaker": "Caius",
       "side": "right",
       "text": "Too long, Father. Malachar ruled in your name. These people from across the sea ended it.",
-      "if": "caius"
+      "if": "caius",
+      "face": "smile"
     },
     {
       "speaker": "King Edmar",
       "side": "right",
       "text": "...Who are you? Where is my son? How long have I slept?",
-      "unless": "caius"
+      "unless": "caius",
+      "face": "surprised"
     },
     {
       "speaker": "Liv",
@@ -135,7 +143,8 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "Liv",
@@ -148,7 +157,8 @@
         "tove",
         "ilse",
         "aren"
-      ]
+      ],
+      "face": "worried"
     },
     {
       "speaker": "King Edmar",
@@ -158,7 +168,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Send grain to the valley, and ships with it instead of soldiers. That's all we came for."
+      "text": "Send grain to the valley, and ships with it instead of soldiers. That's all we came for.",
+      "face": "smile"
     },
     {
       "speaker": "Liv",
@@ -174,7 +185,8 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Then, this time, we really do go home."
+      "text": "Then, this time, we really do go home.",
+      "face": "smile"
     }
   ],
   "convoy": [
@@ -398,22 +410,26 @@
         {
           "speaker": "Malachar",
           "side": "right",
-          "text": "The lord of Velden, at last. You've cost me a chancellor, a fleet and a nephew's obedience."
+          "text": "The lord of Velden, at last. You've cost me a chancellor, a fleet and a nephew's obedience.",
+          "face": "smile"
         },
         {
           "speaker": "Aren",
           "side": "left",
-          "text": "You cost two kingdoms far more. Why?"
+          "text": "You cost two kingdoms far more. Why?",
+          "face": "angry"
         },
         {
           "speaker": "Malachar",
           "side": "right",
-          "text": "Because a crown that sleeps is wasted. I would have worn both, and ruled them better than any fool born to them."
+          "text": "Because a crown that sleeps is wasted. I would have worn both, and ruled them better than any fool born to them.",
+          "face": "angry"
         },
         {
           "speaker": "Aren",
           "side": "left",
-          "text": "Then you never understood what a crown is for."
+          "text": "Then you never understood what a crown is for.",
+          "face": "angry"
         }
       ]
     },
@@ -424,17 +440,20 @@
         {
           "speaker": "Caius",
           "side": "left",
-          "text": "Uncle. Wake my father."
+          "text": "Uncle. Wake my father.",
+          "face": "angry"
         },
         {
           "speaker": "Malachar",
           "side": "right",
-          "text": "Caius. You were always the obedient one. Go back to your keep, boy."
+          "text": "Caius. You were always the obedient one. Go back to your keep, boy.",
+          "face": "smile"
         },
         {
           "speaker": "Caius",
           "side": "left",
-          "text": "I obeyed a seal. I'm done with seals. Wake him, or I end the spell the other way."
+          "text": "I obeyed a seal. I'm done with seals. Wake him, or I end the spell the other way.",
+          "face": "angry"
         }
       ]
     }

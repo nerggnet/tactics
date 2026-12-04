@@ -143,7 +143,10 @@ function head(c, s) {
   // Nose and mouth.
   c.set(25, 28, sd).set(25, 29, sd).set(24, 30, sd).set(25, 30, sx);
   const lip = s.female ? "#c85a5a" : sx;
-  if (s.mouth === "smile") c.rect(22, 33, 5, 1, lip).set(21, 32, lip).set(27, 32, lip);
+  if (s.mouth === "open") c.rect(22, 32, 5, 3, lip).rect(23, 32, 3, 2, "#4a1820").set(22, 32, sk).set(26, 32, sk).set(22, 34, sk).set(26, 34, sk);
+  else if (s.mouth === "wavy") for (let i = 0; i < 6; i++) c.set(21 + i, 33 - (i % 2), lip);
+  else if (s.mouth === "grin") c.rect(21, 32, 7, 2, lip).rect(22, 32, 5, 1, "#f4f0e8").set(21, 31, lip).set(27, 31, lip);
+  else if (s.mouth === "smile") c.rect(22, 33, 5, 1, lip).set(21, 32, lip).set(27, 32, lip);
   else if (s.mouth === "frown") c.rect(22, 33, 5, 1, lip).set(21, 34, lip).set(27, 34, lip);
   else if (s.mouth === "smirk") c.rect(22, 33, 4, 1, lip).set(26, 32, lip);
   else c.rect(22, 33, 5, 1, lip);
@@ -152,6 +155,16 @@ function head(c, s) {
   }
   if (s.scar) c.set(29, 22, sx).set(30, 23, sx).set(30, 24, sx).set(31, 25, sx).set(31, 26, sx);
 }
+
+/** Brow shapes: y offsets for the 4 pixels of the left brow, outer to inner (the right one mirrors it). */
+const BROWS = {
+  plain: [1, 0, 0, 1],
+  stern: [0, 0, 1, 1],
+  soft: [1, 0, 0, 0],
+  angry: [-1, 0, 1, 2],
+  worried: [1, 1, 0, -1],
+  raised: [0, -1, -1, -1],
+};
 
 function eyes(c, s) {
   const iris = EYES[s.eyes];
@@ -162,19 +175,28 @@ function eyes(c, s) {
       c.rect(ex, 26, 4, 1, OUTLINE);
       continue;
     }
-    c.rect(ex, 25, 4, 1, OUTLINE);
-    c.rect(ex, 26, 4, 2, "#ffffff");
-    c.rect(ex + 1, 26, 2, 2, iris);
-    c.set(ex + 2, 26, "#101018");
-    c.set(ex + 1, 26, "#ffffff"); // glint
+    if (s.wide) {
+      // Wide open: a row taller, the iris small in the middle.
+      c.rect(ex, 24, 4, 1, OUTLINE);
+      c.rect(ex, 25, 4, 3, "#ffffff");
+      c.rect(ex + 1, 25, 2, 2, iris);
+      c.set(ex + 2, 26, "#101018");
+    } else {
+      c.rect(ex, 25, 4, 1, OUTLINE);
+      c.rect(ex, 26, 4, 2, "#ffffff");
+      c.rect(ex + 1, 26, 2, 2, iris);
+      c.set(ex + 2, 26, "#101018");
+      c.set(ex + 1, 26, "#ffffff"); // glint
+    }
     if (s.female) c.set(ex === 18 ? ex - 1 : ex + 4, 25, OUTLINE);
     if (s.glow) c.rect(ex + 1, 26, 2, 2, s.glow);
   }
-  // Brows: angled for a stern look.
-  const stern = s.brows === "stern";
+  // Brows: their shape carries most of an expression. Offsets from y 22, outer end to inner end.
+  const shape = BROWS[s.brows ?? "plain"];
   for (const [ex, dir] of [[18, 1], [27, -1]]) {
-    for (let i = 0; i < 4; i++) c.set(ex + i, 22 + (stern ? (dir > 0 ? Math.floor(i / 2) : 1 - Math.floor(i / 2)) : i === 0 || i === 3 ? 1 : 0), browColor);
+    for (let i = 0; i < 4; i++) c.set(ex + i, 22 + shape[dir > 0 ? i : 3 - i], browColor);
   }
+  if (s.brows === "angry") c.set(23, 23, SKIN[s.skin][1]).set(24, 24, SKIN[s.skin][1]); // a crease between them
   if (s.eyepatch) {
     c.rect(27, 24, 5, 5, "#1a1a20");
     for (let x = 13; x < 36; x++) c.set(x, 22 - Math.round((x - 13) / 7), "#1a1a20");
@@ -319,6 +341,19 @@ function accessories(c, s) {
   }
 }
 
+/**
+ * Expressions (2.7): each one adjusts a character's own look. Neutral is the character as
+ * designed; the others change the brows, eyes and mouth (a full beard still hides the mouth).
+ */
+export const FACES = ["neutral", "smile", "angry", "worried", "surprised"];
+function withFace(s, face) {
+  if (face === "smile") return { ...s, mouth: s.mouth === "smile" ? "grin" : "smile", brows: "soft" };
+  if (face === "angry") return { ...s, mouth: "frown", brows: "angry" };
+  if (face === "worried") return { ...s, mouth: "wavy", brows: "worried" };
+  if (face === "surprised") return { ...s, mouth: "open", brows: "raised", wide: !s.closed };
+  return s;
+}
+
 function portrait(s) {
   const c = new Canvas(W, H);
   backHair(c, s);
@@ -416,4 +451,15 @@ for (const [name, o] of Object.entries(FOLK)) CHARACTERS[name] = P(o);
 
 export function portraits() {
   return Object.fromEntries(Object.entries(CHARACTERS).map(([id, spec]) => [id, portrait(spec)]));
+}
+
+/** Each character's faces, as a strip in FACES order (portraits/<name>.faces.png). */
+export function portraitFaces() {
+  return Object.fromEntries(
+    Object.entries(CHARACTERS).map(([id, spec]) => {
+      const strip = new Canvas(W * FACES.length, H);
+      FACES.forEach((face, i) => strip.draw(portrait(withFace(spec, face)), i * W, 0));
+      return [`${id}.faces`, strip];
+    }),
+  );
 }

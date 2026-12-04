@@ -28,3 +28,12 @@ test("snow falls in Snowblind Pass, and the sea moves at Low Tide", async ({ pag
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/coast.png` });
   expect(errors).toEqual([]);
 });
+
+test("portraits change expression with the line", async ({ page }) => {
+  const errors = await openGame(page, "chapter=ch1");
+  const first = await waitFor(page, "dialogue");
+  expect(first.dialogue).toMatchObject({ index: 0, speaker: "Bryn", face: "worried" });
+  await press(page, "x", "x"); // finish the line, then the next
+  expect((await waitFor(page, "dialogue")).dialogue).toMatchObject({ index: 1, speaker: "Aren", face: "neutral" });
+  expect(errors).toEqual([]);
+});
