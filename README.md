@@ -1,7 +1,10 @@
 # Velden: The Serpent's Throne
 
 A turn-based tactics RPG in the spirit of classic handheld strategy games, written in TypeScript. Aren of Velden leads
-a small army through thirteen battles to win back the kingdom from the usurper on the Serpent's Throne. See [docs/DESIGN.md](docs/DESIGN.md).
+a small army through thirteen chapters, by the coast road or over the mountains, with four side chapters along the way,
+to win back the kingdom from the usurper on the Serpent's Throne. Between battles: supports, a shop, branching
+promotions and class skills, a world map with skirmishes, and an Extras menu. See [docs/DESIGN.md](docs/DESIGN.md);
+[docs/ROADMAP-2.0.md](docs/ROADMAP-2.0.md) tells how 2.0 came about.
 
 **Play it:** https://nerggnet.github.io/tactics/ (deployed automatically on every push to `main`)
 

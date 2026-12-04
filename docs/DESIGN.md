@@ -1,7 +1,9 @@
 # Velden: The Serpent's Throne — Design Document
 
-*Status: playable — milestones 1–8 done: a 13-chapter campaign with pixel art, battle
-screens, Classic/Casual/Hard modes, on the web (also phones) and on Windows/Linux. Last updated 2026-12-02.*
+*Status: 2.0 — milestones 1–8 and the 2.0 roadmap done: a 13-chapter campaign on two roads
+(21 chapters with the four side chapters), supports, shop, branching promotions with class
+skills, a world map with skirmishes, Extras; Classic/Casual/Hard modes, on the web (also
+phones) and on Windows/Linux. Last updated 2026-12-04.*
 
 ## 1. Vision
 
@@ -743,10 +745,15 @@ Each milestone ends with something runnable.
   built-in updater, which offers new versions on the title screen.
 - Not done: code signing (Windows SmartScreen warns), macOS builds (paused; they need paid signing).
 
-### Next — 2.0
-- Proposed in [ROADMAP-2.0.md](ROADMAP-2.0.md): supports, camp and armory, branching
-  promotion with class skills, a divided campaign route, a world map with skirmishes, and
-  replay features, shipped as releases 1.1 to 2.0.
+### 2.0 — The road between battles ✅
+- Planned in [ROADMAP-2.0.md](ROADMAP-2.0.md) and shipped as releases 1.1 to 2.0: records
+  and chapter ranks, Casual rewind; supports (20 pairs); gold and the shop; branching
+  promotions and class skills; the world map and skirmishes; the fork after chapter 6 with
+  the mountain road, four side chapters and the escape, escort, thief, tide and sandstorm
+  rules; music for each road; the Extras menu.
+- A whole-campaign end-to-end test (`e2e/campaign.spec.ts`) plays both roads from New Game
+  to The End.
+- Not done (see the roadmap): shops on maps, a separate camp screen, enemy skills.
 
 ## 11. Open decisions
 

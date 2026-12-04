@@ -1,6 +1,7 @@
 # Velden 2.0 Roadmap: "The Road Between Battles"
 
-*Status: proposal, written after 1.0.0 (2026-12-04). Nothing here is built yet.*
+*Status: done. Written after 1.0.0 as a proposal and shipped as releases 1.1 to 2.0 (2026-12-04).
+The table in §3 records what each release ended up containing; §6 sums up what changed from the plan.*
 
 ## 1. Where 1.0 stands
 
@@ -93,7 +94,7 @@ Every step is a working release that deploys from `main`.
 | **1.7 Side roads** | Three side chapters that open on conditions: *The Charcoal Road* (if Wren joined; an escort), *Low Tide* (if no village burned in chapter 7; tidal flats), *Kettlegard* (if Eskil joined; recruits Signe). Escort objective, tides, the Shallows tile. | Side chapters hang off the road (`side.after`) and lead back onto it, numbered "4x"; the world map offers them. Chapter results now record burned villages (`razed`, optional). The escorted unit's AI waits rather than step into enemy reach. The sim can play every side chapter (`SIM_SIDES=all`) and the balance check requires each to be winnable. |
 | **1.8 The long way** | Sandstorms; a fourth side chapter (*The Singing Dunes*, if Rashid joined: defend a well through them); music for the coast road and the desert; a Hard pass over both roads. | The Hard pass found two simulation bugs rather than content problems: escaped units counted as deaths, and the sim's path cache leaked distances between battles, so results depended on what had been simulated before. With both fixed the roads are close (16 Classic campaigns restarting on deaths: 15 finish on the coast road, 14 on the mountain road; on Hard 9 and 11), and the mountain road's Deepway and Highgate went back to their first strength, which the buggy numbers had made look too hard. |
 | **1.9 Writing pass** | 12 more support pairs (20 in all, 60 conversations), several for the new roads' characters; an Extras menu on the title screen (supports seen, sound room, gallery, credits); a Hard pass. | The dialogue-fit test covers all new text, and a new test keeps How to Play's pages on screen (one had overflowed since 1.7; it is now two pages). Extras unlock from a record kept apart from the slots (`extras` in the store, in backups too) plus the slots in use. On Hard, Varn Keep was the wall for coast-road campaigns: a chapter can now ask for fewer extra levels (`hardLevels`), and Varn Keep takes 1. Easing Port Hale the same way gave mixed results (better ironman, worse with restarts), so it was left alone. |
-| **2.0** | Polish, an e2e pass over the whole campaign, release notes, fixtures. | Update DESIGN.md, README and ART.md as you go. |
+| **2.0** | Polish, an e2e pass over the whole campaign, release notes, fixtures. | `e2e/campaign.spec.ts` plays both roads from New Game to The End (the coast road with Low Tide). The notes cover everything since 1.0, the last published release. DESIGN.md, README and ART.md were kept up to date release by release. |
 
 ## 4. Risks
 
@@ -115,3 +116,19 @@ Every step is a working release that deploys from `main`.
 Ship 1.1 to 1.4 (records, bonds, armory, branching promotion). That gives most of the
 extra fun at about a third of the cost. The new route is the expensive part, mostly in
 writing and map design.
+
+## 6. How it went
+
+- **Shipped as planned:** records and ranks, Casual rewind, supports (20 pairs, 60 scenes),
+  gold and the shop, branching promotions with class skills, the world map and skirmishes,
+  the fork with a 4-chapter road, four side chapters, the new objectives and rules (escape,
+  escort, thieves, tides, sandstorms), three new music tracks, and the Extras menu. With the
+  side chapters the campaign has 21 chapters, up to 16 of them in one playthrough.
+- **Changed on the way:** no route flags were needed: chapters fork with `branches` and the
+  world map offers the roads, so saves hold no route. Enemies have no skills, as the
+  chapters got much harder with them. Map shops and a separate camp screen were dropped;
+  the preparations screen holds supports and the shop.
+- **What the simulation taught:** the balance check paid for itself, and twice it was the
+  simulation that was wrong, not the game: escaped units counted as deaths, and a cache
+  that leaked distances between battles. Numbers from a single run were often noise;
+  16-campaign runs on a fixed simulation were what decisions rested on.
