@@ -802,5 +802,41 @@
       "axe": "D"
     },
     "ending": "Torvald held Highgate for Varnhold's new king, its gate open to Velden's merchants for the first time in a generation."
+  },
+  {
+    "id": "signe",
+    "name": "Signe",
+    "classId": "pegasus",
+    "level": 8,
+    "stats": {
+      "hp": 25,
+      "str": 8,
+      "mag": 3,
+      "skl": 10,
+      "spd": 14,
+      "lck": 9,
+      "def": 7,
+      "res": 8,
+      "con": 5
+    },
+    "growths": {
+      "hp": 60,
+      "str": 40,
+      "mag": 10,
+      "skl": 45,
+      "spd": 55,
+      "lck": 45,
+      "def": 15,
+      "res": 35,
+      "con": 0
+    },
+    "items": [
+      "steel_lance",
+      "vulnerary"
+    ],
+    "ranks": {
+      "lance": "B"
+    },
+    "ending": "Signe flew the Kettlegard post over the Wolfspine every week for thirty years, and never once lost a letter."
   }
 ]

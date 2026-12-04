@@ -359,6 +359,7 @@ export const CHARACTERS = {
   caius: P({ skin: "fair", hair: "blond", style: "neat", eyes: "blue", outfit: { kind: "armor", color: "gold" }, cape: "purple", extra: ["circlet"] }),
   runa: P({ female: true, skin: "fair", hair: "auburn", style: "veil", hood: "grey", eyes: "grey", outfit: { kind: "robe", color: "grey", trim: "white" }, mouth: "smile" }),
   eskil: P({ skin: "fair", hair: "blond", style: "messy", eyes: "blue", outfit: { kind: "leather", color: "brown" }, beard: "stubble", extra: ["scarf"], scarf: "green" }),
+  signe: P({ female: true, skin: "fair", hair: "blond", style: "ponytail", eyes: "blue", outfit: { kind: "armor", color: "steel" }, extra: ["scarf"], scarf: "green", mouth: "smile" }),
   torvald: P({ skin: "light", hair: "grey", style: "short", eyes: "grey", age: "old", outfit: { kind: "armor", color: "steel" }, beard: "full", cape: "red", brows: "stern" }),
 
   // Story characters and bosses (matched by speaker name).
@@ -374,6 +375,9 @@ export const CHARACTERS = {
   morwen: P({ female: true, skin: "pale", hair: "grey", style: "hood", hood: "grey", eyes: "violet", outfit: { kind: "hooded", color: "grey", trim: "purple" } }),
   corvane: P({ skin: "tan", hair: "grey", style: "short", eyes: "grey", age: "old", outfit: { kind: "armor", color: "black" }, beard: "full", extra: ["captain_hat"], hatColor: "black", brows: "stern" }),
   draven: P({ skin: "tan", hair: "black", style: "bald", eyes: "dark", outfit: { kind: "bare", color: "red" }, beard: "goatee", brows: "stern", scar: true, mouth: "frown" }),
+  hanne: P({ female: true, skin: "tan", hair: "white", style: "bun", eyes: "brown", age: "old", outfit: { kind: "leather", color: "brown" }, mouth: "smile", extra: ["scarf"], scarf: "red" }),
+  ottla: P({ female: true, skin: "tan", hair: "red", style: "braids", eyes: "green", outfit: { kind: "stripes", color: "red" }, extra: ["bandana", "earring"], bandColor: "black", brows: "stern", mouth: "smirk", scar: true }),
+  hrolf: P({ hair: "red", style: "bald", eyes: "dark", outfit: { kind: "bare", color: "brown" }, beard: "full", brows: "stern", mouth: "frown" }),
   lothar: P({ skin: "pale", hair: "brown", style: "neat", eyes: "brown", outfit: { kind: "tunic", color: "black" }, beard: "goatee", mouth: "frown" }),
   brask: P({ hair: "dark", style: "hood", hood: "black", eyes: "dark", outfit: { kind: "leather", color: "black" }, scar: true, mouth: "smirk", brows: "stern" }),
   ulfar: P({ skin: "tan", hair: "blond", style: "messy", eyes: "grey", outfit: { kind: "bare", color: "brown" }, beard: "full", brows: "stern", mouth: "frown", extra: ["headband"], bandColor: "red" }),

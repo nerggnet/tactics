@@ -28,6 +28,7 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   const stationary = unit.ai === "stationary" || (unit.ai === "zone" && !zoneActive(state, unit));
   const range = computeMoveRange(data, state, unit);
   if (unit.ai === "thief") return thiefAction(data, state, unit, range);
+  if (unit.ai === "travel") return travelAction(data, state, unit, range);
 
   // Defend chapters: enemies win by standing on the defended tile, so they take it if they can.
   const target = state.objective.type === "defend" && unit.faction === "enemy" && !stationary ? state.objective.at : null;
@@ -114,6 +115,31 @@ function thiefAction(data: GameData, state: GameState, unit: UnitState, range: R
     if (path) return { type: "wait", unitId: unit.id, path };
   }
   return stay;
+}
+
+/**
+ * A travelling unit (an escort's charge) walks on toward its goal and never fights. It reaches
+ * the goal whenever it can; otherwise it goes as far along the way as it can without stopping
+ * where an enemy could reach it next phase (if nowhere on the way is safe, it stays where it
+ * is, unless that isn't safe either).
+ */
+function travelAction(data: GameData, state: GameState, unit: UnitState, range: ReturnType<typeof computeMoveRange>): Action {
+  const stay: Action = { type: "wait", unitId: unit.id, path: [unit.pos] };
+  const goals = [...(unit.aiExit ?? [])].sort((a, b) => manhattan(a, unit.pos) - manhattan(b, unit.pos));
+  for (const at of goals) {
+    const path = range.stoppable.has(posKey(at)) ? shortestPath(range, at) : null;
+    if (path) return { type: "wait", unitId: unit.id, path };
+  }
+  const far = computeMoveRange(data, state, unit, Infinity);
+  const full = goals.map((g) => shortestPath(far, g)).find((p) => p !== null);
+  if (!full) return stay;
+  const leg = cutToMov(data, unit, far, full);
+  const threats = [...threatMap(data, state, unit).values()];
+  const threatened = (p: Pos) => threats.some((t) => t.has(posKey(p)));
+  for (let i = leg.length - 1; i >= 1; i--) {
+    if (far.stoppable.has(posKey(leg[i]!)) && !threatened(leg[i]!)) return { type: "wait", unitId: unit.id, path: leg.slice(0, i + 1) };
+  }
+  return threatened(unit.pos) && leg.length > 1 ? { type: "wait", unitId: unit.id, path: leg } : stay;
 }
 
 /** Tiles the unit can stop on this turn. */

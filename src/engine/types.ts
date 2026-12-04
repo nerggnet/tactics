@@ -208,8 +208,9 @@ export type ItemStack = { readonly itemId: string; readonly uses: number };
  * aggressive: always goes for the player. stationary: never moves, attacks what is in reach.
  * zone: waits until a hostile enters `aiZone` (or it is attacked), then aggressive.
  * thief: never fights; opens a chest, then runs for one of its `aiExit` tiles and escapes with it.
+ * travel: never fights; walks to one of its `aiExit` tiles and waits there (escorted units).
  */
-export type AiProfile = "aggressive" | "stationary" | "zone" | "thief";
+export type AiProfile = "aggressive" | "stationary" | "zone" | "thief" | "travel";
 
 export type UnitState = {
   readonly id: string;
@@ -241,7 +242,7 @@ export type UnitState = {
   readonly aiZone?: Rect;
   /** A zone unit that has been triggered stays aggressive. */
   readonly aiTriggered?: boolean;
-  /** Where a thief escapes from the map. */
+  /** Where a thief escapes from the map, or where a travelling unit is going. */
   readonly aiExit?: readonly Pos[];
   /** What a thief took from chests: lost if it escapes, recovered by whoever defeats it. */
   readonly stolen?: readonly ItemStack[];
@@ -272,7 +273,9 @@ export type Objective =
   /** Win as soon as a lord reaches `at` (e.g. boarding a ship). */
   | { readonly type: "arrive"; readonly at: Pos }
   /** Every unit leaves the map from one of the tiles `at`; won when the last one is out (the lord among them). */
-  | { readonly type: "escape"; readonly at: readonly Pos[] };
+  | { readonly type: "escape"; readonly at: readonly Pos[] }
+  /** Won when the unit `unitId` (an ally, usually) reaches one of the tiles `at`; lost if it falls. */
+  | { readonly type: "escort"; readonly unitId: string; readonly at: readonly Pos[] };
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 
@@ -301,6 +304,8 @@ export type Village = {
   readonly gold?: number;
   readonly lines: readonly DialogueLine[];
   readonly visited: boolean;
+  /** Burned by raiders (it is then visited too). */
+  readonly razed?: boolean;
 };
 
 export type Chest = { readonly at: Pos; readonly item: string };
@@ -358,6 +363,20 @@ export type GameState = {
   readonly gold?: number;
   /** Player units that have left the map by an exit (escape chapters), as they left. */
   readonly escaped?: readonly UnitState[];
+  /** Tidal flats (absent on maps without a tide). */
+  readonly tide?: Tide;
+};
+
+/**
+ * A tide over `tiles`: out (their own terrain, `low`) for `every` turns, then in for as many,
+ * and so on. Coming in, it turns them to sea, or shallows where someone is standing.
+ */
+export type Tide = {
+  readonly tiles: readonly Pos[];
+  /** Each tile's terrain at low tide (the map's own). */
+  readonly low: readonly string[];
+  readonly every: number;
+  readonly high: boolean;
 };
 
 /**

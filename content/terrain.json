@@ -278,5 +278,18 @@
       "pirate": 1
     },
     "heal": 20
+  },
+  {
+    "id": "shallows",
+    "name": "Shallows",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 3,
+      "armor": 4,
+      "horse": 4,
+      "flier": 1,
+      "pirate": 1
+    }
   }
 ]

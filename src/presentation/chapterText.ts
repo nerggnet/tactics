@@ -1,14 +1,14 @@
 // The words around the battles: chapter headings, the summary after a victory, and the
 // ending's pages.
 
-import { chapterNumber, epilogue, type CampaignState } from "../content/campaign";
+import { chapterTag, epilogue, type CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { SlotId } from "../platform/saveFormat";
 import { chapterRank, rankOf, recordsLine } from "../content/records";
 
 /** "Chapter 3: Hold the Pass". */
 export function chapterHeading(content: GameContent, chapterId: string): string {
-  return `Chapter ${chapterNumber(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
+  return `Chapter ${chapterTag(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
 }
 
 export type ChapterSummary = {

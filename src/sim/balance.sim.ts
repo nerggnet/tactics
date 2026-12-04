@@ -68,3 +68,26 @@ for (const { order, route, name } of ROUTES) it(`Hard mode has no dead ends${nam
   console.log(`Hard${name}: chapters won per campaign ${wins.join(", ")}; finished ${runs.filter((r) => r.finished).length}/${HARD_SEEDS.length}`);
   expect(problems).toEqual([]);
 }, 600_000);
+
+// Side chapters: on every route, four campaigns play every side chapter (whether its condition
+// held or not, so each is tried); each one they reach must be won in at least one of them.
+for (const { route, name } of ROUTES) it(`side chapters can be won${name}`, () => {
+  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, route, sides: "all" }));
+  const problems: string[] = [];
+  const sides = Object.values(content.chapters).filter((c) => c.side).map((c) => c.id);
+  for (const id of sides) {
+    const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
+    if (played.length > 0 && !played.some((c) => c.won)) problems.push(`${id} was never won (${played.length} runs reached it)`);
+  }
+  console.log(
+    `Side chapters${name}: ` +
+      sides
+        .map((id) => {
+          const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
+          return played.length ? `${id} ${played.filter((c) => c.won).length}/${played.length}` : null;
+        })
+        .filter(Boolean)
+        .join(", "),
+  );
+  expect(problems).toEqual([]);
+}, 600_000);

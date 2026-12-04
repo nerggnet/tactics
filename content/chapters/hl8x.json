@@ -1,0 +1,249 @@
+{
+  "id": "hl8x",
+  "title": "Kettlegard",
+  "map": "hl8x",
+  "par": 5,
+  "world": {
+    "x": 136,
+    "y": 28
+  },
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance"
+  ],
+  "road": "Eskil's village is burning",
+  "side": {
+    "after": "hl8",
+    "unlock": {
+      "alive": "eskil"
+    }
+  },
+  "next": "hl9",
+  "objective": {
+    "type": "rout"
+  },
+  "recruits": [
+    "signe"
+  ],
+  "intro": [
+    {
+      "speaker": "Eskil",
+      "side": "right",
+      "text": "Smoke over Kettlegard. That's my village. Ulfar's leftovers must have gone there when the pass fell."
+    },
+    {
+      "speaker": "Signe",
+      "side": "right",
+      "text": "Eskil! You came back! And you brought... an army?"
+    },
+    {
+      "speaker": "Eskil",
+      "side": "right",
+      "text": "Signe. Are you hurt? Where is everyone?"
+    },
+    {
+      "speaker": "Signe",
+      "side": "right",
+      "text": "Hiding in the houses. I've held them off from the air, but there are too many."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Not any more. Everyone: get to the houses before they burn!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Signe",
+      "side": "right",
+      "text": "Kettlegard's still standing. Thank you, all of you."
+    },
+    {
+      "speaker": "Signe",
+      "side": "right",
+      "text": "You're going into the Deepway after the grey robes? Then you'll want someone who can fly over trouble."
+    },
+    {
+      "speaker": "Eskil",
+      "side": "right",
+      "text": "She means she's coming. There's no arguing with her.",
+      "if": "eskil"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Welcome, Signe."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "warrior",
+      "level": 3,
+      "items": [
+        "steel_axe",
+        "hand_axe"
+      ],
+      "name": "Hrolf",
+      "boss": true
+    },
+    {
+      "spawn": "brig1",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "brig2",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "brig3",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "brig4",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r3a",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r3b",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r4a",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 4
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "gold": 400,
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "Eskil's friends? Then take this, and give those brutes what for."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Healer",
+          "side": "right",
+          "text": "I've been saving this for a bad day. This is one."
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "iron_tonic",
+      "lines": [
+        {
+          "speaker": "Smith",
+          "side": "right",
+          "text": "Drink it. Old mountain recipe. Tastes like a horseshoe."
+        }
+      ]
+    },
+    {
+      "at": "village4",
+      "gold": 600,
+      "lines": [
+        {
+          "speaker": "Farmer",
+          "side": "right",
+          "text": "Our winter's savings. Better yours than theirs."
+        }
+      ]
+    },
+    {
+      "at": "village5",
+      "item": "door_key",
+      "lines": [
+        {
+          "speaker": "Boy",
+          "side": "right",
+          "text": "Found it in the snow. Maybe you can open something with it!"
+        }
+      ]
+    }
+  ]
+}

@@ -130,6 +130,8 @@ export type GameEvent =
   | { readonly type: "unit-spawned"; readonly unitId: string }
   /** A unit left the map by an exit; a thief takes `stolen` (item ids) with it. */
   | { readonly type: "unit-escaped"; readonly unitId: string; readonly stolen: readonly string[] }
+  /** The tide comes in (`rising`) or goes out. */
+  | { readonly type: "tide"; readonly rising: boolean }
   /** A thief took `itemId` from a chest. */
   | { readonly type: "item-stolen"; readonly unitId: string; readonly itemId: string }
   | { readonly type: "phase-started"; readonly phase: Faction; readonly turn: number }

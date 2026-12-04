@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, marchOptions, takeFromArmory, lastChapter, newCampaign, prepareChapter, withBattleCheats, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, chapterTag, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, marchOptions, sideUnlocked, takeFromArmory, lastChapter, newCampaign, prepareChapter, withBattleCheats, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -64,7 +64,7 @@ describe("campaign", () => {
     const [lord, victim, idle] = [battle.units.find((u) => u.isLord)!, ...battle.units.filter((u) => u.faction === "player" && !u.isLord)];
     const final = { ...ending(battle, { dead: [victim!.id] }), turn: 7, tally: { [lord.id]: { combats: 3, kills: 2 }, [victim!.id]: { combats: 1, kills: 0 } } };
     const next = finishChapter(content, prepared, final);
-    expect(next.history).toEqual([{ chapterId: first, turns: 7, fallen: 1 }]);
+    expect(next.history).toEqual([{ chapterId: first, turns: 7, fallen: 1, razed: 0 }]);
     const records = (id: string) => next.roster.find((u) => u.id === id)!.records;
     expect(records(lord.id)).toEqual({ chapters: 1, combats: 3, kills: 2 });
     expect(records(victim!.id)).toEqual({ chapters: 1, combats: 1, kills: 0 }); // remembered after falling
@@ -72,10 +72,13 @@ describe("campaign", () => {
 
     // The next chapter adds to them.
     const prepared2 = prepareChapter(content, next);
-    const final2 = { ...createBattle(content, prepared2, 1), turn: 9, tally: { [lord.id]: { combats: 1, kills: 1 } } };
+    const battle2 = createBattle(content, prepared2, 1);
+    // Raiders burned a village (for side chapters that open only if none burned).
+    const villages = battle2.villages.map((v, i) => (i === 0 ? { ...v, visited: true, razed: true } : v));
+    const final2 = { ...battle2, villages, turn: 9, tally: { [lord.id]: { combats: 1, kills: 1 } } };
     const after = finishChapter(content, prepared2, final2);
     expect(after.roster.find((u) => u.id === lord.id)!.records).toEqual({ chapters: 2, combats: 4, kills: 3 });
-    expect(after.history).toEqual([...next.history!, { chapterId: second, turns: 9, fallen: 0 }]);
+    expect(after.history).toEqual([...next.history!, { chapterId: second, turns: 9, fallen: 0, razed: 1 }]);
   });
 
   it("ends after the last chapter", () => {
@@ -178,11 +181,15 @@ describe("story", () => {
     expect(chapterLines(content, lastChapter(content), "outro", c).some((l) => l.unless === "caius")).toBe(true);
   });
 
-  it.each(content.routes.map((route, i) => [i + 1, route] as const))("never lets a fallen character speak, in any chapter (route %i)", (_n, route) => {
+  // Each route with the side chapters along it, after the chapters they follow.
+  const withSides = (route: readonly string[]) =>
+    route.flatMap((id) => [id, ...Object.values(content.chapters).filter((c) => c.side?.after === id).map((c) => c.id)]);
+
+  it.each(content.routes.map((route, i) => [i + 1, withSides(route)] as const))("never lets a fallen character speak, in any chapter (route %i)", (_n, route) => {
     const all = finishedCampaign(content, [], _n - 1);
     const onlyAren = finishedCampaign(content, all.roster.map((u) => u.id), _n - 1);
     const fallen = new Set(onlyAren.roster.filter((u) => u.status === "dead").map((u) => u.name));
-    // Characters who join only on another route are never in this army.
+    // Characters who join only on another route (side chapters included) are never in this army.
     const elsewhere = new Set(Object.values(content.units).map((u) => u.name).filter((name) => !all.roster.some((u) => u.name === name)));
     route.forEach((ch, i) => {
       for (const part of ["intro", "outro"] as const) {
@@ -341,5 +348,49 @@ describe("the fork in the road", () => {
     expect(next.chapterId).toBe(content.chapters[highland]!.next);
     expect(next.completed.at(-1)).toBe(highland);
     expect(next.roster.some((u) => content.chapters[highland]!.recruits.includes(u.id))).toBe(true);
+  });
+});
+
+describe("side chapters", () => {
+  const sides = Object.values(content.chapters).filter((c) => c.side);
+  const won = (chapterId: string, opts: Parameters<typeof ending>[1] = {}, more: Partial<GameState> = {}) => {
+    const prepared = prepareChapter(content, campaignAt(content, chapterId));
+    return finishChapter(content, prepared, { ...ending(createBattle(content, prepared, 1), opts), ...more });
+  };
+
+  it("are numbered after the chapter they follow, and lead where it does", () => {
+    expect(sides.length).toBeGreaterThanOrEqual(3);
+    for (const c of sides) {
+      expect(chapterTag(content, c.id)).toBe(`${chapterNumber(content, c.side!.after)}x`);
+      expect(c.next).toBe(content.chapters[c.side!.after]!.next);
+    }
+  });
+
+  it("open on the world map when their condition holds, and close once the army marches on", () => {
+    const charcoal = sides.find((c) => c.side!.unlock && "alive" in c.side!.unlock)!;
+    const after = won(charcoal.side!.after);
+    const who = (charcoal.side!.unlock as { alive: string }).alive;
+    const withHim = { ...after, roster: [...after.roster.filter((u) => u.id !== who), { ...after.roster[0]!, id: who, status: "alive" as const }] };
+    expect(marchOptions(content, withHim)).toEqual([charcoal.next, charcoal.id]);
+    const without = { ...after, roster: after.roster.filter((u) => u.id !== who) };
+    expect(marchOptions(content, without)).toEqual([charcoal.next]);
+    // Played: on to the next chapter, with the side chapter won.
+    const prepared = prepareChapter(content, { ...withHim, chapterId: charcoal.id });
+    const next = finishChapter(content, prepared, ending(createBattle(content, prepared, 1)));
+    expect(next.chapterId).toBe(charcoal.next);
+    expect(next.completed.slice(-2)).toEqual([charcoal.side!.after, charcoal.id]);
+    expect(marchOptions(content, next)).toEqual([charcoal.next]);
+  });
+
+  it("can ask that no village burned in a chapter", () => {
+    const tidal = sides.find((c) => c.side!.unlock && "villagesSaved" in c.side!.unlock)!;
+    const chapter = (tidal.side!.unlock as { villagesSaved: string }).villagesSaved;
+    const saved = won(chapter);
+    expect(sideUnlocked(content, saved, tidal.id)).toBe(true);
+    const battle = createBattle(content, prepareChapter(content, campaignAt(content, chapter)), 1);
+    const burned = won(chapter, {}, { villages: battle.villages.map((v, i) => (i === 0 ? { ...v, visited: true, razed: true } : v)) });
+    expect(sideUnlocked(content, burned, tidal.id)).toBe(false);
+    // A campaign from before 1.7 never recorded burned villages: the side chapter stays shut.
+    expect(sideUnlocked(content, { ...saved, history: saved.history!.map(({ razed: _r, ...h }) => h) }, tidal.id)).toBe(false);
   });
 });

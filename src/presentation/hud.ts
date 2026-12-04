@@ -304,11 +304,13 @@ export class ObjectivePanel extends Panel {
     this.visible = false;
   }
 
-  show(chapterTitle: string, goal: string, turn: number): void {
+  show(chapterTitle: string, goal: string, turn: number, note = ""): void {
     this.title.text = chapterTitle;
     fitText(this.title, 170 - 12, 8);
     this.goal.text = goal;
-    this.turn.text = `Turn ${turn}`;
+    fitText(this.goal, 170 - 12, 8, 6);
+    this.turn.text = `Turn ${turn}${note ? `  ·  ${note}` : ""}`;
+    fitText(this.turn, 170 - 12, 8, 6);
     this.visible = true;
   }
 

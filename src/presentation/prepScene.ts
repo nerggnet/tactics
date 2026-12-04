@@ -2,7 +2,7 @@
 // and the convoy. Works on the prepared campaign and hands back the adjusted one.
 
 import { Container, Graphics, type Text } from "pixi.js";
-import { armoryFor, chapterNumber, takeFromArmory, type CampaignState, type RosterUnit } from "../content/campaign";
+import { armoryFor, chapterTag, takeFromArmory, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { BOND_POINTS, nextRank, supportList } from "../content/supports";
 import { buyItem, sellItem, sellValue, shopStock } from "../content/shop";
@@ -72,7 +72,7 @@ export class PrepScene implements Scene {
     const skirmish = prepared.skirmish ? content.chapters[prepared.skirmish.at] : undefined;
     this.title.text = skirmish
       ? `Preparations · Skirmish at ${skirmish.title}`
-      : `Preparations · Chapter ${chapterNumber(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
+      : `Preparations · Chapter ${chapterTag(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
     fitText(this.title, SCREEN_W - 12, this.title.style.fontSize as number);
     this.title.position.set(6, 5);
     this.info.anchor.set(0.5, 1);

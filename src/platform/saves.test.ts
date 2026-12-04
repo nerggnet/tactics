@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { createBattle } from "../content/battle";
-import { newCampaign, prepareChapter } from "../content/campaign";
+import { campaignAt, newCampaign, prepareChapter } from "../content/campaign";
 import { content } from "../content/index";
 import { apply } from "../engine/reducer";
 import { makeCampaignSave, makeSuspendSave, migrate, parseCampaignSave, parseSuspendSave, SAVE_VERSION, SaveError } from "./saveFormat";
@@ -65,6 +65,20 @@ describe.each<[string, () => SaveStore]>([
     await saves.clearSuspend();
     await saves.saveCampaign("slot2", { ...c, skirmishes: [{ at: "nowhere", seed: 1, level: 1 }] });
     expect((await saves.slots()).find((s) => s.slot === "slot2")).toMatchObject({ state: "error" });
+  });
+
+  it("keeps the new roads' battles: escort, tide, thieves and escapes", async () => {
+    const saves = new Saves(makeStore(), content);
+    for (const chapterId of ["ch4x", "ch7x", "hl7", "hl9"]) {
+      const at = prepareChapter(content, campaignAt(content, chapterId));
+      const b = createBattle(content, at, 3);
+      const thief = b.units.find((u) => u.ai === "thief");
+      const busy = thief ? { ...b, units: b.units.map((u) => (u === thief ? { ...u, stolen: [{ itemId: "elixir", uses: 3 }] } : u)) } : b;
+      const state = b.tide ? { ...busy, tide: { ...b.tide, high: true } } : busy;
+      await saves.suspend("slot1", at, at, state);
+      expect((await saves.loadSuspend())?.battle, chapterId).toEqual(state);
+    }
+    await saves.clearSuspend();
   });
 
   it("reports unreadable slots instead of failing", async () => {

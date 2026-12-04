@@ -27,6 +27,8 @@ export const testData: GameData = {
     },
     ruins: { id: "ruins", name: "Ruins", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 } },
     sand: { id: "sand", name: "Sand", avoid: 5, def: 0, moveCost: { foot: 2, armor: 3, horse: 3, flier: 1, pirate: 2 } },
+    sea: { id: "sea", name: "Sea", avoid: 10, def: 0, moveCost: { foot: null, armor: null, horse: null, flier: 1, pirate: 2 } },
+    shallows: { id: "shallows", name: "Shallows", avoid: 0, def: 0, moveCost: { foot: 3, armor: 4, horse: 4, flier: 1, pirate: 1 } },
     oasis: { id: "oasis", name: "Oasis", avoid: 10, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, heal: 20 },
     chest: { id: "chest", name: "Chest", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, lock: "chest", opensTo: "plains" },
   },

@@ -78,7 +78,7 @@ export const razes = (data: GameData, unit: UnitState): boolean =>
 function razeVillage(data: GameData, state: GameState, unit: UnitState, at: Pos, village: Village, moved: GameEvent[]): ApplyResult {
   if (!razes(data, unit)) return fail(`${unit.name} does not raze villages`);
   const ruins = terrainAt(data, state.map, at).razesTo;
-  let next: GameState = { ...state, villages: state.villages.map((v) => (v === village ? { ...v, visited: true } : v)) };
+  let next: GameState = { ...state, villages: state.villages.map((v) => (v === village ? { ...v, visited: true, razed: true } : v)) };
   const events: GameEvent[] = [...moved, { type: "village-razed", at }];
   if (ruins) {
     next = setTerrain(next, at, ruins);

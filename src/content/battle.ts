@@ -42,7 +42,12 @@ export function createBattle(
   const recruitable = new Set(chapter.talks.filter((t) => t.recruit).map((t) => t.to));
   const hard = (e: EnemySpec) => campaign.mode === "hard" && !recruitable.has(e.spawn);
   const enemies = chapter.enemies.map((e) => enemyUnit(content, chapter, e, hard(e)));
-  const allies = chapter.allies.map((e) => ({ ...enemyUnit(content, chapter, e), id: `ally_${e.spawn}`, faction: "ally" as const }));
+  const objective = resolveObjective(chapter, content);
+  // The unit to escort walks to the goal on its own.
+  const escorted = (u: UnitState): UnitState =>
+    objective.type === "escort" && u.id === objective.unitId ? { ...u, ai: u.ai ?? "travel", aiExit: objective.at } : u;
+  const allies = chapter.allies.map((e) => escorted({ ...enemyUnit(content, chapter, e), id: allyId(e.spawn), faction: "ally" as const }));
+  const tide = chapter.tide ? rectTiles(parsed.objects.get(chapter.tide.at)!.rect) : null;
   const objectPos = (name: string) => parsed.objects.get(name)!.pos;
 
   const bonds = battleBonds(content, campaign, party.map((u) => u.id));
@@ -53,7 +58,10 @@ export function createBattle(
     units: [...party, ...allies, ...enemies],
     turn: 1,
     phase: "player",
-    objective: resolveObjective(chapter, content),
+    objective,
+    ...(tide && chapter.tide
+      ? { tide: { tiles: tide, low: tide.map((p) => parsed.map.terrain[p.y * parsed.map.width + p.x]!), every: chapter.tide.every, high: false } }
+      : {}),
     outcome: "ongoing",
     rng: seed,
     convoy: campaign.convoy,
@@ -146,6 +154,7 @@ function partyOnMap(campaign: CampaignState, parsed: ParsedMap): UnitState[] {
 }
 
 const enemyId = (spawn: string) => `enemy_${spawn}`;
+const allyId = (spawn: string) => `ally_${spawn}`;
 
 /** Hard mode: generic enemies are this many levels higher (one in the first chapters)… */
 export const HARD_LEVELS = 2;
@@ -219,6 +228,8 @@ function resolveObjective(chapter: ChapterDef, content: GameContent): Objective 
       return { type: "arrive", at: content.maps[chapter.map]!.objects.get(o.at)!.pos };
     case "escape":
       return { type: "escape", at: rectTiles(content.maps[chapter.map]!.objects.get(o.at)!.rect) };
+    case "escort":
+      return { type: "escort", unitId: allyId(o.unit), at: rectTiles(content.maps[chapter.map]!.objects.get(o.at)!.rect) };
   }
 }
 

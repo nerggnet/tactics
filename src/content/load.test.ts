@@ -131,4 +131,22 @@ describe("loadContent", () => {
     const badLine = { ...chapters, "end.json": ch("end", { intro: [line] }) };
     expect(problems(files({ chapters: badLine }))).toContain("content/chapters/end.json: intro[0]: unknown chapter 'c9'");
   });
+
+  it("hangs side chapters off the road: after a chapter, leading where it does", () => {
+    const { next: _n, ...base } = clone(ch1);
+    const ch = (id: string, more: object) => ({ ...clone(base), id, recruits: [], ...more });
+    const chapters = {
+      "ch1.json": { ...clone(ch1), next: "two" },
+      "two.json": ch("two", {}),
+      "ch1x.json": ch("ch1x", { next: "two", side: { after: "ch1", unlock: { alive: "wren" } } }),
+    };
+    const c = loadContent(files({ chapters }));
+    expect(c.routes).toEqual([["ch1", "two"]]);
+    expect(c.firstChapter).toBe("ch1");
+    const astray = { ...chapters, "ch1x.json": ch("ch1x", { side: { after: "ch1", unlock: { alive: "nobody" } } }) };
+    expect(problems(files({ chapters: astray }))).toEqual([
+      "content/chapters/ch1x.json: side: must lead where 'ch1' does ('two')",
+      "content/chapters/ch1x.json: side: unknown unit 'nobody'",
+    ]);
+  });
 });

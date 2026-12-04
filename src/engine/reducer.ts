@@ -31,12 +31,16 @@ export { CONVOY_SIZE, type ApplyResult };
 
 const PHASE_ORDER: readonly Faction[] = ["player", "enemy", "ally"];
 
+/** What the tide turns flats into: sea, or shallows under someone standing there. */
+export const TIDE_SEA = "sea";
+export const TIDE_WET = "shallows";
+
 /** The single entry point for changing game state. Pure: never mutates `state`. */
 export function apply(data: GameData, state: GameState, action: Action): ApplyResult {
   if (state.outcome !== "ongoing") return fail("The battle is over");
   const result = applyAction(data, state, action);
   // Defend is lost the moment an enemy stands on the tile; Arrive is won the moment a lord does.
-  if (result.ok && result.state.outcome === "ongoing" && (state.objective.type === "defend" || state.objective.type === "arrive")) {
+  if (result.ok && result.state.outcome === "ongoing" && (state.objective.type === "defend" || state.objective.type === "arrive" || state.objective.type === "escort")) {
     const outcome = evaluateOutcome(result.state, []);
     if (outcome !== "ongoing") {
       return done({ ...result.state, outcome }, [...result.events, { type: "battle-ended", outcome }]);
@@ -449,11 +453,30 @@ function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
     });
   }
 
+  // The tide turns at the start of a turn.
+  let map = state.map;
+  let tide = state.tide;
+  if (tide && phase === "player" && turn !== state.turn) {
+    const high = Math.floor((turn - 1) / tide.every) % 2 === 1;
+    if (high !== tide.high) {
+      tide = { ...tide, high };
+      const terrain = [...map.terrain];
+      tide.tiles.forEach((p, i) => {
+        const occupied = units.some((u) => u.pos.x === p.x && u.pos.y === p.y);
+        const to = high ? (occupied ? TIDE_WET : TIDE_SEA) : tide!.low[i]!;
+        terrain[p.y * map.width + p.x] = to;
+        events.push({ type: "terrain-changed", at: p, terrain: to });
+      });
+      map = { ...map, terrain };
+      events.unshift({ type: "tide", rising: high });
+    }
+  }
+
   // Survive / Defend: the chapter is won once the last required turn is over.
   if ((state.objective.type === "survive" || state.objective.type === "defend") && turn > state.objective.turns) {
     return done({ ...state, units, outcome: "victory" }, [{ type: "battle-ended", outcome: "victory" }]);
   }
-  return done({ ...state, units, phase, turn, reinforcements }, [{ type: "phase-started", phase, turn }, ...events]);
+  return done({ ...state, units, phase, turn, reinforcements, map, ...(tide ? { tide } : {}) }, [{ type: "phase-started", phase, turn }, ...events]);
 }
 
 /** True when every unit of the current phase's faction has acted. */

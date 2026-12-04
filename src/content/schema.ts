@@ -220,7 +220,7 @@ const enemyShape = z.strictObject({
   /** Defaults to the class (or character) name. */
   name: z.string().min(1).optional(),
   items: inventorySchema.optional(),
-  ai: z.enum(["aggressive", "stationary", "zone", "thief"]).optional(),
+  ai: z.enum(["aggressive", "stationary", "zone", "thief", "travel"]).optional(),
   /** For ai "zone": a rectangle object in the map; the unit waits until a hostile enters it. */
   zone: z.string().min(1).optional(),
   /** For ai "thief": a map object (a rectangle of tiles) it escapes from with its loot. */
@@ -258,6 +258,17 @@ export const chapterFileSchema = z.strictObject({
   branches: z.array(idSchema).default([]),
   /** How the world map describes the road into this chapter when it is one of a fork's (e.g. "By sea, from the coast"). */
   road: z.string().min(1).max(40).optional(),
+  /**
+   * A side chapter: offered on the world map (besides the next chapter) once `after` is won,
+   * if `unlock` holds then; it leads to the same `next` as `after`. Skipping it is fine.
+   */
+  side: z
+    .strictObject({
+      after: idSchema,
+      /** A character (unit id) alive in the army, or no village burned in a chapter. */
+      unlock: z.union([z.strictObject({ alive: idSchema }), z.strictObject({ villagesSaved: idSchema })]).optional(),
+    })
+    .optional(),
   /** Turns a good player needs; the chapter's rank compares the turns taken with it. */
   par: z.int().min(1),
   /** Where the chapter is on the world map (screen pixels; clear of the title line and the info panel). */
@@ -279,9 +290,13 @@ export const chapterFileSchema = z.strictObject({
     z.strictObject({ type: z.literal("arrive"), at: z.string().min(1) }),
     /** `at` names a map object (a rectangle of exit tiles); won when the whole army is out, the lord among them. */
     z.strictObject({ type: z.literal("escape"), at: z.string().min(1) }),
+    /** `unit` is the spawn name of an ally, who walks to `at` (a map object, a rectangle); won when it arrives, lost if it falls. */
+    z.strictObject({ type: z.literal("escort"), unit: z.string().min(1), at: z.string().min(1) }),
   ]),
   /** Music for the phases (track names from assets/music, e.g. "boss"); defaults to "player" / "enemy". */
   music: z.strictObject({ player: z.string().min(1).optional(), enemy: z.string().min(1).optional() }).optional(),
+  /** Tidal flats: the map object `at` (a rectangle) floods for `every` turns, then drains for as many. */
+  tide: z.strictObject({ at: z.string().min(1), every: z.int().min(1).max(9) }).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */
   fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */

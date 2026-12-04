@@ -94,7 +94,7 @@ export class MapView extends Container {
       }
     };
     if (o.type === "seize" || o.type === "defend" || o.type === "arrive") frame(o.at, o.type === "defend" ? PALETTE.enemy : PALETTE.crit);
-    if (o.type === "escape") for (const p of o.at) frame(p, PALETTE.crit);
+    if (o.type === "escape" || o.type === "escort") for (const p of o.at) frame(p, PALETTE.crit);
     // Thieves' exits, in the enemy's colour: where stolen chests leave the map.
     const exits = new Set<string>();
     for (const u of [...state.units, ...state.reinforcements.map((r) => r.unit)]) for (const p of u.faction === "enemy" ? (u.aiExit ?? []) : []) exits.add(`${p.x},${p.y}`);

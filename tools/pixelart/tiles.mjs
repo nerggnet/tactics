@@ -56,6 +56,15 @@ function water(seed, base, light, dark) {
   return c;
 }
 
+/** Tidal shallows: sea washing over sand, the sandbars still showing. */
+function shallows() {
+  const c = water(221, "#4a8ac8", "#c4e0f8", "#3a74b0");
+  for (const [x, y, w] of [[1, 1, 4], [9, 4, 5], [3, 8, 3], [11, 11, 4], [0, 14, 3], [6, 12, 2]]) {
+    for (let i = 0; i < w; i++) c.set(x + i, y, "#cdb47a").set(x + i, y + 1, "#b89c62");
+  }
+  return c;
+}
+
 function floor(seed = 3) {
   const c = speckle(new Canvas(T, T), seed, [FLOOR.base, FLOOR.light, FLOOR.dark], [10, 3, 2]);
   // 8×8 flagstones with grout lines on the top and left (so tiles join seamlessly).
@@ -385,5 +394,6 @@ export function tiles() {
     ballista: ballista(),
     sand: sand(5),
     oasis: oasis(),
+    shallows: shallows(),
   };
 }

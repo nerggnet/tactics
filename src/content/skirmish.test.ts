@@ -47,8 +47,9 @@ describe("skirmishes", () => {
     expect(pickEnemies(3, 8, 1)).toHaveLength(3);
   });
 
-  it.each(order.slice(0, -1))("can be fought on the map of %s", (chapterId) => {
-    const campaign = prepareChapter(content, campaignAt(content, order[order.indexOf(chapterId) + 1]!));
+  // Every chapter but the last can host one: both roads, and side chapters too.
+  it.each(Object.keys(content.chapters).filter((id) => content.chapters[id]!.next))("can be fought on the map of %s", (chapterId) => {
+    const campaign = prepareChapter(content, campaignAt(content, chapterId));
     const s: Skirmish = { at: chapterId, seed: 99, level: 8 };
     const battle = skirmishBattle(content, prepareSkirmish(campaign, s, START_GOLD));
     const players = battle.units.filter((u) => u.faction === "player");

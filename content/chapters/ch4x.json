@@ -1,0 +1,219 @@
+{
+  "id": "ch4x",
+  "title": "The Charcoal Road",
+  "map": "ch4x",
+  "par": 8,
+  "world": {
+    "x": 48,
+    "y": 76
+  },
+  "gold": 900,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer"
+  ],
+  "road": "Wren's old crew, in the woods",
+  "side": {
+    "after": "ch4",
+    "unlock": {
+      "alive": "wren"
+    }
+  },
+  "next": "ch5",
+  "objective": {
+    "type": "escort",
+    "unit": "hanne",
+    "at": "road_end"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Escort: Hanne walks to the marked tiles on her own, in the ally phase, and waits where enemies can't reach her. If she falls, the chapter is lost."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "Before we go on: my old crew. They're holding the charcoal-burners in the east wood, and making them haul stolen grain."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we get the burners out."
+    },
+    {
+      "speaker": "Hanne",
+      "side": "right",
+      "text": "Bless you, lord. Our cart is slow, but it rolls. Keep those cutthroats off us until we reach the road."
+    },
+    {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "Stay close to the cart. They'll go for the old woman before they go for you."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then nobody gets near her. Clear the road ahead, everyone!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Hanne",
+      "side": "right",
+      "text": "The road! We're free. The burners will remember Velden's lord, and his thief."
+    },
+    {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "Former thief.",
+      "if": "wren"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Take the grain home to Brenn, Hanne. We'll see the road stays clear."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "brig1",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "brig2",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "brig3",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 3,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 3,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "road_end"
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 5,
+      "items": [
+        "iron_sword"
+      ],
+      "name": "Crow",
+      "boss": true
+    },
+    {
+      "spawn": "thief1",
+      "classId": "thief",
+      "level": 3,
+      "items": [
+        "iron_sword"
+      ],
+      "ai": "thief",
+      "exit": "thief_exit"
+    }
+  ],
+  "allies": [
+    {
+      "spawn": "hanne",
+      "classId": "cleric",
+      "level": 5,
+      "items": [],
+      "name": "Hanne",
+      "bonus": {
+        "hp": 8,
+        "def": 3
+      }
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r2a",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 2
+    },
+    {
+      "spawn": "r2b",
+      "classId": "fighter",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 2
+    },
+    {
+      "spawn": "r3a",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "hand_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r4a",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 4
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "power_tonic"
+    }
+  ]
+}

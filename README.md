@@ -181,6 +181,15 @@ recruits (Runa, Eskil and Torvald on the mountain road), and both join again at 
 where the story remembers which way you came. Until the first chapter of a road is won you
 can still change your mind. `SIM_ROUTE=2 npm run sim` simulates the mountain road.
 
+**Side chapters:** some victories open an optional side chapter, green on the world map,
+if something went right: *The Charcoal Road* (after chapter 4, if Wren joined) is an
+**escort**: Hanne's cart walks to the road on her own, waiting wherever enemies could reach
+her, and is lost if she falls. *Low Tide* (after chapter 7, if no village burned there) is
+fought across **tidal flats** that flood every four turns (the objective screen says when).
+*Kettlegard* (after Snowblind Pass, if Eskil joined) saves Eskil's village and brings his
+sister Signe. Skip one and it is gone; the next chapter waits either way.
+`SIM_SIDES=1` (or `all`) has the simulated player play them.
+
 **Thieves and escapes:** enemy thieves make for chests, open them without keys and run for
 their red-marked exit; defeat one before it gets away to take back what it stole. In an
 escape chapter, move each unit onto a marked exit tile and choose **Escape**; it is won once

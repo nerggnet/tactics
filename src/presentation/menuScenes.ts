@@ -1,7 +1,7 @@
 // Title screen, save-slot picker and a simple message screen.
 
 import { Container, Graphics, type Text } from "pixi.js";
-import { chapterNumber, type CampaignMode } from "../content/campaign";
+import { chapterTag, type CampaignMode } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { SlotId } from "../platform/saveFormat";
 import type { SlotSummary } from "../platform/saves";
@@ -151,7 +151,7 @@ export class SlotScene implements Scene {
         const alive = camp.roster.filter((u) => u.status === "alive");
         const lord = alive.find((u) => u.isLord);
         b.text = camp.chapterId
-          ? `Chapter ${chapterNumber(this.content, camp.chapterId)}: ${this.content.chapters[camp.chapterId]?.title ?? "?"}`
+          ? `Chapter ${chapterTag(this.content, camp.chapterId)}: ${this.content.chapters[camp.chapterId]?.title ?? "?"}`
           : "Campaign complete";
         if (camp.mode) b.text += camp.mode === "casual" ? "  · Casual" : "  · Hard";
         if (camp.cheated) b.text += "  · cheats used";
@@ -370,7 +370,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     title: "The goal",
     text:
       "Lead Aren's army through 13 chapters, by one of two roads. Each chapter is a battle with an objective: rout every enemy, " +
-      "defeat a boss, seize a throne, survive or defend for some turns, reach a spot, or escape (Start → Objective). " +
+      "defeat a boss, seize a throne, survive or defend for some turns, reach a spot, escape, or escort someone (Start → Objective). " +
       "If Aren falls the battle is lost; anyone else who falls is gone for good, and their items go to the convoy " +
         "(in Casual mode they return after the chapter, with their items).",
   },
@@ -405,7 +405,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     text:
       "In the preparations pick who fights, trade items, use the convoy, take free basic weapons from the " +
       "Armory, and buy or sell in the Shop with the gold you win. Units gain EXP and level up; at level 10 a Mentor Crest promotes a unit, mostly into one of two classes. " +
-      "Between chapters the world map shows the road (after chapter 6 it forks: choose one); skirmishes there give extra EXP and gold. " +
+      "Between chapters the world map shows the road (after chapter 6 it forks: choose one); optional side chapters show in green, and skirmishes give extra EXP and gold. " +
       "Pairs who fight side by side grow closer: watch their talks under Supports, and they hit and dodge " +
       "better near each other. Back up your saves from the title screen.",
   },

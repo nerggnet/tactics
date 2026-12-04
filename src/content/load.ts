@@ -240,6 +240,11 @@ export function loadContent(files: ContentFiles): GameContent {
     };
     ch.enemies.forEach((e, i) => checkEnemy(e, `enemies[${i}]`));
     ch.allies.forEach((e, i) => checkEnemy(e, `allies[${i}]`));
+    if (ch.objective.type === "escort") {
+      const unit = ch.objective.unit;
+      if (!ch.allies.some((e) => e.spawn === unit)) report(file, `objective: no ally with spawn '${unit}' to escort`);
+    }
+    if (ch.tide) object("tide", ch.tide.at);
     if (ch.objective.type === "defeat") {
       const target = ch.objective.target;
       if (!ch.enemies.some((e) => e.spawn === target)) report(file, `objective: no enemy with spawn '${target}' to defeat`);
@@ -275,13 +280,25 @@ export function loadContent(files: ContentFiles): GameContent {
 
   // Chapters form a chain through `next`, which may fork (`branches`) and join again; the
   // first chapter is the one nothing leads to.
-  const leadsTo = (ch: ChapterDef) => [...(ch.next ? [ch.next] : []), ...ch.branches];
+  // Side chapters hang off the road (`side.after`) and lead back onto it; no route runs through them.
+  const leadsTo = (ch: ChapterDef) => (ch.side ? [] : [...(ch.next ? [ch.next] : []), ...ch.branches]);
   for (const ch of Object.values(chapters)) {
     for (const id of leadsTo(ch)) if (!chapters[id]) report(`content/chapters`, `chapter '${ch.id}' leads to unknown chapter '${id}'`);
     if (ch.branches.length > 0 && !ch.next) report(`content/chapters/${ch.id}.json`, "branches: a fork needs `next` too");
+    if (ch.side) {
+      const file = `content/chapters/${ch.id}.json`;
+      const after = chapters[ch.side.after];
+      if (!after) report(file, `side: unknown chapter '${ch.side.after}'`);
+      else if (after.side || after.branches.length > 0) report(file, "side: must follow a chapter on the road that doesn't fork");
+      else if (ch.next !== after.next) report(file, `side: must lead where '${after.id}' does ('${after.next ?? "the end"}')`);
+      if (ch.branches.length > 0) report(file, "side: a side chapter can't fork");
+      const u = ch.side.unlock;
+      if (u && "alive" in u && !units[u.alive]) report(file, `side: unknown unit '${u.alive}'`);
+      if (u && "villagesSaved" in u && !chapters[u.villagesSaved]) report(file, `side: unknown chapter '${u.villagesSaved}'`);
+    }
   }
   const targets = new Set(Object.values(chapters).flatMap(leadsTo));
-  const starts = Object.keys(chapters).filter((id) => !targets.has(id));
+  const starts = Object.keys(chapters).filter((id) => !targets.has(id) && !chapters[id]!.side);
   if (Object.keys(chapters).length === 0) report("content/chapters", "no chapters found");
   else if (starts.length !== 1) report("content/chapters", `expected exactly one first chapter, found: ${starts.join(", ") || "none (cycle)"}`);
 
@@ -294,7 +311,9 @@ export function loadContent(files: ContentFiles): GameContent {
       depth.set(id, i);
     });
   }
-  for (const id of Object.keys(chapters)) if (routes.length > 0 && !depth.has(id)) report(`content/chapters/${id}.json`, "no route leads to this chapter");
+  for (const id of Object.keys(chapters)) {
+    if (routes.length > 0 && !depth.has(id) && !chapters[id]!.side) report(`content/chapters/${id}.json`, "no route leads to this chapter");
+  }
 
   for (const ch of Object.values(chapters)) {
     for (const [part, lines] of [["intro", ch.intro], ["outro", ch.outro]] as const) {
@@ -304,10 +323,12 @@ export function loadContent(files: ContentFiles): GameContent {
     }
   }
 
-  // Walk each route: every unit is recruited once, and a lord is present from the start.
+  // Walk each route, side chapters included: every unit is recruited once, and a lord is
+  // present from the start.
+  const sides = Object.values(chapters).filter((c) => c.side);
   for (const route of routes) {
     const recruited = new Map<string, string>();
-    for (const id of route) {
+    for (const id of route.flatMap((r) => [r, ...sides.filter((c) => c.side!.after === r).map((c) => c.id)])) {
       const talkRecruits = chapters[id]!.talks.flatMap((t) =>
         t.recruit ? (chapters[id]!.enemies.find((e) => e.spawn === t.to)?.unit ?? []) : [],
       );

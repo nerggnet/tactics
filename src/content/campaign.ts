@@ -42,6 +42,8 @@ export type ChapterResult = {
   readonly turns: number;
   /** Deployed units who fell (in Casual mode they came back). */
   readonly fallen: number;
+  /** Villages burned by raiders (absent in results from before 1.7). */
+  readonly razed?: number;
 };
 
 export type CampaignState = {
@@ -137,7 +139,8 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 }
 
 /** What a finished battle leaves for the campaign. */
-type BattleEnd = Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds" | "gold" | "rng" | "escaped">;
+type BattleEnd = Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds" | "gold" | "rng" | "escaped"> &
+  Partial<Pick<GameState, "villages">>;
 
 /** Deploy slots of the battle `prepared` is for: a skirmish's place, or the chapter. */
 export function battleSlots(content: GameContent, prepared: CampaignState): number {
@@ -206,7 +209,7 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
     roster,
     convoy: final.convoy,
     completed: [...prepared.completed, chapterId],
-    history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen }],
+    history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen, razed: (final.villages ?? []).filter((v) => v.razed).length }],
     ...(bonds ? { bonds } : {}),
     gold,
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
@@ -262,23 +265,34 @@ export function fallenInBattle(content: GameContent, prepared: CampaignState, fi
 
 /**
  * A campaign positioned at `chapterId` with everyone recruited so far and no battles fought,
- * along the first route through it (for ?chapter= in development and for tests).
+ * along the first route through it (for ?chapter= in development and for tests). A side
+ * chapter is reached from the chapter it follows.
  */
 export function campaignAt(content: GameContent, chapterId: string): CampaignState {
-  const route = content.routes.find((r) => r.includes(chapterId));
+  const via = content.chapters[chapterId]?.side?.after;
+  const route = content.routes.find((r) => r.includes(via ?? chapterId));
   if (!route) throw new Error(`Chapter '${chapterId}' is not part of the campaign`);
   let c = newCampaign(content);
-  for (const id of route.slice(0, route.indexOf(chapterId))) {
+  for (const id of route.slice(0, route.indexOf(via ?? chapterId) + (via ? 1 : 0))) {
     const prepared = prepareChapter(content, { ...c, chapterId: id });
     c = { ...prepared, completed: [...c.completed, id] };
   }
   return { ...c, chapterId };
 }
 
-/** 1-based position of a chapter in the campaign (the same on every route through it). */
+/**
+ * 1-based position of a chapter in the campaign (the same on every route through it); a side
+ * chapter has the number of the chapter it follows.
+ */
 export function chapterNumber(content: GameContent, chapterId: string): number {
-  for (const route of content.routes) if (route.includes(chapterId)) return route.indexOf(chapterId) + 1;
+  const id = content.chapters[chapterId]?.side?.after ?? chapterId;
+  for (const route of content.routes) if (route.includes(id)) return route.indexOf(id) + 1;
   return 1;
+}
+
+/** How a chapter is numbered on screen: "7", or "7x" for the side chapter after chapter 7. */
+export function chapterTag(content: GameContent, chapterId: string): string {
+  return `${chapterNumber(content, chapterId)}${content.chapters[chapterId]?.side ? "x" : ""}`;
 }
 
 /** The chapters in campaign order, following `next` (the first route). */
@@ -286,24 +300,41 @@ export function chapterOrder(content: GameContent): string[] {
   return [...content.routes[0]!];
 }
 
+/** Whether side chapter `chapterId`'s condition holds for the army in `campaign`. */
+export function sideUnlocked(content: GameContent, campaign: CampaignState, chapterId: string): boolean {
+  const unlock = content.chapters[chapterId]?.side?.unlock;
+  if (!unlock) return true;
+  if ("alive" in unlock) return campaign.roster.some((u) => u.id === unlock.alive && u.status === "alive");
+  return campaign.history?.find((h) => h.chapterId === unlock.villagesSaved)?.razed === 0;
+}
+
 /**
  * The chapters the army may march to next, from the world map: where the last chapter won
- * leads (more than one at a fork). The campaign's own `chapterId` is always among them.
+ * leads (more than one at a fork), and any side chapter that opened with it. The campaign's
+ * own `chapterId` is always among them.
  */
 export function marchOptions(content: GameContent, campaign: CampaignState): string[] {
   const here = campaign.chapterId;
   if (!here) return [];
   const last = content.chapters[campaign.completed.at(-1) ?? ""];
-  const options = last ? [...(last.next ? [last.next] : []), ...last.branches] : [];
+  const sides = last
+    ? Object.values(content.chapters)
+        .filter((c) => c.side?.after === last.id && !campaign.completed.includes(c.id) && sideUnlocked(content, campaign, c.id))
+        .map((c) => c.id)
+    : [];
+  const options = last ? [...(last.next ? [last.next] : []), ...last.branches, ...sides] : [];
   return options.includes(here) ? options : [here];
 }
 
-/** For each playable character, the chapter number where they can first join (on any route). */
+/** Where a chapter falls in the campaign: its number, and half a step more for a side chapter (after the one it follows). */
+const placeOf = (content: GameContent, chapterId: string): number => chapterNumber(content, chapterId) + (content.chapters[chapterId]?.side ? 0.5 : 0);
+
+/** For each playable character, where they can first join (on any route; see placeOf). */
 function joinNumber(content: GameContent): Map<string, number> {
   const joins = new Map<string, number>();
   for (const ch of Object.values(content.chapters)) {
     const talked = ch.talks.flatMap((t) => (t.recruit ? [ch.enemies.find((e) => e.spawn === t.to)?.unit] : []));
-    const n = chapterNumber(content, ch.id);
+    const n = placeOf(content, ch.id);
     for (const u of [...ch.recruits, ...talked]) if (u && n < (joins.get(u) ?? Infinity)) joins.set(u, n);
   }
   return joins;
@@ -317,7 +348,7 @@ function joinNumber(content: GameContent): Map<string, number> {
  * non-player characters).
  */
 export function chapterLines(content: GameContent, chapterId: string, part: "intro" | "outro", campaign: CampaignState): DialogueLine[] {
-  const at = chapterNumber(content, chapterId);
+  const at = placeOf(content, chapterId);
   const joins = joinNumber(content);
   const alive = new Set(campaign.roster.filter((u) => u.status === "alive").map((u) => u.id));
   const won = new Set(campaign.completed);
@@ -365,11 +396,15 @@ export function epilogue(
 
 /**
  * A finished campaign for testing the ending (development): every playable character
- * recruited on the route (the first by default), those in `fallen` (unit ids) dead, every
- * chapter of it completed.
+ * recruited on the route (the first by default), side chapters included, those in `fallen`
+ * (unit ids) dead, every chapter of it completed.
  */
 export function finishedCampaign(content: GameContent, fallen: readonly string[] = [], route = 0): CampaignState {
-  const chapters = [...(content.routes[route] ?? content.routes[0]!)];
+  // The route's chapters, each followed by any side chapter after it (all played).
+  const chapters = (content.routes[route] ?? content.routes[0]!).flatMap((id) => [
+    id,
+    ...Object.values(content.chapters).filter((c) => c.side?.after === id).map((c) => c.id),
+  ]);
   const ids = chapters.flatMap((id) => {
     const ch = content.chapters[id]!;
     const talked = ch.talks.flatMap((t) => (t.recruit ? [ch.enemies.find((e) => e.spawn === t.to)?.unit ?? ""] : []));

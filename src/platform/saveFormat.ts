@@ -70,7 +70,7 @@ const campaign = z.strictObject({
   cheated: z.boolean().optional(),
   instantLevel: z.boolean().optional(),
   mode: z.enum(["casual", "hard"]).optional(),
-  history: z.array(z.strictObject({ chapterId: z.string(), turns: int.min(1), fallen: int.min(0) })).optional(),
+  history: z.array(z.strictObject({ chapterId: z.string(), turns: int.min(1), fallen: int.min(0), razed: int.min(0).optional() })).optional(),
   bonds: z.record(z.string(), z.strictObject({ points: int.min(0), rank: z.enum(["C", "B", "A"]).optional() })).optional(),
   gold: int.min(0).optional(),
   skirmishes: z.array(skirmish).optional(),
@@ -98,7 +98,7 @@ const unitStateBase = z.strictObject({
   growths: stats.optional(),
   isLord: z.boolean().optional(),
   isBoss: z.boolean().optional(),
-  ai: z.enum(["aggressive", "stationary", "zone", "thief"]).optional(),
+  ai: z.enum(["aggressive", "stationary", "zone", "thief", "travel"]).optional(),
   aiZone: rect.optional(),
   aiTriggered: z.boolean().optional(),
   aiExit: z.array(pos).optional(),
@@ -120,6 +120,7 @@ const gameState = z.strictObject({
     z.strictObject({ type: z.literal("defend"), at: pos, turns: int }),
     z.strictObject({ type: z.literal("arrive"), at: pos }),
     z.strictObject({ type: z.literal("escape"), at: z.array(pos).min(1) }),
+    z.strictObject({ type: z.literal("escort"), unitId: z.string(), at: z.array(pos).min(1) }),
   ]),
   outcome: z.enum(["ongoing", "victory", "defeat"]),
   rng: int,
@@ -133,8 +134,11 @@ const gameState = z.strictObject({
   bonds: z.array(z.strictObject({ a: z.string(), b: z.string(), level: int.min(0).max(3), points: int.min(0) })).optional(),
   gold: int.min(0).optional(),
   escaped: z.array(unitState).optional(),
+  tide: z.strictObject({ tiles: z.array(pos), low: z.array(z.string()), every: int.min(1), high: z.boolean() }).optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
-  villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), gold: int.min(1).optional(), lines: z.array(dialogueLine), visited: z.boolean() })),
+  villages: z.array(
+    z.strictObject({ at: pos, item: z.string().nullable(), gold: int.min(1).optional(), lines: z.array(dialogueLine), visited: z.boolean(), razed: z.boolean().optional() }),
+  ),
   chests: z.array(z.strictObject({ at: pos, item: z.string() })),
   talks: z.array(
     z.strictObject({

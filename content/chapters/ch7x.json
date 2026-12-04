@@ -1,0 +1,257 @@
+{
+  "id": "ch7x",
+  "title": "Low Tide",
+  "map": "ch7x",
+  "par": 11,
+  "world": {
+    "x": 116,
+    "y": 92
+  },
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra"
+  ],
+  "road": "Gull Rock, at low tide",
+  "side": {
+    "after": "ch7",
+    "unlock": {
+      "villagesSaved": "ch7"
+    }
+  },
+  "next": "ch8",
+  "tide": {
+    "at": "flats",
+    "every": 4
+  },
+  "objective": {
+    "type": "seize",
+    "at": "cache"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Tide: the sand flats flood every four turns. Anyone caught there can wade out, but nobody crosses until it goes out again. Start, Objective shows when it turns."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Fishwife",
+      "side": "right",
+      "text": "You saved our villages, every last one. So hear this: Grell's men hid their plunder on Gull Rock."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Out there? There's no bridge."
+    },
+    {
+      "speaker": "Fishwife",
+      "side": "right",
+      "text": "At low tide the sand runs right across. But the sea comes back fast, and their boats don't need sand."
+    },
+    {
+      "speaker": "Tove",
+      "side": "right",
+      "text": "So we cross while it's out, and we don't stop to admire the view.",
+      "fallback": [
+        "ilse",
+        "bryn"
+      ]
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Take the rock, and whatever they stole goes back to the villages."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Ottla",
+      "side": "right",
+      "text": "Grell said you'd be busy saving fishing huts. Grell was wrong about a lot of things."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Everything in this cave goes back to the people you robbed."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "There are letters among the plunder. Sealed with a crowned serpent, like Grell's ledger.",
+      "fallback": [
+        "liv",
+        "sela",
+        "aren"
+      ]
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "corsair",
+      "level": 4,
+      "items": [
+        "steel_axe",
+        "hand_axe"
+      ],
+      "name": "Ottla",
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 4
+      }
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "fighter2",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "pirate1",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "pirate2",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "pirate3",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "pirate4",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r3a",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r3b",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "hand_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r5a",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 5
+    },
+    {
+      "spawn": "r5b",
+      "classId": "pirate",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 5
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "gold": 500,
+      "lines": [
+        {
+          "speaker": "Old sailor",
+          "side": "right",
+          "text": "Off to Gull Rock? Mind the fourth bell. That's when the sea comes home."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Fisherman",
+          "side": "right",
+          "text": "Here, for your healer. You'll want it out there."
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "brave_axe"
+    },
+    {
+      "at": "chest2",
+      "item": "master_seal"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 // skirmishes. The player picks where the army goes next. Drawn in code (no art files).
 
 import { Container, Graphics } from "pixi.js";
-import { chapterNumber, marchOptions, type CampaignState } from "../content/campaign";
+import { chapterTag, marchOptions, type CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { skirmishReward, type Skirmish } from "../content/skirmish";
 import type { Button } from "./input";
@@ -119,9 +119,10 @@ export class WorldMapScene implements Scene {
       g.circle(p.x, p.y, 3).fill(PALETTE.panelBorder).stroke({ width: 1, color: PALETTE.panelShadow });
     }
     const pulse = 1 + Math.round((Math.sin(this.time / 200) + 1) / 2);
+    // The road on is yellow; a side chapter (optional) green.
     for (const id of roads) {
       const p = this.pos(id);
-      g.circle(p.x, p.y, 3 + pulse).fill(PALETTE.cursor).stroke({ width: 1, color: PALETTE.cursorShadow });
+      g.circle(p.x, p.y, 3 + pulse).fill(this.content.chapters[id]!.side ? PALETTE.ally : PALETTE.cursor).stroke({ width: 1, color: PALETTE.cursorShadow });
     }
     for (const c of this.choices) {
       if (c.kind !== "skirmish") continue;
@@ -144,9 +145,11 @@ export class WorldMapScene implements Scene {
     const chapter = this.content.chapters[this.placeOf(c)]!;
     const more = this.choices.length > 1 ? "  ·  ←→ choose" : "";
     if (c.kind === "chapter") {
-      const fork = this.choices.filter((x) => x.kind === "chapter").length > 1;
-      this.heading.text = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
-      this.detail.text = `${fork ? (chapter.road ?? "One road of two") : "The next battle"}  ·  A: march on${more}`;
+      const fork = this.choices.filter((x) => x.kind === "chapter" && !this.content.chapters[x.chapterId]!.side).length > 1;
+      // A side chapter (green on the map) can be left out; its line says what it is about.
+      const what = chapter.side ? (chapter.road ?? "A side chapter") : fork ? (chapter.road ?? "One road of two") : "The next battle";
+      this.heading.text = `Chapter ${chapterTag(this.content, chapter.id)}: ${chapter.title}`;
+      this.detail.text = `${what}  ·  A: march on${more}`;
     } else {
       this.heading.text = `Skirmish at ${chapter.title}`;
       this.detail.text = `Enemies Lv ${c.skirmish.level}  ·  ${skirmishReward(this.campaign, c.skirmish)} gold  ·  A: fight${more}`;

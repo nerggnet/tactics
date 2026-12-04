@@ -5,12 +5,12 @@
   "name": "terrain",
   "tilewidth": 16,
   "tileheight": 16,
-  "tilecount": 21,
-  "columns": 21,
+  "tilecount": 22,
+  "columns": 22,
   "margin": 0,
   "spacing": 0,
   "image": "terrain.png",
-  "imagewidth": 336,
+  "imagewidth": 352,
   "imageheight": 16,
   "tiles": [
     {
@@ -220,6 +220,16 @@
           "name": "terrain",
           "type": "string",
           "value": "oasis"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "shallows"
         }
       ]
     }

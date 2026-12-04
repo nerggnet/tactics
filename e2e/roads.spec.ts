@@ -87,3 +87,29 @@ test("in the Deepway a unit on an exit tile can Escape, leaving the battle to th
   expect(after.outcome).toBe("ongoing"); // the rest of the army is still inside
   expect(errors).toEqual([]);
 });
+
+test("in the Charcoal Road Hanne walks toward the road by herself in the ally phase, where it is safe", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openGame(page);
+  await consoleOn(page);
+  const errors = await openGame(page, "chapter=ch4x");
+  await waitFor(page, "dialogue");
+  await press(page, "Enter"); // skip the intro
+  await waitFor(page, "prep");
+  await press(page, "ArrowUp", "x"); // Fight!
+  const start = (await waitFor(page, "battle", "browse")).battle!;
+  const hanne = start.units.find((u) => u.id === "ally_hanne")!;
+  expect(hanne).toMatchObject({ name: "Hanne", faction: "ally" });
+  await press(page, "x"); // the escort tip
+  // With enemies all round she waits; clear them and she sets off.
+  await command(page, "kill enemies");
+  await press(page, "Enter");
+  expect((await waitFor(page, "battle", "map-menu")).battle!.menu!.at(-1)).toBe("End Turn");
+  await press(page, "ArrowUp", "x"); // End Turn
+  await expect.poll(async () => (await info(page)).battle?.turn, { timeout: 60_000 }).toBe(2);
+  const after = (await waitFor(page, "battle", "browse", 60_000)).battle!;
+  const moved = after.units.find((u) => u.id === "ally_hanne");
+  expect(after.outcome).toBe("ongoing");
+  expect(moved && moved.pos.x > hanne.pos.x).toBe(true); // on her way east
+  expect(errors).toEqual([]);
+});

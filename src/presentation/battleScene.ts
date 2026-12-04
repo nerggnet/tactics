@@ -10,14 +10,14 @@
 import { Container } from "pixi.js";
 import type { Action } from "../engine/actions";
 import { canSee } from "../engine/vision";
-import { describeObjective } from "../engine/objectives";
+import { describeObjective, tideTurn } from "../engine/objectives";
 import { getUnit, posKey, samePos, unitAt } from "../engine/grid";
 import { getItem, tilesInRange } from "../engine/items";
 import { computeMoveRange, extendPath, shortestPath } from "../engine/movement";
 import { apply, isPhaseComplete } from "../engine/reducer";
 import { unitThreat } from "../engine/threat";
 import type { Faction, GameData, GameState, Pos, StaffDef, UnitState } from "../engine/types";
-import { chapterNumber } from "../content/campaign";
+import { chapterTag } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { MoveAlong } from "./animations";
 import { audio } from "./audio";
@@ -163,7 +163,7 @@ export class BattleScene implements Scene {
     hud.banner.hide();
     if (mode.kind === "banner") hud.banner.show(mode.phase, this.state.turn);
     if (mode.kind === "title") {
-      const over = this.skirmish ? "Skirmish" : `Chapter ${chapterNumber(this.content, this.chapterId)}`;
+      const over = this.skirmish ? "Skirmish" : `Chapter ${chapterTag(this.content, this.chapterId)}`;
       hud.banner.showText(this.chapter.title, over, PALETTE.panelFill);
     }
     if (mode.kind === "browse" && this.state.phase === "player") this.showHint("start");
@@ -178,7 +178,11 @@ export class BattleScene implements Scene {
       audio.play(mode.outcome === "victory" ? "victory" : "defeat");
     }
     hud.objectivePanel.visible = mode.kind === "objective";
-    if (mode.kind === "objective") hud.objectivePanel.show(this.skirmish ? `Skirmish: ${this.chapter.title}` : this.chapter.title, describeObjective(this.state), this.state.turn);
+    if (mode.kind === "objective") {
+      const tide = tideTurn(this.state);
+      const note = tide ? `tide ${tide.rising ? "in" : "out"} on turn ${tide.turn}` : "";
+      hud.objectivePanel.show(this.skirmish ? `Skirmish: ${this.chapter.title}` : this.chapter.title, describeObjective(this.state), this.state.turn, note);
+    }
     hud.statScreen.visible = mode.kind === "stats";
     if (mode.kind === "stats") hud.statScreen.show(this.data, getUnit(this.state, mode.unitIds[mode.index]!)!);
     hud.forecastWindow.visible = mode.kind === "target-select";

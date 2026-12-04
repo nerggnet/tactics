@@ -270,6 +270,11 @@ The forecast is computed by the same engine function as the resolution, so it ne
   −1). Enemy archers on ballistae use them too.
 - **Healing terrain** (`heal: <percent>` on a terrain, the oasis): units standing there
   regain that share of their max HP at the start of their own phase — enemies too.
+- **Tides** (`"tide": { "at": "flats", "every": 4 }` on a chapter): the rectangle `at` is
+  out (the map's own terrain) for `every` turns, then in for as many, and so on, turning
+  at the start of a turn. Coming in it becomes sea, or shallows (passable, slow) under
+  anyone standing there, so nobody is stranded; pirates cross the sea anyway. The objective
+  screen says when it turns next (`GameState.tide`, `tideTurn`).
 - **Class terrain costs** (`terrainCosts` on a class) override the move type's cost for
   specific terrain: nomads ride over sand at plains cost while other horses wade (3).
 - **Fog of war** (`"fog": true` on a chapter, a night map): the player only sees tiles
@@ -370,6 +375,13 @@ The forecast is computed by the same engine function as the resolution, so it ne
   road counts as missing (their lines go to a fallback, or are skipped); a test plays every
   route with only Aren left.
 - Each route is simulated and balance-checked on its own (`SIM_ROUTE`, `balance.sim.ts`).
+- **Side chapters** (`"side": { "after": "ch4", "unlock": … }`) are optional detours. Once
+  `after` is won the world map offers them too (green), if `unlock` holds: `{ "alive": id }`
+  (a character alive in the army) or `{ "villagesSaved": chapter }` (no village burned there;
+  chapter results record `razed`). A side chapter leads where `after` does and is numbered
+  after it ("4x"); skipping it closes it. Recruits there count as joining after `after`.
+  The sim plays them with `SIM_SIDES=1` (those that open) or `SIM_SIDES=all` (every one),
+  and the balance check makes sure each can be won.
 
 ### 5.6 Permadeath
 
@@ -416,6 +428,8 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Arrive** — a lord reaches the marked tile (e.g. boarding a ship).
 - **Defend** — keep enemies off a marked tile until N turns have passed; lost the moment an
   enemy stands on it. Enemies go for the tile whenever they can reach it.
+- **Escort** — `unit` is an ally's spawn; it walks to the rectangle `at` on its own in the
+  ally phase (AI `travel`). Won when it arrives, lost if it falls.
 - **Escape** — `at` names a rectangle of exit tiles. A player unit on one can **Escape**: it
   leaves the map (`GameState.escaped`, carried units with it) and stays with the army. Won
   when no player unit is left on the map and the lord got out; lost if the lord falls.
@@ -435,6 +449,9 @@ Profiles (`ai` on a chapter enemy):
    needed) or heads for one; the item goes to `stolen`, not its inventory. With loot, or once
    no chest is left, it runs for its `exit` (a rectangle object, marked red on the map) and
    escapes with it. Whoever defeats a thief gets the stolen items (or the convoy).
+5. **travel:** never fights; walks toward its `exit` tiles (an escorted unit: the
+   objective's), as far as it can without stopping where an enemy could reach it next
+   phase. If nowhere on the way is safe it waits, unless its own tile isn't safe either.
 
 Behaviour on top of the profiles:
 

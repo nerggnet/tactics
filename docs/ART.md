@@ -25,10 +25,11 @@ file to a new folder.
 
 `plains`, `forest`, `mountain`, `peak`, `water`, `bridge`, `wall`, `fort`, `village`,
 `throne`, `floor`, `pillar`, `gate`, `door`, `chest`, `chest_empty`, `sea`, `ruins`,
-`ballista`, `sand`, `oasis`
+`ballista`, `sand`, `oasis`, `shallows`
 
 (the list in `content/terrain.json` is authoritative). `chest` / `chest_empty` and `door`
-/ `floor` are swapped when opened, so draw them as matching pairs.
+/ `floor` are swapped when opened, so draw them as matching pairs. A rising tide turns flats
+into `sea`, or `shallows` (sandbars showing through the water) where someone stands.
 
 **Tiled:** maps are edited with the tileset `maps/terrain.png` (one 16×16 tile per terrain,
 in the order of `maps/terrain-tileset.json`). That image is only used by the editor; you can

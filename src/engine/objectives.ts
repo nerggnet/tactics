@@ -34,7 +34,21 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
     }
     case "seize":
       return "ongoing"; // won by the Seize action, not by kills
+    case "escort": {
+      const { unitId, at } = state.objective;
+      if (died.some((u) => u.id === unitId)) return "defeat";
+      const unit = state.units.find((u) => u.id === unitId);
+      return unit && at.some((p) => samePos(p, unit.pos)) ? "victory" : "ongoing";
+    }
   }
+}
+
+/** When the tide turns next, for the objective screen; null without a tide. */
+export function tideTurn(state: GameState): { turn: number; rising: boolean } | null {
+  const tide = state.tide;
+  if (!tide) return null;
+  const turn = (Math.floor((state.turn - 1) / tide.every) + 1) * tide.every + 1;
+  return { turn, rising: !tide.high };
 }
 
 /** No enemy on the map, and none still to arrive by the last turn of the objective. */
@@ -67,6 +81,10 @@ export function describeObjective(state: GameState): string {
     case "escape": {
       const out = state.escaped?.length ?? 0;
       return `Escape by the marked tiles${out > 0 ? ` (${out} out)` : ""}`;
+    }
+    case "escort": {
+      const unit = state.units.find((u) => u.id === objective.unitId);
+      return `Bring ${unit?.name ?? "them"} safely to the marked tiles`;
     }
     case "defend": {
       const left = Math.max(0, objective.turns - turn + 1);

@@ -226,7 +226,7 @@ function lordAction(content: GameContent, state: GameState, lord: UnitState): Ac
   if (state.turn === 1 && !lordHome.has(lord.id)) lordHome.set(lord.id, lord.pos);
   const out = escapeAction(content, state, lord);
   if (out) return out;
-  const goal = obj.type === "seize" || obj.type === "arrive" ? obj.at : obj.type === "escape" ? nearestExit(state, lord) : null;
+  const goal = obj.type === "seize" || obj.type === "arrive" ? obj.at : obj.type === "escape" ? nearestExit(state, lord) : escortee(state)?.pos ?? null;
   if (goal) {
     const range = computeMoveRange(content.data, state, lord);
     const path = range.stoppable.has(posKey(goal)) ? shortestPath(range, goal) : null;
@@ -243,6 +243,10 @@ function lordAction(content: GameContent, state: GameState, lord: UnitState): Ac
     tolerance: 0.35,
   });
 }
+
+/** Escort maps: the unit to bring through (the army keeps near it). */
+const escortee = (state: GameState): UnitState | undefined =>
+  state.objective.type === "escort" ? state.units.find((u) => u.id === (state.objective as { unitId: string }).unitId) : undefined;
 
 /** Escape maps: the exit tile nearest to `unit` (as the crow flies). */
 function nearestExit(state: GameState, unit: UnitState): Pos | null {
@@ -445,6 +449,7 @@ function playBattle(content: GameContent, start: GameState, maxTurns: number): G
       if (u.faction !== "player") step(decideAction(content.data, s, id));
       else if (u.isLord) step(lordAction(content, s, u));
       else if (s.objective.type === "escape") step(escapeAction(content, s, u) ?? carefulAction(content, s, u, { goal: nearestExit(s, u) }));
+      else if (s.objective.type === "escort") step(carefulAction(content, s, u, { goal: escortee(s)?.pos ?? null }));
       else if (s.objective.type === "defend" && defendPolicy(content, s, u).hold) step(carefulAction(content, s, u, defendPolicy(content, s, u)));
       else if (s.objective.type === "defend" || s.objective.type === "survive") step(holdAction(content, s, u));
       else step(carefulAction(content, s, u, defendPolicy(content, s, u)));
@@ -476,6 +481,8 @@ export function simulateCampaign(
     skirmishes = false,
     /** Which of the campaign's routes to take at its forks (an index into `content.routes`). */
     route = 0,
+    /** Play every side chapter that opens ("all": every one, whether its condition holds or not). */
+    sides = false as boolean | "all",
   } = {},
 ): CampaignReport {
   let campaign = newCampaign(content, mode);
@@ -483,8 +490,11 @@ export function simulateCampaign(
   const sk = { fought: 0, won: 0, deaths: [] as string[] };
   const road = content.routes[route] ?? content.routes[0]!;
   while (campaign.chapterId) {
-    // At a fork, take the road this run follows.
-    const chapterId = marchOptions(content, campaign).find((id) => road.includes(id)) ?? campaign.chapterId;
+    // At a fork, take the road this run follows (or first a side chapter, if they are played).
+    const last = campaign.completed.at(-1);
+    const forced = Object.values(content.chapters).filter((c) => c.side?.after === last && !campaign.completed.includes(c.id)).map((c) => c.id);
+    const options = [...marchOptions(content, campaign), ...(sides === "all" ? forced : [])];
+    const chapterId = (sides ? options.find((id) => content.chapters[id]!.side) : undefined) ?? options.find((id) => road.includes(id)) ?? campaign.chapterId;
     campaign = { ...campaign, chapterId };
     const { prepared, promoted } = prepare(content, campaign);
     const deployed = prepared.roster.filter((u) => prepared.deployment!.includes(u.id));
