@@ -5,17 +5,21 @@ test("How to Play pages through and returns to the title", async ({ page }) => {
   await openGame(page);
   await press(page, "ArrowDown", "x"); // New Game, How to Play
   await waitFor(page, "help");
-  for (let i = 0; i < 5; i++) await press(page, "ArrowRight");
+  for (let i = 0; i < 6; i++) await press(page, "ArrowRight");
   expect((await info(page)).scene).toBe("help");
   await press(page, "ArrowRight"); // past the last page
   await waitFor(page, "title");
 });
 
-test("Credits shows the version and returns to the title", async ({ page }) => {
+test("Credits (in Extras) shows the version and returns to the title", async ({ page }) => {
   await openGame(page);
-  await press(page, "ArrowUp", "ArrowUp", "x"); // Credits, just above Options at the bottom
+  await press(page, "ArrowUp", "ArrowUp", "x"); // Extras, just above Options at the bottom
+  await waitFor(page, "extras");
+  await press(page, "ArrowUp", "x"); // Credits, the last of the extras
   await waitFor(page, "credits");
   if (process.env.SHOT) await page.locator("canvas").first().screenshot({ path: process.env.SHOT });
+  await press(page, "z");
+  expect((await waitFor(page, "extras")).extras!.index).toBe(3);
   await press(page, "z");
   await waitFor(page, "title");
 });

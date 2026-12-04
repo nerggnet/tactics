@@ -17,7 +17,7 @@ function backdrop(): Graphics {
   return g;
 }
 
-export type TitleChoice = "update" | "resume" | "continue" | "new" | "help" | "backup" | "credits" | "options";
+export type TitleChoice = "update" | "resume" | "continue" | "new" | "help" | "backup" | "extras" | "options";
 
 export class TitleScene implements Scene {
   readonly root = new Container();
@@ -35,7 +35,7 @@ export class TitleScene implements Scene {
       "new",
       "help",
       "backup",
-      "credits",
+      "extras",
       "options",
     ];
     const names: Record<TitleChoice, string> = {
@@ -45,7 +45,7 @@ export class TitleScene implements Scene {
       new: "New Game",
       help: "How to Play",
       backup: "Backup & Restore",
-      credits: "Credits",
+      extras: "Extras",
       options: "Options",
     };
     this.menu = new Menu(this.choices.map((c) => names[c]));
@@ -365,14 +365,14 @@ export class BackupScene implements Scene {
 }
 
 /** How to Play: a few pages of rules and controls, turned with ←/→ (or A), B to leave. */
-const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
+export const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "The goal",
     text:
       "Lead Aren's army through 13 chapters, by one of two roads. Each chapter is a battle with an objective: rout every enemy, " +
       "defeat a boss, seize a throne, survive or defend for some turns, reach a spot, escape, or escort someone (Start → Objective). " +
-      "If Aren falls the battle is lost; anyone else who falls is gone for good, and their items go to the convoy " +
-        "(in Casual mode they return after the chapter, with their items).",
+      "If Aren falls the battle is lost; anyone else who falls is gone for good " +
+        "(in Casual mode they return after the chapter).",
   },
   {
     title: "Controls",
@@ -403,11 +403,16 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "Between battles",
     text:
-      "In the preparations pick who fights, trade items, use the convoy, take free basic weapons from the " +
-      "Armory, and buy or sell in the Shop with the gold you win. Units gain EXP and level up; at level 10 a Mentor Crest promotes a unit, mostly into one of two classes. " +
-      "Between chapters the world map shows the road (after chapter 6 it forks: choose one); optional side chapters show in green, and skirmishes give extra EXP and gold. " +
-      "Pairs who fight side by side grow closer: watch their talks under Supports, and they hit and dodge " +
-      "better near each other. Back up your saves from the title screen.",
+      "In the preparations pick who fights, trade items, use the convoy, take free weapons from the " +
+      "Armory, and shop with the gold you win. Units gain EXP; at level 10 a Mentor Crest promotes a unit, mostly into one of two classes. " +
+      "Between chapters the world map shows the road. After chapter 6 it forks: choose one. Optional side chapters show in green, and skirmishes give extra EXP and gold.",
+  },
+  {
+    title: "Friends",
+    text:
+      "Pairs who fight side by side grow closer: watch their talks under Supports in the preparations, and they hit and dodge " +
+      "better near each other. Extras on the title screen replays the talks you have seen, plays the music and shows everyone you have met. " +
+      "Back up your saves from the title screen too.",
   },
   {
     title: "Tips",

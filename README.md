@@ -158,7 +158,7 @@ it up, or press A or Start to skip to the end. *Options → Battle scenes* choos
 dashed line under them (allies a dotted one).
 
 New to the game? **How to Play** on the title screen explains the goal, the controls,
-a turn, combat and the preparations in six short pages, and the first chapters show tips
+a turn, combat and the preparations in seven short pages, and the first chapters show tips
 the first time something new comes up (selecting and moving, the forecast, the enemy phase,
 and each new kind of objective).
 
@@ -212,6 +212,12 @@ other alongside. With enough points, their next conversation (C, B, then A) appe
 next rank, so it rises at most one rank per chapter. Each rank gives +5 hit and +5 avoid
 while the partner is within 3 tiles; the forecast shows a raised hit rate in pink. A unit can
 reach A with one partner only, and a pair at A who both survive share a page in the ending.
+There are 20 pairs, some of them only on one road.
+
+**Extras** (title screen): replay any support conversation seen in any campaign, listen to
+the soundtrack in the sound room, and browse a gallery of the characters you have met; the
+credits are there too. What you have unlocked is remembered even after a campaign is
+deleted, and travels with a backup.
 
 **Ranks and records:** every chapter ends with a rank from S to D: S for winning within the
 chapter's par (a number of turns) with nobody fallen, one rank lower for each fallen unit and for

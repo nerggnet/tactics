@@ -6,6 +6,8 @@ import { createStore, del, get, set } from "idb-keyval";
 import type { CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
+import { mergeUnlocked, unlockedIn, type Unlocked } from "../content/extras";
+import { EXTRAS_KEY, loadExtras, noteExtras } from "./extras";
 import {
   makeCampaignSave,
   makeSuspendSave,
@@ -107,6 +109,14 @@ export class Saves {
 
   async saveCampaign(slot: SlotId, campaign: CampaignState): Promise<void> {
     await this.store.save(slot, makeCampaignSave(campaign));
+    // The Extras keep what every campaign has unlocked; failing to note it never stops a save.
+    await noteExtras(this.store, campaign).catch((e: unknown) => console.warn("Could not update the extras", e));
+  }
+
+  /** What the Extras show: the record, plus whatever the campaigns in the slots have unlocked. */
+  async unlocked(): Promise<Unlocked> {
+    const slots = (await this.slots()).flatMap((s) => (s.state === "ok" ? [unlockedIn(s.save.campaign)] : []));
+    return mergeUnlocked(this.content, [await loadExtras(this.store), ...slots]);
   }
 
   async loadCampaign(slot: SlotId): Promise<CampaignSave | null> {
@@ -132,7 +142,7 @@ export class Saves {
     await this.store.remove(SUSPEND_KEY);
   }
 
-  /** Every save (the slots, the suspend save and the settings) as one backup object. */
+  /** Every save (the slots, the suspend save, the settings and the extras) as one backup object. */
   async exportBackup(now = new Date()): Promise<Backup> {
     const entries: Record<string, unknown> = {};
     for (const key of BACKUP_KEYS) {
@@ -173,13 +183,13 @@ export class Saves {
     const entries = (raw as Backup).entries;
     for (const key of BACKUP_KEYS) {
       if (entries[key] !== undefined) await this.store.save(key, entries[key]);
-      else if (key !== "settings") await this.store.remove(key);
+      else if (key !== "settings" && key !== EXTRAS_KEY) await this.store.remove(key);
     }
   }
 }
 
 /** The keys a backup carries. */
-const BACKUP_KEYS = [...SLOTS, SUSPEND_KEY, "settings"] as const;
+const BACKUP_KEYS = [...SLOTS, SUSPEND_KEY, "settings", EXTRAS_KEY] as const;
 
 /** A backup file: every save, as stored, plus the settings. */
 export type Backup = {

@@ -299,6 +299,8 @@ export const chapterFileSchema = z.strictObject({
   tide: z.strictObject({ at: z.string().min(1), every: z.int().min(1).max(9) }).optional(),
   /** Sandstorms: calm for `every` turns, then blowing (the player sees one tile around their units) for as many. */
   storm: z.strictObject({ every: z.int().min(1).max(9) }).optional(),
+  /** Hard mode: generic enemies here are this many levels higher instead of the usual (HARD_LEVELS). */
+  hardLevels: z.int().min(0).max(3).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */
   fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */

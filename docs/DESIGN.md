@@ -397,6 +397,14 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Classic** (permadeath), **Casual** (fallen units return after the chapter, with the
   stats they had before it and the items they had when they fell) or **Hard** (permadeath and stronger enemies) is
   chosen at New Game and can't be changed later.
+- Hard's generic enemies are `HARD_LEVELS` (2) levels higher, 1 in the first chapters and for
+  promoted enemies; a chapter can lower that with `hardLevels` (Varn Keep: 1, where the
+  simulated Hard campaigns on the coast road stalled).
+- **Extras** (title screen; `presentation/extrasScene.ts`): the support conversations seen in
+  any campaign, a sound room, a gallery of the characters met, and the credits. What is
+  unlocked (`content/extras.ts`) is the union of the slots in use and a record kept apart from
+  them (`extras` in the store, `platform/extras.ts`), which every campaign save adds to and a
+  backup carries; deleting a campaign doesn't take anything away.
 - **Rewind** (Casual only): the battle scene keeps the state at the start of the last five
   player phases (`REWIND_TURNS`), and the map menu's Rewind puts one back. Because the
   engine is deterministic and the state is plain data, this is just a snapshot; it is kept

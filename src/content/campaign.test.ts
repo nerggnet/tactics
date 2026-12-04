@@ -311,6 +311,16 @@ describe("hard mode", () => {
     }
   });
 
+  it("lets a chapter ask for fewer extra levels (hardLevels)", () => {
+    const eased = Object.values(content.chapters).find((c) => c.hardLevels !== undefined)!;
+    const classic = enemies(eased.id, "classic");
+    const hard = enemies(eased.id, "hard");
+    hard.forEach((u, i) => {
+      const generic = !u.isBoss && content.data.classes[u.classId]!.tier === 1 && !content.units[u.name.toLowerCase()];
+      if (generic) expect(u.level - classic[i]!.level, u.name).toBe(eased.hardLevels);
+    });
+  });
+
   it("is kept in the campaign and loses fallen units like Classic", () => {
     const prepared = prepareChapter(content, newCampaign(content, "hard"));
     const next = finishChapter(content, prepared, ending(createBattle(content, prepared, 1), { dead: ["bryn"] }));

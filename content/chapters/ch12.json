@@ -3,6 +3,7 @@
   "title": "Varn Keep",
   "map": "ch12",
   "par": 7,
+  "hardLevels": 1,
   "world": {
     "x": 196,
     "y": 72

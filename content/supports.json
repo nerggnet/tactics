@@ -837,5 +837,1231 @@
       }
     ],
     "ending": "Liv returned to the academy as its head, and Sela's house of healing in Brenn sent it a student every year. Their book on mending is read in both places, starting with the chapter on listening."
+  },
+  {
+    "units": [
+      "aren",
+      "liv"
+    ],
+    "C": [
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "You read in the saddle now, Aren? That's my habit. Find your own."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Your notes. You left them by the fire. I couldn't read half of them."
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "That half is in the old court script. The other half is in my handwriting, which is worse."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "You walked three days to warn a lord you'd never met. Why?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "Because the order had your valley's name on it, and nobody else was going to read it."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Then I'm glad you read everything."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Liv. You look like you haven't slept."
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "I haven't. Every letter we take answers one question and asks three more."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Then let one of them wait until morning."
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "The academy taught me that waiting is how people end up as footnotes."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "The academy never marched with an army. Sleep. That's an order, if I'm allowed to give you one."
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "...You're allowed. Just this once."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "I've been writing it all down. The bridge, the pass, the capital. Everything."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "A history? Of us?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "Of what happens when someone decides an order isn't good enough. People should know it can be done."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Then put in the parts where I was wrong. There were plenty."
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "I already have. They're the best chapters."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "When it's finished, I want to read it first."
+      },
+      {
+        "speaker": "Liv",
+        "side": "right",
+        "text": "You'll read it second. I read everything first. You know that."
+      }
+    ],
+    "ending": "Aren returned to Velden as its lord, and Liv to the academy as its head. Together they wrote the history of the war and sent it to every village school. The children liked the chapters where Aren was wrong best."
+  },
+  {
+    "units": [
+      "tove",
+      "maren"
+    ],
+    "C": [
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "You keep staring at my axe, archer."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "I keep remembering you behind a fish stall, shouting about cod."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "Cod is honest work. Grell's ship was not."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "Then why did you go with him?"
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "The fish left. The raiders didn't. A boat costs money, and Grell paid."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "Then we'll find you a better way to pay for one."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "You fight like you're angry at the sea itself."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "I am. It took my father, then my boat, then my neighbours' roofs."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "The sea didn't take the roofs. Grell did."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "...Grell, and me with him. I rowed his longboat to the shore that day."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "And then you turned it around. That counts too."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "Does it? Ask the families who slept in the rain."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "I went back to the harbour last night. Old Asa spat at my feet."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "And?"
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "And then she asked if I'd help her mend her nets. I said yes."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "That's how it starts. One net at a time."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "You'll visit, after? I'll sell you cod at half price."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "Half price? I'll bring my whole village."
+      }
+    ],
+    "ending": "Tove went home to the woods and Maren back to Saltmere with a new boat. Every autumn Tove's students walked to the coast, and Maren taught them to fish. Neither teacher would say which lesson was harder."
+  },
+  {
+    "units": [
+      "liv",
+      "edda"
+    ],
+    "C": [
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Edda, you still fold your bandages in thirds. Old Master Hult would be proud."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "Master Hult would ask why I left the academy for a smuggler's warehouse."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Your brother."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "My brother, and his debts, and his great talent for losing at cards."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Quill is gone. The debts went with him."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "Then I owe you more than I can fold into thirds."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "You were always the one with her nose in the forbidden shelves."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "And you were always the one who patched me up when the books bit back."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "Light magic isn't for reading, Liv. It's for mending."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Everything I read is for mending, in its way. Only slower."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "...That's the most academy thing anyone has ever said to me."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "I'll take it as a compliment."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "When this ends, the academy will need new masters. Real ones."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "You'd ask me back? After I left?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "You left to save someone. That's the only good reason I know."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "I'd want a free infirmary. In the city, open to anyone."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Then the academy will pay for it. I'll see to that."
+      },
+      {
+        "speaker": "Edda",
+        "side": "right",
+        "text": "You've changed, Liv. You used to ask for permission."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "I used to have time to."
+      }
+    ],
+    "ending": "Liv returned to the academy as its head, and Edda as its master of healing. Their free infirmary stood at the academy gate, and the students took turns at its door. The forbidden shelves stayed locked; Edda kept the key."
+  },
+  {
+    "units": [
+      "halvard",
+      "maren"
+    ],
+    "C": [
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "You there, with the axe! You stand on a deck like you were born on one."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "Saltmere fishing family. Five generations."
+      },
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "Ha! The Gull could use a hand who doesn't fall over when she rolls."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "Your crew fell asleep at Port Hale, I heard."
+      },
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "That was sorcery! ...Mostly sorcery."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "You patch the Gull's sails with three different cloths."
+      },
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "Four. The blue one is from a flag I never mentioned to the harbourmaster."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "You were a smuggler."
+      },
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "I was a captain with an imaginative view of customs duties. There's a difference."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "There isn't, Halvard."
+      },
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "No. There isn't. But you'll keep my secret, fishwife?"
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "Only if you stop calling me fishwife."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "When we sail home, the Gull needs a first mate."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "I want my own boat."
+      },
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "Then be my first mate for a season, and I'll help you buy her. Fair wind, fair wage."
+      },
+      {
+        "speaker": "Maren",
+        "side": "right",
+        "text": "...One season. And I choose where we fish."
+      },
+      {
+        "speaker": "Halvard",
+        "side": "left",
+        "text": "Done! Ha! Shake on it, like sailors."
+      }
+    ],
+    "ending": "Halvard sailed the Gull between the two kingdoms with Maren as his first mate, until the season she bought her own boat. They raced each other home every spring. Halvard swore he let her win."
+  },
+  {
+    "units": [
+      "tove",
+      "ysolde"
+    ],
+    "C": [
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "You hold the string too long. You lose a breath doing it."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "And you loose too soon. I've watched you."
+      },
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "I've never missed."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "Neither have I. So which of us is wrong?"
+      },
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "...Neither. Hm. That's annoying."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "Why a ship with no flag, Ysolde?"
+      },
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "Varnhold's army taught me to shoot, then sent me at farmers. I left. Pirates don't ask where you're from."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "And now?"
+      },
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "Now I shoot at the people who gave those orders. It's an improvement."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "It's a cause."
+      },
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "Don't get sentimental, forest girl."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "When this is over, I think I'll stay in Varnhold."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "Under which flag?"
+      },
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "One I choose. Maybe one with a tree on it. Your fault."
+      },
+      {
+        "speaker": "Tove",
+        "side": "left",
+        "text": "Then make it a good flag. I'll come and check your stance."
+      },
+      {
+        "speaker": "Ysolde",
+        "side": "right",
+        "text": "And I'll check yours. Bring your students; I'll show them how a sea archer shoots."
+      }
+    ],
+    "ending": "Tove taught archery in Velden's woods and Ysolde in Varnhold's new guard. Once a year their students met at the border for a contest. Neither teacher ever won it: they were too busy arguing about stance."
+  },
+  {
+    "units": [
+      "corin",
+      "sigrun"
+    ],
+    "C": [
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "You're the cavalier who burned Brenn's grain for the Chancellor."
+      },
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "Who tried to. Bryn talked sense into me before I lit anything."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "I guarded the palace while Veyra ruled from it. I'm in no position to judge."
+      },
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "Then we're two soldiers who followed the wrong orders."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "And who stopped. Remember that part."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "Do you sleep well, Sigrun?"
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "No. I see the king's door. I stood outside it all spring and never once opened it."
+      },
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "You were told he was ill."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "I was told, and I believed it, because believing was easier."
+      },
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "...I know the feeling. So what now?"
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "Now I ask questions. Even when it's rude."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "I've drafted a new rule for the guard. No order is obeyed unless the king gives it in person."
+      },
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "The Chancellor's men would have hated that."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "That is rather the point."
+      },
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "Would the guard take a rider who once swore the wrong oath?"
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "Especially one. You'll know what to look for."
+      },
+      {
+        "speaker": "Corin",
+        "side": "left",
+        "text": "Then I'll swear again. To the king's face, this time."
+      }
+    ],
+    "ending": "Sigrun returned to the palace guard, and Corin rode in it, sworn to the king in person. Their rule held for a hundred years: no order was obeyed unless the king gave it face to face."
+  },
+  {
+    "units": [
+      "rook",
+      "wren"
+    ],
+    "C": [
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Your purse strings are loose, old man."
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "And your fingers are quick. Put it back."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "...How did you notice?"
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "Twenty years of sleeping in barracks. Everyone steals in barracks."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "I wasn't stealing. I was checking."
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "Checking what?"
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Whether you'd notice. You passed."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "You never finish your plate. You wrap the bread up."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Habit. When Ostrom's men paid in bread, you never knew when there'd be more."
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "There's always more, here."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Now. What about after?"
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "...Fair question. I've wondered that for twenty years."
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "Here, take mine. Wrap it up with yours. Just in case."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Rook, three kingdoms have offered to make you a captain."
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "And one has offered to make you its locksmith."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "You heard about that?"
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "Mercenaries hear everything. Take it. Somebody should get paid for being clever."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Only if you stay too. Somebody has to notice when I'm checking."
+      },
+      {
+        "speaker": "Rook",
+        "side": "left",
+        "text": "...All right. A small wage and a big table. With bread on it."
+      }
+    ],
+    "ending": "Wren became the royal locksmith, and Rook captain of the vault guard, on a smaller wage than any kingdom had offered him. Nobody ever robbed the treasury. A few tried; Wren and Rook always noticed."
+  },
+  {
+    "units": [
+      "eskil",
+      "tove"
+    ],
+    "C": [
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "You're a forest archer. You aim for the leaves, not the wind."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "And you're a mountain archer. You aim for the wind and hit the leaves."
+      },
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "Ha. Up here the wind decides. You just have to ask it nicely."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "Then teach me how to ask."
+      },
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "Watch the snow on the ridge. When it lifts, loose."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "You said Ulfar paid you to guide. Did you need the money that badly?"
+      },
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "Kettlegard needed salt and lamp oil, and the pass was shut all spring. Ulfar paid in both."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "So you sold your aim for lamp oil."
+      },
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "I sold my feet. I kept my aim. I never loosed at a traveller."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "I noticed. It's why I talked to you instead of shooting you."
+      },
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "Remind me to thank you properly someday."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "When this is done I'm going home. Kettlegard needs a guide on the pass."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "And Velden's woods need a teacher."
+      },
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "So it's goodbye."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "It's a road with two ends, Eskil. People walk roads both ways."
+      },
+      {
+        "speaker": "Eskil",
+        "side": "left",
+        "text": "...Then I'll guide your students over the Wolfspine every summer, to see how the wind shoots."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "And I'll bring yours into my woods, to see how the leaves do."
+      }
+    ],
+    "ending": "Tove taught archery in Velden's woods and Eskil guided travellers over the Wolfspine. Every summer he led her students over the pass, and every autumn she led his through the forest. Their contests had rules nobody else understood."
+  },
+  {
+    "units": [
+      "runa",
+      "sela"
+    ],
+    "C": [
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "You heal with light, Runa? I've only ever used a staff."
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "A staff is light held in wood. The abbey teaches us to hold it in our hands."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "Does it hurt?"
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "Only when I'm tired. So I try not to be."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "...That isn't how being tired works."
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "Tell that to the abbot."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "You talk to the wounded while you mend them. Little stories."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "It keeps them still. And it keeps me from looking at the wound."
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "I thought only I did that. The abbot calls it a waste of breath."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "I don't think the abbot has seen a battlefield."
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "He hasn't. He will, in my letters. I'll tell him about you."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "Tell him about the soldiers. I'm just the one holding the staff."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "I mean to open a house of healing in Brenn, when this is over."
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "And I'll rebuild the abbey's vaults. Full of medicine this time, not gold."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "Then send me your novices for a season. Brenn will teach them what a war leaves behind."
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "Only if you send yours to the abbey. The mountains teach patience."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "A trade, then. Healers for healers."
+      },
+      {
+        "speaker": "Runa",
+        "side": "left",
+        "text": "The best kind of trade. Nobody loses."
+      }
+    ],
+    "ending": "Sela opened a house of healing in Brenn, and Runa rebuilt Wolfspine Abbey. Every year their novices changed places for a season. The abbey learned to talk to its patients, and Brenn learned to be patient."
+  },
+  {
+    "units": [
+      "torvald",
+      "sigrun"
+    ],
+    "C": [
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "A general of Velden. You hold your lance like someone who has held a gate."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "The palace gate, eleven years. And you?"
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "Highgate, twenty. Long enough to know every stone by its voice."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "Stones don't talk, Torvald."
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "Not to people who've stood on them for only eleven years."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "You turned your coat at Highgate. That can't have been easy."
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "My coat turned itself. I only took it off when I saw what it was covering."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "I stood outside a sleeping king's door for a season and did nothing."
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "And then?"
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "Then a lord from the valley asked me who I was guarding it for."
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "Same lord. Same question. It's a good question."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "When Varnhold has a king who wakes up, there'll be a treaty. And a border."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "With two gates on it. Highgate, and mine."
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "I'd like to know the general on the other gate. Properly."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "Then come to the palace at midwinter. I'll show you every stone."
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "And at midsummer you'll come to Highgate, and I'll teach you to listen to them."
+      },
+      {
+        "speaker": "Sigrun",
+        "side": "right",
+        "text": "...You're impossible."
+      },
+      {
+        "speaker": "Torvald",
+        "side": "left",
+        "text": "Twenty years on a wall will do that."
+      }
+    ],
+    "ending": "Sigrun held Velden's palace gate and Torvald Varnhold's high one. Twice a year one general crossed the border to visit the other. Their guards swore the two of them spent every visit talking to the walls."
+  },
+  {
+    "units": [
+      "signe",
+      "ilse"
+    ],
+    "C": [
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "Your pegasus turns left before she turns right. Did you know?"
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "She does not! ...Does she?"
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "Every time. Mine used to as well. A pinch of salt in her oats fixes it."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Salt? Where did you learn that?"
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "Kettlegard. We've flown the post over the Wolfspine for a hundred years."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Signe, race me to the ridge and back."
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "You'll lose. The mountain air is thin, and lowland wings don't like it."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Then I'll lose, and learn something."
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "...Fine. But we start when I say, and nobody tells Eskil."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Why not Eskil?"
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "He'll want to race too, and he hasn't got wings. It gets embarrassing."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "When it's over, I'm going to fly letters between the two kingdoms."
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "Over the Wolfspine? That's my route."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Then teach me the passes. We'll fly it together, a letter each way."
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "The post has never had two riders."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "The two kingdoms have never talked to each other, either."
+      },
+      {
+        "speaker": "Signe",
+        "side": "left",
+        "text": "...All right, lowlander. But you buy the salt."
+      }
+    ],
+    "ending": "Ilse and Signe flew the post over the Wolfspine together, a letter each way, between two kingdoms that had learned to talk. In thirty years they never lost a letter, and never agreed on who won their races."
+  },
+  {
+    "units": [
+      "rashid",
+      "ilse"
+    ],
+    "C": [
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "You fly well, for someone who had never seen a desert."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "You said that when we met."
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "I am still surprised. Most lowlanders fall off when the sand wind hits."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "My pegasus doesn't fall off. Neither do I."
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "Hm. Then the desert will have to try harder."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "What did you mean, your tribe pays its tax in sons?"
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "Every year Varnhold takes one son from each family for its army. My brother went four years ago."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Is he...?"
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "I don't know. That's why I watched you so long before I chose."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Then let's find out. After the palace, we'll look for him."
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "...You say that as if it were easy."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Nothing we've done was easy. We did it anyway."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "I found my brother's name on a roll at the keep. He is alive, in the coast garrison."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Rashid! That's wonderful!"
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "He is coming home. Because you said 'let's find out' as if it were easy."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "Then I'll fly the news to your tribe myself."
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "Stay for the feast. You'll be the first lowlander ever invited."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "right",
+        "text": "I'd be honoured. Do I have to eat sand?"
+      },
+      {
+        "speaker": "Rashid",
+        "side": "left",
+        "text": "Only a little. For luck."
+      }
+    ],
+    "ending": "Rashid rode home with his brother and the tax rolls, and burned the rolls at the first oasis. Ilse flew letters between the two kingdoms, and over the desert whenever she could. She was the only lowlander his tribe ever adopted."
   }
 ]

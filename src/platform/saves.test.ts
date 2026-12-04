@@ -81,6 +81,27 @@ describe.each<[string, () => SaveStore]>([
     await saves.clearSuspend();
   });
 
+  it("keeps what campaigns unlocked for the Extras, even after their slot is gone", async () => {
+    const store = makeStore();
+    const saves = new Saves(store, content);
+    for (const slot of ["slot1", "slot2", "slot3"] as const) await saves.deleteCampaign(slot);
+    await store.remove("extras");
+    expect((await saves.unlocked()).met.size).toBe(0);
+    const bonded = { ...prepared, bonds: { "aren+bryn": { points: 8, rank: "C" as const } } };
+    await saves.saveCampaign("slot3", bonded);
+    await saves.deleteCampaign("slot3");
+    const u = await saves.unlocked();
+    expect(u.supports.has("aren+bryn:C")).toBe(true);
+    expect(u.met.has("aren")).toBe(true);
+    // A backup carries the record; restoring one without it keeps what is there.
+    const backup = await saves.exportBackup();
+    expect(backup.entries.extras).toMatchObject({ version: 1, met: expect.arrayContaining(["aren"]) });
+    await saves.saveCampaign("slot1", prepared);
+    const { extras: _e, ...withoutExtras } = (await saves.exportBackup()).entries;
+    await saves.importBackup({ ...backup, entries: withoutExtras });
+    expect((await saves.unlocked()).supports.has("aren+bryn:C")).toBe(true);
+  });
+
   it("reports unreadable slots instead of failing", async () => {
     const store = makeStore();
     await store.save("slot3", { hello: "world" });

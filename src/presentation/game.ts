@@ -25,6 +25,7 @@ import { mostKills } from "../content/records";
 import { raiseBond } from "../content/supports";
 import { prepareSkirmish, skirmishReward, type Skirmish } from "../content/skirmish";
 import { WorldMapScene } from "./worldMapScene";
+import { ExtrasScene, type ExtrasView } from "./extrasScene";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
 import type { SaveStore, Saves } from "../platform/saves";
@@ -167,6 +168,7 @@ export class Game {
       ...(s instanceof BattleScene ? { battle: s.debugInfo() } : {}),
       ...(s instanceof PrepScene ? { prep: s.debugInfo() } : {}),
       ...(s instanceof WorldMapScene ? { world: s.debugInfo() } : {}),
+      ...(s instanceof ExtrasScene ? { extras: s.debugInfo() } : {}),
       ...(s instanceof DialogueScene ? { heading: s.heading } : {}),
       chapterId: this.campaign?.chapterId ?? null,
     };
@@ -318,9 +320,27 @@ export class Game {
         else if (choice === "options") this.openOptions();
         else if (choice === "backup") this.showBackup();
         else if (choice === "help") this.show(new HelpScene(() => void this.showTitle()));
-        else if (choice === "credits") this.show(new CreditsScene(() => void this.showTitle()));
+        else if (choice === "extras") this.run(() => this.showExtras());
         else this.run(() => this.pickSlot(choice === "new" ? "new" : "continue"));
       }),
+    );
+  }
+
+  /** Extras: supports seen, the sound room, the gallery and the credits. */
+  private async showExtras(view?: ExtrasView): Promise<void> {
+    const unlocked = await this.saves.unlocked();
+    const again = (v: ExtrasView) => void this.run(() => this.showExtras(v));
+    this.show(
+      new ExtrasScene(
+        this.content,
+        unlocked,
+        {
+          watch: (heading, lines, allies, v) => this.show(new DialogueScene(heading, lines, allies, () => again(v))),
+          credits: () => this.show(new CreditsScene(() => again({ kind: "menu", index: 3 })), "keep"),
+          back: () => void this.showTitle(),
+        },
+        view,
+      ),
     );
   }
 
@@ -595,6 +615,7 @@ function sceneName(s: Scene | null): string {
     [OptionsScene, "options"],
     [MessageScene, "message"],
     [WorldMapScene, "world"],
+    [ExtrasScene, "extras"],
   ];
   return names.find(([type]) => s instanceof type)?.[1] ?? "other";
 }
