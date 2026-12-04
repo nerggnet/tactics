@@ -29,8 +29,8 @@ test("a finished campaign replays a chapter for a better rank, and keeps nothing
   await writeSave(page, "slot1", finished);
   await continueSlot1(page);
   const menu = (await waitFor(page, "finished")).finished!;
-  expect(menu.rows).toEqual(["Replay a chapter", "New Game+", "Back"]);
-  await press(page, "x");
+  expect(menu.rows).toEqual(["The Regent's Shadow", "Replay a chapter", "New Game+", "Back"]);
+  await press(page, "ArrowDown", "x"); // Replay a chapter
   const list = (await info(page)).finished!;
   expect(list.view).toBe("chapters");
   expect(list.rows[0]).toMatch(/^1\. Border Bridge/);
@@ -61,7 +61,7 @@ test("New Game+ starts again from chapter 1, with stronger enemies", async ({ pa
   await writeSave(page, "slot1", finished);
   await continueSlot1(page);
   await waitFor(page, "finished");
-  await press(page, "ArrowDown", "x"); // New Game+
+  await press(page, "ArrowDown", "ArrowDown", "x"); // New Game+
   await waitFor(page, "mode");
   await press(page, "x"); // Classic
   await waitFor(page, "dialogue");
@@ -96,5 +96,24 @@ test("Frugal hides the shop and the Armory; an Ironman campaign lost stays lost"
   expect(saved.campaign).toMatchObject({ chapterId: null, lost: "ch1", rules: { ironman: true, frugal: true } });
   await continueSlot1(page);
   expect((await waitFor(page, "message")).title).toBe("Campaign lost");
+  expect(errors).toEqual([]);
+});
+
+test("The Regent's Shadow goes on from a finished campaign, with the army as it ended", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openGame(page);
+  await writeSave(page, "slot1", finished);
+  await continueSlot1(page);
+  await waitFor(page, "finished");
+  await press(page, "x"); // The Regent's Shadow
+  const intro = (await waitFor(page, "dialogue")).dialogue!;
+  expect(intro.backdrop).toBe("mountains");
+  const started = (await readSave(page, "slot1")) as unknown as { campaign: { chapterId: string; sequel: boolean; completed: string[]; roster: unknown[] } };
+  expect(started.campaign).toMatchObject({ chapterId: "rs1", sequel: true });
+  expect(started.campaign.completed).toEqual(save.campaign.completed);
+  expect(started.campaign.roster.length).toBe((save.campaign as unknown as { roster: unknown[] }).roster.length);
+  await press(page, "Enter"); // skip the intro
+  const prep = await waitFor(page, "prep");
+  expect(prep.prep).toBeDefined();
   expect(errors).toEqual([]);
 });

@@ -1,0 +1,367 @@
+{
+  "id": "rs5",
+  "title": "The Bell Tower",
+  "map": "rs5",
+  "act": 2,
+  "backdrop": "keep",
+  "par": 9,
+  "world": {
+    "x": 226,
+    "y": 60
+  },
+  "gold": 2500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "next": "rs6",
+  "objective": {
+    "type": "seize",
+    "at": "altar"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Seize the altar in the bell tower. One of the grey sorceresses seems to hold back; Aren could talk to her."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Novice",
+      "side": "right",
+      "text": "Please, lord, don't harm the sisters in grey. Most of them only came here to learn healing.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "And the rest?"
+    },
+    {
+      "speaker": "Novice",
+      "side": "right",
+      "text": "The rest serve Mother Ilsabet. She rings the bell, and people sleep."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "A bell that puts a town to sleep... that isn't a staff. That's something much older.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we silence it. Take the altar."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Mother Ilsabet",
+      "side": "right",
+      "text": "Ring it, and they sleep... what is a little sleep, against a war?",
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Ask the ones who never woke.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "This bell is only a copy. The real one hangs under the mountain, and Orvel means to ring it for both kingdoms at once.",
+      "face": "worried",
+      "if": "corra"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Her letters say this bell is a copy. The true one is under the mountain, and someone called Orvel means to ring it for both kingdoms.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried",
+      "unless": "corra"
+    },
+    {
+      "speaker": "Abbot Fenn",
+      "side": "right",
+      "text": "Lord Aren. I am Fenn, abbot of the old pilgrim house. The temple's gate opens only for one of us.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Abbot Fenn",
+      "side": "right",
+      "text": "I will walk you there, if you will keep me alive."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we climb."
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "bishop",
+      "level": 12,
+      "items": [
+        "spark",
+        "sleep"
+      ],
+      "name": "Mother Ilsabet",
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 10,
+        "def": 3,
+        "res": 4
+      }
+    },
+    {
+      "spawn": "bishop1",
+      "classId": "bishop",
+      "level": 10,
+      "items": [
+        "spark",
+        "heal"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "general1",
+      "classId": "general",
+      "level": 10,
+      "items": [
+        "silver_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "general2",
+      "classId": "general",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "corra",
+      "unit": "corra"
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 10,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "druid2",
+      "classId": "druid",
+      "level": 10,
+      "items": [
+        "umbra"
+      ]
+    },
+    {
+      "spawn": "sage1",
+      "classId": "sage",
+      "level": 10,
+      "items": [
+        "fire",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "sage2",
+      "classId": "sage",
+      "level": 10,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 10,
+      "items": [
+        "silver_sword"
+      ]
+    },
+    {
+      "spawn": "hero2",
+      "classId": "hero",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 10,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "sniper2",
+      "classId": "sniper",
+      "level": 10,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "warrior1",
+      "classId": "warrior",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "warrior2",
+      "classId": "warrior",
+      "level": 10,
+      "items": [
+        "iron_bow",
+        "steel_axe"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r4a",
+      "classId": "drake_knight",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ],
+      "turn": 4
+    },
+    {
+      "spawn": "r4b",
+      "classId": "drake_knight",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 4
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "chest_key",
+      "lines": [
+        {
+          "speaker": "Pilgrim",
+          "side": "right",
+          "text": "The sisters keep their treasures in two chests by the cloister wall. This key was my wife's; she swept for them."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Novice",
+          "side": "right",
+          "text": "I'm not going back in there. Take this, and get everyone out.",
+          "face": "worried"
+        }
+      ]
+    }
+  ],
+  "mapShops": [
+    {
+      "at": "shop",
+      "items": [
+        "vulnerary",
+        "elixir",
+        "silver_lance",
+        "brave_lance",
+        "chest_key"
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "brave_lance"
+    },
+    {
+      "at": "chest2",
+      "item": "elixir"
+    }
+  ],
+  "talks": [
+    {
+      "from": "aren",
+      "to": "corra",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "You haven't cast a single sleep spell all day. Only fire."
+        },
+        {
+          "speaker": "Corra",
+          "side": "right",
+          "text": "I came here to learn how to heal people. They taught me how to make them stop waking up.",
+          "face": "worried"
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "Then help us wake them."
+        },
+        {
+          "speaker": "Corra",
+          "side": "right",
+          "text": "...I know the way to the temple, and I know what Orvel means to do. I'll show you."
+        }
+      ]
+    }
+  ]
+}

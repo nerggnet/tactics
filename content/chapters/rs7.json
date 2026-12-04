@@ -1,0 +1,291 @@
+{
+  "id": "rs7",
+  "title": "The Sunken Cloister",
+  "map": "rs7",
+  "act": 2,
+  "backdrop": "mine",
+  "par": 8,
+  "world": {
+    "x": 198,
+    "y": 16
+  },
+  "gold": 2500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "next": "rs8",
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "fog": true,
+  "music": {
+    "enemy": "boss"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Darkness: you see only near your units. Sister Mourne heals a fifth of her HP each turn; strike hard, all at once."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "The keepers sleep in shifts down here. They don't need light. We do.",
+      "face": "worried",
+      "if": "corra"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "No windows, no torches below the stair. We'll be fighting half blind.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried",
+      "unless": "corra"
+    },
+    {
+      "speaker": "Sister Mourne",
+      "side": "right",
+      "text": "Pilgrims. How kind of you to come all this way to sleep.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "We aren't staying."
+    },
+    {
+      "speaker": "Sister Mourne",
+      "side": "right",
+      "text": "Everyone stays, in the end.",
+      "face": "smile"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Sister Mourne",
+      "side": "right",
+      "text": "Orvel... forgive me...",
+      "face": "worried"
+    },
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "The temple is right below us. I can feel the bell humming in the stone.",
+      "face": "worried",
+      "if": "corra"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "The temple is right below us. Can you feel that? The stone is humming.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried",
+      "unless": "corra"
+    },
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "If my father slept three years because of what lies down there, I go first.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "liv",
+        "dagny"
+      ],
+      "face": "angry",
+      "if": "caius"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "We all go."
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "druid",
+      "level": 14,
+      "items": [
+        "umbra",
+        "sleep"
+      ],
+      "name": "Sister Mourne",
+      "ai": "stationary",
+      "boss": true,
+      "trait": "regenerate",
+      "bonus": {
+        "hp": 12,
+        "def": 3,
+        "res": 4
+      }
+    },
+    {
+      "spawn": "g1",
+      "classId": "general",
+      "level": 12,
+      "items": [
+        "silver_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "g2",
+      "classId": "general",
+      "level": 12,
+      "items": [
+        "steel_axe"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 12,
+      "items": [
+        "shade",
+        "heal"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "sage1",
+      "classId": "sage",
+      "level": 12,
+      "items": [
+        "fire",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 12,
+      "items": [
+        "silver_sword"
+      ]
+    },
+    {
+      "spawn": "nb1",
+      "classId": "nightblade",
+      "level": 12,
+      "items": [
+        "silver_sword"
+      ]
+    },
+    {
+      "spawn": "nb2",
+      "classId": "nightblade",
+      "level": 12,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "warrior1",
+      "classId": "warrior",
+      "level": 12,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "warrior2",
+      "classId": "warrior",
+      "level": 12,
+      "items": [
+        "brave_axe"
+      ]
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 12,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "druid2",
+      "classId": "druid",
+      "level": 12,
+      "items": [
+        "umbra"
+      ]
+    },
+    {
+      "spawn": "bishop1",
+      "classId": "bishop",
+      "level": 12,
+      "items": [
+        "spark",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "pal1",
+      "classId": "templar",
+      "level": 12,
+      "items": [
+        "spark",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "hero2",
+      "classId": "hero",
+      "level": 12,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "keen_blade"
+    },
+    {
+      "at": "chest2",
+      "item": "elixir"
+    }
+  ]
+}

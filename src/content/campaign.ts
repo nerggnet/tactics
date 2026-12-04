@@ -87,6 +87,8 @@ export type CampaignState = {
   readonly rules?: CampaignRules;
   /** Ironman: the chapter where the campaign was lost (it is then over, `chapterId` null). */
   readonly lost?: string;
+  /** The Regent's Shadow (3.0): this campaign went on into the follow-up (act 2). */
+  readonly sequel?: boolean;
 };
 
 /** Challenge rules: Ironman (a chapter lost is the campaign lost; no Rewind), Frugal (no shop, no free Armory). */
@@ -129,6 +131,30 @@ function recruit(content: GameContent, unitId: string): RosterUnit {
 export function newGamePlus(content: GameContent, finished: CampaignState, mode: CampaignMode, rules: CampaignRules = {}): CampaignState {
   const plus = (finished.plus ?? 0) + 1;
   return { ...newCampaign(content, mode, rules), gold: START_GOLD * 2, plus, ...(finished.bonds ? { bonds: finished.bonds } : {}) };
+}
+
+/** Gold the new kings send with their letter, for The Regent's Shadow. */
+export const SEQUEL_GOLD = 5000;
+
+/** Whether a finished campaign can go on into The Regent's Shadow (not yet started, not lost). */
+export function canStartSequel(content: GameContent, campaign: CampaignState): boolean {
+  return content.sequel !== null && campaign.chapterId === null && !campaign.sequel && !campaign.lost && !campaign.replay;
+}
+
+/** Whether a campaign has finished The Regent's Shadow too. */
+export function sequelFinished(content: GameContent, campaign: CampaignState): boolean {
+  return campaign.sequel === true && campaign.chapterId === null && content.sequel !== null;
+}
+
+/**
+ * The Regent's Shadow (3.0): a finished campaign goes on, a year later, with the army as it
+ * ended (levels, items, supports; whoever fell stays fallen). Open skirmishes close; the kings'
+ * gold fills the purse.
+ */
+export function startSequel(content: GameContent, finished: CampaignState): CampaignState {
+  if (!content.sequel) throw new Error("No sequel in this content");
+  const { skirmishes: _s, skirmish: _k, deployment: _d, replay: _r, ...rest } = finished;
+  return { ...rest, chapterId: content.sequel.first, sequel: true, gold: (finished.gold ?? 0) + SEQUEL_GOLD };
 }
 
 /** Ironman: the campaign once a chapter is lost — over, remembering where. */
@@ -277,6 +303,8 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
     // New Game+ and the challenge rules hold for the whole campaign.
     ...(prepared.plus ? { plus: prepared.plus } : {}),
     ...(prepared.rules ? { rules: prepared.rules } : {}),
+    ...(prepared.sequel ? { sequel: true } : {}),
+    ...(prepared.bestRanks ? { bestRanks: prepared.bestRanks } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),
   };
   const skirmishes = newSkirmishes(content, next, final.rng);
@@ -333,9 +361,11 @@ export function fallenInBattle(content: GameContent, prepared: CampaignState, fi
  */
 export function campaignAt(content: GameContent, chapterId: string): CampaignState {
   const via = content.chapters[chapterId]?.side?.after;
-  const route = content.routes.find((r) => r.includes(via ?? chapterId));
+  const inSequel = content.sequel?.routes.find((r) => r.includes(via ?? chapterId));
+  const route = inSequel ?? content.routes.find((r) => r.includes(via ?? chapterId));
   if (!route) throw new Error(`Chapter '${chapterId}' is not part of the campaign`);
-  let c = newCampaign(content);
+  // The sequel starts from a finished campaign (everyone recruited on the first road).
+  let c = inSequel ? startSequel(content, finishedCampaign(content)) : newCampaign(content);
   for (const id of route.slice(0, route.indexOf(via ?? chapterId) + (via ? 1 : 0))) {
     const prepared = prepareChapter(content, { ...c, chapterId: id });
     c = { ...prepared, completed: [...c.completed, id] };
@@ -350,6 +380,8 @@ export function campaignAt(content: GameContent, chapterId: string): CampaignSta
 export function chapterNumber(content: GameContent, chapterId: string): number {
   const id = content.chapters[chapterId]?.side?.after ?? chapterId;
   for (const route of content.routes) if (route.includes(id)) return route.indexOf(id) + 1;
+  // The Regent's Shadow numbers on from the first campaign's last chapter.
+  for (const route of content.sequel?.routes ?? []) if (route.includes(id)) return content.routes[0]!.length + route.indexOf(id) + 1;
   return 1;
 }
 
@@ -451,7 +483,10 @@ export function epilogue(
     if (u.status !== "alive") return [];
     const pair = paired.find((s) => s.units[0] === u.id);
     if (pair) return [{ name: `${name(pair.units[0])} and ${name(pair.units[1])}`, text: pair.ending, unitIds: [...pair.units] }];
-    const text = inPair.has(u.id) ? undefined : content.units[u.id]?.ending;
+    // After The Regent's Shadow, everyone who saw it through gets that ending instead.
+    const def = content.units[u.id];
+    const own = sequelFinished(content, campaign) ? (def?.sequelEnding ?? def?.ending) : def?.ending;
+    const text = inPair.has(u.id) ? undefined : own;
     return text ? [{ name: u.name, text, unitIds: [u.id] }] : [];
   });
   return { endings, fallen: campaign.roster.filter((u) => u.status === "dead").map((u) => u.name) };
@@ -480,8 +515,9 @@ export function finishedCampaign(content: GameContent, fallen: readonly string[]
   return { chapterId: null, roster, convoy: [], completed: chapters };
 }
 
-/** The last chapter of the campaign. */
-export function lastChapter(content: GameContent): string {
+/** The last chapter of the campaign (of The Regent's Shadow, for a campaign that went on into it). */
+export function lastChapter(content: GameContent, campaign?: CampaignState): string {
+  if (campaign?.sequel && content.sequel) return content.sequel.routes[0]!.at(-1)!;
   return content.routes[0]!.at(-1)!;
 }
 

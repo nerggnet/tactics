@@ -175,11 +175,13 @@ export const unitFileSchema = z.array(
     isLord: z.boolean().optional(),
     /** Epilogue text shown for this character if they survive the final chapter. */
     ending: z.string().min(1).optional(),
+    /** The epilogue after The Regent's Shadow (3.0), in place of `ending`. */
+    sequelEnding: z.string().min(1).optional(),
   }),
 );
 
 /** Dialogue backdrops (tools/pixelart/backdrops.mjs draws one for each). */
-export const BACKDROPS = ["bridge", "fort", "pass", "forest", "village", "palace", "coast", "harbour", "deck", "desert", "keep", "throne", "mountains", "mine"] as const;
+export const BACKDROPS = ["bridge", "fort", "pass", "forest", "village", "palace", "coast", "harbour", "deck", "desert", "keep", "throne", "mountains", "mine", "temple"] as const;
 
 export const dialogueLineSchema = z.strictObject({
   /** Display name; matching a playable unit's name colours the portrait as an ally. */
@@ -258,6 +260,11 @@ export const chapterFileSchema = z.strictObject({
   map: z.string().min(1),
   /** Chapter that follows a victory; omit for the last chapter. */
   next: idSchema.optional(),
+  /**
+   * 2: a chapter of The Regent's Shadow (3.0), the follow-up campaign played from a finished
+   * one. Its chapters form their own road, numbered on from the first campaign's last chapter.
+   */
+  act: z.literal(2).optional(),
   /**
    * A fork in the road: chapters the army may march to instead of `next` (the world map
    * offers them all). Each route must rejoin the others, after as many chapters.

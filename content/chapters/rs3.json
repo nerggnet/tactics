@@ -1,0 +1,334 @@
+{
+  "id": "rs3",
+  "title": "The Lantern Wood",
+  "map": "rs3",
+  "act": 2,
+  "backdrop": "forest",
+  "par": 8,
+  "world": {
+    "x": 212,
+    "y": 28
+  },
+  "gold": 2500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "next": "rs4",
+  "objective": {
+    "type": "survive",
+    "turns": 8
+  },
+  "fog": true,
+  "hints": [
+    {
+      "on": "start",
+      "text": "Survive 8 turns. Brigands burn the villages they reach, so visit them first if you can."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Runa",
+      "side": "right",
+      "text": "The woodcutters keep lanterns lit all night in this forest. Tonight there isn't one.",
+      "face": "worried",
+      "fallback": [
+        "sela",
+        "aldo",
+        "edda",
+        "liv"
+      ]
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "There. Torches, from every side. They mean to reach the villages before dawn.",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we hold the clearing, and send riders to the villages. At first light they lose the dark."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Eight hours. We only have to last the night.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Woodcutter",
+      "side": "right",
+      "text": "Lord! They come every night now. They take anyone they find sleeping.",
+      "face": "worried"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Woodcutter",
+      "side": "right",
+      "text": "Dawn. They're gone, and our children with us still. Thank you, lord.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "Their tracks go north, to the Greywater. There's only one ford this time of year."
+    },
+    {
+      "speaker": "Corin",
+      "side": "right",
+      "text": "And riders on the far bank. I can see their lances from here.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "liv",
+        "dagny"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we cross it."
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "b1",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "b2",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "b3",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "b4",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "s1",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "s2",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "umbra"
+      ]
+    },
+    {
+      "spawn": "w1",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "w2",
+      "classId": "nightblade",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r2a",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 2
+    },
+    {
+      "spawn": "r2b",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 2
+    },
+    {
+      "spawn": "r3a",
+      "classId": "nightblade",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r3b",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "hand_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r4a",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "shade"
+      ],
+      "turn": 4
+    },
+    {
+      "spawn": "r4b",
+      "classId": "hero",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ],
+      "turn": 4
+    },
+    {
+      "spawn": "r5a",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "iron_bow",
+        "steel_axe"
+      ],
+      "turn": 5
+    },
+    {
+      "spawn": "r5b",
+      "classId": "nightblade",
+      "level": 8,
+      "items": [
+        "silver_sword"
+      ],
+      "turn": 5
+    },
+    {
+      "spawn": "r6a",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 6
+    },
+    {
+      "spawn": "r6b",
+      "classId": "hero",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 6
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Woodcutter",
+          "side": "right",
+          "text": "Lanterns or no lanterns, we're not leaving our homes. Take this for your wounded."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "gold": 1500,
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "Our winter coin. Better in your purse than theirs.",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "brave_axe",
+      "lines": [
+        {
+          "speaker": "Woodcutter",
+          "side": "right",
+          "text": "My father's axe. He'd want it used on them.",
+          "face": "angry"
+        }
+      ]
+    },
+    {
+      "at": "village4",
+      "item": "sleep",
+      "lines": [
+        {
+          "speaker": "Novice",
+          "side": "right",
+          "text": "I ran from the Bell Tower with this staff. I never want to see it again.",
+          "face": "worried"
+        }
+      ]
+    }
+  ]
+}

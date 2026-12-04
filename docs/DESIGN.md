@@ -1,9 +1,10 @@
 # Velden: The Serpent's Throne — Design Document
 
-*Status: 2.0 — milestones 1–8 and the 2.0 roadmap done: a 13-chapter campaign on two roads
-(21 chapters with the four side chapters), supports, shop, branching promotions with class
-skills, a world map with skirmishes, Extras; Classic/Casual/Hard modes, on the web (also
-phones) and on Windows/Linux. Last updated 2026-12-04.*
+*Status: 3.0 — the 2.0 and 3.0 roadmaps done: a 13-chapter campaign on two roads
+(21 chapters with the four side chapters) and The Regent's Shadow, an eight-chapter
+follow-up; supports, shop, branching promotions with class skills, a world map with
+skirmishes and Proving Grounds, New Game+ and challenge rules, Extras; Classic/Casual/Hard
+modes, on the web (also phones) and on Windows/Linux. Last updated 2026-12-04.*
 
 ## 1. Vision
 
@@ -665,7 +666,18 @@ Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
     (→ preparations → battle → summary → world map)
   → next chapter, or after the last one the epilogue: one page per surviving character
     (their `ending` in units.json), then "The End" naming the fallen
+  → Continue on a finished slot: The Regent's Shadow / Replay a chapter / New Game+
 ```
+
+**The Regent's Shadow (3.0).** Chapters with `"act": 2` form a second road
+(`content.sequel`: its first chapter and routes; the loader keeps the acts apart and checks
+nobody joins twice across both). `startSequel` turns a finished campaign into one at the
+sequel's first chapter (`sequel: true`, purse + `SEQUEL_GOLD`, skirmishes closed); from
+there it is an ordinary campaign: world map, Proving Grounds, suspend, Ironman. Its chapters
+are numbered on from the first campaign's last (`chapterNumber`). When its last chapter is
+won the campaign is finished again (`sequelFinished`), and the epilogue uses each unit's
+`sequelEnding` (falling back to `ending`). Its lines use `fallback`, `if` and `unless` like
+the first campaign's, and a test plays it with Aren alone.
 
 **Campaign state** (`src/content/campaign.ts`) is plain data: the chapter to play next,
 the **roster** (every recruited unit with level, EXP, stats, growths, items, weapon ranks
@@ -816,11 +828,15 @@ Each milestone ends with something runnable.
 - Not done (see the roadmap): shops on maps, a separate camp screen, enemy skills (the
   first and last came in 2.5).
 
-### Next — 3.0
-- Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md): battle scenes at full resolution (2.1, done),
-  housekeeping, chapter select and New Game+, generated maps and challenge rules, enemy
-  skills on Hard, boss traits and map shops (2.5, done), living maps (2.6, done), portrait expressions and backdrops (2.7, done), colour-blind options and a strings table (2.8, done),
-  colour-blind options, and a follow-up campaign, shipped as releases 2.1 to 3.0.
+### 3.0 — After the Throne ✅
+- Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md) and shipped as releases 2.1 to 3.0: battle
+  scenes at full resolution with an animation per weapon (2.1); map tools, a trustworthy
+  simulation and a nightly deep check (2.2); chapter select and New Game+ (2.3); generated
+  maps, Proving Grounds and the Ironman and Frugal rules (2.4); enemy skills on Hard, boss
+  traits and map shops (2.5); living maps (2.6); portrait expressions and dialogue backdrops
+  (2.7); a colour-blind mode and a strings table (2.8); and The Regent's Shadow, an
+  eight-chapter follow-up campaign (3.0).
+- Not done: a translation (waiting for a language to be chosen) and code signing.
 
 ## 11. Open decisions
 

@@ -81,6 +81,7 @@ const campaign = z.strictObject({
   replay: z.boolean().optional(),
   rules: z.strictObject({ ironman: z.boolean().optional(), frugal: z.boolean().optional() }).optional(),
   lost: z.string().optional(),
+  sequel: z.boolean().optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });

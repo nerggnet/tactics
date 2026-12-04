@@ -16,12 +16,22 @@ const MIN_FINISHED = 1;
  * by 5.1 in chapter 9, while the 16-campaign simulation's average gap there is unchanged (~2).
  */
 const MAX_LEVEL_GAP = 6;
+/**
+ * The same in The Regent's Shadow (3.0), whose enemies are all promoted: effective levels
+ * count a promotion as 20, so the gap reads larger (about 8 in 3.0) while the army still wins
+ * most chapters at the first try.
+ */
+const MAX_SEQUEL_GAP = 11;
 
 // Every route through the campaign (the roads at its forks) is checked on its own.
 const ROUTES = content.routes.map((order, route) => ({ order, route, name: content.routes.length > 1 ? ` (route ${route + 1}: ${order.filter((id) => !content.routes[0]!.includes(id)).join(", ") || "first"})` : "" }));
 
-for (const { order, route, name } of ROUTES) it(`the campaign stays winnable and the army keeps up${name}`, () => {
-  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, route }));
+// The first route goes on into The Regent's Shadow, so its chapters are checked too.
+const SEQUEL = content.sequel?.routes[0] ?? [];
+for (const { order: road, route, name } of ROUTES) it(`the campaign stays winnable and the army keeps up${name}`, () => {
+  const sequel = route === 0 && SEQUEL.length > 0;
+  const order = sequel ? [...road, ...SEQUEL] : road;
+  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, route, sequel }));
   const problems: string[] = [];
 
   const finished = runs.filter((r) => r.finished).length;
@@ -32,7 +42,9 @@ for (const { order, route, name } of ROUTES) it(`the campaign stays winnable and
     if (played.length === 0) return;
     if (!played.some((c) => c.won)) problems.push(`${id} was never won (${played.length} runs reached it)`);
     const gap = Math.max(...played.map((c) => c.enemyLevel - c.playerLevel));
-    if (i < order.length - 1 && gap > MAX_LEVEL_GAP) problems.push(`${id}: the army trails the enemies by ${gap.toFixed(1)} levels`);
+    const limit = SEQUEL.includes(id) ? MAX_SEQUEL_GAP : MAX_LEVEL_GAP;
+    // Each finale (the first campaign's and the sequel's) may be harder.
+    if (i !== road.length - 1 && i < order.length - 1 && gap > limit) problems.push(`${id}: the army trails the enemies by ${gap.toFixed(1)} levels`);
     const unarmed = played.flatMap((c) => c.unarmed);
     if (unarmed.length > 0) problems.push(`${id}: deployed without a usable weapon: ${[...new Set(unarmed)].join(", ")}`);
   });
@@ -55,8 +67,10 @@ for (const { order, route, name } of ROUTES) it(`the campaign stays winnable and
 const HARD_SEEDS = [1, 2, 3, 4];
 const HARD_MIN_CHAPTERS = 5;
 
-for (const { order, route, name } of ROUTES) it(`Hard mode has no dead ends${name}`, () => {
-  const runs = HARD_SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, mode: "hard", route }));
+for (const { order: road, route, name } of ROUTES) it(`Hard mode has no dead ends${name}`, () => {
+  const sequel = route === 0 && SEQUEL.length > 0;
+  const order = sequel ? [...road, ...SEQUEL] : road;
+  const runs = HARD_SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, mode: "hard", route, sequel }));
   const problems: string[] = [];
   for (const id of order) {
     const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));

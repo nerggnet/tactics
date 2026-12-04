@@ -111,6 +111,41 @@ A short campaign set a year after the ending, played with the army that survived
   weather, faces and backdrops.
 - **Its own ending**, and the epilogue updates for everyone who fought in it.
 
+### 3.9 The Regent's Shadow in detail
+
+**How it plays.** *Continue* on a finished campaign offers *The Regent's Shadow* above Replay
+and New Game+. The campaign goes on (`startSequel`): the army as it ended, a purse topped up
+with the kings' gold (5,000), skirmishes closed. Its chapters are `act: 2` in their files: a
+road of their own (`content.sequel`), numbered on from the last chapter (14 to 21), with
+Proving Grounds after each victory as before. Winning the last one plays its own ending; the
+epilogue then uses each survivor's `sequelEnding`. Replays and New Game+ work as for any
+finished campaign.
+
+**Story.** A year after Malachar fell. King Edmar of Varnhold (or, if his son lived, Caius at
+his side) writes to Aren: grey-robed pilgrims are crossing the north, villages empty, and the
+bells of an old temple under the mountains ring at night. Malachar learned his sleep-craft
+from someone: Orvel the Pale, the Hierophant of the serpent, who means to wake the thing the
+crowned serpent was first drawn from, and put both kingdoms to sleep with it.
+
+| # | Chapter | Place | Objective | What is new there |
+|---|---|---|---|---|
+| 14 | The Pilgrim Road | Wolfspine's north slope | Rout | Flurries; grey pilgrims who are not pilgrims |
+| 15 | Frostmere | A town on a frozen lake | Seize | Snow; a map shop; **Halla** (Ranger) joins |
+| 16 | The Lantern Wood | A forest at night | Survive 8 turns | Fog; villagers to reach before the cult does |
+| 17 | Greywater Ford | A river crossing | Defeat the captain | Captain Ressa *rallies* her riders |
+| 18 | The Bell Tower | A walled monastery | Seize | **Corra** (Warlock) can be talked over by Aren; a map shop |
+| 19 | The Serpent's Stair | A pass climbing to the temple | Escort | Snow; Abbot Fenn climbs to the gate on his own |
+| 20 | The Sunken Cloister | Halls under the mountain | Defeat the keeper | Darkness (fog); Sister Mourne *regenerates* |
+| 21 | The Temple Below | The serpent's temple | Defeat Orvel | Orvel *regenerates*, his wardens *rally* |
+
+**Recruits.** *Halla*, a huntress of Frostmere who has tracked the pilgrims all winter
+(Ranger: bow and sword). *Corra*, a grey-robed sorceress who joined the order to learn
+healing and found sleep instead (Warlock: dark and anima magic).
+
+**Balance.** Enemies start where chapter 13 left off (promoted around level 6) and climb to
+promoted level 14 by the end; Hard adds its usual levels and enemy skills. The simulation
+plays on into the sequel (`SIM_SEQUEL=1`), and `npm run balance` checks it has no dead ends.
+
 ## 4. Release roadmap
 
 | Release | Contents |
@@ -123,7 +158,7 @@ A short campaign set a year after the ending, played with the army that survived
 | **2.6 Living maps** ✅ | Animated water; snow, sand and tide effects; smoke. |
 | **2.7 Faces** ✅ | Portrait expressions; dialogue backdrops. |
 | **2.8 Everyone** ✅ | Colour-blind palette; strings table. |
-| **3.0 The Regent's Shadow** | The follow-up campaign: 8 chapters, 2 recruits, its own ending. |
+| **3.0 The Regent's Shadow** ✅ | The follow-up campaign: 8 chapters, 2 recruits, its own ending. |
 
 ## 5. Decisions left to the owner
 

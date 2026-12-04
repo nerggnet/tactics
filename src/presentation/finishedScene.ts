@@ -1,8 +1,8 @@
-// A finished campaign (Continue on a completed slot): replay any of its chapters for a better
-// rank (chapter select), or start New Game+.
+// A finished campaign (Continue on a completed slot): go on into The Regent's Shadow (3.0),
+// replay any of its chapters for a better rank (chapter select), or start New Game+.
 
 import { Container, Graphics, type Text } from "pixi.js";
-import { chapterTag, replayable, type CampaignState } from "../content/campaign";
+import { canStartSequel, chapterTag, replayable, sequelFinished, type CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { rankOf } from "../content/records";
 import type { Button } from "./input";
@@ -14,18 +14,22 @@ import { fitText, label } from "./ui";
 const ROW_H = 11;
 const LIST_TOP = 22;
 const VISIBLE = 11;
-/** The menu (Replay, New Game+, Back): each option's name, and the line about it under the list. */
-const MENU: ReadonlyArray<readonly [StringKey, StringKey]> = [
-  ["finished.menu.replay", "finished.about.replay"],
-  ["finished.menu.plus", "finished.about.plus"],
-  ["finished.menu.back", "finished.about.back"],
-];
+type MenuId = "sequel" | "replay" | "plus" | "back";
+/** The menu: each option's name, and the line about it under the list. */
+const OPTIONS: Readonly<Record<MenuId, readonly [StringKey, StringKey]>> = {
+  sequel: ["finished.menu.sequel", "finished.about.sequel"],
+  replay: ["finished.menu.replay", "finished.about.replay"],
+  plus: ["finished.menu.plus", "finished.about.plus"],
+  back: ["finished.menu.back", "finished.about.back"],
+};
 
 export type FinishedView = { readonly kind: "menu"; readonly index: number } | { readonly kind: "chapters"; readonly index: number };
 
 export type FinishedActions = {
   readonly replay: (chapterId: string, view: FinishedView) => void;
   readonly newGamePlus: () => void;
+  /** Go on into The Regent's Shadow (offered once the first campaign is won). */
+  readonly sequel: () => void;
   readonly back: () => void;
 };
 
@@ -36,6 +40,7 @@ export class FinishedScene implements Scene {
   private readonly rows: Text[] = [];
   private readonly listBg = new Graphics();
   private readonly chapters: readonly string[];
+  private readonly menu: readonly MenuId[];
 
   constructor(
     private readonly content: GameContent,
@@ -44,6 +49,7 @@ export class FinishedScene implements Scene {
     private view: FinishedView = { kind: "menu", index: 0 },
   ) {
     this.chapters = replayable(content, campaign);
+    this.menu = [...(canStartSequel(content, campaign) ? (["sequel"] as const) : []), "replay", "plus", "back"];
     const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430);
     for (let y = 0; y < SCREEN_H; y += 16) bg.rect(0, y, SCREEN_W, 1).fill({ color: 0x1c2c6c, alpha: 0.5 });
     this.heading.position.set(8, 6);
@@ -66,7 +72,7 @@ export class FinishedScene implements Scene {
   }
 
   private count(): number {
-    return this.view.kind === "menu" ? MENU.length : this.chapters.length;
+    return this.view.kind === "menu" ? this.menu.length : this.chapters.length;
   }
 
   private render(): void {
@@ -74,9 +80,9 @@ export class FinishedScene implements Scene {
     let lines: string[];
     if (v.kind === "menu") {
       const plus = this.campaign.plus ? t("finished.plus", { n: this.campaign.plus > 1 ? this.campaign.plus : "" }) : "";
-      this.heading.text = t("finished.heading", { plus });
-      lines = MENU.map(([name]) => t(name));
-      this.hint.text = t(MENU[v.index]![1]);
+      this.heading.text = t(sequelFinished(this.content, this.campaign) ? "finished.headingSequel" : "finished.heading", { plus });
+      lines = this.menu.map((id) => t(OPTIONS[id][0]));
+      this.hint.text = t(OPTIONS[this.menu[v.index]!][1]);
     } else {
       this.heading.text = t("finished.replayTitle");
       lines = this.chapters.map((id) => {
@@ -102,9 +108,11 @@ export class FinishedScene implements Scene {
   private choose(): void {
     const v = this.view;
     if (v.kind === "chapters") return this.actions.replay(this.chapters[v.index]!, v);
-    if (v.index === 0 && this.chapters.length > 0) this.view = { kind: "chapters", index: 0 };
-    else if (v.index === 1) return this.actions.newGamePlus();
-    else if (v.index === 2) return this.actions.back();
+    const id = this.menu[v.index]!;
+    if (id === "replay" && this.chapters.length > 0) this.view = { kind: "chapters", index: 0 };
+    else if (id === "plus") return this.actions.newGamePlus();
+    else if (id === "sequel") return this.actions.sequel();
+    else if (id === "back") return this.actions.back();
     this.render();
   }
 

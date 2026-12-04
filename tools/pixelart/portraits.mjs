@@ -420,6 +420,17 @@ export const CHARACTERS = {
   vesna: P({ female: true, skin: "pale", hair: "black", style: "hood", hood: "grey", eyes: "violet", glow: "#9a7ae8", outfit: { kind: "hooded", color: "grey", trim: "purple" }, mouth: "smirk" }),
   hakon: P({ hair: "black", style: "short", eyes: "dark", outfit: { kind: "armor", color: "black" }, beard: "mustache", brows: "stern", extra: ["helmet"] }),
   kessler: P({ hair: "grey", style: "neat", eyes: "grey", age: "old", outfit: { kind: "armor", color: "red" }, beard: "mustache", brows: "stern" }),
+
+  // The Regent's Shadow (3.0).
+  halla: P({ female: true, skin: "fair", hair: "auburn", style: "braids", eyes: "green", outfit: { kind: "leather", color: "green" }, extra: ["scarf"], scarf: "brown", mouth: "smirk" }),
+  corra: P({ female: true, skin: "pale", hair: "silver", style: "veil", hood: "grey", eyes: "amber", outfit: { kind: "robe", color: "grey", trim: "white" } }),
+  "brother dask": P({ hair: "brown", style: "bald", eyes: "dark", outfit: { kind: "hooded", color: "grey", trim: "purple" }, beard: "stubble", brows: "stern" }),
+  "reeve holt": P({ hair: "red", style: "short", eyes: "grey", outfit: { kind: "armor", color: "steel" }, beard: "mustache", mouth: "frown" }),
+  "captain ressa": P({ female: true, skin: "tan", hair: "dark", style: "ponytail", eyes: "brown", outfit: { kind: "armor", color: "black" }, extra: ["helmet"], plume: "red", brows: "stern" }),
+  "mother ilsabet": P({ female: true, hair: "white", style: "veil", hood: "white", eyes: "grey", age: "old", outfit: { kind: "robe", color: "white", trim: "purple" }, mouth: "smirk" }),
+  "abbot fenn": P({ hair: "white", style: "bald", eyes: "blue", age: "old", outfit: { kind: "robe", color: "brown", trim: "white" }, beard: "full", mouth: "smile" }),
+  "sister mourne": P({ female: true, skin: "pale", hair: "black", style: "hood", hood: "black", eyes: "red", glow: "#c83030", outfit: { kind: "hooded", color: "black", trim: "purple" }, mouth: "frown" }),
+  orvel: P({ skin: "pale", hair: "white", style: "long", eyes: "grey", glow: "#9ad8e8", age: "old", outfit: { kind: "hooded", color: "white", trim: "purple" }, beard: "full", beardColor: "white", extra: ["circlet_dark"], brows: "stern" }),
 };
 
 // Villagers and other one-line speakers: varied ordinary folk.
@@ -446,6 +457,11 @@ const FOLK = {
   "old sailor": { skin: "tan", hair: "grey", style: "bald", age: "old", beard: "full", outfit: { kind: "stripes", color: "blue" }, extra: ["earring"] },
   guard: { hair: "brown", style: "short", outfit: { kind: "armor", color: "blue" }, extra: ["helmet"] },
   healer: { female: true, hair: "dark", style: "veil", hood: "white", outfit: { kind: "robe", color: "white", trim: "green" }, mouth: "smile" },
+  pilgrim: { hair: "grey", style: "hood", hood: "brown", outfit: { kind: "hooded", color: "brown", trim: "white" }, beard: "stubble" },
+  woodcutter: { skin: "tan", hair: "blond", style: "short", beard: "full", outfit: { kind: "leather", color: "green" } },
+  ferryman: { hair: "black", style: "messy", age: "old", beard: "mustache", outfit: { kind: "stripes", color: "teal" } },
+  novice: { female: true, skin: "fair", hair: "brown", style: "veil", hood: "grey", outfit: { kind: "robe", color: "grey", trim: "white" } },
+  "old hunter": { hair: "grey", style: "short", age: "old", beard: "full", outfit: { kind: "leather", color: "brown" }, scar: true },
 };
 for (const [name, o] of Object.entries(FOLK)) CHARACTERS[name] = P(o);
 

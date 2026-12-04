@@ -17,6 +17,7 @@ import {
   chapterLines,
   newCampaign,
   newGamePlus,
+  startSequel,
   loseCampaign,
   type CampaignRules,
   finishReplay,
@@ -460,6 +461,7 @@ export class Game {
         campaign,
         {
           replay: (chapterId, v) => this.playReplay(campaign, chapterId, v),
+          sequel: () => void this.run(() => this.startTheSequel(campaign)),
           newGamePlus: () =>
             this.show(
               new ModeScene(
@@ -485,6 +487,13 @@ export class Game {
   /** New Game+ in the finished campaign's slot (it is replaced). */
   private async startNewGamePlus(finished: CampaignState, mode: CampaignMode, rules: CampaignRules): Promise<void> {
     const campaign = newGamePlus(this.content, finished, mode, rules);
+    if (this.slot) await this.saves.saveCampaign(this.slot, campaign);
+    this.playChapter(campaign);
+  }
+
+  /** The Regent's Shadow (3.0): the finished campaign goes on, from the first chapter's intro. */
+  private async startTheSequel(finished: CampaignState): Promise<void> {
+    const campaign = startSequel(this.content, finished);
     if (this.slot) await this.saves.saveCampaign(this.slot, campaign);
     this.playChapter(campaign);
   }

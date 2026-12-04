@@ -1,0 +1,315 @@
+{
+  "id": "rs2",
+  "title": "Frostmere",
+  "map": "rs2",
+  "act": 2,
+  "backdrop": "village",
+  "par": 8,
+  "world": {
+    "x": 194,
+    "y": 24
+  },
+  "gold": 2500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "next": "rs3",
+  "objective": {
+    "type": "seize",
+    "at": "throne"
+  },
+  "weather": "snow",
+  "music": {
+    "player": "highland"
+  },
+  "recruits": [
+    "halla"
+  ],
+  "hints": [
+    {
+      "on": "start",
+      "text": "A shop stands on the shore: move a unit onto it and choose Shop to buy in the middle of the battle."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "You're the army from the south? I've tracked the grey robes all winter. Every trail ends at the reeve's hall."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "And you are?"
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "Halla. I hunt this lake, or I did, before the reeve sold the town to the cult. If you're going into that hall, my bow goes with you.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The ice will hold horses, but there's open water at the edges. Keep clear of the shore.",
+      "fallback": [
+        "sela",
+        "tove",
+        "ilse",
+        "liv",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "The hall gates are open. Either they want visitors, or they want us inside.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "liv",
+        "dagny"
+      ],
+      "if": "wren"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Take the hall, and we'll hear what the reeve has to say for himself."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Reeve Holt",
+      "side": "right",
+      "text": "They paid in silver, and promised the town would sleep through the winter without hunger. How was I to refuse?",
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Sleep. That word again."
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "Half of Frostmere went with them, Aren. Walking in their sleep, singing, east into the Lantern Wood.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Then the woodcutters' villages are next. We go tonight.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "general",
+      "level": 9,
+      "items": [
+        "silver_lance",
+        "javelin"
+      ],
+      "name": "Reeve Holt",
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 6,
+        "def": 2
+      }
+    },
+    {
+      "spawn": "general1",
+      "classId": "general",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "general2",
+      "classId": "general",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 7,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "sniper2",
+      "classId": "sniper",
+      "level": 7,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "sage1",
+      "classId": "sage",
+      "level": 7,
+      "items": [
+        "fire",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "warrior1",
+      "classId": "warrior",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "warrior2",
+      "classId": "warrior",
+      "level": 7,
+      "items": [
+        "iron_bow",
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "paladin1",
+      "classId": "paladin",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "paladin2",
+      "classId": "paladin",
+      "level": 7,
+      "items": [
+        "silver_sword"
+      ]
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 7,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "hero2",
+      "classId": "hero",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "bishop1",
+      "classId": "bishop",
+      "level": 7,
+      "items": [
+        "spark",
+        "heal"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "gold": 2000,
+      "lines": [
+        {
+          "speaker": "Fisherman",
+          "side": "right",
+          "text": "The reeve's men took my nets. Take my savings instead, and spend them on arrows.",
+          "face": "angry"
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "My grandson went with the grey ones. If you see him, bring him home. Here.",
+          "face": "worried"
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "silver_lance",
+      "lines": [
+        {
+          "speaker": "Smith",
+          "side": "right",
+          "text": "Forged for the reeve, never paid for. It's yours.",
+          "face": "smile"
+        }
+      ]
+    }
+  ],
+  "mapShops": [
+    {
+      "at": "shop",
+      "items": [
+        "vulnerary",
+        "elixir",
+        "silver_bow",
+        "silver_sword",
+        "door_key"
+      ]
+    }
+  ]
+}

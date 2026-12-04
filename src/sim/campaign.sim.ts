@@ -12,16 +12,18 @@ const SKIRMISH = env("SIM_SKIRMISH") === "1";
 const ROUTE = Number(env("SIM_ROUTE") ?? 1) - 1;
 /** SIM_SIDES=1: also play every side chapter that opens; SIM_SIDES=all: every one, opened or not. */
 const SIDES = env("SIM_SIDES") === "all" ? "all" : env("SIM_SIDES") === "1";
+/** SIM_SEQUEL=1: go on into The Regent's Shadow after the ending. */
+const SEQUEL = env("SIM_SEQUEL") === "1";
 
 for (const resetOnDeath of [false, true]) it(`full campaign × ${RUNS}, ${resetOnDeath ? "restarting a chapter when someone dies" : "ironman"}`, () => {
   const runs: CampaignReport[] = [];
-  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath, mode: MODE, skirmishes: SKIRMISH, route: ROUTE, sides: SIDES }));
+  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath, mode: MODE, skirmishes: SKIRMISH, route: ROUTE, sides: SIDES, sequel: SEQUEL }));
 
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
   const f = (n: number, d = 1) => n.toFixed(d).padStart(5);
   const ids = [...new Set(runs.flatMap((r) => r.chapters.map((c) => c.chapterId)))];
   const lines = [
-    `Full campaign (${MODE}${content.routes.length > 1 ? `, route ${ROUTE + 1}` : ""}${SIDES ? ", side chapters" : ""}), ${RUNS} runs, ${resetOnDeath ? "restarting a chapter when someone dies (up to 5 tries)" : "ironman (deaths accepted)"} — finished: ${runs.filter((r) => r.finished).length}/${RUNS}`,
+    `Full campaign (${MODE}${content.routes.length > 1 ? `, route ${ROUTE + 1}` : ""}${SIDES ? ", side chapters" : ""}${SEQUEL ? ", with The Regent's Shadow" : ""}), ${RUNS} runs, ${resetOnDeath ? "restarting a chapter when someone dies (up to 5 tries)" : "ironman (deaths accepted)"} — finished: ${runs.filter((r) => r.finished).length}/${RUNS}`,
     "chapter  reached  won  tries  turns  deaths  roster  deploy  lvl(P)  lvl(E)  unarmed  wpnUses  recruits/promotions",
   ];
   for (const id of ids) {

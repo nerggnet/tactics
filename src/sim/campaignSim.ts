@@ -12,7 +12,7 @@
 // Deaths are permanent. Run it with `npm run sim`.
 
 import { createBattle, skirmishBattle } from "../content/battle";
-import { armoryFor, battleSlots, deploySlotCount, marchOptions, finishChapter, finishSkirmish, newCampaign, prepareChapter, START_GOLD, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
+import { armoryFor, battleSlots, canStartSequel, deploySlotCount, marchOptions, finishChapter, finishSkirmish, newCampaign, prepareChapter, START_GOLD, startSequel, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { raiseBond, supportList } from "../content/supports";
 import { buyItem, shopStock } from "../content/shop";
@@ -495,18 +495,21 @@ export function simulateCampaign(
     route = 0,
     /** Play every side chapter that opens ("all": every one, whether its condition holds or not). */
     sides = false as boolean | "all",
+    /** Go on into The Regent's Shadow (3.0) once the first campaign is won. */
+    sequel = false,
   } = {},
 ): CampaignReport {
   let campaign = newCampaign(content, mode);
   const chapters: ChapterReport[] = [];
   const sk = { fought: 0, won: 0, deaths: [] as string[] };
   const road = content.routes[route] ?? content.routes[0]!;
-  while (campaign.chapterId) {
+  while (campaign.chapterId || (sequel && canStartSequel(content, campaign))) {
+    if (!campaign.chapterId) campaign = startSequel(content, campaign);
     // At a fork, take the road this run follows (or first a side chapter, if they are played).
     const last = campaign.completed.at(-1);
     const forced = Object.values(content.chapters).filter((c) => c.side?.after === last && !campaign.completed.includes(c.id)).map((c) => c.id);
     const options = [...marchOptions(content, campaign), ...(sides === "all" ? forced : [])];
-    const chapterId = (sides ? options.find((id) => content.chapters[id]!.side) : undefined) ?? options.find((id) => road.includes(id)) ?? campaign.chapterId;
+    const chapterId = (sides ? options.find((id) => content.chapters[id]!.side) : undefined) ?? options.find((id) => road.includes(id)) ?? campaign.chapterId!;
     campaign = { ...campaign, chapterId };
     const { prepared, promoted } = prepare(content, campaign);
     const deployed = prepared.roster.filter((u) => prepared.deployment!.includes(u.id));

@@ -441,7 +441,37 @@ function mine() {
   return c;
 }
 
-export const BACKDROPS = { bridge, fort, pass, forest, village, palace, coast, harbour, deck, desert, keep, throne, mountains, mine };
+/** The serpent's temple under the mountain: a cavern hall, a coiled idol, braziers. */
+function temple() {
+  const c = new Canvas(BW, BH);
+  c.fill("#120e16");
+  const r = rng(151);
+  for (let i = 0; i < 700; i++) c.set(Math.floor(r() * BW), Math.floor(r() * 60), r() < 0.5 ? "#1c1622" : "#18121c");
+  // Carved columns fading into the dark.
+  for (const [x, w, shade] of [[14, 12, "#3a3244"], [54, 10, "#2e2838"], [176, 10, "#2e2838"], [214, 12, "#3a3244"]]) {
+    c.rect(x, 6, w, 74, shade).rect(x, 6, 2, 74, "#4a4256");
+    for (let y = 14; y < 80; y += 12) c.rect(x, y, w, 1, "#221c2a");
+  }
+  // The idol: a great coiled serpent with a crown, lit from below.
+  for (let i = 0; i < 4; i++) c.ellipse(120, 70 - i * 13, 34 - i * 7, 7, i % 2 ? "#4a6a5a" : "#3a5a4c");
+  for (let i = 0; i < 4; i++) c.ellipse(120, 68 - i * 13, 30 - i * 7, 2, "#5a8070");
+  c.ellipse(120, 18, 9, 7, "#3a5a4c").rect(113, 20, 14, 4, "#3a5a4c");
+  c.rect(116, 17, 2, 2, "#e8d060").rect(122, 17, 2, 2, "#e8d060");
+  c.rect(111, 6, 18, 4, "#c8a040");
+  for (const x of [111, 116, 121, 126]) c.rect(x, 2, 2, 4, "#c8a040");
+  // Steps and the floor.
+  c.rect(0, 80, BW, 20, "#2a2430");
+  for (let i = 0; i < 3; i++) c.rect(80 - i * 10, 76 + i * 4, 80 + i * 20, 4, i % 2 ? "#3a3240" : "#443a4a");
+  // Braziers.
+  for (const x of [76, 164]) {
+    for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) if (i * i + j * j < 100 && (i + j) % 2 === 0) c.set(x + i, 60 + j, "#3a2418");
+    c.rect(x - 4, 66, 8, 3, "#6a5a4a").rect(x - 1, 69, 2, 11, "#5a4a3a");
+    c.ellipse(x, 62, 4, 5, "#e07a2a").ellipse(x, 63, 2, 3, "#f8e070");
+  }
+  return c;
+}
+
+export const BACKDROPS = { bridge, fort, pass, forest, village, palace, coast, harbour, deck, desert, keep, throne, mountains, mine, temple };
 
 export function backdrops() {
   return Object.fromEntries(Object.entries(BACKDROPS).map(([id, draw]) => [id, draw()]));

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, chapterTag, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, marchOptions, sideUnlocked, takeFromArmory, lastChapter, newCampaign, prepareChapter, withBattleCheats, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, chapterTag, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, marchOptions, sideUnlocked, takeFromArmory, lastChapter, newCampaign, prepareChapter, withBattleCheats, startSequel, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -201,6 +201,20 @@ describe("story", () => {
           if (id && joinedBefore.has(id)) expect(fallen.has(l.speaker), `${ch} ${part}: ${l.speaker}: ${l.text}`).toBe(false);
           expect(elsewhere.has(l.speaker), `${ch} ${part}: ${l.speaker} is met only on another route: ${l.text}`).toBe(false);
         }
+        expect(lines.length, `${ch} ${part} still tells the story`).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  it.each(content.routes.map((_r, i) => [i + 1] as const))("never lets a fallen character speak in The Regent's Shadow (after route %i)", (n) => {
+    const all = finishedCampaign(content, [], n - 1);
+    const onlyAren = startSequel(content, finishedCampaign(content, all.roster.map((u) => u.id), n - 1));
+    const fallen = new Set(onlyAren.roster.filter((u) => u.status === "dead").map((u) => u.name));
+    const road = content.sequel!.routes[0]!;
+    road.forEach((ch) => {
+      for (const part of ["intro", "outro"] as const) {
+        const lines = chapterLines(content, ch, part, onlyAren);
+        for (const l of lines) expect(fallen.has(l.speaker), `${ch} ${part}: ${l.speaker}: ${l.text}`).toBe(false);
         expect(lines.length, `${ch} ${part} still tells the story`).toBeGreaterThan(0);
       }
     });

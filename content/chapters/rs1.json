@@ -1,0 +1,345 @@
+{
+  "id": "rs1",
+  "title": "The Pilgrim Road",
+  "map": "rs1",
+  "act": 2,
+  "backdrop": "mountains",
+  "par": 7,
+  "world": {
+    "x": 178,
+    "y": 34
+  },
+  "gold": 2500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "next": "rs2",
+  "objective": {
+    "type": "rout"
+  },
+  "weather": "flurries",
+  "music": {
+    "player": "highland"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "The Regent's Shadow: your army as the first campaign left it. Rout the enemy. Proving Grounds still open after every victory."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "A letter from Varnhold, Aren. King Edmar's own hand, and his own seal. No serpent on it.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "smile"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Read it."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Grey-robed pilgrims are crossing the north by the hundred, and villages empty overnight.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "And a temple nobody remembers rings its bells after dark.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "right",
+      "text": "My father would not write for a rumour. Whatever this is, it frightens him.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "liv",
+        "dagny"
+      ],
+      "face": "worried",
+      "if": "caius"
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "A year of quiet, and grey robes again. I'd hoped we buried that colour with Malachar.",
+      "fallback": [
+        "sela",
+        "tove",
+        "ilse",
+        "liv",
+        "dagny",
+        "rook"
+      ],
+      "face": "angry"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Malachar learned his sleep-craft from someone. Maybe we're about to find out who."
+    },
+    {
+      "speaker": "Pilgrim",
+      "side": "right",
+      "text": "Help! The brothers on the road aren't pilgrims! They've taken the waystation, and everyone in it!",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we take it back. Up the road, everyone!",
+      "face": "angry"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Brother Dask",
+      "side": "right",
+      "text": "The Hierophant... sees you, lord of Velden... the bells will ring for you too...",
+      "face": "angry"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The Hierophant?",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "A title from old books. The first priests of the serpent called their master that, long before Varnhold had kings.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Pilgrim",
+      "side": "right",
+      "text": "The grey ones came from Frostmere way. The reeve there lets them pass, and asks no questions."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we'll ask him some. On to Frostmere."
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "bishop",
+      "level": 8,
+      "items": [
+        "spark",
+        "heal"
+      ],
+      "name": "Brother Dask",
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 8,
+        "def": 3,
+        "res": 2
+      }
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 6,
+      "items": [
+        "shade",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "monk1",
+      "classId": "bishop",
+      "level": 6,
+      "items": [
+        "spark",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 6,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "warrior1",
+      "classId": "warrior",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 6,
+      "items": [
+        "silver_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "druid2",
+      "classId": "druid",
+      "level": 6,
+      "items": [
+        "umbra"
+      ]
+    },
+    {
+      "spawn": "warrior2",
+      "classId": "warrior",
+      "level": 6,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "hero2",
+      "classId": "hero",
+      "level": 6,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "sage1",
+      "classId": "sage",
+      "level": 6,
+      "items": [
+        "fire",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "paladin1",
+      "classId": "paladin",
+      "level": 6,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "paladin2",
+      "classId": "paladin",
+      "level": 6,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 18,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "shaman2",
+      "classId": "shaman",
+      "level": 18,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "sniper2",
+      "classId": "sniper",
+      "level": 6,
+      "items": [
+        "silver_bow"
+      ],
+      "ai": "stationary"
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Old hunter",
+          "side": "right",
+          "text": "Grey robes went past my door at night, singing. I don't trust a song I can't hear the words of. Take this, and go careful.",
+          "face": "worried"
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "brave_sword",
+      "lines": [
+        {
+          "speaker": "Pilgrim",
+          "side": "right",
+          "text": "They took everything but this. You'll put it to better use than a pilgrim would.",
+          "face": "smile"
+        }
+      ]
+    }
+  ]
+}

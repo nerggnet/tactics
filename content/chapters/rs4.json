@@ -1,0 +1,300 @@
+{
+  "id": "rs4",
+  "title": "Greywater Ford",
+  "map": "rs4",
+  "act": 2,
+  "backdrop": "bridge",
+  "par": 7,
+  "world": {
+    "x": 228,
+    "y": 40
+  },
+  "gold": 2500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "next": "rs5",
+  "objective": {
+    "type": "defeat",
+    "target": "ressa"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Defeat Captain Ressa to win. Her Rally gives her riders within 3 tiles +10 hit and avoid."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Captain Ressa",
+      "side": "right",
+      "text": "Turn back, southerners. The north answers to the Hierophant now, not to a king who slept for three years.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Your king is awake. Ask him yourself."
+    },
+    {
+      "speaker": "Captain Ressa",
+      "side": "right",
+      "text": "I'd sooner ask the river.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Sigrun",
+      "side": "right",
+      "text": "Her riders keep close to her. While she stands they fight like twice their number.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "liv",
+        "dagny"
+      ],
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then she's the one we cross for. Take the captain, and the ford is ours."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Captain Ressa",
+      "side": "right",
+      "text": "He promised... no more wars, ever. Everyone asleep, and safe...",
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Asleep isn't safe. It's only quiet."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Her orders: hold the ford until the bells ring. Signed with a coiled serpent, and no crown. The Hierophant signs for himself.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "dagny",
+        "rook"
+      ]
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "The Bell Tower is a day's march east. If there are bells, they're there."
+    }
+  ],
+  "enemies": [
+    {
+      "spawn": "ressa",
+      "classId": "paladin",
+      "level": 11,
+      "items": [
+        "silver_lance",
+        "steel_sword"
+      ],
+      "name": "Captain Ressa",
+      "ai": "stationary",
+      "boss": true,
+      "trait": "rally",
+      "bonus": {
+        "hp": 8,
+        "def": 3,
+        "skl": 2
+      }
+    },
+    {
+      "spawn": "pal1",
+      "classId": "paladin",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "pal2",
+      "classId": "paladin",
+      "level": 9,
+      "items": [
+        "silver_sword"
+      ]
+    },
+    {
+      "spawn": "pal3",
+      "classId": "paladin",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "pal4",
+      "classId": "great_knight",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "nt1",
+      "classId": "nomad_trooper",
+      "level": 9,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "nt2",
+      "classId": "nomad_trooper",
+      "level": 9,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 9,
+      "items": [
+        "silver_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "sniper2",
+      "classId": "sniper",
+      "level": 9,
+      "items": [
+        "silver_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 9,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "general1",
+      "classId": "general",
+      "level": 9,
+      "items": [
+        "steel_lance",
+        "javelin"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "sage1",
+      "classId": "sage",
+      "level": 9,
+      "items": [
+        "fire",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "bishop1",
+      "classId": "bishop",
+      "level": 9,
+      "items": [
+        "spark",
+        "mend"
+      ]
+    },
+    {
+      "spawn": "dk1",
+      "classId": "drake_knight",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "dk2",
+      "classId": "drake_knight",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r3a",
+      "classId": "paladin",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r3b",
+      "classId": "paladin",
+      "level": 9,
+      "items": [
+        "steel_sword"
+      ],
+      "turn": 3
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Ferryman",
+          "side": "right",
+          "text": "Forty years I've rowed this ford, and never charged a soldier. Don't make me start now. Here."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "item": "silver_bow",
+      "lines": [
+        {
+          "speaker": "Ferryman",
+          "side": "right",
+          "text": "The captain's riders left this behind. I'd rather you had it than they came back for it.",
+          "face": "smile"
+        }
+      ]
+    }
+  ]
+}

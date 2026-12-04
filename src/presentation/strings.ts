@@ -317,6 +317,9 @@ const EN = {
   "extras.track.ending.where": "in the ending",
 
   // Finished campaign
+  "finished.menu.sequel": "The Regent's Shadow",
+  "finished.about.sequel": "A year later: go on with this army into the north of Varnhold",
+  "finished.headingSequel": "The Regent's Shadow complete{plus}",
   "finished.menu.replay": "Replay a chapter",
   "finished.menu.plus": "New Game+",
   "finished.menu.back": "Back",

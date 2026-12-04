@@ -2,7 +2,8 @@
 
 A turn-based tactics RPG in the spirit of classic handheld strategy games, written in TypeScript. Aren of Velden leads
 a small army through thirteen chapters, by the coast road or over the mountains, with four side chapters along the way,
-to win back the kingdom from the usurper on the Serpent's Throne. Between battles: supports, a shop, branching
+to win back the kingdom from the usurper on the Serpent's Throne; then, in *The Regent's Shadow*, eight more chapters
+with the same army a year later. Between battles: supports, a shop, branching
 promotions and class skills, a world map with skirmishes, and an Extras menu. See [docs/DESIGN.md](docs/DESIGN.md);
 [docs/ROADMAP-2.0.md](docs/ROADMAP-2.0.md) tells how 2.0 came about.
 
@@ -245,6 +246,17 @@ can walk to every enemy tile).
 **Challenge rules:** New Game also offers two rules, toggled under the modes: **Ironman** (a
 chapter lost is the campaign lost, and there's no Rewind; skirmishes can still be lost) and
 **Frugal** (no shop and no free Armory).
+
+**The Regent's Shadow (3.0):** once the ending has played, Continue on that slot offers *The
+Regent's Shadow*, a second campaign of eight chapters set a year later, played with the army
+as it ended (levels, items and supports; whoever fell stays fallen) and a purse topped up by
+the kings. Grey-robed pilgrims are crossing the north of Varnhold, and the bells of a temple
+under the mountains ring at night. From the Wolfspine's north slope to the frozen town of
+Frostmere, the Lantern Wood, Greywater Ford, the Bell Tower and the Serpent's Stair, down to
+the Temple Below: two new recruits (Halla, a Ranger, and Corra, a Warlock Aren can talk
+over), bosses who rally and regenerate, map shops, snow, and its own ending, with an
+epilogue that tells what became of everyone who saw it through. `SIM_SEQUEL=1 npm run sim`
+simulates it after the first campaign.
 
 **After the ending:** Continue on a finished campaign offers **Replay a chapter**: fight any
 chapter it won again with the army as it ended, for a better rank (the list keeps each
