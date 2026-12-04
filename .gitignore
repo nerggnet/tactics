@@ -7,3 +7,6 @@ coverage/
 src-tauri/target/
 test-results/
 playwright-report/
+
+# Agent worktrees (Claude Code)
+.claude/worktrees/
