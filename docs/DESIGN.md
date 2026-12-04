@@ -289,6 +289,10 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Classic** (permadeath), **Casual** (fallen units return after the chapter, with the
   stats they had before it and the items they had when they fell) or **Hard** (permadeath and stronger enemies) is
   chosen at New Game and can't be changed later.
+- **Rewind** (Casual only): the battle scene keeps the state at the start of the last five
+  player phases (`REWIND_TURNS`), and the map menu's Rewind puts one back. Because the
+  engine is deterministic and the state is plain data, this is just a snapshot; it is kept
+  in memory only, so a resumed battle starts with none.
 
 ### 5.7 Items and inventory
 
@@ -388,6 +392,8 @@ All problems are collected and reported together, each prefixed with file and pa
 - **Generic enemies** get the class's base stats plus *average* growth per level above 1
   (rounded), plus an optional `bonus` for bosses. Named player units use their own stats.
 - **Campaign order** follows `next`; the first chapter is the one no other chapter points to.
+- `par`: the turns a good player needs (first set from `npm run sim`'s averages; survive and
+  defend chapters at most their turn count). The chapter's rank compares the turns taken with it.
 - Generic enemies get exactly the weapon ranks their items require.
 - An enemy can instead be a **named character**: `{ "spawn": "rook", "unit": "rook" }` uses
   that character's stats and items (needed for Talk recruits).
@@ -477,6 +483,12 @@ and `alive`/`dead` status), the convoy, and the chapters completed.
 - **After a victory:** survivors keep their growth and items; deployed units missing at the
   end have **fallen permanently** (their items went to the convoy); the convoy carries over.
   Units start every chapter at full HP.
+- **Records and ranks** (`src/content/records.ts`): the battle's `tally` (engine: fights and
+  kills of each player unit, counted in the attack) is added to each deployed unit's
+  `records` (with one more chapter), and the campaign's `history` gets the chapter's turns
+  and fallen count. The rank is derived from these and the chapter's `par`: S within par with
+  nobody fallen, one rank lower per fallen unit and for going over par, two for going over
+  1.5 × par, down to D.
 
 ## 8. Persistence
 
@@ -513,7 +525,9 @@ Development runs started with `?chapter=` are not saved and cannot suspend.
 ### 8.3 Versioning and validation
 
 Every save has `version` (currently 2; v1 → v2 adds the battle's reinforcements and map
-events and the suspend save's `prepared` campaign). Loading runs migrations `v1 → v2 → … → current`
+events and the suspend save's `prepared` campaign). Smaller additions are optional fields
+instead, so older saves load unchanged: e.g. 1.1's unit `records`, the campaign's `history`
+and the battle's `tally`. Loading runs migrations `v1 → v2 → … → current`
 (`MIGRATIONS` in `src/platform/saveFormat.ts`), then validates the whole file with Zod and
 checks that every chapter, class, item and terrain it mentions still exists. A save from a
 newer game version or a damaged/incompatible save is shown as "unreadable" instead of

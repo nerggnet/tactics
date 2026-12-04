@@ -2,6 +2,7 @@
   "id": "ch11",
   "title": "The Glass Desert",
   "map": "ch11",
+  "par": 15,
   "next": "ch12",
   "objective": {
     "type": "seize",

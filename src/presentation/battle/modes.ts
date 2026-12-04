@@ -3,7 +3,7 @@
 import type { Action } from "../../engine/actions";
 import type { MoveRange } from "../../engine/movement";
 import type { Threat } from "../../engine/threat";
-import type { Faction, Pos, UnitState } from "../../engine/types";
+import type { Faction, GameState, Pos, UnitState } from "../../engine/types";
 import type { Anim } from "../animations";
 import type { Sfx } from "../audio";
 import type { Button } from "../input";
@@ -39,6 +39,8 @@ export type Mode =
   /** Choose one of several tiles (talk partner, rescue target, drop tile, door/chest). */
   | { kind: "pick"; move: PendingMove; tiles: readonly Pos[]; index: number; onPick: (p: Pos) => void }
   | { kind: "map-menu"; menu: Menu }
+  /** Casual mode: back to the start of one of the last player phases (`targets`, as the menu lists them). */
+  | { kind: "rewind-menu"; menu: Menu; targets: readonly GameState[] }
   | { kind: "objective" }
   | { kind: "stats"; unitIds: readonly string[]; index: number; returnTo: Mode }
   | { kind: "playback"; anims: Anim[]; then: () => void }
@@ -46,6 +48,8 @@ export type Mode =
   | { kind: "ended"; outcome: "victory" | "defeat" };
 
 export const BANNER_MS = 1100;
+/** Casual mode: how many player-phase starts Rewind can go back to. */
+export const REWIND_TURNS = 5;
 export const TITLE_MS = 1800;
 export const AI_FOCUS_MS = 300;
 export const AI_GAP_MS = 150;

@@ -2,6 +2,7 @@
   "id": "ch12",
   "title": "Varn Keep",
   "map": "ch12",
+  "par": 7,
   "next": "ch13",
   "objective": {
     "type": "seize",

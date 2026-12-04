@@ -58,6 +58,26 @@ describe("campaign", () => {
     for (const id of content.chapters[second]!.recruits) expect(battle2.units.some((u) => u.id === id)).toBe(true);
   });
 
+  it("keeps each deployed unit's records and the chapter's result", () => {
+    const prepared = prepareChapter(content, newCampaign(content));
+    const battle = createBattle(content, prepared, 1);
+    const [lord, victim, idle] = [battle.units.find((u) => u.isLord)!, ...battle.units.filter((u) => u.faction === "player" && !u.isLord)];
+    const final = { ...ending(battle, { dead: [victim!.id] }), turn: 7, tally: { [lord.id]: { combats: 3, kills: 2 }, [victim!.id]: { combats: 1, kills: 0 } } };
+    const next = finishChapter(content, prepared, final);
+    expect(next.history).toEqual([{ chapterId: first, turns: 7, fallen: 1 }]);
+    const records = (id: string) => next.roster.find((u) => u.id === id)!.records;
+    expect(records(lord.id)).toEqual({ chapters: 1, combats: 3, kills: 2 });
+    expect(records(victim!.id)).toEqual({ chapters: 1, combats: 1, kills: 0 }); // remembered after falling
+    expect(records(idle!.id)).toEqual({ chapters: 1, combats: 0, kills: 0 });
+
+    // The next chapter adds to them.
+    const prepared2 = prepareChapter(content, next);
+    const final2 = { ...createBattle(content, prepared2, 1), turn: 9, tally: { [lord.id]: { combats: 1, kills: 1 } } };
+    const after = finishChapter(content, prepared2, final2);
+    expect(after.roster.find((u) => u.id === lord.id)!.records).toEqual({ chapters: 2, combats: 4, kills: 3 });
+    expect(after.history).toEqual([...next.history!, { chapterId: second, turns: 9, fallen: 0 }]);
+  });
+
   it("ends after the last chapter", () => {
     let last = first;
     while (content.chapters[last]!.next) last = content.chapters[last]!.next!;
@@ -222,7 +242,8 @@ describe("casual mode", () => {
       const bryn = next.roster.find((u) => u.id === "bryn")!;
       if (mode === "casual") {
         expect(next.mode).toBe("casual");
-        expect(bryn).toEqual({ ...prepared.roster.find((u) => u.id === "bryn")!, inventory: items }); // as they were when they fell
+        // As they were when they fell, with the chapter in their records.
+        expect(bryn).toEqual({ ...prepared.roster.find((u) => u.id === "bryn")!, inventory: items, records: { chapters: 1, combats: 0, kills: 0 } });
       } else {
         expect(next.mode).toBeUndefined();
         expect(bryn.status).toBe("dead");

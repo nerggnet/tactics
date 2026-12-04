@@ -294,4 +294,14 @@ export type GameState = {
   readonly instantLevel?: boolean;
   /** Casual mode: the items each fallen player unit had when it fell. */
   readonly fallenItems?: readonly { readonly unitId: string; readonly items: readonly ItemStack[] }[];
+  /** Fights and kills of each player unit in this battle, for its records (absent = none yet). */
+  readonly tally?: Readonly<Record<string, Tally>>;
+};
+
+/** What one unit did in one battle. */
+export type Tally = {
+  /** Fights taken part in, attacking or defending. */
+  readonly combats: number;
+  /** Enemies defeated. */
+  readonly kills: number;
 };

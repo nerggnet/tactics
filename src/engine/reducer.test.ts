@@ -95,6 +95,23 @@ describe("attack", () => {
     expect(r.state.rng).not.toBe(s.rng);
   });
 
+  it("tallies fights and kills of player units, attacking or defending", () => {
+    const a = makeUnit("a", "walker", "player", 0, 0, { items: ["sword"], stats: sure });
+    const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], hp: 5 });
+    const tough = makeUnit("t", "walker", "enemy", 0, 1, { items: ["axe"], stats: { hp: 99 } });
+    const attack = (s: GameState, unitId: string, targetId: string) =>
+      ok(apply(testData, s, { type: "attack", unitId, path: [getUnit(s, unitId)!.pos], weaponSlot: 0, targetId })).state;
+    const s0 = makeState(map, [a, e, tough]);
+    expect(s0.tally).toBeUndefined();
+    const s1 = attack(s0, "a", "t");
+    expect(s1.tally).toEqual({ a: { combats: 1, kills: 0 } });
+    const s2 = attack({ ...s1, units: s1.units.map((u) => ({ ...u, hasActed: false })) }, "a", "e");
+    expect(s2.tally).toEqual({ a: { combats: 2, kills: 1 } });
+    // An enemy attacking counts for the player unit defending; enemies have no tally.
+    const s3 = attack({ ...s2, phase: "enemy" }, "t", "a");
+    expect(s3.tally).toEqual({ a: { combats: 3, kills: 1 } });
+  });
+
   it("sends a fallen player unit's items, as they are, to the convoy (as far as it has room)", () => {
     const p = makeUnit("p", "walker", "player", 0, 0, { items: ["sword", "lance"], hp: 1 });
     const e = makeUnit("e", "walker", "enemy", 1, 0, { items: ["axe"], stats: { hp: 99, skl: 20 } });

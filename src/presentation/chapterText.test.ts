@@ -9,12 +9,13 @@ describe("chapter texts", () => {
     expect(chapterHeading(content, first)).toBe(`Chapter 1: ${content.chapters[first]!.title}`);
   });
 
-  it("sums up a won chapter", () => {
-    expect(chapterSummary("slot2", [], false, false)).toBe("Progress saved to slot 2.\nEveryone made it through.");
-    expect(chapterSummary(null, ["Bryn"], false, true)).toBe(
-      "Progress is not saved in this run.\nFallen: Bryn.\nCheats were used in this battle; the save is marked.",
+  it("sums up a won chapter: rank, best unit, the fallen, the save", () => {
+    const won = { slot: "slot2", turns: 9, par: 10, fallen: [], best: { name: "Bryn", kills: 4 }, casual: false, cheated: false } as const;
+    expect(chapterSummary(won)).toBe("Rank S · 9 turns (par 10)\nBest: Bryn, 4 defeated\nEveryone made it through.\nProgress saved to slot 2.");
+    expect(chapterSummary({ ...won, slot: null, turns: 1, par: 1, fallen: ["Bryn"], best: null, cheated: true })).toBe(
+      "Rank A · 1 turn (par 1)\nFallen: Bryn.\nProgress is not saved in this run.\nCheats were used in this battle; the save is marked.",
     );
-    expect(chapterSummary("slot1", ["Bryn", "Ilse"], true, false)).toContain("Bryn, Ilse fell, and will rejoin");
+    expect(chapterSummary({ ...won, fallen: ["Bryn", "Ilse"], casual: true })).toContain("Bryn, Ilse fell, and will rejoin");
   });
 
   it("ends with a page per survivor, then The End remembering the fallen", () => {
@@ -23,5 +24,24 @@ describe("chapter texts", () => {
     expect(pages.at(-1)!.text).toContain("In memory of Bryn");
     expect(pages.some((p) => p.title === "Bryn")).toBe(false);
     expect(endingPages(content, finishedCampaign(content)).at(-1)!.text).toContain("Everyone came home.");
+  });
+
+  it("adds each survivor's records and the campaign's ranks to the ending", () => {
+    const done = finishedCampaign(content);
+    const [s, a] = [content.chapters[done.completed[0]!]!, content.chapters[done.completed[1]!]!];
+    const campaign = {
+      ...done,
+      roster: done.roster.map((u) => (u.isLord ? { ...u, records: { chapters: 13, combats: 80, kills: 40 } } : u)),
+      history: [
+        { chapterId: s.id, turns: s.par, fallen: 0 },
+        { chapterId: a.id, turns: a.par + 1, fallen: 0 },
+      ],
+    };
+    const pages = endingPages(content, campaign);
+    const lord = done.roster.find((u) => u.isLord)!;
+    expect(pages.find((p) => p.title === lord.name)!.text).toMatch(/\n\n13 chapters, 80 fights, 40 enemies defeated\.$/);
+    expect(pages.at(-1)!.text).toContain(`${s.par + a.par + 1} turns · 1 of 2 chapters ranked S`);
+    // Without records (a campaign from before 1.1), the pages are as they were.
+    expect(endingPages(content, done).at(-1)!.text).not.toContain("ranked");
   });
 });

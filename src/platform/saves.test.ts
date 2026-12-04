@@ -37,6 +37,22 @@ describe.each<[string, () => SaveStore]>([
     expect(await saves.loadSuspend()).toBeNull();
   });
 
+  it("keeps records, chapter results and the battle's tally", async () => {
+    const saves = new Saves(makeStore(), content);
+    const lord = prepared.roster.find((u) => u.isLord)!;
+    const withRecords = {
+      ...prepared,
+      roster: prepared.roster.map((u) => (u.id === lord.id ? { ...u, records: { chapters: 2, combats: 9, kills: 4 } } : u)),
+      history: [{ chapterId: content.firstChapter, turns: 8, fallen: 1 }],
+    };
+    await saves.saveCampaign("slot1", withRecords);
+    expect((await saves.loadCampaign("slot1"))?.campaign).toEqual(withRecords);
+    const tallied = { ...battle, tally: { [lord.id]: { combats: 1, kills: 1 } } };
+    await saves.suspend("slot1", withRecords, withRecords, tallied);
+    expect((await saves.loadSuspend())?.battle).toEqual(tallied);
+    await saves.clearSuspend();
+  });
+
   it("reports unreadable slots instead of failing", async () => {
     const store = makeStore();
     await store.save("slot3", { hello: "world" });

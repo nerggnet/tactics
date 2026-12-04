@@ -31,7 +31,7 @@ import { PALETTE } from "./theme";
 import { Menu } from "./ui";
 import { Camera } from "./battle/camera";
 import { MapView, type Highlights } from "./battle/mapView";
-import { BANNER_MS, BROWSE, destination, DIRS, inputSound, onMap, TITLE_MS, WATCHING, type Mode, type PendingMove } from "./battle/modes";
+import { BANNER_MS, BROWSE, destination, DIRS, inputSound, onMap, REWIND_TURNS, TITLE_MS, WATCHING, type Mode, type PendingMove } from "./battle/modes";
 import { eventAnimations } from "./battle/playback";
 import { weaponFor } from "./battle/options";
 import { ItemMenus } from "./battle/itemMenus";
@@ -74,6 +74,8 @@ export class BattleScene implements Scene {
   /** What the helpers in battle/ need from the scene; also drives the enemy phase (battle/enemyTurn.ts). */
   private readonly host: EnemyTurnHost & { afterPlayerAction(): void };
   private state: GameState;
+  /** Casual mode: the battle at the start of recent player phases, oldest first (for Rewind). */
+  private turnStarts: GameState[] = [];
   private mode: Mode = BROWSE;
   private showThreat = false;
 
@@ -125,6 +127,7 @@ export class BattleScene implements Scene {
   }
 
   private startBattle(): void {
+    this.rememberTurnStart();
     this.showThreat = false;
     this.map.reset(this.state);
     this.focusFirstReadyUnit(true);
@@ -193,6 +196,7 @@ export class BattleScene implements Scene {
       case "item-menu":
       case "item-action":
       case "map-menu":
+      case "rewind-menu":
         return mode.menu;
       default:
         return null;
@@ -350,6 +354,13 @@ export class BattleScene implements Scene {
         else if (button === "a" && mode.menu.selected === "Objective") this.enterMode({ kind: "objective" });
         else if (button === "a" && mode.menu.selected === "Suspend") this.callbacks.onSuspend?.(this.state);
         else if (button === "a" && mode.menu.selected === "Options") this.callbacks.onOptions();
+        else if (button === "a" && mode.menu.selected === "Rewind") this.openRewindMenu();
+        return;
+
+      case "rewind-menu":
+        if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
+        else if (button === "b") this.openMapMenu();
+        else if (button === "a") this.rewindTo(mode.targets[mode.menu.selectedIndex]!);
         return;
 
       case "objective":
@@ -452,8 +463,43 @@ export class BattleScene implements Scene {
 
 
   private openMapMenu(): void {
-    const options = ["Objective", ...(this.callbacks.onSuspend ? ["Suspend"] : []), "Options", "End Turn"];
+    const rewind = this.rewindTargets().length > 0 ? ["Rewind"] : [];
+    const options = ["Objective", ...rewind, ...(this.callbacks.onSuspend ? ["Suspend"] : []), "Options", "End Turn"];
     this.enterMode({ kind: "map-menu", menu: new Menu(options) });
+  }
+
+  // -------------------------------------------------------------------------
+  // Rewind (Casual mode)
+  // -------------------------------------------------------------------------
+
+  /** Casual mode: remembers the battle as this player phase starts (or as a battle is resumed). */
+  private rememberTurnStart(): void {
+    if (!this.state.casual || this.state.phase !== "player") return;
+    this.turnStarts = [...this.turnStarts.slice(-(REWIND_TURNS - 1)), this.state];
+  }
+
+  /** Player-phase starts the battle can go back to, the latest first; not the moment it is in now. */
+  private rewindTargets(): GameState[] {
+    if (!this.state.casual || this.state.phase !== "player" || this.state.outcome !== "ongoing") return [];
+    return this.turnStarts.filter((s) => s !== this.state).reverse();
+  }
+
+  private openRewindMenu(): void {
+    const targets = this.rewindTargets();
+    const latest = this.turnStarts.at(-1);
+    const labels = targets.map((s) => (s === latest ? `Start of turn ${s.turn}` : `Turn ${s.turn}`));
+    this.enterMode({ kind: "rewind-menu", menu: new Menu(labels), targets });
+  }
+
+  /** Puts the battle back as it was at `target` (a remembered player-phase start). */
+  private rewindTo(target: GameState): void {
+    this.turnStarts = this.turnStarts.slice(0, this.turnStarts.indexOf(target) + 1);
+    this.state = target;
+    this.showThreat = false;
+    this.map.reset(this.state);
+    this.focusFirstReadyUnit(true);
+    audio.play("phase");
+    this.enterMode(BROWSE);
   }
 
   /** Opens the stat screen for the unit under the cursor, cycling through its faction. */
@@ -532,7 +578,10 @@ export class BattleScene implements Scene {
     audio.music(this.phaseMusic(phase));
     audio.play("phase");
     this.showThreat = false;
-    if (phase === "player") this.focusFirstReadyUnit(false);
+    if (phase === "player") {
+      this.rememberTurnStart();
+      this.focusFirstReadyUnit(false);
+    }
     this.enterMode({ kind: "banner", remaining: BANNER_MS, phase });
   }
 
@@ -601,7 +650,7 @@ export class BattleScene implements Scene {
 
   /** The battle as the ":" console sees it (see commands.ts). */
   consoleHandle(): BattleHandle {
-    const idle = ["browse", "move-select", "map-menu", "objective", "stats"].includes(this.mode.kind);
+    const idle = ["browse", "move-select", "map-menu", "rewind-menu", "objective", "stats"].includes(this.mode.kind);
     return {
       state: this.state,
       cursorUnitId: unitAt(this.state, this.cursor.tile)?.id ?? null,

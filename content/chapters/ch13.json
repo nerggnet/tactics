@@ -2,6 +2,7 @@
   "id": "ch13",
   "title": "The Serpent's Throne",
   "map": "ch13",
+  "par": 8,
   "objective": {
     "type": "defeat",
     "target": "boss"

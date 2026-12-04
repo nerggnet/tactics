@@ -152,13 +152,38 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
   const aFinal = award(a, d);
   const dFinal = award(d, a);
 
-  let next: GameState = { ...state, units: replaceUnits(state, [aFinal, dFinal]), rng, convoy, ...(fallenItems ? { fallenItems } : {}) };
+  let next: GameState = {
+    ...state,
+    units: replaceUnits(state, [aFinal, dFinal]),
+    rng,
+    convoy,
+    ...(fallenItems ? { fallenItems } : {}),
+    ...tallied(state.tally, [
+      [a, d],
+      [d, a],
+    ]),
+  };
   const outcome = evaluateOutcome(next, died);
   if (outcome !== "ongoing") {
     next = { ...next, outcome };
     events.push({ type: "battle-ended", outcome });
   }
   return done(next, events);
+}
+
+/**
+ * The battle's tally after a fight: each player unit in it gets a fight, and a kill if the
+ * other side fell. `pairs` lists [unit, opponent] as they left the fight.
+ */
+function tallied(tally: GameState["tally"], pairs: ReadonlyArray<readonly [UnitState, UnitState]>): Pick<GameState, "tally"> {
+  const players = pairs.filter(([u]) => u.faction === "player");
+  if (players.length === 0) return tally ? { tally } : {};
+  const next = { ...tally };
+  for (const [u, other] of players) {
+    const t = next[u.id] ?? { combats: 0, kills: 0 };
+    next[u.id] = { combats: t.combats + 1, kills: t.kills + (other.hp <= 0 ? 1 : 0) };
+  }
+  return { tally: next };
 }
 
 function applyStaff(data: GameData, state: GameState, action: Extract<Action, { type: "staff" }>): ApplyResult {

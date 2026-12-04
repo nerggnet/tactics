@@ -199,6 +199,8 @@ export const chapterFileSchema = z.strictObject({
   map: z.string().min(1),
   /** Chapter that follows a victory; omit for the last chapter. */
   next: idSchema.optional(),
+  /** Turns a good player needs; the chapter's rank compares the turns taken with it. */
+  par: z.int().min(1),
   objective: z.discriminatedUnion("type", [
     z.strictObject({ type: z.literal("rout") }),
     /** `at` names an object in the map's object layer. */

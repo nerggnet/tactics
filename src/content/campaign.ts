@@ -8,7 +8,7 @@
 //   next     = finishChapter(content, prepared, finalBattleState)   // on victory
 // A defeat simply retries from the unprepared `campaign` again.
 
-import type { DialogueLine, GameState, ItemStack, RankType, Stats, UnitState } from "../engine/types";
+import type { DialogueLine, GameState, ItemStack, RankType, Stats, Tally, UnitState } from "../engine/types";
 import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/items";
 import type { GameContent } from "./load";
 
@@ -26,6 +26,20 @@ export type RosterUnit = {
   readonly status: "alive" | "dead";
   /** Chapter in which the unit fell. */
   readonly diedIn?: string;
+  /** What the unit has done in the campaign (absent until its first chapter). */
+  readonly records?: UnitRecords;
+};
+
+/** A unit's campaign records: chapters fought, and its tally over all of them. */
+export type UnitRecords = Tally & { readonly chapters: number };
+
+/** How a won chapter went, for its rank. */
+export type ChapterResult = {
+  readonly chapterId: string;
+  /** The turn on which it was won. */
+  readonly turns: number;
+  /** Deployed units who fell (in Casual mode they came back). */
+  readonly fallen: number;
 };
 
 export type CampaignState = {
@@ -47,6 +61,8 @@ export type CampaignState = {
   readonly instantLevel?: boolean;
   /** Units chosen in the preparations screen, in deploy order (only while preparing a chapter). */
   readonly deployment?: readonly string[];
+  /** Every chapter won, in order (absent in campaigns from before 1.1 until their next victory). */
+  readonly history?: readonly ChapterResult[];
 };
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
@@ -114,7 +130,7 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 export function finishChapter(
   content: GameContent,
   prepared: CampaignState,
-  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel">,
+  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally">,
 ): CampaignState {
   const chapterId = prepared.chapterId!;
   const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
@@ -131,8 +147,9 @@ export function finishChapter(
     weaponRanks: s.weaponRanks,
   });
 
-  const roster = prepared.roster.map((u): RosterUnit => {
-    if (!deployed.has(u.id)) return u;
+  const roster = prepared.roster.map((unit): RosterUnit => {
+    if (!deployed.has(unit.id)) return unit;
+    const u = withRecords(unit, final.tally?.[unit.id]);
     const s = survivors.get(u.id);
     // A fallen unit's items went to the convoy when it fell (see the engine's attack); in
     // Casual mode they stayed with the unit (saves from before that have none here).
@@ -142,17 +159,27 @@ export function finishChapter(
   });
   // Characters recruited during the battle (e.g. by talking) join the roster.
   const known = new Set(roster.map((u) => u.id));
-  const joined = [...survivors.values()].filter((s) => !known.has(s.id) && content.units[s.id]).map((s) => grown(recruit(content, s.id), s));
+  const joined = [...survivors.values()]
+    .filter((s) => !known.has(s.id) && content.units[s.id])
+    .map((s) => grown(withRecords(recruit(content, s.id), final.tally?.[s.id]), s));
+  const fallen = [...deployed].filter((id) => !survivors.has(id)).length;
 
   return {
     chapterId: content.chapters[chapterId]!.next ?? null,
     roster: [...roster, ...joined],
     convoy: final.convoy,
     completed: [...prepared.completed, chapterId],
+    history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen }],
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
     ...(prepared.mode ? { mode: prepared.mode } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),
   };
+}
+
+/** A unit's records with one more chapter, and what it did in it. */
+function withRecords(u: RosterUnit, tally: Tally | undefined): RosterUnit {
+  const r = u.records ?? { chapters: 0, combats: 0, kills: 0 };
+  return { ...u, records: { chapters: r.chapters + 1, combats: r.combats + (tally?.combats ?? 0), kills: r.kills + (tally?.kills ?? 0) } };
 }
 
 /**

@@ -4,35 +4,58 @@
 import { chapterNumber, epilogue, type CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { SlotId } from "../platform/saveFormat";
+import { chapterRank, rankOf, recordsLine } from "../content/records";
 
 /** "Chapter 3: Hold the Pass". */
 export function chapterHeading(content: GameContent, chapterId: string): string {
   return `Chapter ${chapterNumber(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
 }
 
-/** The message after a won chapter: where it was saved, who fell, whether cheats were used. */
-export function chapterSummary(slot: SlotId | null, fallen: readonly string[], casual: boolean, cheated: boolean): string {
+export type ChapterSummary = {
+  /** Where progress was saved; null for unsaved (development) runs. */
+  readonly slot: SlotId | null;
+  readonly turns: number;
+  readonly par: number;
+  readonly fallen: readonly string[];
+  /** The unit that defeated the most enemies, if anyone did. */
+  readonly best: { readonly name: string; readonly kills: number } | null;
+  readonly casual: boolean;
+  readonly cheated: boolean;
+};
+
+/** The message after a won chapter: turns and rank, who did best, who fell, where it was saved. */
+export function chapterSummary(s: ChapterSummary): string {
+  const rank = chapterRank(s.par, { turns: s.turns, fallen: s.fallen.length });
   return [
-    slot ? `Progress saved to slot ${slot.slice(-1)}.` : "Progress is not saved in this run.",
-    fallen.length === 0
+    `Rank ${rank} · ${s.turns} ${s.turns === 1 ? "turn" : "turns"} (par ${s.par})`,
+    ...(s.best ? [`Best: ${s.best.name}, ${s.best.kills} defeated`] : []),
+    s.fallen.length === 0
       ? "Everyone made it through."
-      : casual
-        ? `${fallen.join(", ")} fell, and will rejoin for the next chapter.`
-        : `Fallen: ${fallen.join(", ")}.`,
-    ...(cheated ? ["Cheats were used in this battle; the save is marked."] : []),
+      : s.casual
+        ? `${s.fallen.join(", ")} fell, and will rejoin for the next chapter.`
+        : `Fallen: ${s.fallen.join(", ")}.`,
+    s.slot ? `Progress saved to slot ${s.slot.slice(-1)}.` : "Progress is not saved in this run.",
+    ...(s.cheated ? ["Cheats were used in this battle; the save is marked."] : []),
   ].join("\n");
 }
 
 /** After the final chapter: one page per surviving character, then "The End". */
 export function endingPages(content: GameContent, campaign: CampaignState): Array<{ title: string; text: string }> {
   const { endings, fallen } = epilogue(content, campaign);
+  const records = new Map(campaign.roster.map((u) => [u.name, recordsLine(u)]));
+  const ranks = (campaign.history ?? []).map((r) => rankOf(content, r)).filter((r) => r !== null);
+  const turns = (campaign.history ?? []).reduce((sum, r) => sum + r.turns, 0);
   return [
-    ...endings.map((e) => ({ title: e.name, text: e.text })),
+    ...endings.map((e) => {
+      const r = records.get(e.name);
+      return { title: e.name, text: r ? `${e.text}\n\n${r}.` : e.text };
+    }),
     {
       title: "The End",
       text: [
         "Thank you for playing!",
         fallen.length > 0 ? `In memory of ${fallen.join(", ")}.` : "Everyone came home.",
+        ...(ranks.length > 0 ? [`${turns} turns · ${ranks.filter((r) => r === "S").length} of ${ranks.length} chapters ranked S`] : []),
         ...(campaign.cheated ? ["(Cheats were used in this playthrough.)"] : []),
       ].join("\n\n"),
     },

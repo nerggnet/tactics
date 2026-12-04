@@ -37,6 +37,35 @@ test("a Casual game is marked on its save slot", async ({ page }) => {
   expect((await readSave(page, "slot1"))?.campaign).toMatchObject({ mode: "casual" });
 });
 
+test("Casual mode can rewind to the start of an earlier turn", async ({ page }) => {
+  const errors = await openGame(page);
+  await press(page, "x", "x"); // New Game → slot 1
+  await waitFor(page, "mode");
+  await press(page, "ArrowDown", "x"); // Casual
+  await waitFor(page, "dialogue");
+  await press(page, "Enter"); // skip the intro
+  await waitFor(page, "prep");
+  await press(page, "ArrowUp", "x"); // Fight!
+  const start = (await waitFor(page, "battle", "browse")).battle!;
+
+  // Nothing to go back to yet.
+  await press(page, "Enter");
+  expect((await waitFor(page, "battle", "map-menu")).battle!.menu).toEqual(["Objective", "Suspend", "Options", "End Turn"]);
+  await press(page, "ArrowUp", "x"); // End Turn
+  await expect.poll(async () => (await info(page)).battle?.turn, { timeout: 60_000 }).toBe(2);
+  await waitFor(page, "battle", "browse", 60_000);
+
+  await press(page, "Enter");
+  expect((await waitFor(page, "battle", "map-menu")).battle!.menu).toEqual(["Objective", "Rewind", "Suspend", "Options", "End Turn"]);
+  await press(page, "ArrowDown", "x");
+  expect((await waitFor(page, "battle", "rewind-menu")).battle!.menu).toEqual(["Turn 1"]);
+  await press(page, "x");
+  const back = (await waitFor(page, "battle", "browse")).battle!;
+  expect(back.turn).toBe(1);
+  expect(back.units).toEqual(start.units);
+  expect(errors).toEqual([]);
+});
+
 test("a Hard game is marked on its save slot", async ({ page }) => {
   await openGame(page);
   await press(page, "x", "x"); // New Game → slot 1

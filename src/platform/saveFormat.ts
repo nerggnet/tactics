@@ -56,6 +56,7 @@ const rosterUnit = z.strictObject({
   isLord: z.boolean(),
   status: z.enum(["alive", "dead"]),
   diedIn: z.string().optional(),
+  records: z.strictObject({ chapters: int.min(0), combats: int.min(0), kills: int.min(0) }).optional(),
 });
 
 const campaign = z.strictObject({
@@ -67,6 +68,7 @@ const campaign = z.strictObject({
   cheated: z.boolean().optional(),
   instantLevel: z.boolean().optional(),
   mode: z.enum(["casual", "hard"]).optional(),
+  history: z.array(z.strictObject({ chapterId: z.string(), turns: int.min(1), fallen: int.min(0) })).optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });
@@ -118,6 +120,7 @@ const gameState = z.strictObject({
   casual: z.boolean().optional(),
   instantLevel: z.boolean().optional(),
   fallenItems: z.array(z.strictObject({ unitId: z.string(), items: z.array(stack) })).optional(),
+  tally: z.record(z.string(), z.strictObject({ combats: int.min(0), kills: int.min(0) })).optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
   villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), lines: z.array(dialogueLine), visited: z.boolean() })),
   chests: z.array(z.strictObject({ at: pos, item: z.string() })),

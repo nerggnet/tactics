@@ -249,7 +249,10 @@ export class PrepScene implements Scene {
         return `${mark} ${u.name.padEnd(7)} ${cls.padEnd(11)} Lv${String(u.level).padStart(2)}${u.isLord ? "  (lord)" : ""}`;
       });
       index = v.index;
-      hint = `Deploy ${this.deployment.length}/${this.slots}  ·  A: toggle  ·  B: back`;
+      // The highlighted unit's records, once it has fought a chapter.
+      const r = this.alive()[v.index]?.records;
+      const records = r ? `${r.chapters} ${r.chapters === 1 ? "chapter" : "chapters"}, ${r.kills} defeated` : null;
+      hint = `Deploy ${this.deployment.length}/${this.slots}  ·  ${records ? `${this.alive()[v.index]!.name}: ${records}` : "A: toggle  ·  B: back"}`;
     } else if (v.kind === "item-unit") {
       lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
       index = v.index;

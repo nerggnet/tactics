@@ -206,6 +206,9 @@ export class SlotScene implements Scene {
   }
 }
 
+/** Where a message's text must end, above the "Press A" hint. */
+const BODY_BOTTOM = SCREEN_H - 16;
+
 /** A title and a few lines of text; A continues. */
 export class MessageScene implements Scene {
   readonly root = new Container();
@@ -228,6 +231,9 @@ export class MessageScene implements Scene {
     b.style.align = "center";
     b.anchor.set(0.5, 0);
     b.position.set(SCREEN_W / 2, 72);
+    // Long text (a chapter summary or an ending, with large text) gets smaller rather than
+    // running into the hint.
+    for (let size = readingSize(); b.height > BODY_BOTTOM - 72 && size > 6; size--) b.style.fontSize = size - 1;
     const hint = label(waitForA ? "Press A" : "", { size: 7, color: PALETTE.textDim });
     hint.anchor.set(0.5, 1);
     hint.position.set(SCREEN_W / 2, SCREEN_H - 6);
@@ -504,7 +510,7 @@ export class ModeScene implements Scene {
   private static readonly ABOUT = [
     "Fallen units are lost for good — the way the genre was meant to be played. Every decision counts.",
     "Fallen units leave the battle but return after the chapter, with their items and the stats they had before it. " +
-      "If Aren falls, the battle is still lost.",
+      "If Aren falls, the battle is still lost. Start → Rewind goes back a few turns.",
     "Classic, against tougher enemies: they are a level or two higher and their commanders are stronger. " +
       "For players who know the genre.",
   ];

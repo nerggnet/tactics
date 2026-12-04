@@ -2,6 +2,7 @@
   "id": "ch9",
   "title": "Port Hale",
   "map": "ch9",
+  "par": 9,
   "next": "ch10",
   "objective": {
     "type": "arrive",

@@ -140,7 +140,9 @@ A new game starts with a choice of mode: **Classic** (fallen units are lost for 
 the stats they had before it; if Aren falls, the battle is still lost) or **Hard** (Classic
 against tougher enemies: one level higher in chapters 1–3 and for promoted enemies, two levels
 higher otherwise, and stronger named commanders). The save slot shows "Casual" or "Hard"; the
-mode can't be changed later. `SIM_MODE=hard npm run sim` simulates Hard mode; the CI balance
+mode can't be changed later. In Casual mode, **Rewind** in the map menu takes the battle back
+to the start of one of the last five turns (while it's running: a resumed battle starts without
+them). `SIM_MODE=hard npm run sim` simulates Hard mode; the CI balance
 check also plays four Hard campaigns and fails if any chapter becomes a dead end.
 
 
@@ -160,6 +162,13 @@ a turn, combat and the preparations in six short pages, and the first chapters s
 the first time something new comes up (selecting and moving, the forecast, the enemy phase,
 and each new kind of objective).
 
+
+**Ranks and records:** every chapter ends with a rank from S to D: S for winning within the
+chapter's par (a number of turns) with nobody fallen, one rank lower for each fallen unit and for
+going over par (two for taking more than half as long again). The summary also names who
+defeated the most enemies. Each unit keeps records (chapters, fights, enemies defeated),
+shown in the preparations screen's unit list and on its page of the ending, which also sums
+up the campaign's turns and ranks.
 
 The title screen offers **New Game** and **Continue** with three save slots, plus
 **Resume Chapter** after a Suspend (map menu). The campaign is saved automatically after

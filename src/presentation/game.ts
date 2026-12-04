@@ -19,6 +19,7 @@ import {
   type CampaignState,
 } from "../content/campaign";
 import type { GameContent } from "../content/load";
+import { mostKills } from "../content/records";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
 import type { SaveStore, Saves } from "../platform/saves";
@@ -438,7 +439,16 @@ export class Game {
     }
 
     const fallen = fallenInBattle(this.content, prepared, final).map((u) => u.name);
-    const summary = chapterSummary(this.slot, fallen, next.mode === "casual", final.cheated === true);
+    const best = mostKills(final.tally);
+    const summary = chapterSummary({
+      slot: this.slot,
+      turns: final.turn,
+      par: chapter.par,
+      fallen,
+      best: best ? { name: next.roster.find((u) => u.id === best.unitId)?.name ?? best.unitId, kills: best.kills } : null,
+      casual: next.mode === "casual",
+      cheated: final.cheated === true,
+    });
 
     const afterSummary = () => {
       if (next.chapterId) this.playChapter(next);
