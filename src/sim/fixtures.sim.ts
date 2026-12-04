@@ -3,7 +3,8 @@
 // what a save holds (see CLAUDE.md). It never overwrites an existing folder.
 //
 // The campaigns are played by the campaign simulation, so they hold what real play leaves:
-// - slot1: Classic on the mountain road, side chapters played, after chapter 9, with fallen units
+// - slot1: Classic on the coast road, gone on into The Regent's Shadow, after its chapter 15
+//   (Frostmere: Halla has joined)
 // - slot2: Casual, finished, with a chapter replayed for a better rank
 // - slot3: Hard New Game+ after chapter 2, Ironman and Frugal, with instant level-ups on (cheated)
 // - suspend: slot2 replaying chapter 7 (the Ashen Coast: villages whose lines have faces,
@@ -31,8 +32,8 @@ const out = `src/platform/fixtures/v${version}`;
  * into content.routes). Which seeds do changes as the game is tuned, so a fixed seed alone
  * would break this script.
  */
-function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, sides: boolean | "all" = false) {
-  const order = content.routes[route]!;
+function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, sides: boolean | "all" = false, sequel = false) {
+  const order = [...content.routes[route]!, ...(sequel ? (content.sequel?.routes[0] ?? []) : [])];
   for (let s = seed; s < seed + 50; s++) {
     let after: CampaignState | null = null;
     let prepared: CampaignState | null = null;
@@ -40,6 +41,7 @@ function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, s
       mode,
       route,
       sides,
+      sequel,
       onChapter: (chapter, _final, next) => {
         const i = order.indexOf(chapter.chapterId!);
         if (i === n - 1) after = next;
@@ -95,8 +97,7 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   if (existsSync(out)) throw new Error(`${out} exists already: saves of a released version are never changed`);
   const store = new MemoryStore();
   const saves = new Saves(store, content);
-  const mountains = content.routes.findIndex((r) => r.includes("hl9"));
-  const classic = campaignAfter(1, "classic", 9, mountains, "all");
+  const classic = campaignAfter(1, "classic", content.routes[0]!.length + 2, 0, false, true);
   const done = finishedCampaign(2, "casual");
   const replayed = finishReplay(content, done, "ch2", { turns: content.chapters.ch2!.par, fallen: 0 }).campaign;
   const coast = prepareReplay(replayed, "ch7");
@@ -104,7 +105,8 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   await saves.saveCampaign("slot1", classic.after);
   await saves.saveCampaign("slot2", replayed);
   await saves.saveCampaign("slot3", { ...hard.after, plus: 1, rules: { ironman: true, frugal: true }, instantLevel: true, cheated: true });
-  expect(classic.after.completed).toContain("hl8x");
+  expect(classic.after).toMatchObject({ chapterId: "rs3", sequel: true });
+  expect(classic.after.roster.some((u) => u.id === "halla")).toBe(true);
   const battle = withFallen(roundsIn(coast));
   expect(battle.outcome).toBe("ongoing");
   expect(battle.villages.some((v) => v.lines.some((l) => l.face))).toBe(true);
