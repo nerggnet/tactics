@@ -29,13 +29,16 @@ export function keySlots(data: GameData, unit: UnitState, lock: "door" | "chest"
 
 export const picksLocks = (data: GameData, unit: UnitState): boolean => getClass(data, unit.classId).picksLocks === true;
 
+/** Thieves (the AI profile) break open chests without a key, whatever their class. */
+const breaksChests = (unit: UnitState): boolean => unit.faction === "enemy" && unit.ai === "thief";
+
 /** Locked tiles the unit could open from `at`: doors next to it, a chest under it (with a matching key). */
 export function openableFrom(data: GameData, state: GameState, unit: UnitState, at: Pos): Pos[] {
   const candidates: Pos[] = [at, { x: at.x + 1, y: at.y }, { x: at.x - 1, y: at.y }, { x: at.x, y: at.y + 1 }, { x: at.x, y: at.y - 1 }];
   return candidates.filter((p) => {
     if (p.x < 0 || p.y < 0 || p.x >= state.map.width || p.y >= state.map.height) return false;
     const lock = terrainAt(data, state.map, p).lock;
-    if (!lock || (!picksLocks(data, unit) && keySlots(data, unit, lock).length === 0)) return false;
+    if (!lock || (!picksLocks(data, unit) && !(lock === "chest" && breaksChests(unit)) && keySlots(data, unit, lock).length === 0)) return false;
     return lock === "chest" ? samePos(p, at) : !samePos(p, at);
   });
 }
@@ -92,7 +95,7 @@ export function applyOpen(data: GameData, state: GameState, action: Extract<Acti
   if (!openableFrom(data, state, unit, end).some((p) => samePos(p, action.at))) return fail("Nothing to open there");
   const terrain = terrainAt(data, state.map, action.at);
   if (action.keySlot === null) {
-    if (!picksLocks(data, unit)) return fail(`${unit.name} needs a key`);
+    if (!picksLocks(data, unit) && !(terrain.lock === "chest" && breaksChests(unit))) return fail(`${unit.name} needs a key`);
   } else if (!keySlots(data, unit, terrain.lock!).includes(action.keySlot)) {
     return fail("That item is not a matching key");
   }
@@ -104,7 +107,12 @@ export function applyOpen(data: GameData, state: GameState, action: Extract<Acti
   if (spent.broke && action.keySlot !== null) events.push({ type: "item-broke", unitId: unit.id, itemId: unit.inventory[action.keySlot]!.itemId });
 
   const chest = terrain.lock === "chest" ? chestAt(state, action.at) : undefined;
-  if (chest) {
+  if (chest && unit.faction === "enemy") {
+    // A thief keeps what it steals apart from its own items: it runs off with it.
+    next = { ...next, chests: next.chests.filter((c) => c !== chest) };
+    opener = { ...opener, stolen: [...(opener.stolen ?? []), { itemId: chest.item, uses: getItem(data, chest.item).uses }] };
+    events.push({ type: "item-stolen", unitId: unit.id, itemId: chest.item });
+  } else if (chest) {
     next = { ...next, chests: next.chests.filter((c) => c !== chest) };
     const g = giveItem(next, opener, { itemId: chest.item, uses: getItem(data, chest.item).uses });
     opener = g.unit;

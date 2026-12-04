@@ -83,17 +83,24 @@ export class MapView extends Container {
   private drawMarkers(state: GameState): void {
     const g = this.markerLayer.clear();
     const o = state.objective;
-    if (o.type !== "seize" && o.type !== "defend" && o.type !== "arrive") return;
-    const color = o.type === "defend" ? PALETTE.enemy : PALETTE.crit;
-    const x = o.at.x * TILE;
-    const y = o.at.y * TILE;
-    for (const [dx, dy, w, h] of [
-      [0, 0, TILE, 2],
-      [0, TILE - 2, TILE, 2],
-      [0, 0, 2, TILE],
-      [TILE - 2, 0, 2, TILE],
-    ] as const) {
-      g.rect(x + dx, y + dy, w, h).fill(color);
+    const frame = (p: Pos, color: number) => {
+      for (const [dx, dy, w, h] of [
+        [0, 0, TILE, 2],
+        [0, TILE - 2, TILE, 2],
+        [0, 0, 2, TILE],
+        [TILE - 2, 0, 2, TILE],
+      ] as const) {
+        g.rect(p.x * TILE + dx, p.y * TILE + dy, w, h).fill(color);
+      }
+    };
+    if (o.type === "seize" || o.type === "defend" || o.type === "arrive") frame(o.at, o.type === "defend" ? PALETTE.enemy : PALETTE.crit);
+    if (o.type === "escape") for (const p of o.at) frame(p, PALETTE.crit);
+    // Thieves' exits, in the enemy's colour: where stolen chests leave the map.
+    const exits = new Set<string>();
+    for (const u of [...state.units, ...state.reinforcements.map((r) => r.unit)]) for (const p of u.faction === "enemy" ? (u.aiExit ?? []) : []) exits.add(`${p.x},${p.y}`);
+    for (const key of exits) {
+      const [x, y] = key.split(",").map(Number);
+      frame({ x: x!, y: y! }, PALETTE.enemy);
     }
   }
 

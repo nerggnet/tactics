@@ -7,6 +7,7 @@ import { openableFrom, talksFrom, villageAt } from "../../engine/field";
 import { areAllied, manhattan } from "../../engine/grid";
 import { getItem, usableStaffSlots, weaponReaches } from "../../engine/items";
 import { canSeize } from "../../engine/objectives";
+import { canEscape } from "../../engine/escape";
 import { canSupply } from "../../engine/reducer";
 import { weaponChoices } from "../../engine/siege";
 import type { GameData, GameState, Pos, StaffDef, UnitState, WeaponDef } from "../../engine/types";
@@ -53,6 +54,7 @@ export function tradePartners(state: GameState, unit: UnitState, from: Pos): Uni
 export function actionMenu(data: GameData, state: GameState, seen: Seen, unit: UnitState, from: Pos): string[] {
   return [
     ...(canSeize(state.objective, unit, from) ? ["Seize"] : []),
+    ...(unit.faction === "player" && canEscape(state, unit, from) ? ["Escape"] : []),
     ...(talksFrom(state, unit, from).length > 0 ? ["Talk"] : []),
     ...(attackOptions(data, state, seen, unit, from).length > 0 ? ["Attack"] : []),
     ...(staffOptions(data, state, seen, unit, from).length > 0 ? ["Staff"] : []),

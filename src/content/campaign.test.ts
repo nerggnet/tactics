@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { createBattle } from "./battle";
-import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, takeFromArmory, lastChapter, newCampaign, prepareChapter, withBattleCheats, type CampaignState } from "./campaign";
+import { campaignAt, chapterNumber, deployedUnits, epilogue, finishChapter, ARMORY, armoryFor, chapterLines, chapterOrder, finishedCampaign, marchOptions, takeFromArmory, lastChapter, newCampaign, prepareChapter, withBattleCheats, type CampaignState } from "./campaign";
 import { content } from "./index";
 
 const first = content.firstChapter;
@@ -178,22 +178,34 @@ describe("story", () => {
     expect(chapterLines(content, lastChapter(content), "outro", c).some((l) => l.unless === "caius")).toBe(true);
   });
 
-  it("never lets a fallen character speak, in any chapter", () => {
-    const all = finishedCampaign(content);
-    const onlyAren = finishedCampaign(content, all.roster.map((u) => u.id));
+  it.each(content.routes.map((route, i) => [i + 1, route] as const))("never lets a fallen character speak, in any chapter (route %i)", (_n, route) => {
+    const all = finishedCampaign(content, [], _n - 1);
+    const onlyAren = finishedCampaign(content, all.roster.map((u) => u.id), _n - 1);
     const fallen = new Set(onlyAren.roster.filter((u) => u.status === "dead").map((u) => u.name));
-    chapterOrder(content).forEach((ch, i) => {
+    // Characters who join only on another route are never in this army.
+    const elsewhere = new Set(Object.values(content.units).map((u) => u.name).filter((name) => !all.roster.some((u) => u.name === name)));
+    route.forEach((ch, i) => {
       for (const part of ["intro", "outro"] as const) {
         const lines = chapterLines(content, ch, part, onlyAren);
         // Characters who haven't joined yet may still speak (as non-player characters).
-        const joinedBefore = new Set(chapterOrder(content).slice(0, part === "outro" ? i + 1 : i).flatMap((c) => content.chapters[c]!.recruits));
+        const joinedBefore = new Set(route.slice(0, part === "outro" ? i + 1 : i).flatMap((c) => content.chapters[c]!.recruits));
         for (const l of lines) {
           const id = Object.values(content.units).find((u) => u.name === l.speaker)?.id;
           if (id && joinedBefore.has(id)) expect(fallen.has(l.speaker), `${ch} ${part}: ${l.speaker}: ${l.text}`).toBe(false);
+          expect(elsewhere.has(l.speaker), `${ch} ${part}: ${l.speaker} is met only on another route: ${l.text}`).toBe(false);
         }
         expect(lines.length, `${ch} ${part} still tells the story`).toBeGreaterThan(0);
       }
     });
+  });
+
+  it.each(content.routes.map((route, i) => [i + 1, route] as const))("tells each route's own story where the routes join (route %i)", (_n, route) => {
+    const c = finishedCampaign(content, [], _n - 1);
+    for (const ch of route) {
+      for (const part of ["intro", "outro"] as const) {
+        for (const l of chapterLines(content, ch, part, c)) if (l.after) expect(route, `${ch} ${part}: ${l.text}`).toContain(l.after);
+      }
+    }
   });
 
   it("has an ending for every playable character", () => {
@@ -297,5 +309,37 @@ describe("hard mode", () => {
     const next = finishChapter(content, prepared, ending(createBattle(content, prepared, 1), { dead: ["bryn"] }));
     expect(next.mode).toBe("hard");
     expect(next.roster.find((u) => u.id === "bryn")!.status).toBe("dead");
+  });
+});
+
+describe("the fork in the road", () => {
+  const fork = chapterOrder(content).find((id) => content.chapters[id]!.branches.length > 0)!;
+  const [coast, highland] = [content.chapters[fork]!.next!, content.chapters[fork]!.branches[0]!];
+
+  it("offers both roads after the fork, until one of them is won", () => {
+    const at = campaignAt(content, coast);
+    expect(marchOptions(content, at)).toEqual([coast, highland]);
+    expect(marchOptions(content, { ...at, chapterId: highland })).toEqual([coast, highland]); // chosen, not yet won
+    const after = campaignAt(content, content.chapters[highland]!.next!);
+    expect(marchOptions(content, after)).toEqual([content.chapters[highland]!.next!]);
+    // A campaign from before the fork existed, already on the coast road, goes on as it was.
+    expect(marchOptions(content, campaignAt(content, content.chapters[coast]!.next!))).toEqual([content.chapters[coast]!.next!]);
+  });
+
+  it("numbers both roads' chapters alike and joins them again", () => {
+    expect(content.routes).toHaveLength(2);
+    const [a, b] = content.routes as [readonly string[], readonly string[]];
+    expect(a.length).toBe(b.length);
+    expect(a.at(-1)).toBe(b.at(-1));
+    expect(chapterNumber(content, highland)).toBe(chapterNumber(content, coast));
+    expect(campaignAt(content, b.at(-4)!).completed).toEqual(b.slice(0, -4)); // along the road it is on
+  });
+
+  it("goes on along the road chosen: winning it leads to the next chapter on it", () => {
+    const prepared = prepareChapter(content, { ...campaignAt(content, coast), chapterId: highland });
+    const next = finishChapter(content, prepared, ending(createBattle(content, prepared, 1)));
+    expect(next.chapterId).toBe(content.chapters[highland]!.next);
+    expect(next.completed.at(-1)).toBe(highland);
+    expect(next.roster.some((u) => content.chapters[highland]!.recruits.includes(u.id))).toBe(true);
   });
 });

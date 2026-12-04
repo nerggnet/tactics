@@ -8,16 +8,18 @@ const RUNS = Number(env("SIM_RUNS") ?? 8);
 const MODE = env("SIM_MODE") === "hard" ? "hard" : "classic";
 /** SIM_SKIRMISH=1: the player also fights every skirmish that opens. */
 const SKIRMISH = env("SIM_SKIRMISH") === "1";
+/** SIM_ROUTE=n: which road to take at the campaign's forks (1 = the first route; see content.routes). */
+const ROUTE = Number(env("SIM_ROUTE") ?? 1) - 1;
 
 for (const resetOnDeath of [false, true]) it(`full campaign × ${RUNS}, ${resetOnDeath ? "restarting a chapter when someone dies" : "ironman"}`, () => {
   const runs: CampaignReport[] = [];
-  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath, mode: MODE, skirmishes: SKIRMISH }));
+  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath, mode: MODE, skirmishes: SKIRMISH, route: ROUTE }));
 
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
   const f = (n: number, d = 1) => n.toFixed(d).padStart(5);
   const ids = [...new Set(runs.flatMap((r) => r.chapters.map((c) => c.chapterId)))];
   const lines = [
-    `Full campaign (${MODE}), ${RUNS} runs, ${resetOnDeath ? "restarting a chapter when someone dies (up to 5 tries)" : "ironman (deaths accepted)"} — finished: ${runs.filter((r) => r.finished).length}/${RUNS}`,
+    `Full campaign (${MODE}${content.routes.length > 1 ? `, route ${ROUTE + 1}` : ""}), ${RUNS} runs, ${resetOnDeath ? "restarting a chapter when someone dies (up to 5 tries)" : "ironman (deaths accepted)"} — finished: ${runs.filter((r) => r.finished).length}/${RUNS}`,
     "chapter  reached  won  tries  turns  deaths  roster  deploy  lvl(P)  lvl(E)  unarmed  wpnUses  recruits/promotions",
   ];
   for (const id of ids) {

@@ -27,6 +27,7 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
   // An untriggered zone unit behaves as stationary: it only hits what is already in reach.
   const stationary = unit.ai === "stationary" || (unit.ai === "zone" && !zoneActive(state, unit));
   const range = computeMoveRange(data, state, unit);
+  if (unit.ai === "thief") return thiefAction(data, state, unit, range);
 
   // Defend chapters: enemies win by standing on the defended tile, so they take it if they can.
   const target = state.objective.type === "defend" && unit.faction === "enemy" && !stationary ? state.objective.at : null;
@@ -91,6 +92,28 @@ export function decideAction(data: GameData, state: GameState, unitId: string): 
     ? [unit.pos]
     : (toTarget ?? (unarmed ? safeNear(data, state, unit, range, allies) : null) ?? approachPath(data, state, unit, unarmed ? allies : hostiles));
   return { type: "wait", unitId: unit.id, path };
+}
+
+/**
+ * A thief never fights. Empty-handed, it opens a chest it can reach or heads for the nearest
+ * one; with loot (or once every chest is gone) it makes for its exit and escapes.
+ */
+function thiefAction(data: GameData, state: GameState, unit: UnitState, range: ReturnType<typeof computeMoveRange>): Action {
+  const stay: Action = { type: "wait", unitId: unit.id, path: [unit.pos] };
+  const byDistance = (ps: readonly Pos[]) => [...ps].sort((a, b) => manhattan(a, unit.pos) - manhattan(b, unit.pos));
+  const chests = unit.stolen?.length ? [] : byDistance(state.chests.map((c) => c.at));
+  const goals = chests.length > 0 ? chests : byDistance(unit.aiExit ?? []);
+  for (const at of goals) {
+    if (!range.stoppable.has(posKey(at))) continue;
+    const path = shortestPath(range, at);
+    if (!path) continue;
+    return chests.length > 0 ? { type: "open", unitId: unit.id, path, keySlot: null, at } : { type: "escape", unitId: unit.id, path };
+  }
+  for (const at of goals) {
+    const path = pathToward(data, state, unit, at);
+    if (path) return { type: "wait", unitId: unit.id, path };
+  }
+  return stay;
 }
 
 /** Tiles the unit can stop on this turn. */

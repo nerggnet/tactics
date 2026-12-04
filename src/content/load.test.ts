@@ -104,4 +104,31 @@ describe("loadContent", () => {
       "content/supports.json: [3]: ilse and aren are paired twice",
     ]);
   });
+
+  it("follows forks in the road: every route, chapters numbered alike on each, joining again", () => {
+    // ch1 forks to "a" or "b" (two chapters each, on the same map), which both lead to "end".
+    const { next: _n, ...base } = clone(ch1);
+    const ch = (id: string, more: object) => ({ ...clone(base), id, recruits: [], ...more });
+    const chapters = {
+      "ch1.json": { ...clone(ch1), next: "a1", branches: ["b1"] },
+      "a1.json": ch("a1", { next: "a2" }),
+      "a2.json": ch("a2", { next: "end" }),
+      "b1.json": ch("b1", { next: "b2" }),
+      "b2.json": ch("b2", { next: "end" }),
+      "end.json": ch("end", {}),
+    };
+    expect(loadContent(files({ chapters })).routes).toEqual([
+      ["ch1", "a1", "a2", "end"],
+      ["ch1", "b1", "b2", "end"],
+    ]);
+    // A shortcut would number "end" 4 on one route and 3 on the other.
+    const { "b2.json": _b2, ...rest } = chapters;
+    const shortcut = { ...rest, "b1.json": ch("b1", { next: "end" }) };
+    expect(problems(files({ chapters: shortcut }))).toContain("content/chapters/end.json: chapter 4 on one route but 3 on another");
+    const unknown = { ...chapters, "ch1.json": { ...clone(ch1), next: "a1", branches: ["nowhere"] } };
+    expect(problems(files({ chapters: unknown }))).toContain("content/chapters: chapter 'ch1' leads to unknown chapter 'nowhere'");
+    const line = { speaker: "Aren", side: "left", text: "Onward.", after: "c9" };
+    const badLine = { ...chapters, "end.json": ch("end", { intro: [line] }) };
+    expect(problems(files({ chapters: badLine }))).toContain("content/chapters/end.json: intro[0]: unknown chapter 'c9'");
+  });
 });

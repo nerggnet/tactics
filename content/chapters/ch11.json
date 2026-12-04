@@ -37,10 +37,23 @@
       "speaker": "Halvard",
       "side": "right",
       "text": "This is as close as the Gull can go. Beyond the beach it's sand all the way to Varnhold's walls.",
+      "after": "ch10",
       "fallback": [
         "maren",
         "bryn",
         "liv",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Torvald",
+      "side": "right",
+      "text": "That's the coast camp, below the dunes. Beyond it, it's sand all the way to Varnhold's walls.",
+      "after": "hl10",
+      "fallback": [
+        "eskil",
+        "liv",
+        "bryn",
         "aren"
       ]
     },
@@ -73,11 +86,22 @@
       "speaker": "Halvard",
       "side": "right",
       "text": "Mind the oases. Stand in one and the water will keep you on your feet. Theirs too, mind you.",
+      "after": "ch10",
       "fallback": [
         "maren",
         "liv",
         "bryn",
         "sela"
+      ]
+    },
+    {
+      "speaker": "Eskil",
+      "side": "right",
+      "text": "Mind the oases. Stand in one and the water keeps you on your feet. Theirs too, mind.",
+      "after": "hl10",
+      "fallback": [
+        "torvald",
+        "runa"
       ]
     }
   ],

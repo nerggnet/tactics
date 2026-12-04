@@ -1,0 +1,272 @@
+{
+  "id": "hl9",
+  "title": "The Deepway",
+  "map": "hl9",
+  "par": 10,
+  "world": {
+    "x": 148,
+    "y": 20
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
+  "next": "hl10",
+  "objective": {
+    "type": "escape",
+    "at": "exit"
+  },
+  "music": {
+    "player": "highland"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Escape: move each unit onto a marked tile and choose Escape. The chapter is won once everyone is out, your lord among them."
+    },
+    {
+      "on": "enemy-phase",
+      "text": "More soldiers keep coming down the tunnels behind you. You don't have to fight them all."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "These tunnels go on forever. I can hear water... and footsteps.",
+      "fallback": [
+        "tove",
+        "runa",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Vesna",
+      "side": "right",
+      "text": "You came a long way to die in a hole, lord of Velden."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Who are you?"
+    },
+    {
+      "speaker": "Vesna",
+      "side": "right",
+      "text": "A servant of the serpent. And the serpent wants this tunnel closed, with you inside it."
+    },
+    {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "The props are cracking! They mean to bring the whole mine down!",
+      "fallback": [
+        "runa",
+        "liv",
+        "aldo",
+        "bryn"
+      ]
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we run. Through the tunnels and out the far end, all of us. Nobody gets left behind!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Is everyone out?"
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Everyone who made it. Look, the land falls away to the south. Fields, and a fortress on the hill.",
+      "fallback": [
+        "tove",
+        "eskil",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Eskil",
+      "side": "right",
+      "text": "Highgate. Varnhold's northern gate. Nothing crosses the mountains without passing it.",
+      "if": "eskil"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "That sorceress wore grey, with a crowned serpent on her sleeve. Varnhold's royal seal.",
+      "fallback": [
+        "runa",
+        "sela",
+        "bryn"
+      ]
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Grey robes in King Aldric's palace, and grey robes here. The same hand, every time."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "druid",
+      "level": 6,
+      "items": [
+        "umbra",
+        "sleep"
+      ],
+      "name": "Vesna",
+      "ai": "zone",
+      "zone": "hall",
+      "boss": true
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "knight2",
+      "classId": "knight",
+      "level": 7,
+      "items": [
+        "javelin"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "merc2",
+      "classId": "mercenary",
+      "level": 7,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 2,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "druid2",
+      "classId": "druid",
+      "level": 2,
+      "items": [
+        "shade",
+        "heal"
+      ],
+      "ai": "zone",
+      "zone": "hall"
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 7,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ],
+      "ai": "zone",
+      "zone": "hall"
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r2a",
+      "classId": "fighter",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 2
+    },
+    {
+      "spawn": "r2b",
+      "classId": "mercenary",
+      "level": 7,
+      "items": [
+        "iron_sword"
+      ],
+      "turn": 2
+    },
+    {
+      "spawn": "r4a",
+      "classId": "soldier",
+      "level": 7,
+      "items": [
+        "javelin"
+      ],
+      "turn": 4
+    },
+    {
+      "spawn": "r4b",
+      "classId": "fighter",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ],
+      "turn": 4
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "elixir"
+    },
+    {
+      "at": "chest2",
+      "item": "silver_lance"
+    }
+  ]
+}

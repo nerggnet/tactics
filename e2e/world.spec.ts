@@ -28,7 +28,7 @@ test("after a chapter the world map offers the next chapter and a skirmish, whic
   await waitFor(page, "message");
   await press(page, "x"); // the summary
   const map = (await waitFor(page, "world")).world!;
-  expect(map.choices).toEqual(["chapter", "skirmish:ch1"]);
+  expect(map.choices).toEqual(["chapter:ch2", "skirmish:ch1"]);
   expect(map.heading).toBe("Chapter 2: The Old Fort");
   const saved = (await readSave(page, "slot1")) as unknown as { campaign: { skirmishes: Array<{ at: string }> } };
   expect(saved.campaign.skirmishes.map((s) => s.at)).toEqual(["ch1"]);
@@ -45,7 +45,7 @@ test("after a chapter the world map offers the next chapter and a skirmish, whic
   await win(page);
   expect((await waitFor(page, "message")).title).toBe("Skirmish at Border Bridge: won");
   await press(page, "x");
-  expect((await waitFor(page, "world")).world!.choices).toEqual(["chapter"]);
+  expect((await waitFor(page, "world")).world!.choices).toEqual(["chapter:ch2"]);
 
   // On to chapter 2.
   await press(page, "x");

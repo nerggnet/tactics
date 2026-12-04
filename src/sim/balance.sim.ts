@@ -4,7 +4,6 @@
 // rules do. If a deliberate change trips it, look at `npm run sim` and adjust the limits.
 import { expect, it } from "vitest";
 import { content } from "../content";
-import { chapterOrder } from "../content/campaign";
 import { simulateCampaign } from "./campaignSim";
 
 const SEEDS = [1, 2, 3, 4];
@@ -18,9 +17,11 @@ const MIN_FINISHED = 1;
  */
 const MAX_LEVEL_GAP = 6;
 
-it("the campaign stays winnable and the army keeps up", () => {
-  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true }));
-  const order = chapterOrder(content);
+// Every route through the campaign (the roads at its forks) is checked on its own.
+const ROUTES = content.routes.map((order, route) => ({ order, route, name: content.routes.length > 1 ? ` (route ${route + 1}: ${order.filter((id) => !content.routes[0]!.includes(id)).join(", ") || "first"})` : "" }));
+
+for (const { order, route, name } of ROUTES) it(`the campaign stays winnable and the army keeps up${name}`, () => {
+  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, route }));
   const problems: string[] = [];
 
   const finished = runs.filter((r) => r.finished).length;
@@ -37,7 +38,7 @@ it("the campaign stays winnable and the army keeps up", () => {
   });
 
   console.log(
-    `Balance: ${finished}/${SEEDS.length} finished; ` +
+    `Balance${name}: ${finished}/${SEEDS.length} finished; ` +
       order.map((id) => {
         const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
         if (!played.length) return `${id} –`;
@@ -54,16 +55,16 @@ it("the campaign stays winnable and the army keeps up", () => {
 const HARD_SEEDS = [1, 2, 3, 4];
 const HARD_MIN_CHAPTERS = 5;
 
-it("Hard mode has no dead ends", () => {
-  const runs = HARD_SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, mode: "hard" }));
+for (const { order, route, name } of ROUTES) it(`Hard mode has no dead ends${name}`, () => {
+  const runs = HARD_SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, mode: "hard", route }));
   const problems: string[] = [];
-  for (const id of chapterOrder(content)) {
+  for (const id of order) {
     const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
     if (played.length > 0 && !played.some((c) => c.won)) problems.push(`Hard: ${id} was never won (${played.length} runs reached it)`);
   }
   const wins = runs.map((r) => r.chapters.filter((c) => c.won).length);
   const far = wins.filter((n) => n >= HARD_MIN_CHAPTERS).length;
   if (far < HARD_SEEDS.length / 2) problems.push(`Hard: only ${far}/${HARD_SEEDS.length} campaigns won ${HARD_MIN_CHAPTERS}+ chapters`);
-  console.log(`Hard: chapters won per campaign ${wins.join(", ")}; finished ${runs.filter((r) => r.finished).length}/${HARD_SEEDS.length}`);
+  console.log(`Hard${name}: chapters won per campaign ${wins.join(", ")}; finished ${runs.filter((r) => r.finished).length}/${HARD_SEEDS.length}`);
   expect(problems).toEqual([]);
 }, 600_000);

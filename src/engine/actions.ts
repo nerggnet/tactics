@@ -70,6 +70,8 @@ export type Action =
   | { readonly type: "drop"; readonly unitId: string; readonly path: readonly Pos[]; readonly at: Pos }
   /** Move onto the seize point and seize it (lords only). */
   | { readonly type: "seize"; readonly unitId: string; readonly path: readonly Pos[] }
+  /** Move onto an exit tile and leave the map (escape chapters; thieves). */
+  | { readonly type: "escape"; readonly unitId: string; readonly path: readonly Pos[] }
   /** End the current faction's phase. */
   | { readonly type: "end-phase" };
 
@@ -126,5 +128,9 @@ export type GameEvent =
   | { readonly type: "rescued"; readonly unitId: string; readonly targetId: string }
   | { readonly type: "dropped"; readonly unitId: string; readonly targetId: string; readonly at: Pos }
   | { readonly type: "unit-spawned"; readonly unitId: string }
+  /** A unit left the map by an exit; a thief takes `stolen` (item ids) with it. */
+  | { readonly type: "unit-escaped"; readonly unitId: string; readonly stolen: readonly string[] }
+  /** A thief took `itemId` from a chest. */
+  | { readonly type: "item-stolen"; readonly unitId: string; readonly itemId: string }
   | { readonly type: "phase-started"; readonly phase: Faction; readonly turn: number }
   | { readonly type: "battle-ended"; readonly outcome: "victory" | "defeat" };

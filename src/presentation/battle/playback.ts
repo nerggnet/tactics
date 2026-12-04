@@ -205,6 +205,19 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         if (sprite) anims.push(new FadeOut(sprite, 250));
         break;
       }
+      case "unit-escaped": {
+        const unit = getUnit(before, ev.unitId);
+        const sprite = sprites.get(ev.unitId);
+        if (sprite) anims.push(sound("cursor"), new FadeOut(sprite, 300));
+        if (unit?.faction === "player") anims.push(...toastAnims(ctx, `${unit.name} escaped`));
+        else if (unit && ev.stolen.length > 0) anims.push(...toastAnims(ctx, `${unit.name} got away with the ${getItem(data, ev.stolen[0]!).name}!`));
+        break;
+      }
+      case "item-stolen": {
+        const name = getUnit(before, ev.unitId)?.name ?? "A thief";
+        anims.push(sound("crit"), ...toastAnims(ctx, `${name} stole the ${getItem(data, ev.itemId).name}!`));
+        break;
+      }
       default:
         break;
     }

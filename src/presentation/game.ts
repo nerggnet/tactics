@@ -391,7 +391,9 @@ export class Game {
     this.campaign = campaign;
     this.show(
       new WorldMapScene(this.content, campaign, (choice) =>
-        choice.kind === "chapter" ? this.playChapter(campaign) : this.playSkirmish(campaign, choice.skirmish),
+        // At a fork the chosen road becomes the campaign's next chapter (until it is won, the
+        // other road stays open on the map).
+        choice.kind === "chapter" ? this.playChapter({ ...campaign, chapterId: choice.chapterId }) : this.playSkirmish(campaign, choice.skirmish),
       ),
       "prep",
     );

@@ -187,6 +187,8 @@ export const dialogueLineSchema = z.strictObject({
   if: idSchema.optional(),
   /** Only shown while this character is not (or no longer) in the army (intro/outro). */
   unless: idSchema.optional(),
+  /** Only shown if the army has won this chapter (e.g. one of a fork's routes). */
+  after: idSchema.optional(),
   /** If the speaker has fallen or was never recruited, the first of these still in the army speaks instead; otherwise the line is skipped. */
   fallback: z.array(idSchema).min(1).optional(),
 });
@@ -218,9 +220,11 @@ const enemyShape = z.strictObject({
   /** Defaults to the class (or character) name. */
   name: z.string().min(1).optional(),
   items: inventorySchema.optional(),
-  ai: z.enum(["aggressive", "stationary", "zone"]).optional(),
+  ai: z.enum(["aggressive", "stationary", "zone", "thief"]).optional(),
   /** For ai "zone": a rectangle object in the map; the unit waits until a hostile enters it. */
   zone: z.string().min(1).optional(),
+  /** For ai "thief": a map object (a rectangle of tiles) it escapes from with its loot. */
+  exit: z.string().min(1).optional(),
   /** Bosses give extra experience. */
   boss: z.boolean().optional(),
   /** Added on top of the class's stats at this level (bosses). */
@@ -232,7 +236,8 @@ const enemyRules = <T extends z.ZodType<z.infer<typeof enemyShape>>>(schema: T) 
     .refine((e) => (e.unit ? !e.classId && !e.level : Boolean(e.classId && e.level)), {
       message: "an enemy needs either `unit`, or `classId` and `level`",
     })
-    .refine((e) => (e.ai === "zone") === (e.zone !== undefined), { message: 'ai "zone" and `zone` go together' });
+    .refine((e) => (e.ai === "zone") === (e.zone !== undefined), { message: 'ai "zone" and `zone` go together' })
+    .refine((e) => (e.ai === "thief") === (e.exit !== undefined), { message: 'ai "thief" and `exit` go together' });
 
 const enemySchema = enemyRules(enemyShape);
 const reinforcementSchema = enemyRules(enemyShape.extend({ turn: z.int().min(1) }));
@@ -246,6 +251,13 @@ export const chapterFileSchema = z.strictObject({
   map: z.string().min(1),
   /** Chapter that follows a victory; omit for the last chapter. */
   next: idSchema.optional(),
+  /**
+   * A fork in the road: chapters the army may march to instead of `next` (the world map
+   * offers them all). Each route must rejoin the others, after as many chapters.
+   */
+  branches: z.array(idSchema).default([]),
+  /** How the world map describes the road into this chapter when it is one of a fork's (e.g. "By sea, from the coast"). */
+  road: z.string().min(1).max(40).optional(),
   /** Turns a good player needs; the chapter's rank compares the turns taken with it. */
   par: z.int().min(1),
   /** Where the chapter is on the world map (screen pixels; clear of the title line and the info panel). */
@@ -265,6 +277,8 @@ export const chapterFileSchema = z.strictObject({
     z.strictObject({ type: z.literal("defend"), at: z.string().min(1), turns: z.int().min(1) }),
     /** `at` names a map object; won when a lord reaches it. */
     z.strictObject({ type: z.literal("arrive"), at: z.string().min(1) }),
+    /** `at` names a map object (a rectangle of exit tiles); won when the whole army is out, the lord among them. */
+    z.strictObject({ type: z.literal("escape"), at: z.string().min(1) }),
   ]),
   /** Music for the phases (track names from assets/music, e.g. "boss"); defaults to "player" / "enemy". */
   music: z.strictObject({ player: z.string().min(1).optional(), enemy: z.string().min(1).optional() }).optional(),

@@ -8,7 +8,10 @@ import type { GameState, Objective, Outcome, Pos, UnitState } from "./types";
 export function evaluateOutcome(state: GameState, died: readonly UnitState[]): Outcome {
   const lordDied = died.some((u) => u.faction === "player" && u.isLord);
   const playersLeft = state.units.some((u) => u.faction === "player");
-  if (lordDied || !playersLeft) return "defeat";
+  if (lordDied) return "defeat";
+  // Escape: won once nobody is left on the map, as long as the lord got out.
+  if (state.objective.type === "escape") return playersLeft ? "ongoing" : state.escaped?.some((u) => u.isLord) ? "victory" : "defeat";
+  if (!playersLeft) return "defeat";
 
   switch (state.objective.type) {
     case "rout":
@@ -61,6 +64,10 @@ export function describeObjective(state: GameState): string {
     }
     case "arrive":
       return "Bring your lord to the marked tile";
+    case "escape": {
+      const out = state.escaped?.length ?? 0;
+      return `Escape by the marked tiles${out > 0 ? ` (${out} out)` : ""}`;
+    }
     case "defend": {
       const left = Math.max(0, objective.turns - turn + 1);
       return `Defend the marked tile (${left} turns left)`;

@@ -1,0 +1,315 @@
+{
+  "id": "hl7",
+  "title": "Wolfspine Abbey",
+  "map": "hl7",
+  "par": 9,
+  "world": {
+    "x": 104,
+    "y": 32
+  },
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra"
+  ],
+  "road": "North, after Veyra's steward",
+  "next": "hl8",
+  "objective": {
+    "type": "rout"
+  },
+  "music": {
+    "player": "highland"
+  },
+  "recruits": [
+    "runa"
+  ],
+  "hints": [
+    {
+      "on": "start",
+      "text": "Thieves are after the abbey's chests. Once one has its loot it runs for the red-marked tiles. Defeat it first to take back what it stole."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The north road. Snow already, and it's barely autumn.",
+      "fallback": [
+        "tove",
+        "ilse",
+        "sela",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "The steward is called Lothar. He kept Veyra's purse and her letters. If he gets over the mountains, so does every secret she had.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Runa",
+      "side": "right",
+      "text": "Travellers! Please, help us. A steward came to the abbey last night with a band of thieves."
+    },
+    {
+      "speaker": "Runa",
+      "side": "right",
+      "text": "They're breaking open our vaults as we speak."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we'll clear the abbey of thieves before they clear it of everything else."
+    },
+    {
+      "speaker": "Runa",
+      "side": "right",
+      "text": "I'm Runa. I tend the sick here, but I know a little light-craft. Let me come with you."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Glad to have you, Runa. Everyone: get to the vaults before they do!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Lothar",
+      "side": "right",
+      "text": "Mercy! I only carried the letters. I never read a word of them!"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then you won't mind if we do."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Veyra's letters, sealed with a crowned serpent. Someone beyond the mountains has paid her for years.",
+      "fallback": [
+        "sela",
+        "bryn",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Runa",
+      "side": "right",
+      "text": "A crowned serpent? Pilgrims from Varnhold wear that sign. It's their royal seal.",
+      "if": "runa"
+    },
+    {
+      "speaker": "Lothar",
+      "side": "right",
+      "text": "The newest letters went on ahead, with men in grey robes. Over the pass and into the Deepway."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Grey robes... King Aldric spoke of a man in grey. Then we follow them over the mountains."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "thief1",
+      "classId": "thief",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ],
+      "ai": "thief",
+      "exit": "thief_exit"
+    },
+    {
+      "spawn": "thief2",
+      "classId": "thief",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ],
+      "ai": "thief",
+      "exit": "thief_exit"
+    },
+    {
+      "spawn": "thief3",
+      "classId": "thief",
+      "level": 6,
+      "items": [
+        "slim_sword"
+      ],
+      "ai": "thief",
+      "exit": "thief_exit"
+    },
+    {
+      "spawn": "boss",
+      "classId": "hero",
+      "level": 2,
+      "items": [
+        "steel_sword",
+        "hand_axe"
+      ],
+      "name": "Brask",
+      "ai": "zone",
+      "zone": "abbey",
+      "boss": true,
+      "bonus": {
+        "hp": 4,
+        "def": 2
+      }
+    },
+    {
+      "spawn": "guard1",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ],
+      "ai": "zone",
+      "zone": "abbey"
+    },
+    {
+      "spawn": "guard2",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "abbey"
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 6,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 6,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "cav1",
+      "classId": "cavalier",
+      "level": 6,
+      "items": [
+        "iron_lance"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r4a",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 4
+    },
+    {
+      "spawn": "r4b",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ],
+      "turn": 4
+    },
+    {
+      "spawn": "r6a",
+      "classId": "thief",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ],
+      "ai": "thief",
+      "exit": "thief_exit",
+      "turn": 6
+    },
+    {
+      "spawn": "r6b",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ],
+      "turn": 6
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "gold": 600,
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "The monks fed us all last winter. Take this, and see that the abbey stands."
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "master_seal"
+    },
+    {
+      "at": "chest2",
+      "item": "silver_sword"
+    },
+    {
+      "at": "chest3",
+      "item": "swift_tonic"
+    }
+  ]
+}

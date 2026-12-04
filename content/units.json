@@ -692,5 +692,115 @@
       "sword": "B"
     },
     "ending": "Caius ruled at his father's side until the old king passed, then alone. His first act as king was a treaty with Aren's people, signed without any seal at all."
+  },
+  {
+    "id": "runa",
+    "name": "Runa",
+    "classId": "monk",
+    "level": 8,
+    "stats": {
+      "hp": 24,
+      "str": 1,
+      "mag": 9,
+      "skl": 9,
+      "spd": 10,
+      "lck": 9,
+      "def": 4,
+      "res": 9,
+      "con": 6
+    },
+    "growths": {
+      "hp": 55,
+      "str": 5,
+      "mag": 50,
+      "skl": 40,
+      "spd": 50,
+      "lck": 45,
+      "def": 15,
+      "res": 45,
+      "con": 0
+    },
+    "items": [
+      "spark",
+      "vulnerary"
+    ],
+    "ranks": {
+      "light": "C"
+    },
+    "ending": "Runa went home to Wolfspine Abbey and rebuilt its vaults, then left their doors open. Nothing has been stolen since."
+  },
+  {
+    "id": "eskil",
+    "name": "Eskil",
+    "classId": "archer",
+    "level": 11,
+    "stats": {
+      "hp": 29,
+      "str": 11,
+      "mag": 0,
+      "skl": 14,
+      "spd": 13,
+      "lck": 7,
+      "def": 7,
+      "res": 3,
+      "con": 8
+    },
+    "growths": {
+      "hp": 70,
+      "str": 45,
+      "mag": 0,
+      "skl": 50,
+      "spd": 45,
+      "lck": 30,
+      "def": 20,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "iron_bow",
+      "vulnerary"
+    ],
+    "ranks": {
+      "bow": "B"
+    },
+    "ending": "Eskil guided travellers over the Wolfspine for the rest of his days, and never again took a coin to guide an army."
+  },
+  {
+    "id": "torvald",
+    "name": "Torvald",
+    "classId": "general",
+    "level": 3,
+    "stats": {
+      "hp": 38,
+      "str": 14,
+      "mag": 0,
+      "skl": 11,
+      "spd": 7,
+      "lck": 6,
+      "def": 16,
+      "res": 6,
+      "con": 15
+    },
+    "growths": {
+      "hp": 85,
+      "str": 45,
+      "mag": 0,
+      "skl": 35,
+      "spd": 25,
+      "lck": 25,
+      "def": 40,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "steel_lance",
+      "javelin"
+    ],
+    "ranks": {
+      "lance": "B",
+      "sword": "D",
+      "axe": "D"
+    },
+    "ending": "Torvald held Highgate for Varnhold's new king, its gate open to Velden's merchants for the first time in a generation."
   }
 ]

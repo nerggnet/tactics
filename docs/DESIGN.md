@@ -354,6 +354,23 @@ The forecast is computed by the same engine function as the resolution, so it ne
   a life (2–4 deaths per campaign). With the current numbers about 15% do, while fighting them
   all lifts the army well above the enemies' levels.
 
+### 5.5h The divided road
+
+- A chapter may fork: `branches` lists chapters the army may march to instead of `next`
+  (chapter 6: `next` ch7, the coast road; `branches` hl7, the mountain road). Each road
+  rejoins the others after as many chapters (the loader checks every chapter has the same
+  number on every route; `content.routes` lists the routes, the first following `next`).
+- There is no route flag in the save: the world map offers every road from the last chapter
+  won (`marchOptions`); choosing one sets the campaign's `chapterId`. Until a road's first
+  chapter is won the choice can still change; afterwards the road is simply where `next`
+  leads. A save from before the fork, past chapter 6, goes on along the coast road.
+- `road` on a chapter is the world map's line for it at a fork.
+- Dialogue lines take `"after": "<chapter>"`: shown only if the army has won that chapter.
+  Chapters 11–12 tell each road's version this way. A character who joins only on the other
+  road counts as missing (their lines go to a fallback, or are skipped); a test plays every
+  route with only Aren left.
+- Each route is simulated and balance-checked on its own (`SIM_ROUTE`, `balance.sim.ts`).
+
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
@@ -399,6 +416,9 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Arrive** — a lord reaches the marked tile (e.g. boarding a ship).
 - **Defend** — keep enemies off a marked tile until N turns have passed; lost the moment an
   enemy stands on it. Enemies go for the tile whenever they can reach it.
+- **Escape** — `at` names a rectangle of exit tiles. A player unit on one can **Escape**: it
+  leaves the map (`GameState.escaped`, carried units with it) and stays with the army. Won
+  when no player unit is left on the map and the lord got out; lost if the lord falls.
 
 Loss conditions: lord dies; defended tile captured; optional turn limit.
 
@@ -411,6 +431,10 @@ Profiles (`ai` on a chapter enemy):
 2. **stationary:** never moves (bosses on thrones); attacks only what is already in reach.
 3. **zone:** behaves as stationary until a hostile enters its `zone` (a rectangle object in
    the map) or it gets hurt; from then on it is aggressive for good.
+4. **thief:** never fights. Empty-handed it opens the nearest chest it can reach (no key
+   needed) or heads for one; the item goes to `stolen`, not its inventory. With loot, or once
+   no chest is left, it runs for its `exit` (a rectangle object, marked red on the map) and
+   escapes with it. Whoever defeats a thief gets the stolen items (or the convoy).
 
 Behaviour on top of the profiles:
 
@@ -425,7 +449,7 @@ Behaviour on top of the profiles:
   on the safest tiles nearby.
 - Danger estimates (src/engine/danger.ts) are shared with the campaign simulation's
   careful player.
-- Later: thieves (chests, escape points), item use.
+- Later: item use.
 
 AI is deterministic given state (ties broken by unit order), so its turns are replayable.
 
@@ -457,7 +481,7 @@ All problems are collected and reported together, each prefixed with file and pa
   "id": "ch2", "title": "The Old Fort",
   "map": "ch2",                                   // maps/ch2.json
   "next": "ch3",                                  // optional; omitted on the last chapter
-  "objective": { "type": "seize", "at": "throne" }, // or rout / {"type":"survive","turns":8} / {"type":"defeat","target":"boss"} / {"type":"defend","at":"granary","turns":7}
+  "objective": { "type": "seize", "at": "throne" }, // or rout / {"type":"survive","turns":8} / {"type":"defeat","target":"boss"} / {"type":"defend","at":"granary","turns":7} / {"type":"escape","at":"exit"}
   "party": ["aren", "bryn", "ilse", "tove"],      // placed on deploy slots in order
   "convoy": ["elixir", "steel_lance"],            // items added to the convoy at chapter start
   "enemies": [
@@ -479,7 +503,8 @@ All problems are collected and reported together, each prefixed with file and pa
   enemies), acting in their own Ally Phase after the enemy phase; losing them has no penalty.
 - More chapter fields: `reinforcements` (enemies plus `turn`), `villages`
   (`{ at, item?, lines }`), `chests` (`{ at, item }`), `talks`
-  (`{ from, to, lines, recruit }`), and `ai: "zone"` + `zone` on enemies.
+  (`{ from, to, lines, recruit }`), `ai: "zone"` + `zone` and `ai: "thief"` + `exit` on
+  enemies, and `branches` / `road` for a fork in the road (§5.5h).
 - Classes: `tier`, `promotesTo`, `promotionGains`, `picksLocks` (thieves open doors and
   chests without keys), `razesVillages` (enemy brigands and pirates burn villages).
 - Move types: `foot`, `armor`, `horse`, `flier`, and `pirate` (like foot, but crosses
@@ -547,7 +572,8 @@ Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
        Suspend (map menu) → save mid-battle → title
   → Chapter outro dialogue
   → Summary ("progress saved", who fell) — the campaign is saved automatically
-  → World map: the next chapter, or a skirmish (→ preparations → battle → summary → world map)
+  → World map: the next chapter (one of two roads after chapter 6), or a skirmish
+    (→ preparations → battle → summary → world map)
   → next chapter, or after the last one the epilogue: one page per surviving character
     (their `ending` in units.json), then "The End" naming the fallen
 ```

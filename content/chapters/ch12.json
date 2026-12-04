@@ -71,6 +71,20 @@
       "speaker": "Sela",
       "side": "right",
       "text": "Look at the courtyard... those robes. The same sorcerers who put Halvard's crew to sleep.",
+      "after": "ch10",
+      "fallback": [
+        "edda",
+        "aldo",
+        "liv",
+        "tove",
+        "bryn"
+      ]
+    },
+    {
+      "speaker": "Sela",
+      "side": "right",
+      "text": "Look at the courtyard... those robes. The same sorcerers who tried to bury us in the Deepway.",
+      "after": "hl10",
       "fallback": [
         "edda",
         "aldo",
@@ -145,6 +159,19 @@
       "speaker": "Liv",
       "side": "right",
       "text": "Sleep staves. The robed sorcerers at Port Hale were his. So was everything else.",
+      "after": "ch10",
+      "fallback": [
+        "sela",
+        "bryn",
+        "tove",
+        "ilse"
+      ]
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Sleep staves. The grey sorceress in the Deepway was his. So was everything else.",
+      "after": "hl10",
       "fallback": [
         "sela",
         "bryn",
@@ -160,7 +187,14 @@
     {
       "speaker": "Aren",
       "side": "left",
-      "text": "Veyra, the raiders, Quill, the warship: two kingdoms at war, both bleeding, and one man waiting to hold both crowns."
+      "text": "Veyra, the raiders, Quill, the warship: two kingdoms at war, both bleeding, and one man waiting to hold both crowns.",
+      "after": "ch10"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Veyra, her steward, the sorcerers in the mines: two kingdoms at war, both bleeding, and one man waiting to hold both crowns.",
+      "after": "hl10"
     },
     {
       "speaker": "Caius",
@@ -410,7 +444,7 @@
         {
           "speaker": "Aren",
           "side": "left",
-          "text": "Your father's orders? We've followed a trail of serpent seals across the sea. Who signs them?"
+          "text": "Your father's orders? We've followed a trail of serpent seals all the way from Velden. Who signs them?"
         },
         {
           "speaker": "Caius",

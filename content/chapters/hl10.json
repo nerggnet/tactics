@@ -1,0 +1,330 @@
+{
+  "id": "hl10",
+  "title": "Highgate",
+  "map": "hl10",
+  "par": 7,
+  "world": {
+    "x": 168,
+    "y": 54
+  },
+  "gold": 1800,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
+  "next": "ch11",
+  "objective": {
+    "type": "seize",
+    "at": "throne"
+  },
+  "music": {
+    "player": "highland",
+    "enemy": "boss"
+  },
+  "intro": [
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Highgate. If the serpent rules Varnhold, its orders pass through here.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "One gate, and it's guarded. The side rooms are locked, so bring a key, or a thief.",
+      "fallback": [
+        "tove",
+        "liv",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Runa",
+      "side": "right",
+      "text": "There's a knight on the wall who keeps looking at the gate as if he'd like to open it himself.",
+      "if": "runa"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Take the keep and the throne room, and Highgate is ours."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Hakon",
+      "side": "right",
+      "text": "The Regent... will hear of this..."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "His orders: sealed with a crowned serpent, signed 'for the king, by his Regent'. The court of Varnhold.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "tove",
+        "ilse",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Torvald",
+      "side": "right",
+      "text": "The Regent. Nobody has seen the king himself in three years. Only his seal, in the Regent's hand.",
+      "if": "torvald"
+    },
+    {
+      "speaker": "Torvald",
+      "side": "right",
+      "text": "The road south runs through the desert to the coast camp. From there, it's two days to Varn Keep.",
+      "if": "torvald"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then south, before word of Highgate reaches the Regent."
+    }
+  ],
+  "convoy": [
+    "power_tonic"
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "general",
+      "level": 6,
+      "items": [
+        "silver_lance",
+        "javelin"
+      ],
+      "name": "Hakon",
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 4
+      }
+    },
+    {
+      "spawn": "cleric1",
+      "classId": "cleric",
+      "level": 9,
+      "items": [
+        "heal"
+      ],
+      "ai": "zone",
+      "zone": "keep"
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "gate1",
+      "classId": "knight",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "gate2",
+      "classId": "knight",
+      "level": 9,
+      "items": [
+        "javelin"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "torvald",
+      "unit": "torvald",
+      "ai": "zone",
+      "zone": "courtyard"
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 9,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "zone",
+      "zone": "courtyard"
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "courtyard"
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 9,
+      "items": [
+        "shade"
+      ],
+      "ai": "zone",
+      "zone": "courtyard"
+    },
+    {
+      "spawn": "cav1",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "cav2",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 9,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 9,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "peg1",
+      "classId": "pegasus",
+      "level": 9,
+      "items": [
+        "steel_lance"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r3a",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "iron_lance"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r3b",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "iron_sword"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r5a",
+      "classId": "pegasus",
+      "level": 9,
+      "items": [
+        "iron_lance"
+      ],
+      "turn": 5
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "brave_lance"
+    },
+    {
+      "at": "chest2",
+      "item": "master_seal"
+    }
+  ],
+  "talks": [
+    {
+      "from": "aren",
+      "to": "torvald",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Torvald",
+          "side": "right",
+          "text": "Velden's colours, at Highgate. So it's true. The Regent's war has come home."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "We never wanted a war. Someone in your court has been paying for one."
+        },
+        {
+          "speaker": "Torvald",
+          "side": "right",
+          "text": "Someone in my court ordered our own border villages burned, and blamed Velden. I'm Torvald. I've held this wall for twenty years."
+        },
+        {
+          "speaker": "Aren",
+          "side": "left",
+          "text": "Then help us find out who."
+        },
+        {
+          "speaker": "Torvald",
+          "side": "right",
+          "text": "Lead on. My lance is yours, until we know the truth."
+        }
+      ]
+    }
+  ]
+}

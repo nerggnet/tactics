@@ -125,6 +125,8 @@ export class UnitActions {
         return items.openSupply(move);
       case "Seize":
         return act({ type: "seize", unitId: unit.id, path });
+      case "Escape":
+        return act({ type: "escape", unitId: unit.id, path });
       case "Wait":
         return act({ type: "wait", unitId: unit.id, path });
     }

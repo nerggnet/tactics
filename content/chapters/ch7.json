@@ -24,6 +24,7 @@
     "elixir",
     "umbra"
   ],
+  "road": "South, along the coast road",
   "next": "ch8",
   "objective": {
     "type": "rout"

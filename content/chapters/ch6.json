@@ -24,6 +24,9 @@
     "elixir"
   ],
   "next": "ch7",
+  "branches": [
+    "hl7"
+  ],
   "objective": {
     "type": "seize",
     "at": "throne"
@@ -125,6 +128,31 @@
       "speaker": "Aren",
       "side": "left",
       "text": "Then we go home."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Not quite yet. Veyra's steward slipped out of the palace last night, north into the mountains, with a chest of her letters.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The north road climbs into the Wolfspine, after him. The coast road runs south, to the sea.",
+      "fallback": [
+        "tove",
+        "ilse",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Either road ends with whoever paid for all this. Let's choose ours."
     }
   ],
   "convoy": [

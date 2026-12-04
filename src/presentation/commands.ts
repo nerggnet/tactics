@@ -3,7 +3,7 @@
 // scene; global ones (chapter, epilogue, speed) go through the host. Pure logic only —
 // the console UI lives in devConsole.ts.
 
-import { chapterOrder } from "../content/campaign";
+import { chapterNumber, chapterOrder } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { getItem, MAX_INVENTORY } from "../engine/items";
 import { evaluateOutcome, describeObjective } from "../engine/objectives";
@@ -339,8 +339,12 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     help: "List the chapters, or jump to one (not saved)",
     run: (h, [ref]) => {
       const order = chapterOrder(h.content);
-      if (!ref) return order.map((id, i) => `${String(i + 1).padStart(2)}  ${id.padEnd(5)} ${h.content.chapters[id]!.title}`);
-      const id = /^\d+$/.test(ref) ? order[Number(ref) - 1] : order.find((c) => c === ref.toLowerCase());
+      // Chapters off the first route (another road at a fork) are listed by their number too.
+      const all = [...order, ...Object.keys(h.content.chapters).filter((id) => !order.includes(id))].sort(
+        (a, b) => chapterNumber(h.content, a) - chapterNumber(h.content, b),
+      );
+      if (!ref) return all.map((id) => `${String(chapterNumber(h.content, id)).padStart(2)}  ${id.padEnd(5)} ${h.content.chapters[id]!.title}`);
+      const id = /^\d+$/.test(ref) ? order[Number(ref) - 1] : all.find((c) => c === ref.toLowerCase());
       if (!id) return [`No chapter '${ref}'`];
       h.jumpTo(id);
       return [`Jumping to ${id}: ${h.content.chapters[id]!.title} (progress is not saved)`];

@@ -12,7 +12,7 @@
 // Deaths are permanent. Run it with `npm run sim`.
 
 import { createBattle, skirmishBattle } from "../content/battle";
-import { armoryFor, battleSlots, chapterOrder, deploySlotCount, finishChapter, finishSkirmish, newCampaign, prepareChapter, START_GOLD, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
+import { armoryFor, battleSlots, deploySlotCount, marchOptions, finishChapter, finishSkirmish, newCampaign, prepareChapter, START_GOLD, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { raiseBond, supportList } from "../content/supports";
 import { buyItem, shopStock } from "../content/shop";
@@ -224,7 +224,9 @@ const lordHome = new Map<string, Pos>();
 function lordAction(content: GameContent, state: GameState, lord: UnitState): Action {
   const obj = state.objective;
   if (state.turn === 1 && !lordHome.has(lord.id)) lordHome.set(lord.id, lord.pos);
-  const goal = obj.type === "seize" || obj.type === "arrive" ? obj.at : null;
+  const out = escapeAction(content, state, lord);
+  if (out) return out;
+  const goal = obj.type === "seize" || obj.type === "arrive" ? obj.at : obj.type === "escape" ? nearestExit(state, lord) : null;
   if (goal) {
     const range = computeMoveRange(content.data, state, lord);
     const path = range.stoppable.has(posKey(goal)) ? shortestPath(range, goal) : null;
@@ -240,6 +242,23 @@ function lordAction(content: GameContent, state: GameState, lord: UnitState): Ac
     leash: holding ? { at: home, radius: 2 } : null,
     tolerance: 0.35,
   });
+}
+
+/** Escape maps: the exit tile nearest to `unit` (as the crow flies). */
+function nearestExit(state: GameState, unit: UnitState): Pos | null {
+  if (state.objective.type !== "escape") return null;
+  return [...state.objective.at].sort((a, b) => manhattan(a, unit.pos) - manhattan(b, unit.pos))[0] ?? null;
+}
+
+/** Escape maps: leave by an exit the unit can reach this turn. */
+function escapeAction(content: GameContent, state: GameState, unit: UnitState): Action | null {
+  if (state.objective.type !== "escape") return null;
+  const range = computeMoveRange(content.data, state, unit);
+  for (const exit of state.objective.at) {
+    const path = range.stoppable.has(posKey(exit)) ? shortestPath(range, exit) : null;
+    if (path) return { type: "escape", unitId: unit.id, path };
+  }
+  return null;
 }
 
 /**
@@ -405,7 +424,7 @@ function playBattle(content: GameContent, start: GameState, maxTurns: number): G
     s = r.state;
     if (env("SIM_DEATHS")) {
       for (const u of before.units) {
-        if (u.faction !== "player" || s.units.some((x) => x.id === u.id || x.carrying?.id === u.id)) continue;
+        if (u.faction !== "player" || [...s.units, ...(s.escaped ?? [])].some((x) => x.id === u.id || x.carrying?.id === u.id)) continue;
         const by = before.units.find((x) => x.id === (a as { unitId?: string }).unitId);
         console.log(`DEATH ${u.name} by ${by?.classId ?? "?"} (${by?.name ?? "?"}) T${before.turn} hp${u.hp}/${u.stats.hp} def${u.stats.def}`);
       }
@@ -425,6 +444,7 @@ function playBattle(content: GameContent, start: GameState, maxTurns: number): G
       if (s.outcome !== "ongoing" || !u || u.hasActed) continue;
       if (u.faction !== "player") step(decideAction(content.data, s, id));
       else if (u.isLord) step(lordAction(content, s, u));
+      else if (s.objective.type === "escape") step(escapeAction(content, s, u) ?? carefulAction(content, s, u, { goal: nearestExit(s, u) }));
       else if (s.objective.type === "defend" && defendPolicy(content, s, u).hold) step(carefulAction(content, s, u, defendPolicy(content, s, u)));
       else if (s.objective.type === "defend" || s.objective.type === "survive") step(holdAction(content, s, u));
       else step(carefulAction(content, s, u, defendPolicy(content, s, u)));
@@ -454,13 +474,18 @@ export function simulateCampaign(
     onChapter = undefined as ((prepared: CampaignState, final: GameState, next: CampaignState) => void) | undefined,
     /** Fight every skirmish that opens, once each (a lost one costs nothing). */
     skirmishes = false,
+    /** Which of the campaign's routes to take at its forks (an index into `content.routes`). */
+    route = 0,
   } = {},
 ): CampaignReport {
   let campaign = newCampaign(content, mode);
   const chapters: ChapterReport[] = [];
   const sk = { fought: 0, won: 0, deaths: [] as string[] };
-  for (const chapterId of chapterOrder(content)) {
-    if (campaign.chapterId !== chapterId) break;
+  const road = content.routes[route] ?? content.routes[0]!;
+  while (campaign.chapterId) {
+    // At a fork, take the road this run follows.
+    const chapterId = marchOptions(content, campaign).find((id) => road.includes(id)) ?? campaign.chapterId;
+    campaign = { ...campaign, chapterId };
     const { prepared, promoted } = prepare(content, campaign);
     const deployed = prepared.roster.filter((u) => prepared.deployment!.includes(u.id));
     const unarmed = deployed.filter((u) => !usableWeapon(content, u)).map((u) => u.name);
@@ -478,7 +503,8 @@ export function simulateCampaign(
       const end = playBattle(content, battle.state, maxTurns);
       if (env("SIM_DEBUG")) console.log(chapterId, attempts, end.outcome, end.turn, end.units.map((u) => `${u.faction[0]}:${u.name}:${u.hp}/${u.stats.hp}@${u.pos.x},${u.pos.y}`).join(" "));
       if (end.outcome !== "victory") continue;
-      const lost = deployed.some((u) => !end.units.some((e) => e.id === u.id || e.carrying?.id === u.id));
+      const out = [...end.units, ...(end.escaped ?? [])];
+      const lost = deployed.some((u) => !out.some((e) => e.id === u.id || e.carrying?.id === u.id));
       if (!resetOnDeath || !lost) final = end;
       else fallback ??= end;
     }

@@ -172,6 +172,20 @@ for EXP and a gold reward. Deaths count as in chapters; losing one costs nothing
 the map). Skirmishes add to supports and records, but not to ranks. `SIM_SKIRMISH=1 npm run
 sim` lets the simulated player fight them all.
 
+**Two roads:** after chapter 6 the world map shows a fork. The **coast road** (chapters
+7–10: raiders, Saltmere, Port Hale, the Gray Sea) sails to Varnhold; the **mountain road**
+follows Veyra's steward over the Wolfspine: *Wolfspine Abbey* (thieves after the abbey's
+chests), *Snowblind Pass* (snow hides everything past your units' sight), *The Deepway* (an
+escape: get everyone out of a collapsing mine) and *Highgate*. Each road has its own
+recruits (Runa, Eskil and Torvald on the mountain road), and both join again at chapter 11,
+where the story remembers which way you came. Until the first chapter of a road is won you
+can still change your mind. `SIM_ROUTE=2 npm run sim` simulates the mountain road.
+
+**Thieves and escapes:** enemy thieves make for chests, open them without keys and run for
+their red-marked exit; defeat one before it gets away to take back what it stole. In an
+escape chapter, move each unit onto a marked exit tile and choose **Escape**; it is won once
+everyone is out, your lord among them.
+
 **Gold and the shop:** a new campaign starts with 1,200 gold; every chapter won pays a reward
 (shown in the summary), and some villages give gold. The preparations screen's **Shop** sells
 that chapter's stock, which grows through the campaign (Salves, steel and later silver

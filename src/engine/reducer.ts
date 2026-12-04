@@ -1,4 +1,4 @@
-import { actingUnit, CONVOY_SIZE, done, fail, readyUnit, replaceUnits, type ApplyResult } from "./act";
+import { actingUnit, CONVOY_SIZE, done, fail, giveItem, readyUnit, replaceUnits, type ApplyResult } from "./act";
 import type { Action, GameEvent } from "./actions";
 import { bondsAfterFight, bondsAtPhaseEnd } from "./bonds";
 import { applyDrop, applyRescue } from "./carry";
@@ -21,6 +21,7 @@ import {
   weaponReaches,
 } from "./items";
 import { canSeize, evaluateOutcome } from "./objectives";
+import { applyEscape } from "./escape";
 import { combatExp, EXP_PER_LEVEL, gainExp, gainWeaponExp } from "./progression";
 import { canPromote, promote, promotionOptions } from "./promotion";
 import { staffHeal } from "./skills";
@@ -74,6 +75,8 @@ function applyAction(data: GameData, state: GameState, action: Action): ApplyRes
       return applyDrop(data, state, action);
     case "seize":
       return applySeize(data, state, action);
+    case "escape":
+      return applyEscape(data, state, action);
     case "end-phase":
       return applyEndPhase(data, state);
   }
@@ -137,6 +140,20 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
     const kept = u.inventory.slice(0, room);
     convoy = [...convoy, ...kept];
     events.push({ type: "items-to-convoy", unitId: u.id, itemIds: kept.map((s) => s.itemId), lost: u.inventory.slice(room).map((s) => s.itemId) });
+  }
+
+  // A defeated thief's loot goes to whoever defeated it (or the convoy, if its hands are full).
+  for (const [thief, victor] of [[d, a], [a, d]] as const) {
+    if (thief.hp > 0 || victor.hp <= 0 || victor.faction !== "player" || !thief.stolen?.length) continue;
+    let winner = victor;
+    for (const stack of thief.stolen) {
+      const g = giveItem({ ...state, convoy }, winner, stack);
+      winner = g.unit;
+      convoy = g.convoy;
+      events.push({ type: "item-gained", unitId: victor.id, itemId: stack.itemId, toConvoy: g.toConvoy });
+    }
+    if (victor === a) a = winner;
+    else d = winner;
   }
 
   // Weapon and character experience for survivors.

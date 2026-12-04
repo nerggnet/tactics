@@ -109,6 +109,36 @@ export const SONGS = {
     };
   },
 
+  // The mountain road's player phase (chapters 7–10 over the Wolfspine): a marching air in D
+  // dorian, flute and strings over a steady snare.
+  highland: () => {
+    const chords = parseChords("Dm C G Dm Dm C Am Am F C G Dm Bb C Dm Dm");
+    const melody = parseMelody(`
+      D5:2 A4:1 D5:1 F5:2 E5:2 | C5:2 E5:2 G5:3 E5:1 | D5:2 B4:2 G4:2 B4:2 | A4:6 r:2 |
+      D5:2 F5:1 G5:1 A5:2 F5:2 | G5:2 E5:1 C5:1 E5:2 G5:2 | A5:3 G5:1 E5:2 C5:2 | E5:6 r:2 |
+      F5:2 A5:2 C6:3 A5:1 | G5:2 E5:2 C5:4 | B4:2 D5:2 G5:2 B5:2 | A5:6 F5:2 |
+      D5:2 F5:2 Bb5:3 A5:1 | G5:2 E5:2 C5:2 E5:2 | D5:3 E5:1 F5:2 A4:2 | D5:6 r:2`);
+    return {
+      bpm: 108,
+      bars: 16,
+      parts: [
+        { inst: "flute", notes: melody, gain: 0.48, pan: 0.15, send: 0.3 },
+        { inst: "strings", notes: melody, octave: -1, gain: 0.2, pan: -0.2, send: 0.35, opts: { attack: 0.06 } },
+        { inst: "pad", notes: pads(chords, { center: 57 }), gain: 0.12, pan: 0.25, send: 0.45 },
+        { inst: "pluck", notes: arpeggio(chords, { center: 62, steps: 2, shape: [0, 2, 1, 2, 0, 2, 1, 2] }), gain: 0.16, pan: -0.4, send: 0.3 },
+        { inst: "bass", notes: bassLine(chords, [[0, 1, 1], [1, 1, 5], [2, 1, 1], [3, 1, 5]], 38), gain: 0.34, send: 0.08 },
+      ],
+      drums: {
+        hits: drums(16, { k: "x.......x.......", s: "....x.x.....x.xx", h: "x...x...x...x..." }, {
+          3: { s: "....x.x.x.x.xxxx" },
+          7: { c: "x...............", s: "....x.x.x.x.xxxx" },
+          15: { s: "x.x.x.x.xxxxxxxx", T: "X..............." },
+        }),
+        gains: { k: 0.5, s: 0.32, h: 0.1, c: 0.22, T: 0.4 },
+      },
+    };
+  },
+
   // Enemy phase: tense, D minor, a string ostinato under low brass.
   enemy: () => {
     const chords = parseChords("Dm Dm Bb A Dm Gm Bb A Gm Dm Bb A Gm Bb A A7");

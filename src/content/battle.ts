@@ -1,7 +1,7 @@
 // Builds the initial GameState for a chapter from validated content.
 
 import { getItem, isConsumable } from "../engine/items";
-import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type RankType, type Stats, type UnitState } from "../engine/types";
+import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type Pos, type RankType, type Rect, type Stats, type UnitState } from "../engine/types";
 import { campaignAt, chapterNumber, deployedUnits, prepareChapter, type CampaignState } from "./campaign";
 import type { ChapterDef, GameContent } from "./load";
 import type { ParsedMap } from "./tiled";
@@ -98,7 +98,7 @@ export function skirmishBattle(content: GameContent, prepared: CampaignState): G
     return true;
   });
   const enemies = pickEnemies(candidates.length, party.length + EXTRA_ENEMIES, s.seed).map((i) => {
-    const { ai: _a, zone: _z, bonus: _b, name: _n, ...plain } = candidates[i]!;
+    const { ai: _a, zone: _z, exit: _x, bonus: _b, name: _n, ...plain } = candidates[i]!;
     return enemyUnit(content, chapter, { ...plain, level: s.level });
   });
   const bonds = battleBonds(content, prepared, party.map((u) => u.id));
@@ -180,6 +180,7 @@ function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec, hard
     hasMoved: false,
     ...(e.ai ? { ai: e.ai } : {}),
     ...(e.zone ? { aiZone: parsed.objects.get(e.zone)!.rect } : {}),
+    ...(e.exit ? { aiExit: rectTiles(parsed.objects.get(e.exit)!.rect) } : {}),
     ...(e.boss ? { isBoss: true } : {}),
   };
 }
@@ -216,8 +217,13 @@ function resolveObjective(chapter: ChapterDef, content: GameContent): Objective 
       return { type: "defend", at: content.maps[chapter.map]!.objects.get(o.at)!.pos, turns: o.turns };
     case "arrive":
       return { type: "arrive", at: content.maps[chapter.map]!.objects.get(o.at)!.pos };
+    case "escape":
+      return { type: "escape", at: rectTiles(content.maps[chapter.map]!.objects.get(o.at)!.rect) };
   }
 }
+
+/** Every tile of a rectangle, row by row. */
+const rectTiles = (r: Rect): Pos[] => Array.from({ length: r.w * r.h }, (_, i) => ({ x: r.x + (i % r.w), y: r.y + Math.floor(i / r.w) }));
 
 /** A fresh battle for any chapter, with everyone recruited up to it (dev and tests). */
 export function chapterBattle(content: GameContent, chapterId: string, seed?: number): GameState {

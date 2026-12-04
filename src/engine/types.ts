@@ -207,8 +207,9 @@ export type ItemStack = { readonly itemId: string; readonly uses: number };
 /**
  * aggressive: always goes for the player. stationary: never moves, attacks what is in reach.
  * zone: waits until a hostile enters `aiZone` (or it is attacked), then aggressive.
+ * thief: never fights; opens a chest, then runs for one of its `aiExit` tiles and escapes with it.
  */
-export type AiProfile = "aggressive" | "stationary" | "zone";
+export type AiProfile = "aggressive" | "stationary" | "zone" | "thief";
 
 export type UnitState = {
   readonly id: string;
@@ -240,6 +241,10 @@ export type UnitState = {
   readonly aiZone?: Rect;
   /** A zone unit that has been triggered stays aggressive. */
   readonly aiTriggered?: boolean;
+  /** Where a thief escapes from the map. */
+  readonly aiExit?: readonly Pos[];
+  /** What a thief took from chests: lost if it escapes, recovered by whoever defeats it. */
+  readonly stolen?: readonly ItemStack[];
   /** An ally this unit has rescued and is carrying (off the map while carried). */
   readonly carrying?: UnitState;
   /** Asleep: skips this many more of its own phases and cannot counter-attack. */
@@ -265,7 +270,9 @@ export type Objective =
   /** Keep enemies off the tile `at` until enemy phase of turn `turns` is over. */
   | { readonly type: "defend"; readonly at: Pos; readonly turns: number }
   /** Win as soon as a lord reaches `at` (e.g. boarding a ship). */
-  | { readonly type: "arrive"; readonly at: Pos };
+  | { readonly type: "arrive"; readonly at: Pos }
+  /** Every unit leaves the map from one of the tiles `at`; won when the last one is out (the lord among them). */
+  | { readonly type: "escape"; readonly at: readonly Pos[] };
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 
@@ -277,6 +284,8 @@ export type DialogueLine = {
   readonly if?: string | undefined;
   /** Only shown while this character is not (or no longer) in the army. */
   readonly unless?: string | undefined;
+  /** Only shown if the army has won this chapter (a chapter id). */
+  readonly after?: string | undefined;
   /**
    * If the speaker is a character who has fallen (or was never recruited), the first of
    * these characters still in the army says the line instead; without one it is skipped.
@@ -347,6 +356,8 @@ export type GameState = {
   readonly bonds?: readonly BattleBond[];
   /** The army's gold, carried into battle (villages may add to it); absent = none. */
   readonly gold?: number;
+  /** Player units that have left the map by an exit (escape chapters), as they left. */
+  readonly escaped?: readonly UnitState[];
 };
 
 /**

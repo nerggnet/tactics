@@ -369,8 +369,8 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "The goal",
     text:
-      "Lead Aren's army through 13 chapters. Each chapter is a battle with an objective: rout every enemy, " +
-      "defeat a boss, seize a throne, survive or defend for some turns, or reach a spot (Start → Objective). " +
+      "Lead Aren's army through 13 chapters, by one of two roads. Each chapter is a battle with an objective: rout every enemy, " +
+      "defeat a boss, seize a throne, survive or defend for some turns, reach a spot, or escape (Start → Objective). " +
       "If Aren falls the battle is lost; anyone else who falls is gone for good, and their items go to the convoy " +
         "(in Casual mode they return after the chapter, with their items).",
   },
@@ -390,7 +390,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     title: "Your turn",
     text:
       "Select a unit, pick where it moves (blue), then an action: Attack, Staff, Item, Trade, Talk, Rescue, " +
-      "Visit, Seize or Wait. Red tiles show what it could attack. When everyone has acted the enemy moves; " +
+      "Visit, Seize, Escape or Wait. Red tiles show what it could attack. When everyone has acted the enemy moves; " +
       "end your turn early from the Start menu.",
   },
   {
@@ -405,7 +405,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     text:
       "In the preparations pick who fights, trade items, use the convoy, take free basic weapons from the " +
       "Armory, and buy or sell in the Shop with the gold you win. Units gain EXP and level up; at level 10 a Mentor Crest promotes a unit, mostly into one of two classes. " +
-      "Between chapters the world map shows the road; skirmishes there give extra EXP and gold. " +
+      "Between chapters the world map shows the road (after chapter 6 it forks: choose one); skirmishes there give extra EXP and gold. " +
       "Pairs who fight side by side grow closer: watch their talks under Supports, and they hit and dodge " +
       "better near each other. Back up your saves from the title screen.",
   },

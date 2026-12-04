@@ -43,6 +43,11 @@ export type GameContent = {
   readonly maps: Readonly<Record<string, ParsedMap>>;
   /** The chapter no other chapter leads to. */
   readonly firstChapter: string;
+  /**
+   * Every way through the campaign, first chapter to last, following `next` and `branches`.
+   * The first follows `next` only.
+   */
+  readonly routes: readonly (readonly string[])[];
   /** Support pairs (content/supports.json). */
   readonly supports: readonly SupportDef[];
 };
@@ -231,6 +236,7 @@ export function loadContent(files: ContentFiles): GameContent {
       spawns.add(e.spawn);
       object(where, e.spawn, "spawn");
       if (e.zone) object(where, e.zone);
+      if (e.exit) object(where, e.exit);
     };
     ch.enemies.forEach((e, i) => checkEnemy(e, `enemies[${i}]`));
     ch.allies.forEach((e, i) => checkEnemy(e, `allies[${i}]`));
@@ -262,26 +268,46 @@ export function loadContent(files: ContentFiles): GameContent {
       else if (t.recruit && !target.unit) report(file, `talks[${i}]: only a named enemy (with \`unit\`) can be recruited`);
     });
 
-    if ((ch.objective.type === "seize" || ch.objective.type === "defend" || ch.objective.type === "arrive") && map && !map.objects.has(ch.objective.at)) {
+    if ("at" in ch.objective && map && !map.objects.has(ch.objective.at)) {
       report(file, `objective: map '${ch.map}' has no object named '${ch.objective.at}'`);
     }
   }
 
-  // Chapters form a chain through `next`; the first is the one nothing leads to.
+  // Chapters form a chain through `next`, which may fork (`branches`) and join again; the
+  // first chapter is the one nothing leads to.
+  const leadsTo = (ch: ChapterDef) => [...(ch.next ? [ch.next] : []), ...ch.branches];
   for (const ch of Object.values(chapters)) {
-    if (ch.next && !chapters[ch.next]) report(`content/chapters`, `chapter '${ch.id}' leads to unknown chapter '${ch.next}'`);
+    for (const id of leadsTo(ch)) if (!chapters[id]) report(`content/chapters`, `chapter '${ch.id}' leads to unknown chapter '${id}'`);
+    if (ch.branches.length > 0 && !ch.next) report(`content/chapters/${ch.id}.json`, "branches: a fork needs `next` too");
   }
-  const targets = new Set(Object.values(chapters).flatMap((c) => (c.next ? [c.next] : [])));
+  const targets = new Set(Object.values(chapters).flatMap(leadsTo));
   const starts = Object.keys(chapters).filter((id) => !targets.has(id));
   if (Object.keys(chapters).length === 0) report("content/chapters", "no chapters found");
   else if (starts.length !== 1) report("content/chapters", `expected exactly one first chapter, found: ${starts.join(", ") || "none (cycle)"}`);
 
-  // Walk the campaign: every unit is recruited once, and a lord is present from the start.
-  if (starts.length === 1) {
+  const routes = starts.length === 1 ? campaignRoutes(chapters, starts[0]!, (m) => report("content/chapters", m)) : [];
+  // Every route keeps the chapter numbers: a chapter is as far along on every route through it.
+  const depth = new Map<string, number>();
+  for (const route of routes) {
+    route.forEach((id, i) => {
+      if (depth.has(id) && depth.get(id) !== i) report(`content/chapters/${id}.json`, `chapter ${depth.get(id)! + 1} on one route but ${i + 1} on another`);
+      depth.set(id, i);
+    });
+  }
+  for (const id of Object.keys(chapters)) if (routes.length > 0 && !depth.has(id)) report(`content/chapters/${id}.json`, "no route leads to this chapter");
+
+  for (const ch of Object.values(chapters)) {
+    for (const [part, lines] of [["intro", ch.intro], ["outro", ch.outro]] as const) {
+      lines.forEach((l, i) => {
+        if (l.after && !chapters[l.after]) report(`content/chapters/${ch.id}.json`, `${part}[${i}]: unknown chapter '${l.after}'`);
+      });
+    }
+  }
+
+  // Walk each route: every unit is recruited once, and a lord is present from the start.
+  for (const route of routes) {
     const recruited = new Map<string, string>();
-    const visited = new Set<string>();
-    for (let id: string | undefined = starts[0]; id && chapters[id] && !visited.has(id); id = chapters[id]!.next) {
-      visited.add(id);
+    for (const id of route) {
       const talkRecruits = chapters[id]!.talks.flatMap((t) =>
         t.recruit ? (chapters[id]!.enemies.find((e) => e.spawn === t.to)?.unit ?? []) : [],
       );
@@ -290,9 +316,9 @@ export function loadContent(files: ContentFiles): GameContent {
         recruited.set(u, id);
       }
     }
-    if (!chapters[starts[0]!]!.recruits.some((u) => units[u]?.isLord)) {
-      report(`content/chapters/${starts[0]}.json`, "recruits: the first chapter must recruit a lord");
-    }
+  }
+  if (starts.length === 1 && !chapters[starts[0]!]!.recruits.some((u) => units[u]?.isLord)) {
+    report(`content/chapters/${starts[0]}.json`, "recruits: the first chapter must recruit a lord");
   }
 
   // --- Supports ------------------------------------------------------------
@@ -311,5 +337,22 @@ export function loadContent(files: ContentFiles): GameContent {
   });
 
   if (problems.length > 0) throw new ContentError(problems);
-  return { data, units, chapters, maps, firstChapter: starts[0]!, supports };
+  return { data, units, chapters, maps, firstChapter: starts[0]!, routes, supports };
+}
+
+/** Every path from `first` to a chapter with no `next`, `next` before `branches` (cycles are reported). */
+function campaignRoutes(chapters: Readonly<Record<string, ChapterDef>>, first: string, report: (message: string) => void): string[][] {
+  const routes: string[][] = [];
+  const walk = (path: string[]): void => {
+    const ch = chapters[path.at(-1)!];
+    if (!ch) return;
+    const onward = [...(ch.next ? [ch.next] : []), ...ch.branches];
+    if (onward.length === 0) return void routes.push(path);
+    for (const id of onward) {
+      if (path.includes(id)) report(`the chapters loop back to '${id}'`);
+      else walk([...path, id]);
+    }
+  };
+  walk([first]);
+  return routes;
 }

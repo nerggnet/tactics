@@ -1,0 +1,314 @@
+{
+  "id": "hl8",
+  "title": "Snowblind Pass",
+  "map": "hl8",
+  "par": 6,
+  "world": {
+    "x": 126,
+    "y": 22
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance"
+  ],
+  "next": "hl9",
+  "fog": true,
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "music": {
+    "player": "highland"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Snow: as at night, you only see what your units can see. Fliers can come out of the white anywhere."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Tove",
+      "side": "right",
+      "text": "The snow's so thick I can't see past the end of my bow.",
+      "fallback": [
+        "ilse",
+        "runa",
+        "bryn"
+      ]
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "The pass is narrow. Whoever holds the far end holds the road.",
+      "fallback": [
+        "liv",
+        "tove",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Runa",
+      "side": "right",
+      "text": "Sellswords camp at the old watch-fort. Ulfar's band. They'd sell their own mothers for a silver piece.",
+      "if": "runa"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then someone has paid them well to wait for us. Stay close, and keep your eyes open."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Ulfar",
+      "side": "right",
+      "text": "Bah... the grey ones paid in gold. Gold's no use to a dead man."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The grey ones? Where did they go?"
+    },
+    {
+      "speaker": "Ulfar",
+      "side": "right",
+      "text": "Into the Deepway. The old silver mines under the ridge. They said nobody would dare follow."
+    },
+    {
+      "speaker": "Eskil",
+      "side": "right",
+      "text": "The Deepway runs right under the Wolfspine. Come out the far end, and you're in Varnhold.",
+      "if": "eskil"
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Then that's where the letters went. Into the dark.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "aren"
+      ]
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "We'll need torches."
+    }
+  ],
+  "convoy": [
+    "elixir"
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "warrior",
+      "level": 4,
+      "items": [
+        "steel_axe",
+        "hand_axe"
+      ],
+      "name": "Ulfar",
+      "ai": "stationary",
+      "boss": true,
+      "bonus": {
+        "hp": 5,
+        "def": 2
+      }
+    },
+    {
+      "spawn": "knight1",
+      "classId": "knight",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "archer1",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "stationary"
+    },
+    {
+      "spawn": "eskil",
+      "unit": "eskil",
+      "ai": "zone",
+      "zone": "ridge"
+    },
+    {
+      "spawn": "merc1",
+      "classId": "mercenary",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "fighter1",
+      "classId": "fighter",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "peg1",
+      "classId": "pegasus",
+      "level": 7,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "peg2",
+      "classId": "pegasus",
+      "level": 7,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "spawn": "archer2",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "soldier1",
+      "classId": "soldier",
+      "level": 7,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "spawn": "mage1",
+      "classId": "mage",
+      "level": 7,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "fighter2",
+      "classId": "fighter",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "shaman1",
+      "classId": "shaman",
+      "level": 7,
+      "items": [
+        "shade"
+      ],
+      "ai": "zone",
+      "zone": "ridge"
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r3a",
+      "classId": "pegasus",
+      "level": 7,
+      "items": [
+        "iron_lance"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r3b",
+      "classId": "pegasus",
+      "level": 7,
+      "items": [
+        "iron_lance"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r5a",
+      "classId": "fighter",
+      "level": 7,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 5
+    },
+    {
+      "spawn": "r5b",
+      "classId": "mercenary",
+      "level": 7,
+      "items": [
+        "iron_sword"
+      ],
+      "turn": 5
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Old man",
+          "side": "right",
+          "text": "You climbed up here in this weather? Then you need this more than I do."
+        }
+      ]
+    }
+  ],
+  "talks": [
+    {
+      "from": "tove",
+      "to": "eskil",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Tove",
+          "side": "left",
+          "text": "You, on the ridge! You've had us in your sights all morning and haven't loosed once."
+        },
+        {
+          "speaker": "Eskil",
+          "side": "right",
+          "text": "Ulfar pays me to guide his men, not to shoot travellers. I don't like what I'm guarding."
+        },
+        {
+          "speaker": "Tove",
+          "side": "left",
+          "text": "Then come down and guide us instead. Better company, and we pay in more than silver."
+        },
+        {
+          "speaker": "Eskil",
+          "side": "right",
+          "text": "...Fair. The name's Eskil. Mind the ice on the left path."
+        }
+      ]
+    }
+  ]
+}
