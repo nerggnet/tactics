@@ -3,17 +3,18 @@
 // what a save holds (see CLAUDE.md). It never overwrites an existing folder.
 //
 // The campaigns are played by the campaign simulation, so they hold what real play leaves:
-// - slot1: Classic after chapter 6, with fallen units
-// - slot2: Casual after chapter 3
+// - slot1: Classic on the mountain road, after its first chapter, with fallen units
+// - slot2: Casual on the mountain road, after chapter 8
 // - slot3: Hard after chapter 2, with instant level-ups on (a cheated campaign)
-// - suspend: Casual chapter 4, one round in, with a unit fallen (its items kept for later)
+// - suspend: Casual on the mountain road in its escape chapter, one round in, with a unit
+//   fallen (its items kept for later) and one escaped
 // - settings: none of them the default
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { content } from "../content";
 import { createBattle } from "../content/battle";
-import { chapterOrder, type CampaignMode, type CampaignState } from "../content/campaign";
+import type { CampaignMode, CampaignState } from "../content/campaign";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
@@ -26,16 +27,18 @@ const out = `src/platform/fixtures/v${version}`;
 
 /**
  * The campaign after `n` chapters, and the next chapter as prepared: from the first simulated
- * campaign (seed `seed`, then the following ones) that gets that far. Which seeds do changes
- * as the game is tuned, so a fixed seed alone would break this script.
+ * campaign (seed `seed`, then the following ones) that gets that far along `route` (an index
+ * into content.routes). Which seeds do changes as the game is tuned, so a fixed seed alone
+ * would break this script.
  */
-function campaignAfter(seed: number, mode: CampaignMode, n: number) {
-  const order = chapterOrder(content);
+function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0) {
+  const order = content.routes[route]!;
   for (let s = seed; s < seed + 50; s++) {
     let after: CampaignState | null = null;
     let prepared: CampaignState | null = null;
     simulateCampaign(content, s, {
       mode,
+      route,
       onChapter: (chapter, _final, next) => {
         const i = order.indexOf(chapter.chapterId!);
         if (i === n - 1) after = next;
@@ -75,17 +78,30 @@ function withFallen(state: GameState): GameState {
   };
 }
 
+/** The battle with one more player unit (not the lord) out by an exit, as in an escape chapter. */
+function withEscaped(state: GameState): GameState {
+  if (state.objective.type !== "escape") throw new Error("not an escape chapter");
+  const exit = state.objective.at.find((p) => !state.units.some((u) => u.pos.x === p.x && u.pos.y === p.y))!;
+  const runner = state.units.find((u) => u.faction === "player" && !u.isLord && !u.hasActed)!;
+  const placed = { ...state, units: state.units.map((u) => (u.id === runner.id ? { ...u, pos: exit } : u)) };
+  const r = apply(content.data, placed, { type: "escape", unitId: runner.id, path: [exit] });
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+}
+
 it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async () => {
   if (existsSync(out)) throw new Error(`${out} exists already: saves of a released version are never changed`);
   const store = new MemoryStore();
   const saves = new Saves(store, content);
-  const classic = campaignAfter(1, "classic", 6);
-  const casual = campaignAfter(2, "casual", 3);
+  const mountains = content.routes.findIndex((r) => r.includes("hl9"));
+  const classic = campaignAfter(1, "classic", 7, mountains);
+  const deepway = campaignAfter(2, "casual", 8, mountains);
   const hard = campaignAfter(3, "hard", 2);
   await saves.saveCampaign("slot1", classic.after);
-  await saves.saveCampaign("slot2", casual.after);
+  await saves.saveCampaign("slot2", deepway.after);
   await saves.saveCampaign("slot3", { ...hard.after, instantLevel: true, cheated: true });
-  await saves.suspend("slot2", casual.after, casual.prepared, withFallen(oneRoundIn(casual.prepared)));
+  expect(deepway.prepared.chapterId).toBe("hl9");
+  await saves.suspend("slot2", deepway.after, deepway.prepared, withEscaped(withFallen(oneRoundIn(deepway.prepared))));
   await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
 
   mkdirSync(out, { recursive: true });

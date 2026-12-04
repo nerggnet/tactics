@@ -1,7 +1,7 @@
 // Saves written by released versions of the game must keep loading, and stay playable.
 //
 // fixtures/<version>/ holds files exactly as that version stored them: three campaign
-// slots (Classic after chapter 6 with fallen units, Casual, Hard), a suspended battle, the
+// slots (Classic with fallen units, Casual, Hard), a suspended battle, the
 // settings, and a backup file with all of them. Never edit them. When a release changes
 // what a save holds, add its saves as a new folder with `npm run fixtures` (see
 // src/sim/fixtures.sim.ts), next to the old ones — a change that breaks any of them fails here.
@@ -19,7 +19,7 @@ const files = import.meta.glob("./fixtures/*/*.json", { eager: true, import: "de
 const versions = [...new Set(Object.keys(files).map((path) => path.split("/")[2]!))];
 
 it("has saves from released versions", () => {
-  expect(versions).toEqual(expect.arrayContaining(["v0.39.0", "v1.0.0", "v1.2.0", "v1.3.0", "v1.5.0"]));
+  expect(versions).toEqual(expect.arrayContaining(["v0.39.0", "v1.0.0", "v1.2.0", "v1.3.0", "v1.5.0", "v1.6.0"]));
 });
 
 describe.each(versions)("saves from %s", (version) => {
