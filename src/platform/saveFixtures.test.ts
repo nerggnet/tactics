@@ -19,7 +19,7 @@ const files = import.meta.glob("./fixtures/*/*.json", { eager: true, import: "de
 const versions = [...new Set(Object.keys(files).map((path) => path.split("/")[2]!))];
 
 it("has saves from released versions", () => {
-  expect(versions).toEqual(expect.arrayContaining(["v0.39.0", "v1.0.0", "v1.2.0", "v1.3.0"]));
+  expect(versions).toEqual(expect.arrayContaining(["v0.39.0", "v1.0.0", "v1.2.0", "v1.3.0", "v1.5.0"]));
 });
 
 describe.each(versions)("saves from %s", (version) => {
