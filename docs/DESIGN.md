@@ -819,7 +819,7 @@ Each milestone ends with something runnable.
 ### Next — 3.0
 - Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md): battle scenes at full resolution (2.1, done),
   housekeeping, chapter select and New Game+, generated maps and challenge rules, enemy
-  skills on Hard, boss traits and map shops (2.5, done), living maps (2.6, done), portrait expressions and backdrops (2.7, done),
+  skills on Hard, boss traits and map shops (2.5, done), living maps (2.6, done), portrait expressions and backdrops (2.7, done), colour-blind options and a strings table (2.8, done),
   colour-blind options, and a follow-up campaign, shipped as releases 2.1 to 3.0.
 
 ## 11. Open decisions

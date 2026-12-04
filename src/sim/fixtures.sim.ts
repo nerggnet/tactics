@@ -109,7 +109,7 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   expect(battle.outcome).toBe("ongoing");
   expect(battle.villages.some((v) => v.lines.some((l) => l.face))).toBe(true);
   await saves.suspend("slot2", replayed, coast, battle);
-  await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
+  await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on", colorBlind: true });
 
   mkdirSync(out, { recursive: true });
   for (const key of ["slot1", "slot2", "slot3", "suspend", "settings", "extras"]) {

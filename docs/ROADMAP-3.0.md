@@ -122,7 +122,7 @@ A short campaign set a year after the ending, played with the army that survived
 | **2.5 Hard edges** ✅ | Enemy skills on Hard; boss traits (Rally, Regenerate); map shops. |
 | **2.6 Living maps** ✅ | Animated water; snow, sand and tide effects; smoke. |
 | **2.7 Faces** ✅ | Portrait expressions; dialogue backdrops. |
-| **2.8 Everyone** | Colour-blind palette; strings table. |
+| **2.8 Everyone** ✅ | Colour-blind palette; strings table. |
 | **3.0 The Regent's Shadow** | The follow-up campaign: 8 chapters, 2 recruits, its own ending. |
 
 ## 5. Decisions left to the owner
