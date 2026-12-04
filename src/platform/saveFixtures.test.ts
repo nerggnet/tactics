@@ -9,7 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { content } from "../content";
 import { createBattle } from "../content/battle";
-import { prepareChapter } from "../content/campaign";
+import { prepareChapter, prepareReplay, replayable } from "../content/campaign";
 import { apply } from "../engine/reducer";
 import { DEFAULT_SETTINGS, parseSettings } from "../presentation/settings";
 import { parseCampaignSave, parseSuspendSave } from "./saveFormat";
@@ -30,10 +30,9 @@ describe.each(versions)("saves from %s", (version) => {
     return structuredClone(raw);
   };
 
-  it.each(["slot1", "slot2", "slot3"])("%s loads, and its next chapter can be prepared and fought", (slot) => {
+  it.each(["slot1", "slot2", "slot3"])("%s loads, and its next chapter (or, finished, a replay) can be prepared and fought", (slot) => {
     const { campaign } = parseCampaignSave(content, file(slot));
-    expect(campaign.chapterId).not.toBeNull();
-    const prepared = prepareChapter(content, campaign);
+    const prepared = campaign.chapterId ? prepareChapter(content, campaign) : prepareReplay(campaign, replayable(content, campaign)[0]!);
     const battle = createBattle(content, prepared, 1);
     expect(battle.units.some((u) => u.faction === "player")).toBe(true);
     expect(apply(content.data, battle, { type: "end-phase" }).ok).toBe(true);

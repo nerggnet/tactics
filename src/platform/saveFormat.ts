@@ -267,7 +267,8 @@ export function parseCampaignSave(content: GameContent, raw: unknown): CampaignS
 
 export function parseSuspendSave(content: GameContent, raw: unknown): SuspendSave {
   const save = validate<SuspendSave>(suspendSave, raw);
-  if (!save.campaign.chapterId) throw new SaveError("damaged save (suspended without a chapter)");
+  // A finished campaign has no next chapter; only a replay of one of its chapters can be suspended.
+  if (!save.campaign.chapterId && !save.prepared?.replay) throw new SaveError("damaged save (suspended without a chapter)");
   checkReferences(content, save.campaign, save.battle);
   return save;
 }
