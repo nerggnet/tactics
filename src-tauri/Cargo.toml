@@ -1,6 +1,6 @@
 [package]
 name = "tactics"
-version = "1.8.0"
+version = "1.9.0"
 description = "Desktop shell for Velden: The Serpent's Throne"
 authors = ["nerggnet"]
 license = "MIT"

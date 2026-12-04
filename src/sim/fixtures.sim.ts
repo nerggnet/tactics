@@ -100,7 +100,7 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
 
   mkdirSync(out, { recursive: true });
-  for (const key of ["slot1", "slot2", "slot3", "suspend", "settings"]) {
+  for (const key of ["slot1", "slot2", "slot3", "suspend", "settings", "extras"]) {
     writeFileSync(`${out}/${key}.json`, `${JSON.stringify(await store.load(key), null, 1)}\n`);
   }
   writeFileSync(`${out}/backup.json`, `${JSON.stringify(await saves.exportBackup(), null, 1)}\n`);

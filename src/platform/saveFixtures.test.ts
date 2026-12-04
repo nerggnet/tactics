@@ -19,7 +19,7 @@ const files = import.meta.glob("./fixtures/*/*.json", { eager: true, import: "de
 const versions = [...new Set(Object.keys(files).map((path) => path.split("/")[2]!))];
 
 it("has saves from released versions", () => {
-  expect(versions).toEqual(expect.arrayContaining(["v0.39.0", "v1.0.0", "v1.2.0", "v1.3.0", "v1.5.0", "v1.6.0", "v1.7.0", "v1.8.0"]));
+  expect(versions).toEqual(expect.arrayContaining(["v0.39.0", "v1.0.0", "v1.2.0", "v1.3.0", "v1.5.0", "v1.6.0", "v1.7.0", "v1.8.0", "v1.9.0"]));
 });
 
 describe.each(versions)("saves from %s", (version) => {
@@ -67,5 +67,14 @@ describe.each(versions)("saves from %s", (version) => {
     await saves.importBackup(file("backup"));
     expect((await saves.slots()).map((s) => s.state)).toEqual(["ok", "ok", "ok"]);
     expect(await saves.loadSuspend()).not.toBeNull();
+  });
+
+  // The Extras record exists from 1.9 on; everything it names must still be there.
+  it.skipIf(files[`./fixtures/${version}/extras.json`] === undefined)("the extras record loads", async () => {
+    const store = new MemoryStore();
+    await store.save("extras", file("extras"));
+    const u = await new Saves(store, content).unlocked();
+    expect(u.met.size).toBeGreaterThan(0);
+    expect([...u.met].every((id) => content.units[id])).toBe(true);
   });
 });
