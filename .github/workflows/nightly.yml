@@ -1,0 +1,38 @@
+name: Nightly deep check
+
+# Every night (and on demand): the full campaign simulation, 16 campaigns on each road in
+# Classic and Hard, with side chapters, so drifts in difficulty show up without slowing every
+# push. The reports are kept as an artifact; the run fails only if a simulation errors.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [1, 2]
+        mode: [classic, hard]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Simulate
+        run: |
+          mkdir -p reports
+          SIM_RUNS=16 SIM_ROUTE=${{ matrix.route }} SIM_MODE=${{ matrix.mode }} npm run sim | tee "reports/route${{ matrix.route }}-${{ matrix.mode }}.txt"
+          SIM_RUNS=16 SIM_ROUTE=${{ matrix.route }} SIM_MODE=${{ matrix.mode }} SIM_SIDES=all npm run sim | tee "reports/route${{ matrix.route }}-${{ matrix.mode }}-sides.txt"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: sim-route${{ matrix.route }}-${{ matrix.mode }}
+          path: reports/

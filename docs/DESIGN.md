@@ -683,7 +683,9 @@ crashing. Never change the saved shape without bumping the version and adding a 
 - **AI tests:** given a position, assert the chosen action; simulate full enemy phases.
 - **Content tests:** all JSON content passes schema validation and all cross-references resolve.
 - **Campaign simulation and balance:** `npm run sim` plays the whole campaign with the
-  AI on both sides; `npm run balance` (in CI) checks that Classic and Hard have no dead
+  AI on both sides; a nightly workflow (`.github/workflows/nightly.yml`) runs 16 campaigns on
+  each road in Classic and Hard, with and without side chapters, and keeps the reports;
+  `npm run balance` (in CI) checks that Classic and Hard have no dead
   ends over several seeds.
 - **End-to-end tests** (Playwright, `e2e/`): the built game in a real browser, on a
   desktop and a phone screen — a turn with the keyboard, touch controls and tapping,
