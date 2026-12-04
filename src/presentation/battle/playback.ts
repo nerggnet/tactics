@@ -3,7 +3,7 @@
 
 import type { Container } from "pixi.js";
 import type { GameEvent } from "../../engine/actions";
-import { getClass, getUnit } from "../../engine/grid";
+import { getClass, getUnit, posKey } from "../../engine/grid";
 import { getItem, isConsumable } from "../../engine/items";
 import type { GameData, GameState, Pos } from "../../engine/types";
 import { Call, Delay, FadeOut, MoveAlong, Popup, StrikeAnim, Tween, type Anim } from "../animations";
@@ -14,6 +14,7 @@ import type { ExpPanel, LevelUpWindow, Toast } from "../progressUi";
 import type { UnitSprite } from "../sprites";
 import { PALETTE } from "../theme";
 import { battleScreenAnimations, hasBattleArt, promotionAnimations } from "./battleView";
+import { tideWaves } from "./mapEffects";
 import type { BattleScenes } from "../settings";
 
 /** What the animations draw on and update. */
@@ -33,10 +34,16 @@ export type PlaybackContext = {
   /** A tile's vertical position on screen, 0–1 (to keep the combat panel clear of the fight). */
   readonly screenY: (p: Pos) => number;
   readonly moveCursor: (p: Pos) => void;
-  readonly redrawTerrain: () => void;
+  /** Changes one tile of the drawn map. */
+  readonly setTerrain: (at: Pos, terrain: string) => void;
   /** Options → Battle scenes: every fight on the battle screen, only those you start, or none. */
   readonly battleScenes: BattleScenes;
 };
+
+/** A tide reaches one more ring of tiles every this many ms. */
+const TIDE_WAVE_MS = 160;
+/** …but the whole tide takes no longer than this. */
+const TIDE_MS = 1200;
 
 const sound = (sfx: Sfx): Anim => new Call(() => audio.play(sfx));
 
@@ -58,6 +65,7 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
     if (closeScreen) anims.push(...closeScreen);
     closeScreen = null;
   };
+  const tideTiles = new Set<string>();
   for (const ev of events) {
     if (closeScreen && !ON_BATTLE_SCREEN.has(ev.type)) close();
     switch (ev.type) {
@@ -178,7 +186,8 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         anims.push(...toastAnims(ctx, `Got ${ev.amount} gold (${ev.total} in all)`));
         break;
       case "terrain-changed":
-        anims.push(new Call(() => ctx.redrawTerrain()));
+        // A tide's tiles change together with the tide event, wave by wave.
+        if (!tideTiles.has(posKey(ev.at))) anims.push(new Call(() => ctx.setTerrain(ev.at, ev.terrain)));
         break;
       case "status": {
         const unit = getUnit(state, ev.unitId);
@@ -219,9 +228,19 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
       case "storm":
         anims.push(...toastAnims(ctx, ev.blowing ? "A sandstorm blows in!" : "The sandstorm dies down."));
         break;
-      case "tide":
-        anims.push(...toastAnims(ctx, ev.rising ? "The tide is coming in!" : "The tide is going out."));
+      case "tide": {
+        // The water washes in from the open sea (and drains back toward it), a row of tiles at a time.
+        const changes = events.flatMap((e) => (e.type === "terrain-changed" ? [e] : []));
+        for (const c of changes) tideTiles.add(posKey(c.at));
+        const terrainOf = new Map(changes.map((c) => [posKey(c.at), c.terrain]));
+        const waves = tideWaves(before.map, changes.map((c) => c.at));
+        if (!ev.rising) waves.reverse();
+        anims.push(new Call(() => ctx.toast.show(ev.rising ? "The tide is coming in!" : "The tide is going out.")), sound("item"));
+        const step = Math.min(TIDE_WAVE_MS, TIDE_MS / Math.max(1, waves.length));
+        for (const wave of waves) anims.push(new Call(() => wave.forEach((p) => ctx.setTerrain(p, terrainOf.get(posKey(p))!))), new Delay(step));
+        anims.push(new Delay(Math.max(300, 1300 - waves.length * step)), new Call(() => ctx.toast.hide()));
         break;
+      }
       case "item-stolen": {
         const name = getUnit(before, ev.unitId)?.name ?? "A thief";
         anims.push(sound("crit"), ...toastAnims(ctx, `${name} stole the ${getItem(data, ev.itemId).name}!`));

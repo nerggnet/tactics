@@ -2,6 +2,7 @@
   "id": "hl8",
   "title": "Snowblind Pass",
   "map": "hl8",
+  "weather": "snow",
   "par": 6,
   "world": {
     "x": 126,

@@ -27,7 +27,10 @@ file to a new folder.
 `throne`, `floor`, `pillar`, `gate`, `door`, `chest`, `chest_empty`, `sea`, `ruins`,
 `ballista`, `sand`, `oasis`, `shallows`, `shop`
 
-(the list in `content/terrain.json` is authoritative). `chest` / `chest_empty` and `door`
+(the list in `content/terrain.json` is authoritative). Terrain that moves has a strip of
+frames as well, `assets/tiles/<terrainId>_anim.png` (4 frames of 16×16, each shown for 0.32 s;
+the generated `water`, `sea` and `shallows` sway their wave crests). The still tile is what
+Tiled and the previews use. `chest` / `chest_empty` and `door`
 / `floor` are swapped when opened, so draw them as matching pairs. A rising tide turns flats
 into `sea`, or `shallows` (sandbars showing through the water) where someone stands.
 

@@ -30,6 +30,7 @@ import type { Scene } from "./scene";
 import { PALETTE } from "./theme";
 import { Menu } from "./ui";
 import { Camera } from "./battle/camera";
+import type { Weather } from "./battle/mapEffects";
 import { MapView, type Highlights } from "./battle/mapView";
 import { BANNER_MS, BROWSE, destination, DIRS, inputSound, onMap, REWIND_TURNS, TITLE_MS, WATCHING, type Mode, type PendingMove } from "./battle/modes";
 import { eventAnimations } from "./battle/playback";
@@ -54,6 +55,8 @@ export type BattleCallbacks = {
   readonly onSuspend: ((state: GameState) => void) | null;
   /** Ironman (a challenge rule): no Rewind, and a lost chapter ends the campaign. */
   readonly ironman?: boolean;
+  /** Snow on the map (the chapter's weather; none on a Proving Ground). */
+  readonly weather?: Weather | null;
 };
 
 export class BattleScene implements Scene {
@@ -134,7 +137,7 @@ export class BattleScene implements Scene {
   private startBattle(): void {
     this.rememberTurnStart();
     this.showThreat = false;
-    this.map.reset(this.state);
+    this.map.reset(this.state, this.callbacks.weather ?? null);
     this.focusFirstReadyUnit(true);
     this.enterMode({ kind: "title", remaining: TITLE_MS });
     audio.music(this.phaseMusic(this.state.phase));
@@ -523,7 +526,7 @@ export class BattleScene implements Scene {
     this.turnStarts = this.turnStarts.slice(0, this.turnStarts.indexOf(target) + 1);
     this.state = target;
     this.showThreat = false;
-    this.map.reset(this.state);
+    this.map.reset(this.state, this.callbacks.weather ?? null);
     this.focusFirstReadyUnit(true);
     audio.play("phase");
     this.enterMode(BROWSE);
@@ -585,7 +588,7 @@ export class BattleScene implements Scene {
         toast: this.hud.toast,
         screenY: (p) => this.camera.screenY(p),
         moveCursor: (p) => this.cursor.setTile(p),
-        redrawTerrain: () => this.map.drawTerrain(this.state),
+        setTerrain: (at, id) => this.map.setTile(this.state, at, id),
         battleScenes: this.callbacks.speed() === "instant" ? "off" : this.callbacks.battleScenes(),
       },
       result.events,
@@ -670,6 +673,7 @@ export class BattleScene implements Scene {
       turn: this.state.turn,
       outcome: this.state.outcome,
       gold: this.state.gold ?? 0,
+      effects: { ...this.map.mapFx.debugInfo(), movingTiles: this.map.movingTiles },
       hint: this.hud.hint.current,
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },

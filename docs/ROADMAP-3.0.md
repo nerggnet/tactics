@@ -120,7 +120,7 @@ A short campaign set a year after the ending, played with the army that survived
 | **2.3 Again!** ✅ | Chapter select for finished campaigns (best ranks); New Game+. |
 | **2.4 Proving grounds** ✅ | Generated maps (5 recipes, fairness-tested) and the Proving Ground; Ironman and Frugal rules. |
 | **2.5 Hard edges** ✅ | Enemy skills on Hard; boss traits (Rally, Regenerate); map shops. |
-| **2.6 Living maps** | Animated water; snow, sand and tide effects; smoke. |
+| **2.6 Living maps** ✅ | Animated water; snow, sand and tide effects; smoke. |
 | **2.7 Faces** | Portrait expressions; dialogue backdrops. |
 | **2.8 Everyone** | Colour-blind palette; strings table. |
 | **3.0 The Regent's Shadow** | The follow-up campaign: 8 chapters, 2 recruits, its own ending. |

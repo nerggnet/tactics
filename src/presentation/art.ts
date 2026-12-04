@@ -1,6 +1,7 @@
 // Optional artwork. Any PNG placed in assets/ replaces the matching placeholder:
 //
 //   assets/tiles/<terrainId>.png            16×16 terrain tile
+//   assets/tiles/<terrainId>_anim.png       a strip of 16×16 frames, for terrain that moves (water)
 //   assets/units/<classId>.png              16×16 map sprite, or a strip of 16×16 frames (animated)
 //   assets/units/<classId>_<faction>.png    same, for one faction only (player, enemy, ally)
 //   assets/portraits/<unitId>.png           portrait (any size; scaled to fit), also matched by name
@@ -35,6 +36,12 @@ export function indexArt(paths: Readonly<Record<string, string>>): ArtIndex {
 }
 
 export const FRAME = 16;
+
+/** A strip of 16×16 frames, left to right. */
+function stripFrames(tex: Texture): Texture[] {
+  const count = Math.max(1, Math.floor(tex.width / FRAME));
+  return Array.from({ length: count }, (_, i) => new Texture({ source: tex.source, frame: new Rectangle(i * FRAME, 0, FRAME, Math.min(FRAME, tex.height)) }));
+}
 
 class Art {
   private readonly index = indexArt(FILES);
@@ -76,13 +83,17 @@ class Art {
     return this.texture(this.index.tiles.get(terrainId.toLowerCase()));
   }
 
+  /** A tile's animation frames (assets/tiles/<id>_anim.png, a strip of 16×16 frames), or null if it is still. */
+  tileFrames(terrainId: string): Texture[] | null {
+    const tex = this.texture(this.index.tiles.get(`${terrainId.toLowerCase()}_anim`));
+    return tex ? stripFrames(tex) : null;
+  }
+
   /** Animation frames for a unit, or null to use the placeholder. */
   unit(classId: string, faction: Faction): Texture[] | null {
     const id = classId.toLowerCase();
     const tex = this.texture(this.index.units.get(`${id}_${faction}`) ?? this.index.units.get(id));
-    if (!tex) return null;
-    const count = Math.max(1, Math.floor(tex.width / FRAME));
-    return Array.from({ length: count }, (_, i) => new Texture({ source: tex.source, frame: new Rectangle(i * FRAME, 0, FRAME, Math.min(FRAME, tex.height)) }));
+    return tex ? stripFrames(tex) : null;
   }
 
   /** A class's battle-screen sheet (player colours, facing right), or null. */

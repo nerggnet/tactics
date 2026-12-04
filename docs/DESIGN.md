@@ -282,6 +282,12 @@ The forecast is computed by the same engine function as the resolution, so it ne
   at the start of a turn. Coming in it becomes sea, or shallows (passable, slow) under
   anyone standing there, so nobody is stranded; pirates cross the sea anyway. The objective
   screen says when it turns next (`GameState.tide`, `tideTurn`).
+- **Living maps** (2.6, presentation only: `presentation/battle/mapEffects.ts`): water,
+  sea and shallows play 4-frame strips (`assets/tiles/<id>_anim.png`); a chapter's
+  `weather` (`snow` or `flurries`: Snowblind Pass, Wolfspine Abbey, Kettlegard; none on a
+  Proving Ground) drifts flakes over the map; sand streams across while `storm.blowing`;
+  smoke rises from razed villages. A tide's `terrain-changed` tiles change in waves by
+  distance from the open water (`tideWaves`), at most 1.2 s in all.
 - **Class terrain costs** (`terrainCosts` on a class) override the move type's cost for
   specific terrain: nomads ride over sand at plains cost while other horses wade (3).
 - **Fog of war** (`"fog": true` on a chapter, a night map): the player only sees tiles
@@ -796,7 +802,7 @@ Each milestone ends with something runnable.
 ### Next — 3.0
 - Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md): battle scenes at full resolution (2.1, done),
   housekeeping, chapter select and New Game+, generated maps and challenge rules, enemy
-  skills on Hard, boss traits and map shops (2.5, done), living maps, portrait expressions and backdrops,
+  skills on Hard, boss traits and map shops (2.5, done), living maps (2.6, done), portrait expressions and backdrops,
   colour-blind options, and a follow-up campaign, shipped as releases 2.1 to 3.0.
 
 ## 11. Open decisions

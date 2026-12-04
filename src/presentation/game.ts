@@ -568,6 +568,7 @@ export class Game {
           ),
         onDefeat: () => this.run(() => this.leaveBattle().then(defeated)),
         ironman,
+        weather: skirmish?.ground ? null : (this.content.chapters[chapterId]?.weather ?? null),
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {

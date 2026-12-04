@@ -47,22 +47,43 @@ function sand(seed = 5) {
   return c;
 }
 
-function water(seed, base, light, dark) {
+/**
+ * Water. `frame` (0–3) sways the wave crests a pixel at a time, for the animated strips
+ * (<id>_anim.png); frame 0 is the still tile. Crests wrap around, so tiles stay seamless.
+ */
+function water(seed, base, light, dark, frame = 0) {
   const c = speckle(new Canvas(T, T), seed, [base, dark], [12, 2]);
-  // Wave crests: short light dashes on a staggered grid (seamless).
-  for (const [x, y] of [[2, 3], [10, 6], [5, 10], [13, 13], [0, 13]]) {
-    c.set(x, y, light).set(x + 1, y - 1, light).set(x + 2, y - 1, light).set(x + 3, y, light);
+  const shift = [0, 1, 2, 1][frame];
+  const w = (x) => (((x + shift) % T) + T) % T;
+  // Wave crests: short light dashes on a staggered grid; every other row sways the other way.
+  for (const [i, [x, y]] of [[2, 3], [10, 6], [5, 10], [13, 13], [0, 13]].entries()) {
+    const d = i % 2 === 0 ? 0 : -2 * shift;
+    c.set(w(x + d), y, light).set(w(x + d + 1), y - 1, light).set(w(x + d + 2), y - 1, light).set(w(x + d + 3), y, light);
   }
   return c;
 }
 
 /** Tidal shallows: sea washing over sand, the sandbars still showing. */
-function shallows() {
-  const c = water(221, "#4a8ac8", "#c4e0f8", "#3a74b0");
+function shallows(frame = 0) {
+  const c = water(221, "#4a8ac8", "#c4e0f8", "#3a74b0", frame);
   for (const [x, y, w] of [[1, 1, 4], [9, 4, 5], [3, 8, 3], [11, 11, 4], [0, 14, 3], [6, 12, 2]]) {
     for (let i = 0; i < w; i++) c.set(x + i, y, "#cdb47a").set(x + i, y + 1, "#b89c62");
   }
   return c;
+}
+
+/** Animated terrain: a strip of 4 frames per tile, played in a loop on the battle map. */
+export function animatedTiles() {
+  const strip = (make) => {
+    const out = new Canvas(T * 4, T);
+    for (let f = 0; f < 4; f++) out.draw(make(f), f * T, 0);
+    return out;
+  };
+  return {
+    water_anim: strip((f) => water(201, "#3a78d0", "#9cc4f0", "#2e62b0", f)),
+    sea_anim: strip((f) => water(211, "#2a5aa8", "#7aa8e0", "#204a90", f)),
+    shallows_anim: strip((f) => shallows(f)),
+  };
 }
 
 function floor(seed = 3) {

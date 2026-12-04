@@ -2,13 +2,14 @@
 // highlighted ranges, the move path and the unit sprites, in that drawing order. The
 // scene decides what to highlight; this only draws.
 
-import { Container, Graphics, Sprite } from "pixi.js";
+import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { getClass, posKey, terrainAt, unitAt } from "../../engine/grid";
 import { canSee, visibleTiles } from "../../engine/vision";
 import type { Threat } from "../../engine/threat";
 import type { GameData, GameState, Pos, UnitState } from "../../engine/types";
 import { art } from "../art";
 import { drawTerrainTile, UnitSprite } from "../sprites";
+import { MapEffects, type Weather } from "./mapEffects";
 import { PALETTE, TILE } from "../theme";
 
 /** What to highlight on the map. */
@@ -23,6 +24,9 @@ export type Highlights = {
   readonly path?: readonly Pos[];
 };
 
+/** How long each frame of moving terrain (water) shows. */
+const TILE_FRAME_MS = 320;
+
 export class MapView extends Container {
   private readonly terrainLayer = new Graphics();
   /** Terrain tiles that have artwork (drawn over the procedural tiles). */
@@ -33,6 +37,18 @@ export class MapView extends Container {
   private readonly overlay = new Graphics();
   private readonly pathLayer = new Graphics();
   private readonly unitLayer = new Container();
+  /** Snow, blowing sand and smoke (2.6), over the units. */
+  readonly mapFx = new MapEffects();
+  /** Each tile's artwork sprite (by index), if it has art. */
+  private tileSprites: (Sprite | null)[] = [];
+  /** Tiles whose art moves (water), with their frames. */
+  private readonly animated = new Map<number, Texture[]>();
+  private tileTime = 0;
+
+  /** How many tiles are animated (for ?e2e). */
+  get movingTiles(): number {
+    return this.animated.size;
+  }
   /** Floating effects (damage numbers, popups), above the units. */
   readonly fxLayer = new Container();
   readonly sprites = new Map<string, UnitSprite>();
@@ -45,14 +61,15 @@ export class MapView extends Container {
     cursor: Container,
   ) {
     super();
-    this.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.fogLayer, this.overlay, this.pathLayer, this.unitLayer, cursor, this.fxLayer);
+    this.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.fogLayer, this.overlay, this.pathLayer, this.unitLayer, this.mapFx, cursor, this.fxLayer);
   }
 
-  /** Redraws everything for a new battle. */
-  reset(state: GameState): void {
+  /** Redraws everything for a new battle (`weather`: the chapter's, if any). */
+  reset(state: GameState, weather: Weather | null = null): void {
     for (const sprite of this.sprites.values()) sprite.destroy({ children: true });
     this.sprites.clear();
     this.drawTerrain(state);
+    this.mapFx.reset(state, weather);
     this.drawMarkers(state);
     this.syncUnits(state);
   }
@@ -61,22 +78,46 @@ export class MapView extends Container {
     const { map } = state;
     const g = this.terrainLayer.clear();
     for (const child of this.terrainArt.removeChildren()) child.destroy();
+    this.tileSprites = Array<Sprite | null>(map.width * map.height).fill(null);
+    this.animated.clear();
     for (let y = 0; y < map.height; y++) {
       for (let x = 0; x < map.width; x++) {
         const id = terrainAt(this.data, map, { x, y }).id;
-        const texture = art.tile(id);
-        if (texture) {
-          const tile = new Sprite(texture);
-          tile.position.set(x * TILE, y * TILE);
-          this.terrainArt.addChild(tile);
-        } else {
-          drawTerrainTile(g, id, x * TILE, y * TILE);
-        }
+        if (!this.placeTile(map.width, { x, y }, id)) drawTerrainTile(g, id, x * TILE, y * TILE);
       }
     }
     // Faint grid lines make tile counting easier.
     for (let x = 1; x < map.width; x++) g.rect(x * TILE, 0, 1, map.height * TILE).fill({ color: 0x000000, alpha: 0.1 });
     for (let y = 1; y < map.height; y++) g.rect(0, y * TILE, map.width * TILE, 1).fill({ color: 0x000000, alpha: 0.1 });
+  }
+
+  /** Puts terrain `id`'s art on `p` (replacing what was there); false if it has no art. */
+  private placeTile(width: number, p: Pos, id: string): boolean {
+    const i = p.y * width + p.x;
+    this.tileSprites[i]?.destroy();
+    this.tileSprites[i] = null;
+    this.animated.delete(i);
+    const texture = art.tile(id);
+    if (!texture) return false;
+    const frames = art.tileFrames(id);
+    const tile = new Sprite(frames ? frames[this.tileFrame(frames.length)]! : texture);
+    tile.position.set(p.x * TILE, p.y * TILE);
+    this.terrainArt.addChild(tile);
+    this.tileSprites[i] = tile;
+    if (frames) this.animated.set(i, frames);
+    return true;
+  }
+
+  private tileFrame(count: number): number {
+    return Math.floor(this.tileTime / TILE_FRAME_MS) % count;
+  }
+
+  /**
+   * Changes one tile (a tide washing in, a village burning). Tiles without art need the whole
+   * map redrawn (drawTerrain with the new state).
+   */
+  setTile(state: GameState, p: Pos, id: string): void {
+    if (!this.placeTile(state.map.width, p, id)) this.drawTerrain(state);
   }
 
   /** Static map markers, e.g. the seize point. */
@@ -127,6 +168,7 @@ export class MapView extends Container {
   syncUnits(state: GameState): void {
     this.seen = visibleTiles(this.data, state);
     this.drawFog(state);
+    this.mapFx.sync(state);
     const alive = new Set(state.units.map((u) => u.id));
     for (const [id, sprite] of this.sprites) {
       if (!alive.has(id)) {
@@ -160,6 +202,12 @@ export class MapView extends Container {
 
   animate(dtMs: number): void {
     for (const sprite of this.sprites.values()) sprite.animate(dtMs);
+    const before = this.tileTime;
+    this.tileTime += dtMs;
+    if (Math.floor(before / TILE_FRAME_MS) !== Math.floor(this.tileTime / TILE_FRAME_MS)) {
+      for (const [i, frames] of this.animated) this.tileSprites[i]!.texture = frames[this.tileFrame(frames.length)]!;
+    }
+    this.mapFx.update(dtMs);
   }
 
   /** Draws the highlights (replacing the previous ones). */

@@ -303,6 +303,8 @@ export const chapterFileSchema = z.strictObject({
   storm: z.strictObject({ every: z.int().min(1).max(9) }).optional(),
   /** Hard mode: generic enemies here are this many levels higher instead of the usual (HARD_LEVELS). */
   hardLevels: z.int().min(0).max(3).optional(),
+  /** Weather on the map, for show (2.6): heavy snow or a few flakes. */
+  weather: z.enum(["snow", "flurries"]).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */
   fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */

@@ -1,10 +1,11 @@
 // Generates the game's pixel art into assets/ (run with `npm run art`).
 //   assets/tiles/<terrainId>.png            terrain tiles
+//   assets/tiles/<terrainId>_anim.png       4-frame strips for terrain that moves (water)
 //   assets/units/<classId>_<faction>.png    2-frame idle strips per class and faction
 //   assets/battle/<classId>.png             battle-screen frames (player colours, facing right)
 //   assets/battle/fighters.json             their size, feet and animations, and the faction ramps
 //   assets/portraits/<name>.png             portraits by unit id or speaker name
-import { tiles } from "./tiles.mjs";
+import { animatedTiles, tiles } from "./tiles.mjs";
 import { unitSprites } from "./units.mjs";
 import { FACTION_RAMP, fighterSheet } from "./fighters.mjs";
 import { portraits } from "./portraits.mjs";
@@ -13,6 +14,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const root = new URL("../../assets/", import.meta.url).pathname;
 let n = 0;
 for (const [id, c] of Object.entries(tiles())) (c.save(`${root}tiles/${id}.png`), n++);
+for (const [id, c] of Object.entries(animatedTiles())) (c.save(`${root}tiles/${id}.png`), n++);
 for (const [id, c] of Object.entries(unitSprites())) (c.save(`${root}units/${id}.png`), n++);
 const classes = JSON.parse(readFileSync(new URL("../../content/classes.json", import.meta.url)));
 const fighters = { factions: FACTION_RAMP, classes: {} };

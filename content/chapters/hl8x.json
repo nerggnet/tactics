@@ -2,6 +2,7 @@
   "id": "hl8x",
   "title": "Kettlegard",
   "map": "hl8x",
+  "weather": "flurries",
   "par": 5,
   "world": {
     "x": 136,
