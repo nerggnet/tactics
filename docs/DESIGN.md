@@ -756,6 +756,12 @@ Each milestone ends with something runnable.
   to The End.
 - Not done (see the roadmap): shops on maps, a separate camp screen, enemy skills.
 
+### Next — 3.0
+- Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md): battle scenes at full resolution (2.1, done),
+  housekeeping, chapter select and New Game+, generated maps and challenge rules, enemy
+  skills on Hard and boss traits, living maps, portrait expressions and backdrops,
+  colour-blind options, and a follow-up campaign, shipped as releases 2.1 to 3.0.
+
 ## 11. Open decisions
 
 Proposed defaults are in **bold**; revisit before the milestone that needs them.
