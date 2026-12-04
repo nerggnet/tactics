@@ -1,0 +1,841 @@
+[
+  {
+    "units": [
+      "aren",
+      "bryn"
+    ],
+    "C": [
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "You're favouring your left side again, Aren. You always do after a long ride."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "You've been watching my left side since we were twelve."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "Your father asked me to. \"Keep him from doing anything brave and stupid.\""
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "And how is that going?"
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "You took a bridge with five people. I'd say it's going badly."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Six, if I count you twice. You fight like two."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "...Flattery won't fix your stance. Again, from the top."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Bryn, do you ever wish you'd stayed home?"
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "Home was a stable and a practice yard. This is the same, only the targets hit back."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "I mean it. You could be a captain somewhere by now."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "I could. But somebody has to ride on your left."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "Then I'll try to be worth it."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "You are. Just don't let it go to your head. It's heavy enough already."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "When this is over, Velden will need riders on the border road. Someone to lead them."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "Are you asking me, or the captain you think I should be?"
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "You. I've never trusted anyone the way I trust you."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "...Your father said that to me once. About you."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "right",
+        "text": "All right. I'll lead them. But I still ride on your left, whenever you leave that castle."
+      },
+      {
+        "speaker": "Aren",
+        "side": "left",
+        "text": "I'd expect nothing less."
+      }
+    ],
+    "ending": "Aren returned to Velden as its lord, and Bryn became captain of its riders. Every spring they rode the border road together, and the bridge where it all began never closed again."
+  },
+  {
+    "units": [
+      "bryn",
+      "corin"
+    ],
+    "C": [
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "You still sit too far forward in the saddle."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "And you still say that before every fight, so you don't have to talk about anything else."
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "...Fair."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "Talk, then. Why did you stay with them so long?"
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "The pay was good, and the orders came with a royal seal. I told myself that was enough."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "Was it?"
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "No. Not once they handed out the torches."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "Lord Velden used to race us to the river and back. Do you remember?"
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "I remember you winning. Every time."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "You let me win. Every time."
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "...You knew?"
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "I always knew. I never said, because you looked so pleased with yourself."
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "Then let me make it up to you. Tomorrow, after the march. Nobody lets anybody win."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "You're on."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "Bryn. When this is over, where will you go?"
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "Back to Velden. Someone has to keep the border road open."
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "Then I'll ride it with you. If you'll have me."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "You left once, Corin."
+      },
+      {
+        "speaker": "Corin",
+        "side": "right",
+        "text": "And I've regretted it every day since. I won't leave again. I swear it."
+      },
+      {
+        "speaker": "Bryn",
+        "side": "left",
+        "text": "...Then ride beside me. Like we used to."
+      }
+    ],
+    "ending": "Bryn became captain of Velden's riders, and Corin rode beside her for the rest of his days. Every spring they raced to the river and back, and nobody let anybody win."
+  },
+  {
+    "units": [
+      "ilse",
+      "tove"
+    ],
+    "C": [
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "You flinch every time I draw my bow."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "Pegasus riders learn to fear bows before we learn to fly. Nothing personal."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "Then learn from one. Watch an archer's shoulders, not the arrow. The shoulders tell you when."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "You'd teach me how to dodge you?"
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "I'd teach you how to dodge them. I don't plan on shooting you."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "I watched the shoulders today. I dodged two arrows I'd never have seen coming."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "Told you."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "So, my turn. Want to see the woods from up there?"
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "...On that horse? With the wings?"
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "She's very gentle. Mostly."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "Mostly. All right. But if I fall, I'm taking you with me."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "I keep thinking about the view from up there. The whole forest, like a map."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "You looked happier than I've ever seen you."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "I could see every path I walked as a child. All at once."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "Then come flying again. After the war, whenever you like."
+      },
+      {
+        "speaker": "Tove",
+        "side": "right",
+        "text": "Only if you come down to the woods sometimes. I'll teach you to walk quietly."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "Deal. Though I make no promises about the quiet."
+      }
+    ],
+    "ending": "Tove went back to the woods of Velden and taught archery to anyone who asked. Ilse visited often, and together they mapped every path in the forest, from the ground and from the sky."
+  },
+  {
+    "units": [
+      "sela",
+      "aldo"
+    ],
+    "C": [
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "Your hands are steady. When I taught you, they shook every time you held a staff."
+      },
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "You told me to pray until they stopped."
+      },
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "Did it work?"
+      },
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "No. Practice did. But I kept praying anyway."
+      },
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "Ha. That's the most honest prayer I've ever heard."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "You haven't slept, Brother. I hear you walking at night."
+      },
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "I keep counting the farmers I marched against. I'd have helped burn their homes, if you hadn't found me."
+      },
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "But I did find you. And you've mended more of them since than I can count."
+      },
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "Does that balance it?"
+      },
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "I don't think wounds balance. I think we just keep mending."
+      },
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "...You sound like a teacher. A better one than I was."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "When this is over, will you come back to the chapel?"
+      },
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "I was thinking of Brenn. They'll need a house of healing after all this."
+      },
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "Then I'll help you build it, if you'll have an old man."
+      },
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "Only if you teach again. The young ones there should learn from you."
+      },
+      {
+        "speaker": "Aldo",
+        "side": "right",
+        "text": "Their first prayer?"
+      },
+      {
+        "speaker": "Sela",
+        "side": "left",
+        "text": "Their first prayer. And then practice."
+      }
+    ],
+    "ending": "Sela opened a house of healing in Brenn, and Brother Aldo taught there until the end of his life. Every new healer learned their first prayer from him, and the rest from practice."
+  },
+  {
+    "units": [
+      "dagny",
+      "rook"
+    ],
+    "C": [
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "You were with Hald, at the fort."
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "I was. Till he stopped paying."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "His men burned my farm. Were you one of them?"
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "No. I was on the walls that week. ...I'd tell you if I had been."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "Would you?"
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "Ask me again in a month. You'll know by then."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "You swing that axe like you're splitting wood."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "I split wood for twenty years before I split anything else."
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "It shows. Here, turn your feet. Put your back into it, not just your arms."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "...That's better. Why are you helping me?"
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "Because you asked me a straight question, and I've been thinking about the answer."
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "I wasn't there. But I took Hald's coin, and that coin paid for the torches. I'm sorry."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "...That's the first straight answer anyone's given me about that farm. Thank you."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "When the war's done, I'm rebuilding. The farm, the fences, all of it."
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "Sounds like hard work for one person."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "It is. I'll need someone who can lift a beam and doesn't complain about the pay."
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "Ha. I always complain about the pay."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "Then I'll pay you in bread and a roof. Take it or leave it."
+      },
+      {
+        "speaker": "Rook",
+        "side": "right",
+        "text": "...I'll take it. For once, it sounds like enough."
+      }
+    ],
+    "ending": "Dagny rebuilt her farm, and Rook raised every beam of it. He never asked for wages again; he said her bread was better than anything three kingdoms had offered him."
+  },
+  {
+    "units": [
+      "ilse",
+      "wren"
+    ],
+    "C": [
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "You said you had bread. You did have bread. I checked."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "You checked my saddlebags?"
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Habit. I put it all back. Mostly."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "Mostly?"
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "There was an apple. It looked lonely."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "...Next time, ask. I'd have given it to you."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "Wren, where's your family?"
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Don't have one. Had a brother, but he went for a soldier and never wrote."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "I'm sorry."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "It's fine. You learn to look after yourself."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "You do. But you don't have to do it alone anymore. Not while you're with us."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "...You're strange, you know that? Strange, but all right."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Can I ask you something? Teach me to ride. The flying horse, I mean."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "Her name is Wisp, and she doesn't let just anybody up."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "She let me feed her yesterday. And she didn't bite. Much."
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "...All right. After the war I'll be carrying messages. I could use a sharp-eyed partner."
+      },
+      {
+        "speaker": "Wren",
+        "side": "right",
+        "text": "Someone to pick the locks on the message cases?"
+      },
+      {
+        "speaker": "Ilse",
+        "side": "left",
+        "text": "Someone to read the maps. Leave the locks alone."
+      }
+    ],
+    "ending": "Ilse flew messages between two kingdoms, and Wren flew with her, reading the maps and, now and then, the messages. Nobody ever proved it."
+  },
+  {
+    "units": [
+      "dagny",
+      "hilde"
+    ],
+    "C": [
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "You're the farmer from the north road. Dagny, isn't it? Brenn bought your barley every autumn."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "That was us. Best barley in the valley."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "Second best. Brenn's was better."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "Brenn's was wet half the time, and you know it."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "...Fine. When this is done, we settle it properly. A field each, same seed."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "You're on."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "Do you ever think about what we'll go back to? Half the valley is ash."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "Every night."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "My farm was the first to burn. I keep thinking I should have stayed and fought for it."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "Alone? Against Hald's men? You'd be ash too."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "...Maybe."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "You fought for it anyway. You just did it here, with us. That counts."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "Brenn wants someone to speak for the valley at court. They asked me."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "Good. You're loud enough."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "I'd need someone at home, making sure the farms come back. Someone people listen to."
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "Me? I'm a farmer with an axe."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "Exactly what the valley needs. Will you do it?"
+      },
+      {
+        "speaker": "Dagny",
+        "side": "left",
+        "text": "...Only if we still settle the barley question. One field each."
+      },
+      {
+        "speaker": "Hilde",
+        "side": "right",
+        "text": "Same seed. I haven't forgotten."
+      }
+    ],
+    "ending": "Hilde spoke for Brenn at the king's council, and Dagny rebuilt the valley's farms one by one. Every autumn they compared their barley. Neither ever admitted the other's was better."
+  },
+  {
+    "units": [
+      "liv",
+      "sela"
+    ],
+    "C": [
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Sela, how does a staff know where the wound is?"
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "It doesn't. I do. The staff just listens."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "That's not an answer. That's a riddle."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "It's the answer the chapel gave me. What does the academy say?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "The academy says healing magic is \"insufficiently understood.\" Which means nobody knows."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "Then we're even."
+      }
+    ],
+    "B": [
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "I tried to mend a cut with my own magic last night. Fire doesn't mend."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "How bad is the burn?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "...Small. Embarrassing. Don't tell anyone."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "Hold still. There. Now, what were you trying to learn?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Whether the two kinds of magic are the same thing underneath. I think they are."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "Then you'll have to learn to listen, not just to command."
+      }
+    ],
+    "A": [
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "You've been writing in that book for weeks. What is it?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "Everything you've shown me about mending. In words the academy might understand."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "You want to teach it?"
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "I want every healer to read it, and every mage. Maybe then they'll stop thinking they're so different."
+      },
+      {
+        "speaker": "Sela",
+        "side": "right",
+        "text": "Then put my name next to yours. And keep the part about listening."
+      },
+      {
+        "speaker": "Liv",
+        "side": "left",
+        "text": "It's the first chapter."
+      }
+    ],
+    "ending": "Liv returned to the academy as its head, and Sela's house of healing in Brenn sent it a student every year. Their book on mending is read in both places, starting with the chapter on listening."
+  }
+]

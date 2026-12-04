@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { content } from "../content";
 import { DIALOGUE_MAX_LINES, wrapDialogue } from "./dialogueText";
 
-/** Every dialogue line in the chapters (intros, outros, village visits, talks…), wherever it is. */
+/** Every dialogue line in the chapters (intros, outros, village visits, talks…) and support conversations. */
 function dialogue(): Array<{ where: string; text: string }> {
   const out: Array<{ where: string; text: string }> = [];
   const walk = (o: unknown, where: string): void => {
@@ -14,6 +14,7 @@ function dialogue(): Array<{ where: string; text: string }> {
     }
   };
   for (const [id, chapter] of Object.entries(content.chapters)) walk(chapter, id);
+  for (const s of content.supports) walk(s.conversations, `supports ${s.key}`);
   return out;
 }
 

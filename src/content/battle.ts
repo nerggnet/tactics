@@ -4,6 +4,7 @@ import { getItem, isConsumable } from "../engine/items";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type RankType, type Stats, type UnitState } from "../engine/types";
 import { campaignAt, chapterNumber, deployedUnits, prepareChapter, type CampaignState } from "./campaign";
 import type { ChapterDef, GameContent } from "./load";
+import { battleBonds } from "./supports";
 import type { EnemySpec } from "./schema";
 
 const STAT_KEYS = ["hp", "str", "mag", "skl", "spd", "lck", "def", "res", "con"] as const;
@@ -60,7 +61,9 @@ export function createBattle(
   const allies = chapter.allies.map((e) => ({ ...enemyUnit(content, chapter, e), id: `ally_${e.spawn}`, faction: "ally" as const }));
   const objectPos = (name: string) => parsed.objects.get(name)!.pos;
 
+  const bonds = battleBonds(content, campaign, party.map((u) => u.id));
   return {
+    ...(bonds.length > 0 ? { bonds } : {}),
     map: parsed.map,
     units: [...party, ...allies, ...enemies],
     turn: 1,

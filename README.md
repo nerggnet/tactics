@@ -163,6 +163,14 @@ the first time something new comes up (selecting and moving, the forecast, the e
 and each new kind of objective).
 
 
+**Supports:** some pairs of characters grow closer when they fight side by side: a point each
+time they end a player phase next to each other, and each time one of them fights with the
+other alongside. With enough points, their next conversation (C, B, then A) appears under
+*Supports* in the preparations screen. After a battle a pair keeps only enough points for its
+next rank, so it rises at most one rank per chapter. Each rank gives +5 hit and +5 avoid
+while the partner is within 3 tiles; the forecast shows a raised hit rate in pink. A unit can
+reach A with one partner only, and a pair at A who both survive share a page in the ending.
+
 **Ranks and records:** every chapter ends with a rank from S to D: S for winning within the
 chapter's par (a number of turns) with nobody fallen, one rank lower for each fallen unit and for
 going over par (two for taking more than half as long again). The summary also names who

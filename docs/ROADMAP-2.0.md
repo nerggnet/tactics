@@ -85,7 +85,7 @@ Every step is a working release that deploys from `main`.
 | Release | Contents | Engineering notes |
 |---|---|---|
 | **1.1 Foundations** | Unit records and chapter ranks (in the summary, preparations and the ending). Casual turn rewind. | Optional save fields, not a version bump: old saves must load unchanged (`saveFixtures.test.ts`). Flags, gold and support points arrive with the releases that use them. New fixtures folder. |
-| **1.2 Bonds** | Support points and bonuses, the camp screen with conversations, the first ~8 pairs, paired endings. | Support bonuses live inside `combat.ts` so the forecast stays exact. The sim player learns to keep bonded pairs together. |
+| **1.2 Bonds** | Support points and bonuses, conversations under *Supports* in preparations, the first 8 pairs, paired endings. | Support bonuses live inside `combat.ts` so the forecast stays exact. The sim player watches every ready conversation; it doesn't seek out partners, so its pairs rarely pass C (bonds only make the game easier, so balance is unaffected). The camp screen comes with 1.3's shop. |
 | **1.3 Armory** | Gold, prices, the camp shop, map shops, selling, smaller chapter convoys. | Sim player buys weapons and healing items. Re-tune balance: `npm run balance` limits are likely to move. |
 | **1.4 Paths** | Branching promotions, about 13 new classes with art, one passive skill per class. | New class schema fields and a skill registry in the engine. The stat screen and forecast show skills. The sim picks promotions. |
 | **1.5 World map** | World map scene, skirmishes, Hard-mode limits. | Skirmish setup is seeded, so it's reproducible and testable. |

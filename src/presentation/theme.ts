@@ -37,6 +37,8 @@ export const PALETTE = {
   advantage: 0x80ff80,
   disadvantage: 0xff8080,
   crit: 0xffe040,
+  /** Hit raised by a bonded partner nearby (supports). */
+  bond: 0xff9ad8,
 } as const;
 
 /** Placeholder terrain colours: [base, detail]. */

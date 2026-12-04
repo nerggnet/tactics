@@ -4,6 +4,7 @@
 import { Container, Graphics, type Text } from "pixi.js";
 import { armoryFor, chapterNumber, takeFromArmory, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
+import { BOND_POINTS, nextRank, supportList } from "../content/supports";
 import { CONVOY_SIZE } from "../engine/act";
 import { getItem, MAX_INVENTORY, partitionItems } from "../engine/items";
 import type { ItemStack } from "../engine/types";
@@ -15,6 +16,8 @@ import { TransferScreen } from "./transferScreen";
 import { fitText, label, Menu } from "./ui";
 
 const ROW_H = 11;
+/** The Supports option when a conversation is ready. */
+const SUPPORTS_NEW = "Supports (new)";
 const LIST_TOP = 24;
 const VISIBLE = 11;
 
@@ -25,6 +28,7 @@ type View =
   | { kind: "item-partner"; unitId: string; index: number }
   | { kind: "armory-unit"; index: number }
   | { kind: "armory-item"; unitId: string; index: number; message: string }
+  | { kind: "supports"; index: number }
   | { kind: "transfer"; unitId: string; partnerId: string | null; session: TransferSession };
 
 export class PrepScene implements Scene {
@@ -46,9 +50,17 @@ export class PrepScene implements Scene {
     private readonly slots: number,
     initialDeployment: readonly string[],
     private readonly onFight: (prepared: CampaignState) => void,
+    /**
+     * A support conversation was chosen: the campaign as prepared so far (with the
+     * deployment) and the pair's key. Null where conversations can't be watched.
+     */
+    private readonly onSupport: ((prepared: CampaignState, key: string) => void) | null = null,
+    /** Open on the supports list (coming back from a conversation). */
+    startOnSupports = false,
   ) {
     this.campaign = prepared;
     this.deployment = [...initialDeployment];
+    if (startOnSupports) this.view = { kind: "supports", index: 0 };
     const chapterId = prepared.chapterId!;
     this.title.text = `Preparations · Chapter ${chapterNumber(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
     fitText(this.title, SCREEN_W - 12, this.title.style.fontSize as number);
@@ -68,12 +80,18 @@ export class PrepScene implements Scene {
     this.render();
   }
 
+  /** What is on screen, for end-to-end tests (?e2e): the view, the menu and the list rows. */
+  debugInfo(): Record<string, unknown> {
+    return { view: this.view.kind, menu: this.menu.options, rows: this.rows.map((t) => t.text).filter((t) => t !== "") };
+  }
+
   private alive(): RosterUnit[] {
     return this.campaign.roster.filter((u) => u.status === "alive");
   }
 
   private makeMenu(): Menu {
-    const m = new Menu(["Pick Units", "Items", "Armory", "Fight!"]);
+    const supports = this.onSupport ? [supportList(this.content, this.campaign).some((s) => s.ready) ? SUPPORTS_NEW : "Supports"] : [];
+    const m = new Menu(["Pick Units", "Items", "Armory", ...supports, "Fight!"]);
     m.position.set((SCREEN_W - m.panelWidth) / 2, 56);
     return m;
   }
@@ -91,6 +109,10 @@ export class PrepScene implements Scene {
         else if (b === "a") {
           const choice = this.menu.selected;
           if (choice === "Fight!") return this.fight();
+          if (choice.startsWith("Supports")) {
+            this.view = { kind: "supports", index: 0 };
+            break;
+          }
           this.view =
             choice === "Pick Units" ? { kind: "units", index: 0 } : choice === "Armory" ? { kind: "armory-unit", index: 0 } : { kind: "item-unit", index: 0 };
         }
@@ -142,6 +164,14 @@ export class PrepScene implements Scene {
         break;
       }
 
+      case "supports": {
+        const list = supportList(this.content, this.campaign);
+        if ((b === "up" || b === "down") && list.length > 0) v.index = (v.index + (b === "up" ? -1 : 1) + list.length) % list.length;
+        else if (b === "a" && list[v.index]?.ready) return this.onSupport?.(this.withDeployment(), list[v.index]!.support.key);
+        else if (b === "b") this.view = { kind: "menu" };
+        break;
+      }
+
       case "transfer":
         this.afterTransfer(v, v.session.handle(b));
         break;
@@ -174,7 +204,13 @@ export class PrepScene implements Scene {
       return this.render();
     }
     const count =
-      v.kind === "item-partner" ? this.partners(v.unitId).length : v.kind === "armory-item" ? armoryFor(this.content, this.unitById(v.unitId)).length : this.alive().length;
+      v.kind === "item-partner"
+        ? this.partners(v.unitId).length
+        : v.kind === "armory-item"
+          ? armoryFor(this.content, this.unitById(v.unitId)).length
+          : v.kind === "supports"
+            ? supportList(this.content, this.campaign).length
+            : this.alive().length;
     const r = Math.floor((y - LIST_TOP) / ROW_H);
     const row = Math.max(0, v.index - VISIBLE + 1) + r;
     if (y < LIST_TOP || r >= VISIBLE || row >= count) return this.handle("b");
@@ -219,10 +255,14 @@ export class PrepScene implements Scene {
   }
 
   private fight(): void {
-    // Lords first, then the chosen units in roster order.
+    this.onFight(this.withDeployment());
+  }
+
+  /** The campaign as prepared, with the deployment: lords first, then the chosen units in roster order. */
+  private withDeployment(): CampaignState {
     const alive = this.alive();
     const order = [...alive.filter((u) => u.isLord), ...alive.filter((u) => !u.isLord)].filter((u) => this.deployment.includes(u.id));
-    this.onFight({ ...this.campaign, deployment: order.map((u) => u.id) });
+    return { ...this.campaign, deployment: order.map((u) => u.id) };
   }
 
   private itemLabel = (s: ItemStack) => `${getItem(this.content.data, s.itemId).name.padEnd(11)} ${String(s.uses).padStart(2)}`;
@@ -269,6 +309,23 @@ export class PrepScene implements Scene {
       });
       index = v.index;
       hint = `${unit.name} ${unit.inventory.length}/${MAX_INVENTORY}${v.message ? `  ·  ${v.message}` : ""}  ·  A: take  ·  B: back`;
+    } else if (v.kind === "supports") {
+      const list = supportList(this.content, this.campaign);
+      const name = (id: string) => this.unitById(id).name;
+      lines = list.map((s) => {
+        const next = nextRank(s.rank);
+        const state = s.ready ? `Ready for ${s.ready}` : s.blocked ? "A is taken" : next ? `${s.points}/${BOND_POINTS[next]}` : "";
+        return `${`${name(s.support.units[0])} & ${name(s.support.units[1])}`.padEnd(16)} ${(s.rank ?? "-").padEnd(2)} ${state}`;
+      });
+      index = list.length > 0 ? v.index : -1;
+      hint =
+        list.length === 0
+          ? "No pairs in the army yet  ·  B: back"
+          : list[v.index]?.ready
+            ? "A: watch their conversation  ·  B: back"
+            : list[v.index]?.blocked
+              ? "Each unit can reach A with one partner  ·  B: back"
+              : "Fight side by side to grow closer  ·  B: back";
     } else if (v.kind === "item-partner") {
       lines = this.partners(v.unitId).map((p) => (p.id ? `Trade with ${p.name}` : `Convoy (${this.campaign.convoy.length} items)`));
       index = v.index;

@@ -67,4 +67,17 @@ describe("loadContent", () => {
     const a = { ...clone(ch1), next: "ch1" };
     expect(problems(files({ chapters: { "ch1.json": a } }))).toContainEqual(expect.stringContaining("first chapter"));
   });
+
+  it("loads supports and reports bad pairs", () => {
+    const lines = [{ speaker: "Aren", side: "left", text: "Hello." }];
+    const pair = (a: string, b: string) => ({ units: [a, b], C: lines, B: lines, A: lines, ending: "The end." });
+    expect(loadContent(files({ supports: [pair("aren", "bryn")] })).supports).toMatchObject([{ key: "aren+bryn", units: ["aren", "bryn"] }]);
+    expect(loadContent(files()).supports).toEqual([]);
+    const found = problems(files({ supports: [pair("aren", "nobody"), pair("bryn", "bryn"), pair("aren", "ilse"), pair("ilse", "aren")] }));
+    expect(found).toEqual([
+      "content/supports.json: [0]: unknown unit 'nobody'",
+      "content/supports.json: [1]: a unit can't support itself",
+      "content/supports.json: [3]: ilse and aren are paired twice",
+    ]);
+  });
 });

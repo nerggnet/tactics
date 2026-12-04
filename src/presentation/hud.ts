@@ -174,12 +174,13 @@ export class ForecastWindow extends Panel {
     hp.text = String(c.hp);
     if (!c.canStrike) {
       mt.text = hit.text = crt.text = "--";
-      mt.style.fill = PALETTE.text;
+      mt.style.fill = hit.style.fill = PALETTE.text;
       return;
     }
     mt.text = c.strikes > 1 ? `${c.damage} ×${c.strikes}` : String(c.damage);
     mt.style.fill = c.effective || c.triangle > 0 ? PALETTE.advantage : c.triangle < 0 ? PALETTE.disadvantage : PALETTE.text;
     hit.text = String(c.hit);
+    hit.style.fill = c.bond > 0 ? PALETTE.bond : PALETTE.text;
     crt.text = String(c.crit);
   }
 }

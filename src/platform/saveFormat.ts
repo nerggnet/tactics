@@ -69,6 +69,7 @@ const campaign = z.strictObject({
   instantLevel: z.boolean().optional(),
   mode: z.enum(["casual", "hard"]).optional(),
   history: z.array(z.strictObject({ chapterId: z.string(), turns: int.min(1), fallen: int.min(0) })).optional(),
+  bonds: z.record(z.string(), z.strictObject({ points: int.min(0), rank: z.enum(["C", "B", "A"]).optional() })).optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });
@@ -121,6 +122,7 @@ const gameState = z.strictObject({
   instantLevel: z.boolean().optional(),
   fallenItems: z.array(z.strictObject({ unitId: z.string(), items: z.array(stack) })).optional(),
   tally: z.record(z.string(), z.strictObject({ combats: int.min(0), kills: int.min(0) })).optional(),
+  bonds: z.array(z.strictObject({ a: z.string(), b: z.string(), level: int.min(0).max(3), points: int.min(0) })).optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
   villages: z.array(z.strictObject({ at: pos, item: z.string().nullable(), lines: z.array(dialogueLine), visited: z.boolean() })),
   chests: z.array(z.strictObject({ at: pos, item: z.string() })),

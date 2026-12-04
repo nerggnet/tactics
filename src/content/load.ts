@@ -9,9 +9,11 @@ import {
   classFileSchema,
   itemFileSchema,
   terrainFileSchema,
+  supportFileSchema,
   unitFileSchema,
   type ChapterFile,
 } from "./schema";
+import { pairKey, type SupportDef } from "./supports";
 import { basename, parseTiledMap, tiledMapSchema, tiledTilesetSchema, type ParsedMap, type TiledTileset } from "./tiled";
 
 /** A playable character as defined in units.json. */
@@ -40,6 +42,8 @@ export type GameContent = {
   readonly maps: Readonly<Record<string, ParsedMap>>;
   /** The chapter no other chapter leads to. */
   readonly firstChapter: string;
+  /** Support pairs (content/supports.json). */
+  readonly supports: readonly SupportDef[];
 };
 
 /** Raw file contents keyed by path; chapter and map paths only need the right file name. */
@@ -50,6 +54,8 @@ export type ContentFiles = {
   readonly units: unknown;
   readonly chapters: Readonly<Record<string, unknown>>;
   readonly maps: Readonly<Record<string, unknown>>;
+  /** content/supports.json; none when absent. */
+  readonly supports?: unknown;
 };
 
 const ZERO_STATS: Stats = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, lck: 0, def: 0, res: 0, con: 0 };
@@ -271,6 +277,21 @@ export function loadContent(files: ContentFiles): GameContent {
     }
   }
 
+  // --- Supports ------------------------------------------------------------
+
+  const supports: SupportDef[] = [];
+  const pairs = new Set<string>();
+  (parse(supportFileSchema, files.supports ?? [], "content/supports.json") ?? []).forEach((s, i) => {
+    const [a, b] = s.units;
+    const where = `[${i}]`;
+    for (const id of s.units) if (!units[id]) report("content/supports.json", `${where}: unknown unit '${id}'`);
+    if (a === b) report("content/supports.json", `${where}: a unit can't support itself`);
+    const key = [a, b].sort().join("+");
+    if (pairs.has(key)) report("content/supports.json", `${where}: ${a} and ${b} are paired twice`);
+    pairs.add(key);
+    supports.push({ key: pairKey(a, b), units: [a, b], conversations: { C: s.C, B: s.B, A: s.A }, ending: s.ending });
+  });
+
   if (problems.length > 0) throw new ContentError(problems);
-  return { data, units, chapters, maps, firstChapter: starts[0]! };
+  return { data, units, chapters, maps, firstChapter: starts[0]!, supports };
 }

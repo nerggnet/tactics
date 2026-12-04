@@ -1,5 +1,6 @@
 import { actingUnit, CONVOY_SIZE, done, fail, readyUnit, replaceUnits, type ApplyResult } from "./act";
 import type { Action, GameEvent } from "./actions";
+import { bondsAfterFight, bondsAtPhaseEnd } from "./bonds";
 import { applyDrop, applyRescue } from "./carry";
 import { resolveCombat, statusHitRate } from "./combat";
 import { armedAt, returnSiegeWeapon, weaponChoices } from "./siege";
@@ -163,6 +164,7 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
       [d, a],
     ]),
   };
+  next = { ...next, ...bondsAfterFight(next, [a.id, d.id]) };
   const outcome = evaluateOutcome(next, died);
   if (outcome !== "ongoing") {
     next = { ...next, outcome };
@@ -378,7 +380,9 @@ export function nextPhase(state: GameState): { phase: Faction; turn: number } {
 
 const inRect = (r: Rect, p: Pos) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
 
-function applyEndPhase(data: GameData, state: GameState): ApplyResult {
+function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
+  // Bonded pairs side by side as the player phase ends grow closer.
+  const state = stateBefore.phase === "player" ? { ...stateBefore, ...bondsAtPhaseEnd(stateBefore) } : stateBefore;
   const { phase, turn } = nextPhase(state);
   const events: GameEvent[] = [];
   // At every phase change all units return to their ready state (GBA behaviour:

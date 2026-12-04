@@ -7,6 +7,8 @@ export type Info = {
   title?: string;
   body?: string;
   chapterId: string | null;
+  prep?: { view: string; menu: string[]; rows: string[] };
+  heading?: string;
   battle?: { mode: string; menu: string[] | null; battleScreen: boolean; phase: string; turn: number; outcome: string; hint: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
 };
 
@@ -81,4 +83,21 @@ export const readSave = (page: Page, key: string): Promise<{ campaign?: { chapte
         };
       }),
     key,
+  );
+
+/** Replaces a save in IndexedDB (to set up a campaign a test needs). */
+export const writeSave = (page: Page, key: string, value: unknown): Promise<void> =>
+  page.evaluate(
+    ([k, v]) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("tactics");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("saves", "readwrite");
+          tx.objectStore("saves").put(v, k);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    [key, value] as const,
   );

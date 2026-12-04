@@ -33,7 +33,7 @@ export class DialogueScene implements Scene {
   private blink = 0;
 
   constructor(
-    heading: string,
+    readonly heading: string,
     private readonly lines: readonly DialogueLine[],
     /** Names of the player's units, coloured as allies. */
     private readonly allies: ReadonlySet<string>,

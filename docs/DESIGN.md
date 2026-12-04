@@ -279,6 +279,23 @@ The forecast is computed by the same engine function as the resolution, so it ne
   sees everything. Simplification: a tile held by a hidden enemy is simply unreachable in
   the player's movement range (the GBA games stop the unit on contact instead).
 
+### 5.5d Supports (bonds)
+
+- Pairs are content (`content/supports.json`): two units, a conversation for each rank (C, B,
+  A) and a shared ending. The campaign keeps each pair's `points` and `rank` (`bonds`, by key
+  `"<a>+<b>"`; `src/content/supports.ts`).
+- A battle carries the pairs with both units deployed (`GameState.bonds`, with the rank as a
+  `level` 0–3). The engine (`src/engine/bonds.ts`) adds a point when the player phase ends with
+  the pair side by side, and when either fights with the other next to it.
+- **Bonus:** for each partner within 3 tiles, `level × 5` hit and avoid. It is part of
+  `forecast`, so the forecast, the AI and the fight agree; the forecast colours a raised hit
+  rate pink.
+- After a victory a pair keeps its points up to its next rank's total (C 8, B 20, A 36), so it
+  rises at most one rank per chapter. A ready conversation is watched in preparations
+  (*Supports*), which raises the rank and saves the campaign at once.
+- A unit can reach A with one partner only. A pair at A who both survive get one ending page
+  (their own endings are left out), with their fights and kills counted together.
+
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
@@ -370,6 +387,7 @@ All problems are collected and reported together, each prefixed with file and pa
 | `content/terrain.json` | `id, name, avoid, def, moveCost{foot, armor, horse, flier}` (`null` = impassable) |
 | `content/classes.json` | `id, name, letter` (placeholder glyph)`, moveType, mov, weaponTypes` (incl. `"staff"`)`, baseStats, growths, caps` |
 | `content/items.json` | By `kind` — weapon (`sword`…`dark`): `might, hit, crit, weight, range[min,max], uses, rank, wexp, effective?`; `"staff"`: `heal, range, uses, rank, wexp, exp`; `"consumable"`: `heal, uses` |
+| `content/supports.json` | Support pairs: `units` (two unit ids), `C`, `B`, `A` (dialogue lines), `ending` |
 | `content/units.json` | Playable characters: `id, name, classId, level, stats, growths, items, ranks` (e.g. `{"sword": "D"}`)`, isLord?` |
 | `content/chapters/*.json` | One file per chapter (below) |
 
@@ -527,7 +545,7 @@ Development runs started with `?chapter=` are not saved and cannot suspend.
 Every save has `version` (currently 2; v1 → v2 adds the battle's reinforcements and map
 events and the suspend save's `prepared` campaign). Smaller additions are optional fields
 instead, so older saves load unchanged: e.g. 1.1's unit `records`, the campaign's `history`
-and the battle's `tally`. Loading runs migrations `v1 → v2 → … → current`
+and the battle's `tally`, and 1.2's `bonds` (campaign and battle). Loading runs migrations `v1 → v2 → … → current`
 (`MIGRATIONS` in `src/platform/saveFormat.ts`), then validates the whole file with Zod and
 checks that every chapter, class, item and terrain it mentions still exists. A save from a
 newer game version or a damaged/incompatible save is shown as "unreadable" instead of

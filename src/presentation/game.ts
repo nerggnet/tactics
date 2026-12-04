@@ -20,6 +20,7 @@ import {
 } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { mostKills } from "../content/records";
+import { raiseBond } from "../content/supports";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
 import type { SaveStore, Saves } from "../platform/saves";
@@ -160,6 +161,8 @@ export class Game {
       scene: sceneName(s),
       ...(s instanceof MessageScene ? { title: s.title, body: s.body } : {}),
       ...(s instanceof BattleScene ? { battle: s.debugInfo() } : {}),
+      ...(s instanceof PrepScene ? { prep: s.debugInfo() } : {}),
+      ...(s instanceof DialogueScene ? { heading: s.heading } : {}),
       chapterId: this.campaign?.chapterId ?? null,
     };
   }
@@ -381,13 +384,37 @@ export class Game {
     const chapter = this.content.chapters[prepared.chapterId!]!;
     const slots = deploySlotCount(this.content, chapter.id);
     const fight = (p: CampaignState) => this.showBattle(p, createBattle(this.content, p, this.options.seed));
-    const begin = () =>
-      this.show(new PrepScene(this.content, prepared, slots, deployedUnits(prepared, slots).map((u) => u.id), fight));
+    const begin = (p = prepared, onSupports = false): void =>
+      this.show(
+        new PrepScene(
+          this.content,
+          p,
+          slots,
+          p.deployment ?? deployedUnits(p, slots).map((u) => u.id),
+          fight,
+          (edited, key) => this.run(() => this.watchSupport(edited, key, (raised) => begin(raised, true))),
+          onSupports,
+        ),
+      );
     if (withIntro && chapter.intro.length > 0) {
-      this.show(new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), begin));
+      this.show(new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), () => begin()));
     } else {
       begin();
     }
+  }
+
+  /**
+   * A support conversation from preparations: plays it, raises the pair's rank (saved right
+   * away, with the campaign as it was at the chapter's start) and goes back with `then`.
+   */
+  private async watchSupport(prepared: CampaignState, key: string, then: (raised: CampaignState) => void): Promise<void> {
+    const support = this.content.supports.find((s) => s.key === key)!;
+    const raised = raiseBond(this.content, prepared, key);
+    const rank = raised.bonds![key]!.rank!;
+    const names = support.units.map((id) => raised.roster.find((u) => u.id === id)!.name).join(" & ");
+    this.campaign = { ...this.campaign!, bonds: raised.bonds! };
+    if (this.slot) await this.saves.saveCampaign(this.slot, this.campaign);
+    this.show(new DialogueScene(`${names}: support ${rank}`, support.conversations[rank], this.allies(raised), () => then(raised)));
   }
 
   private showBattle(prepared: CampaignState, battle: GameState): void {

@@ -1,6 +1,7 @@
 // Combat forecast and resolution (classic GBA-era tactics formulas, see docs/DESIGN.md §5.4).
 // The forecast and the resolution use the same numbers, so the forecast never lies.
 
+import { bondBonus } from "./bonds";
 import { getClass, manhattan, terrainAt } from "./grid";
 import { equippedWeapon, inWeaponRange, spendUse } from "./items";
 import { rollPercent, rollTrueHit } from "./rng";
@@ -73,6 +74,8 @@ export type CombatantStats = {
   readonly brave: boolean;
   readonly triangle: -1 | 0 | 1;
   readonly effective: boolean;
+  /** Hit and avoid this side gets from bonded partners nearby (included in the rates). */
+  readonly bond: number;
 };
 
 export type Forecast = { readonly attacker: CombatantStats; readonly defender: CombatantStats };
@@ -114,8 +117,9 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
     const might = (weapon?.might ?? 0) * (effective ? EFFECTIVE_MULTIPLIER : 1);
     const atk = (magic ? me.stats.mag : me.stats.str) + might + tri;
     const defense = (magic ? opp.stats.res : opp.stats.def) + oppTerrain.def;
-    const hitRate = (weapon?.hit ?? 0) + me.stats.skl * 2 + Math.floor(me.stats.lck / 2) + tri * 15;
-    const avoid = oppAS * 2 + opp.stats.lck + oppTerrain.avoid;
+    const bond = bondBonus(state, me);
+    const hitRate = (weapon?.hit ?? 0) + me.stats.skl * 2 + Math.floor(me.stats.lck / 2) + tri * 15 + bond;
+    const avoid = oppAS * 2 + opp.stats.lck + oppTerrain.avoid + bondBonus(state, opp);
     const critRate = (weapon?.crit ?? 0) + Math.floor(me.stats.skl / 2);
 
     return {
@@ -132,6 +136,7 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
       brave: can && brave,
       triangle: tri,
       effective,
+      bond,
     };
   };
 

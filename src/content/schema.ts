@@ -158,6 +158,20 @@ export const dialogueLineSchema = z.strictObject({
   fallback: z.array(idSchema).min(1).optional(),
 });
 
+/** content/supports.json: support pairs, their conversations by rank, and their shared ending. */
+export const supportFileSchema = z.array(
+  z.strictObject({
+    /** The two characters (unit ids). */
+    units: z.tuple([idSchema, idSchema]),
+    C: z.array(dialogueLineSchema).min(1),
+    B: z.array(dialogueLineSchema).min(1),
+    A: z.array(dialogueLineSchema).min(1),
+    /** Shown in the ending, instead of their own pages, if both reach A and survive. */
+    ending: z.string().min(1),
+  }),
+);
+export type SupportFile = z.infer<typeof supportFileSchema>;
+
 /**
  * An enemy on the map: either a generic unit (`classId` + `level`, stats from the class)
  * or a named character from units.json (`unit`; its own stats and, by default, items).

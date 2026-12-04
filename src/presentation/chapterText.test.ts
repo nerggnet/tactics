@@ -41,6 +41,13 @@ describe("chapter texts", () => {
     const lord = done.roster.find((u) => u.isLord)!;
     expect(pages.find((p) => p.title === lord.name)!.text).toMatch(/\n\n13 chapters, 80 fights, 40 enemies defeated\.$/);
     expect(pages.at(-1)!.text).toContain(`${s.par + a.par + 1} turns · 1 of 2 chapters ranked S`);
+    // An A pair shares a page, with their fights and enemies counted together.
+    const together = endingPages(content, {
+      ...campaign,
+      roster: campaign.roster.map((u) => (u.id === "bryn" || u.id === "corin" ? { ...u, records: { chapters: 9, combats: 10, kills: 4 } } : u)),
+      bonds: { "bryn+corin": { points: 36, rank: "A" } },
+    });
+    expect(together.find((p) => p.title === "Bryn and Corin")!.text).toMatch(/\n\nTogether: 20 fights, 8 enemies defeated\.$/);
     // Without records (a campaign from before 1.1), the pages are as they were.
     expect(endingPages(content, done).at(-1)!.text).not.toContain("ranked");
   });

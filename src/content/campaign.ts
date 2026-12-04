@@ -11,6 +11,7 @@
 import type { DialogueLine, GameState, ItemStack, RankType, Stats, Tally, UnitState } from "../engine/types";
 import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/items";
 import type { GameContent } from "./load";
+import { bondsAfterBattle, pairedEndings, type Bond } from "./supports";
 
 export type RosterUnit = {
   readonly id: string;
@@ -63,6 +64,8 @@ export type CampaignState = {
   readonly deployment?: readonly string[];
   /** Every chapter won, in order (absent in campaigns from before 1.1 until their next victory). */
   readonly history?: readonly ChapterResult[];
+  /** Support pairs' points and ranks, by pair key (content/supports.ts); absent until the first points. */
+  readonly bonds?: Readonly<Record<string, Bond>>;
 };
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
@@ -130,7 +133,7 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 export function finishChapter(
   content: GameContent,
   prepared: CampaignState,
-  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally">,
+  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds">,
 ): CampaignState {
   const chapterId = prepared.chapterId!;
   const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
@@ -163,6 +166,7 @@ export function finishChapter(
     .filter((s) => !known.has(s.id) && content.units[s.id])
     .map((s) => grown(withRecords(recruit(content, s.id), final.tally?.[s.id]), s));
   const fallen = [...deployed].filter((id) => !survivors.has(id)).length;
+  const bonds = bondsAfterBattle(prepared, final.bonds);
 
   return {
     chapterId: content.chapters[chapterId]!.next ?? null,
@@ -170,6 +174,7 @@ export function finishChapter(
     convoy: final.convoy,
     completed: [...prepared.completed, chapterId],
     history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen }],
+    ...(bonds ? { bonds } : {}),
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
     ...(prepared.mode ? { mode: prepared.mode } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),
@@ -265,11 +270,23 @@ export function chapterLines(content: GameContent, chapterId: string, part: "int
   return out;
 }
 
-/** The epilogue: an ending for every survivor who has one, and the names of the fallen. */
-export function epilogue(content: GameContent, campaign: CampaignState): { endings: Array<{ name: string; text: string }>; fallen: string[] } {
+/**
+ * The epilogue: an ending for every survivor who has one (a pair at support rank A shares
+ * one, in place of their own), and the names of the fallen. `unitIds` are whose ending it is.
+ */
+export function epilogue(
+  content: GameContent,
+  campaign: CampaignState,
+): { endings: Array<{ name: string; text: string; unitIds: string[] }>; fallen: string[] } {
+  const paired = pairedEndings(content, campaign);
+  const inPair = new Set(paired.flatMap((s) => [...s.units]));
+  const name = (id: string) => campaign.roster.find((u) => u.id === id)?.name ?? id;
   const endings = campaign.roster.flatMap((u) => {
-    const text = u.status === "alive" ? content.units[u.id]?.ending : undefined;
-    return text ? [{ name: u.name, text }] : [];
+    if (u.status !== "alive") return [];
+    const pair = paired.find((s) => s.units[0] === u.id);
+    if (pair) return [{ name: `${name(pair.units[0])} and ${name(pair.units[1])}`, text: pair.ending, unitIds: [...pair.units] }];
+    const text = inPair.has(u.id) ? undefined : content.units[u.id]?.ending;
+    return text ? [{ name: u.name, text, unitIds: [u.id] }] : [];
   });
   return { endings, fallen: campaign.roster.filter((u) => u.status === "dead").map((u) => u.name) };
 }

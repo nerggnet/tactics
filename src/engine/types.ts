@@ -296,7 +296,15 @@ export type GameState = {
   readonly fallenItems?: readonly { readonly unitId: string; readonly items: readonly ItemStack[] }[];
   /** Fights and kills of each player unit in this battle, for its records (absent = none yet). */
   readonly tally?: Readonly<Record<string, Tally>>;
+  /** Support pairs with both units deployed (absent = none). */
+  readonly bonds?: readonly BattleBond[];
 };
+
+/**
+ * A support pair in battle. `level` is its rank (0 = none yet, 1–3 = C–A), which sets the
+ * bonus; `points` are what the pair earned in this battle.
+ */
+export type BattleBond = { readonly a: string; readonly b: string; readonly level: number; readonly points: number };
 
 /** What one unit did in one battle. */
 export type Tally = {

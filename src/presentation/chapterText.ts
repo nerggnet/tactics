@@ -42,13 +42,21 @@ export function chapterSummary(s: ChapterSummary): string {
 /** After the final chapter: one page per surviving character, then "The End". */
 export function endingPages(content: GameContent, campaign: CampaignState): Array<{ title: string; text: string }> {
   const { endings, fallen } = epilogue(content, campaign);
-  const records = new Map(campaign.roster.map((u) => [u.name, recordsLine(u)]));
+  const unit = (id: string) => campaign.roster.find((u) => u.id === id);
   const ranks = (campaign.history ?? []).map((r) => rankOf(content, r)).filter((r) => r !== null);
   const turns = (campaign.history ?? []).reduce((sum, r) => sum + r.turns, 0);
   return [
     ...endings.map((e) => {
-      const r = records.get(e.name);
-      return { title: e.name, text: r ? `${e.text}\n\n${r}.` : e.text };
+      const records = e.unitIds.map((id) => unit(id)?.records).filter((r) => r !== undefined);
+      let line: string | null = null;
+      if (e.unitIds.length === 1) line = recordsLine({ ...(records[0] ? { records: records[0] } : {}) });
+      else if (records.length > 0) {
+        // A pair's shared ending counts their fights and enemies together.
+        const fights = records.reduce((n, r) => n + r.combats, 0);
+        const kills = records.reduce((n, r) => n + r.kills, 0);
+        line = `Together: ${fights} ${fights === 1 ? "fight" : "fights"}, ${kills} ${kills === 1 ? "enemy" : "enemies"} defeated`;
+      }
+      return { title: e.name, text: line ? `${e.text}\n\n${line}.` : e.text };
     }),
     {
       title: "The End",

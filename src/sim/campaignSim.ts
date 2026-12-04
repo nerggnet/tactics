@@ -2,8 +2,8 @@
 // carrying the army over (levels, weapon wear, items, deaths) the way a real playthrough
 // does. The player side follows a few "careful human" policies the AI lacks:
 //
-// - preparations: promote with Mentor Crests, re-arm unarmed units from the convoy and
-//   deploy the strongest units;
+// - preparations: watch support conversations, promote with Mentor Crests, re-arm unarmed
+//   units from the convoy and deploy the strongest units;
 // - optional recruits are talked into joining at the start of the battle;
 // - the lord stays out of enemy reach, advances only onto safe tiles towards a seize or
 //   arrive goal, and takes the goal as soon as it can;
@@ -14,6 +14,7 @@
 import { createBattle } from "../content/battle";
 import { armoryFor, chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
+import { raiseBond, supportList } from "../content/supports";
 import { decideAction } from "../engine/ai";
 import { manhattan, posKey, samePos } from "../engine/grid";
 import { forecast } from "../engine/combat";
@@ -64,6 +65,10 @@ const usableWeapon = (content: GameContent, u: RosterUnit) =>
 /** Preparations: promote, re-arm from the convoy, deploy the strongest. */
 function prepare(content: GameContent, campaign: CampaignState): { prepared: CampaignState; promoted: string[] } {
   let c = prepareChapter(content, campaign);
+  // Every support conversation that is ready gets watched (the first A for a unit wins).
+  for (let ready = supportList(content, c).find((s) => s.ready); ready; ready = supportList(content, c).find((s) => s.ready)) {
+    c = raiseBond(content, c, ready.support.key);
+  }
   const data = content.data;
   const promoted: string[] = [];
   let convoy = [...c.convoy];
