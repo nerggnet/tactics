@@ -2,6 +2,7 @@
   "id": "ch8",
   "title": "Saltmere",
   "map": "ch8",
+  "backdrop": "harbour",
   "par": 7,
   "world": {
     "x": 96,

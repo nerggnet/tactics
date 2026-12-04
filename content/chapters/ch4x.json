@@ -2,6 +2,7 @@
   "id": "ch4x",
   "title": "The Charcoal Road",
   "map": "ch4x",
+  "backdrop": "forest",
   "par": 8,
   "world": {
     "x": 48,

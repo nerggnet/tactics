@@ -2,6 +2,7 @@
   "id": "ch11x",
   "title": "The Singing Dunes",
   "map": "ch11x",
+  "backdrop": "desert",
   "par": 5,
   "world": {
     "x": 206,

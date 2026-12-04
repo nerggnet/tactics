@@ -2,6 +2,7 @@
   "id": "ch1",
   "title": "Border Bridge",
   "map": "ch1",
+  "backdrop": "bridge",
   "par": 8,
   "world": {
     "x": 46,

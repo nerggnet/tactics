@@ -38,9 +38,12 @@ export class DialogueScene implements Scene {
     /** Names of the player's units, coloured as allies. */
     private readonly allies: ReadonlySet<string>,
     private readonly onDone: () => void,
+    /** A painted scene of the place (a chapter's intro and outro), behind the portraits. */
+    readonly backdrop: string | null = null,
   ) {
     const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x101828);
-    for (let y = 0; y < this.boxY; y += 4) bg.rect(0, y, SCREEN_W, 2).fill({ color: 0x18243c, alpha: 0.8 });
+    const picture = backdrop ? art.backdrop(backdrop) : null;
+    if (!picture) for (let y = 0; y < this.boxY; y += 4) bg.rect(0, y, SCREEN_W, 2).fill({ color: 0x18243c, alpha: 0.8 });
     const title = label(heading, { size: 7, color: PALETTE.textDim });
     title.position.set(6, 4);
 
@@ -68,7 +71,17 @@ export class DialogueScene implements Scene {
     this.more.anchor.set(1, 1);
     this.more.position.set(SCREEN_W - 10, SCREEN_H - 7);
 
-    this.root.addChild(bg, title);
+    this.root.addChild(bg);
+    if (picture) {
+      // Bottom-aligned with the text box (large text crops the top of the sky), and dimmed a
+      // little so the portraits and the heading stand out.
+      const scene = new Sprite(picture);
+      scene.position.set(0, this.boxY - picture.height);
+      const dim = new Graphics().rect(0, 0, SCREEN_W, this.boxY).fill({ color: 0x000000, alpha: 0.18 }).rect(0, 0, SCREEN_W, 12).fill({ color: 0x000000, alpha: 0.35 });
+      this.root.addChild(scene, dim);
+      title.style.fill = PALETTE.text;
+    }
+    this.root.addChild(title);
     this.portraits = { left: makePortrait(20), right: makePortrait(SCREEN_W - 20 - PORTRAIT_W) };
     this.root.addChild(textBox, this.nameplate, this.name, this.text, this.more);
     this.showLine();
@@ -121,7 +134,7 @@ export class DialogueScene implements Scene {
   /** The line on screen, for end-to-end tests (?e2e). */
   debugInfo(): Record<string, unknown> {
     const line = this.line;
-    return { index: this.index, speaker: line?.speaker ?? null, face: line ? this.portraits[line.side].face : null };
+    return { index: this.index, speaker: line?.speaker ?? null, face: line ? this.portraits[line.side].face : null, backdrop: this.backdrop };
   }
 
   update(dtMs: number, buttons: readonly Button[]): void {

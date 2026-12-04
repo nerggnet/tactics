@@ -2,6 +2,7 @@
   "id": "ch9",
   "title": "Port Hale",
   "map": "ch9",
+  "backdrop": "harbour",
   "par": 9,
   "world": {
     "x": 116,

@@ -2,6 +2,7 @@
   "id": "ch7x",
   "title": "Low Tide",
   "map": "ch7x",
+  "backdrop": "coast",
   "par": 11,
   "world": {
     "x": 116,

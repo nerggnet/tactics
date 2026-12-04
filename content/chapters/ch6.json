@@ -2,6 +2,7 @@
   "id": "ch6",
   "title": "The Capital",
   "map": "ch6",
+  "backdrop": "palace",
   "par": 7,
   "world": {
     "x": 92,

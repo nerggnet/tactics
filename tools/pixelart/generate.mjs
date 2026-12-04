@@ -6,10 +6,12 @@
 //   assets/battle/fighters.json             their size, feet and animations, and the faction ramps
 //   assets/portraits/<name>.png             portraits by unit id or speaker name
 //   assets/portraits/<name>.faces.png       their expressions, a strip (see FACES in portraits.mjs)
+//   assets/backdrops/<id>.png               dialogue backdrops, 240×100 (see backdrops.mjs)
 import { animatedTiles, tiles } from "./tiles.mjs";
 import { unitSprites } from "./units.mjs";
 import { FACTION_RAMP, fighterSheet } from "./fighters.mjs";
 import { portraitFaces, portraits } from "./portraits.mjs";
+import { backdrops } from "./backdrops.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const root = new URL("../../assets/", import.meta.url).pathname;
@@ -28,6 +30,7 @@ for (const c of classes) {
 writeFileSync(`${root}battle/fighters.json`, `${JSON.stringify(fighters)}\n`);
 for (const [id, c] of Object.entries(portraits())) (c.save(`${root}portraits/${id}.png`), n++);
 for (const [id, c] of Object.entries(portraitFaces())) (c.save(`${root}portraits/${id}.png`), n++);
+for (const [id, c] of Object.entries(backdrops())) (c.save(`${root}backdrops/${id}.png`), n++);
 // The Tiled tileset image: one tile per terrain, in the tileset's order.
 import { Canvas } from "./canvas.mjs";
 const tileset = JSON.parse(readFileSync(new URL("../../maps/terrain-tileset.json", import.meta.url)));

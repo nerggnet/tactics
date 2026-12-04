@@ -2,6 +2,7 @@
   "id": "ch3",
   "title": "Hold the Pass",
   "map": "ch3",
+  "backdrop": "pass",
   "par": 8,
   "world": {
     "x": 40,

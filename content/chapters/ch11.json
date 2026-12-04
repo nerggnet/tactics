@@ -2,6 +2,7 @@
   "id": "ch11",
   "title": "The Glass Desert",
   "map": "ch11",
+  "backdrop": "desert",
   "par": 15,
   "world": {
     "x": 182,

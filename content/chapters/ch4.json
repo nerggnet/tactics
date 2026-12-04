@@ -2,6 +2,7 @@
   "id": "ch4",
   "title": "Duskwood",
   "map": "ch4",
+  "backdrop": "forest",
   "par": 8,
   "world": {
     "x": 70,

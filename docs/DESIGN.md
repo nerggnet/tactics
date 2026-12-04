@@ -621,6 +621,9 @@ Each chapter has `intro` (before the battle) and `outro` (after a victory) lines
 - `speaker` is the displayed name; names of the player's units get an ally-coloured
   placeholder portrait (initials), anyone else an enemy colour.
 - The scene types text out; A finishes the line or advances, Start skips the scene.
+- A chapter's `backdrop` (one of `BACKDROPS` in `schema.ts`) is the painted scene behind its
+  intro and outro (`assets/backdrops/<id>.png`, 240×100, bottom-aligned with the text box).
+  Supports and conversations in battle keep the plain background.
 - `"face"`: the speaker's expression on that line, `smile`, `angry`, `worried` or
   `surprised` (absent: neutral), from the portrait's face strip. The key story lines are
   tagged; a test checks every tagged speaker has a strip.
@@ -805,7 +808,7 @@ Each milestone ends with something runnable.
 ### Next — 3.0
 - Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md): battle scenes at full resolution (2.1, done),
   housekeeping, chapter select and New Game+, generated maps and challenge rules, enemy
-  skills on Hard, boss traits and map shops (2.5, done), living maps (2.6, done), portrait expressions and backdrops,
+  skills on Hard, boss traits and map shops (2.5, done), living maps (2.6, done), portrait expressions and backdrops (2.7, done),
   colour-blind options, and a follow-up campaign, shipped as releases 2.1 to 3.0.
 
 ## 11. Open decisions

@@ -2,6 +2,7 @@
   "id": "ch2",
   "title": "The Old Fort",
   "map": "ch2",
+  "backdrop": "fort",
   "par": 11,
   "world": {
     "x": 28,

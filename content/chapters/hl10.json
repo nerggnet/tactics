@@ -2,6 +2,7 @@
   "id": "hl10",
   "title": "Highgate",
   "map": "hl10",
+  "backdrop": "keep",
   "par": 7,
   "world": {
     "x": 168,

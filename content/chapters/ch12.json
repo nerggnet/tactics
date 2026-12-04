@@ -2,6 +2,7 @@
   "id": "ch12",
   "title": "Varn Keep",
   "map": "ch12",
+  "backdrop": "keep",
   "par": 7,
   "hardLevels": 1,
   "world": {

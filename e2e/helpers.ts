@@ -10,7 +10,7 @@ export type Info = {
   prep?: { view: string; menu: string[]; rows: string[]; hint: string; gold: number; inventories: Record<string, string[]> };
   heading?: string;
   world?: { choices: string[]; index: number; heading: string };
-  dialogue?: { index: number; speaker: string | null; face: string | null };
+  dialogue?: { index: number; speaker: string | null; face: string | null; backdrop: string | null };
   extras?: { view: string; index: number; heading: string; rows: string[]; hint: string };
   finished?: { view: string; index: number; heading: string; rows: string[] };
   battle?: { mode: string; menu: string[] | null; battleScreen: boolean; phase: string; turn: number; outcome: string; gold: number; hint: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };

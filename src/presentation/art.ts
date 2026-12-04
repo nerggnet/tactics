@@ -7,6 +7,7 @@
 //   assets/portraits/<unitId>.png           portrait (any size; scaled to fit), also matched by name
 //   assets/portraits/<unitId>.faces.png     its expressions: a strip of equal frames in FACES order
 //   assets/battle/<classId>.png             battle-screen frames (see battle/fighterArt.ts and fighters.json)
+//   assets/backdrops/<id>.png               a dialogue backdrop, 240×100 (a chapter's `backdrop`)
 //
 // See docs/ART.md. Missing files simply keep the procedural placeholders.
 
@@ -23,13 +24,20 @@ export type ArtIndex = {
   readonly units: ReadonlyMap<string, string>;
   readonly portraits: ReadonlyMap<string, string>;
   readonly battle: ReadonlyMap<string, string>;
+  readonly backdrops: ReadonlyMap<string, string>;
 };
 
-/** Sorts asset paths into tiles / units / portraits / battle by folder, keyed by lower-case file name. */
+/** Sorts asset paths into tiles / units / portraits / battle / backdrops by folder, keyed by lower-case file name. */
 export function indexArt(paths: Readonly<Record<string, string>>): ArtIndex {
-  const index = { tiles: new Map<string, string>(), units: new Map<string, string>(), portraits: new Map<string, string>(), battle: new Map<string, string>() };
+  const index = {
+    tiles: new Map<string, string>(),
+    units: new Map<string, string>(),
+    portraits: new Map<string, string>(),
+    battle: new Map<string, string>(),
+    backdrops: new Map<string, string>(),
+  };
   for (const [path, url] of Object.entries(paths)) {
-    const m = /assets\/(tiles|units|portraits|battle)\/([^/]+)\.png$/i.exec(path);
+    const m = /assets\/(tiles|units|portraits|battle|backdrops)\/([^/]+)\.png$/i.exec(path);
     if (!m) continue;
     index[m[1]!.toLowerCase() as keyof ArtIndex].set(m[2]!.toLowerCase(), url);
   }
@@ -53,7 +61,13 @@ class Art {
    * `onProgress` gets the fraction done, from 0 to 1.
    */
   async load(onProgress: (done: number) => void = () => {}): Promise<void> {
-    const urls = [...this.index.tiles.values(), ...this.index.units.values(), ...this.index.portraits.values(), ...this.index.battle.values()];
+    const urls = [
+      ...this.index.tiles.values(),
+      ...this.index.units.values(),
+      ...this.index.portraits.values(),
+      ...this.index.battle.values(),
+      ...this.index.backdrops.values(),
+    ];
     let next = 0;
     let finished = 0;
     const worker = async () => {
@@ -95,6 +109,11 @@ class Art {
     const id = classId.toLowerCase();
     const tex = this.texture(this.index.units.get(`${id}_${faction}`) ?? this.index.units.get(id));
     return tex ? stripFrames(tex) : null;
+  }
+
+  /** A dialogue backdrop (assets/backdrops/<id>.png), or null. */
+  backdrop(id: string): Texture | null {
+    return this.texture(this.index.backdrops.get(id.toLowerCase()));
   }
 
   /** A class's battle-screen sheet (player colours, facing right), or null. */

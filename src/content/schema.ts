@@ -178,6 +178,9 @@ export const unitFileSchema = z.array(
   }),
 );
 
+/** Dialogue backdrops (tools/pixelart/backdrops.mjs draws one for each). */
+export const BACKDROPS = ["bridge", "fort", "pass", "forest", "village", "palace", "coast", "harbour", "deck", "desert", "keep", "throne", "mountains", "mine"] as const;
+
 export const dialogueLineSchema = z.strictObject({
   /** Display name; matching a playable unit's name colours the portrait as an ally. */
   speaker: z.string().min(1),
@@ -305,6 +308,8 @@ export const chapterFileSchema = z.strictObject({
   storm: z.strictObject({ every: z.int().min(1).max(9) }).optional(),
   /** Hard mode: generic enemies here are this many levels higher instead of the usual (HARD_LEVELS). */
   hardLevels: z.int().min(0).max(3).optional(),
+  /** The painted scene behind the intro and outro (2.7): assets/backdrops/<id>.png. */
+  backdrop: z.enum(BACKDROPS).optional(),
   /** Weather on the map, for show (2.6): heavy snow or a few flakes. */
   weather: z.enum(["snow", "flurries"]).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */

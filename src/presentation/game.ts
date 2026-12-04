@@ -523,7 +523,9 @@ export class Game {
     const fight = (p: CampaignState) => this.showBattle(p, createBattle(this.content, p, this.options.seed));
     const begin = (): void => this.showPrep(prepared, slots, fight);
     if (withIntro && chapter.intro.length > 0) {
-      this.show(new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), () => begin()));
+      this.show(
+        new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), () => begin(), chapter.backdrop ?? null),
+      );
     } else {
       begin();
     }
@@ -634,7 +636,7 @@ export class Game {
     if (chapter.outro.length > 0) {
       const heading = chapterHeading(this.content, chapter.id);
       // The last chapter's outro already belongs to the ending.
-      this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", next), this.allies(next), showSummary), next.chapterId ? "story" : "ending");
+      this.show(new DialogueScene(heading, chapterLines(this.content, chapter.id, "outro", next), this.allies(next), showSummary, chapter.backdrop ?? null), next.chapterId ? "story" : "ending");
     } else {
       showSummary();
     }
@@ -660,7 +662,10 @@ export class Game {
   /** The final chapter's outro, then the epilogue. */
   private showFinale(campaign: CampaignState): void {
     const chapter = this.content.chapters[lastChapter(this.content)]!;
-    this.show(new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign)), "ending");
+    this.show(
+      new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign), chapter.backdrop ?? null),
+      "ending",
+    );
   }
 
   /** After the final chapter: one page per surviving character, then the end. */

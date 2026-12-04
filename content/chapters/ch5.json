@@ -2,6 +2,7 @@
   "id": "ch5",
   "title": "Brenn",
   "map": "ch5",
+  "backdrop": "village",
   "par": 6,
   "world": {
     "x": 64,

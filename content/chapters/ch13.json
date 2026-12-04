@@ -2,6 +2,7 @@
   "id": "ch13",
   "title": "The Serpent's Throne",
   "map": "ch13",
+  "backdrop": "throne",
   "par": 8,
   "world": {
     "x": 214,

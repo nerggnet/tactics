@@ -5,6 +5,7 @@ import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { chapterBattle, genericStats } from "./battle";
+import { BACKDROPS } from "./schema";
 import { content } from "./index";
 
 const { data } = content;
@@ -139,5 +140,12 @@ describe("faces", () => {
     expect(tagged.size).toBeGreaterThan(30);
     const missing = [...tagged].filter((s) => !existsSync(`assets/portraits/${s}.faces.png`));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("backdrops", () => {
+  it("every chapter has one, and every backdrop has its picture", () => {
+    expect(Object.values(content.chapters).filter((c) => !c.backdrop).map((c) => c.id)).toEqual([]);
+    expect(BACKDROPS.filter((b) => !existsSync(`assets/backdrops/${b}.png`))).toEqual([]);
   });
 });

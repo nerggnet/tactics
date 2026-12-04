@@ -2,6 +2,7 @@
   "id": "hl9",
   "title": "The Deepway",
   "map": "hl9",
+  "backdrop": "mine",
   "par": 10,
   "world": {
     "x": 148,

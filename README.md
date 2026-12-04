@@ -199,8 +199,10 @@ well through **sandstorms**: every few turns the wind rises and you see only the
 your units. Skip one and it is gone; the next chapter waits either way.
 `SIM_SIDES=1` (or `all`) has the simulated player play them.
 
-**Faces:** portraits change expression with the story: they smile, scowl, worry and gape
-on the lines that call for it.
+**Faces and places:** portraits change expression with the story (they smile, scowl, worry
+and gape on the lines that call for it), and every chapter's intro and outro plays over a
+painted scene of the place: the bridge, the fort, the pass, the palace, a ship's deck, the
+mine, the throne room and more.
 
 **Living maps:** rivers and the sea ripple, snow falls in the mountains (thickest in
 Snowblind Pass), sand streams across the map while a sandstorm blows, a tide washes in from

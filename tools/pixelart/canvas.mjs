@@ -36,6 +36,8 @@ export class Canvas {
     return this.get(x, y)[3] > 0;
   }
   set(x, y, color) {
+    x = Math.floor(x);
+    y = Math.floor(y);
     if (!this.inside(x, y) || color === undefined) return this;
     const c = typeof color === "string" || color === null ? rgb(color) : color;
     const i = (y * this.w + x) * 4;
