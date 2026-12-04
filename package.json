@@ -7,6 +7,7 @@
   "description": "Velden: The Serpent's Throne, a turn-based tactics RPG.",
   "scripts": {
     "art": "node tools/pixelart/generate.mjs",
+    "map": "node tools/maps/plan.mjs",
     "audio": "node tools/audio/render.mjs",
     "sim": "vitest run --config vitest.sim.config.ts --silent=false src/sim/campaign.sim.ts",
     "balance": "vitest run --config vitest.sim.config.ts --silent=false src/sim/balance.sim.ts",

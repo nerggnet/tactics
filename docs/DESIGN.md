@@ -559,6 +559,9 @@ All problems are collected and reported together, each prefixed with file and pa
   - type `spawn` — enemy positions, referenced by name from the chapter;
   - anything else a chapter refers to by name, e.g. a seize point.
 - Enemy stats and AI live in the chapter JSON, keeping maps about geometry only.
+- **Map plans** (`tools/maps/plan.mjs`, `npm run map`): a map can also be written as text,
+  rows of terrain characters and a list of objects, and built into a Tiled map; `plan` turns
+  any map back into one. Every map survives the round trip (`mapPlans.test.ts`).
 
 ### 6.2b Hints
 

@@ -19,6 +19,7 @@ npm run fixtures       # write this version's saves to src/platform/fixtures/ (r
 npm run e2e            # Playwright against the production build (about 1.5 min)
 npx playwright test e2e/fight.spec.ts   # a single e2e file
 npm run art            # regenerate assets/ from tools/pixelart
+npm run map -- plan maps/ch1.json         # a map as an editable text plan (build: back to Tiled)
 node tools/audio/render.mjs <names>     # render sounds
 ```
 
