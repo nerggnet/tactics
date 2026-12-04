@@ -66,6 +66,44 @@ test("a tap skips to the end of a fight too (phones)", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a Mentor Crest on a class with two promotions asks which, describing each", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openGame(page);
+  await brigandNextToAren(page); // (turns the console on)
+  const cmd = async (c: string) => {
+    await page.keyboard.type(":");
+    await page.keyboard.type(c);
+    await press(page, "Enter", "Escape");
+  };
+  await cmd("set bryn level 10");
+  await cmd("give bryn master_seal");
+  // The cursor to Bryn, then select her and stay put.
+  const start = (await info(page)).battle!;
+  const bryn = start.units.find((u) => u.id === "bryn")!;
+  const dx = bryn.pos.x - start.cursor.x;
+  const dy = bryn.pos.y - start.cursor.y;
+  for (let i = 0; i < Math.abs(dx); i++) await press(page, dx > 0 ? "ArrowRight" : "ArrowLeft");
+  for (let i = 0; i < Math.abs(dy); i++) await press(page, dy > 0 ? "ArrowDown" : "ArrowUp");
+  await press(page, "x", "x");
+  const menu = (await waitFor(page, "battle", "action-menu")).battle!.menu!;
+  for (let i = 0; i < menu.indexOf("Item"); i++) await press(page, "ArrowDown");
+  await press(page, "x");
+  const items = (await waitFor(page, "battle", "item-menu")).battle!.menu!;
+  for (let i = 0; i < items.findIndex((m) => m.includes("Mentor Crest")); i++) await press(page, "ArrowDown");
+  await press(page, "x");
+  await waitFor(page, "battle", "item-action");
+  await press(page, "x"); // Use
+  const choice = (await waitFor(page, "battle", "promote-menu")).battle!;
+  expect(choice.menu).toEqual(["Paladin", "Great Knight"]);
+  expect(choice.hint).toMatch(/^Paladin: Sword, Lance, Mov 8\. Charge: /);
+  await press(page, "ArrowDown");
+  expect((await info(page)).battle!.hint).toMatch(/^Great Knight: Sword, Lance, Axe, Mov 7\. Bulwark: /);
+  await press(page, "x");
+  await expect.poll(async () => (await info(page)).battle?.units.find((u) => u.id === "bryn")?.classId, { timeout: 20_000 }).toBe("great_knight");
+  await waitFor(page, "battle", "browse", 45_000);
+  expect(errors).toEqual([]);
+});
+
 test("a promotion plays its ceremony, then the battle goes on", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = await openGame(page);

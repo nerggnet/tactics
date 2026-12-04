@@ -50,6 +50,8 @@ paste your final tiles into it so maps look right in Tiled too.
 Class ids — base: `lord`, `cavalier`, `pegasus`, `archer`, `fighter`, `brigand`,
 `soldier`, `knight`, `mage`, `cleric`, `mercenary`, `thief`, `shaman`, `pirate`, `monk`,
 `nomad`; promoted: `great_lord`, `paladin`, `falcon_knight`, `sniper`, `warrior`, `hero`,
+`great_knight`, `drake_knight`, `ranger`, `mage_knight`, `templar`, `blademaster`,
+`nightblade`, `warlock`, `reaver`,
 `bishop`, `general`, `sage`, `rogue`, `druid`, `corsair`, `nomad_trooper`.
 
 ## Battle sprites — `assets/battle/<classId>_<faction>.png`

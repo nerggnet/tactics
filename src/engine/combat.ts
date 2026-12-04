@@ -2,6 +2,7 @@
 // The forecast and the resolution use the same numbers, so the forecast never lies.
 
 import { bondBonus } from "./bonds";
+import { alwaysMods, combatMods, type SkillMods } from "./skills";
 import { getClass, manhattan, terrainAt } from "./grid";
 import { equippedWeapon, inWeaponRange, spendUse } from "./items";
 import { rollPercent, rollTrueHit } from "./rng";
@@ -76,6 +77,8 @@ export type CombatantStats = {
   readonly effective: boolean;
   /** Hit and avoid this side gets from bonded partners nearby (included in the rates). */
   readonly bond: number;
+  /** Skills that took effect for this side (included in the numbers). */
+  readonly skills: readonly string[];
 };
 
 export type Forecast = { readonly attacker: CombatantStats; readonly defender: CombatantStats };
@@ -96,6 +99,8 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
   const dCan = dw !== null && inWeaponRange(dw, distance) && !(defender.sleep && defender.sleep > 0);
   const aAS = attackSpeed(attacker, aw);
   const dAS = attackSpeed(defender, dw);
+  const aMods = combatMods(data, state, attacker, true);
+  const dMods = combatMods(data, state, defender, false);
 
   const side = (
     me: UnitState,
@@ -106,21 +111,24 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
     oppWeapon: WeaponDef | null,
     oppAS: number,
     initiator: boolean,
+    mine: SkillMods,
+    theirs: SkillMods,
   ): CombatantStats => {
     const tri = triangleBonus(weapon?.kind, oppWeapon?.kind);
     const oppTerrain = terrainBonus(data, state, opp);
     const oppMoveType = getClass(data, opp.classId).moveType;
-    const effective = weapon?.effective?.includes(oppMoveType) ?? false;
+    const effective = !theirs.noEffective && (weapon?.effective?.includes(oppMoveType) ?? false);
     const magic = weapon !== null && MAGIC.has(weapon.kind);
     const brave = initiator && weapon?.brave === true;
 
     const might = (weapon?.might ?? 0) * (effective ? EFFECTIVE_MULTIPLIER : 1);
-    const atk = (magic ? me.stats.mag : me.stats.str) + might + tri;
-    const defense = (magic ? opp.stats.res : opp.stats.def) + oppTerrain.def;
+    const atk = (magic ? me.stats.mag : me.stats.str) + might + tri + mine.damage;
+    const defense = (magic ? opp.stats.res + theirs.res : opp.stats.def + theirs.def) + oppTerrain.def;
     const bond = bondBonus(state, me);
-    const hitRate = (weapon?.hit ?? 0) + me.stats.skl * 2 + Math.floor(me.stats.lck / 2) + tri * 15 + bond;
-    const avoid = oppAS * 2 + opp.stats.lck + oppTerrain.avoid + bondBonus(state, opp);
-    const critRate = (weapon?.crit ?? 0) + Math.floor(me.stats.skl / 2);
+    const hitRate = (weapon?.hit ?? 0) + me.stats.skl * 2 + Math.floor(me.stats.lck / 2) + tri * 15 + bond + mine.hit;
+    const avoid = oppAS * 2 + opp.stats.lck + oppTerrain.avoid + bondBonus(state, opp) + theirs.avoid;
+    const critRate = (weapon?.crit ?? 0) + Math.floor(me.stats.skl / 2) + mine.crit;
+    const doubles = can && myAS - oppAS >= DOUBLING_THRESHOLD && !theirs.noDouble;
 
     return {
       unitId: me.id,
@@ -130,19 +138,20 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
       canStrike: can,
       damage: can ? Math.max(0, atk - defense) : 0,
       hit: can ? clampRate(hitRate - avoid) : 0,
-      crit: can ? clampRate(critRate - opp.stats.lck) : 0,
-      strikes: can ? (myAS - oppAS >= DOUBLING_THRESHOLD ? 2 : 1) * (brave ? 2 : 1) : 0,
-      doubles: can && myAS - oppAS >= DOUBLING_THRESHOLD,
+      crit: can && !theirs.noCrit ? clampRate(critRate - opp.stats.lck) : 0,
+      strikes: can ? (doubles ? 2 : 1) * (brave ? 2 : 1) : 0,
+      doubles,
       brave: can && brave,
       triangle: tri,
       effective,
       bond,
+      skills: mine.names,
     };
   };
 
   return {
-    attacker: side(attacker, aw, aCan, aAS, defender, dw, dAS, true),
-    defender: side(defender, dw, dCan, dAS, attacker, aw, aAS, false),
+    attacker: side(attacker, aw, aCan, aAS, defender, dw, dAS, true, aMods, dMods),
+    defender: side(defender, dw, dCan, dAS, attacker, aw, aAS, false, dMods, aMods),
   };
 }
 
@@ -161,14 +170,15 @@ export function battleStats(data: GameData, unitState: UnitState): BattleStats {
   const unit = effective(unitState);
   const weapon = equippedWeapon(data, unit)?.item ?? null;
   const as = attackSpeed(unit, weapon);
-  const avoid = as * 2 + unit.stats.lck;
+  const always = alwaysMods(data, unit);
+  const avoid = as * 2 + unit.stats.lck + always.avoid;
   if (!weapon) return { weapon, atk: null, hit: null, crit: null, avoid, attackSpeed: as };
   const magic = MAGIC.has(weapon.kind);
   return {
     weapon,
     atk: (magic ? unit.stats.mag : unit.stats.str) + weapon.might,
-    hit: weapon.hit + unit.stats.skl * 2 + Math.floor(unit.stats.lck / 2),
-    crit: weapon.crit + Math.floor(unit.stats.skl / 2),
+    hit: weapon.hit + unit.stats.skl * 2 + Math.floor(unit.stats.lck / 2) + always.hit,
+    crit: weapon.crit + Math.floor(unit.stats.skl / 2) + always.crit,
     avoid,
     attackSpeed: as,
   };

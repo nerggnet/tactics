@@ -313,6 +313,26 @@ The forecast is computed by the same engine function as the resolution, so it ne
   deployed unit, weapons it can swing at full speed), 16-campaign runs finish as often as 1.2's.
   Without the starting gold, chapter 2 became a wall (one Salve for the whole army).
 
+### 5.5f Skills and promotion choices
+
+- Each class has at most one skill (`skill` in classes.json; `content/skills.json`). A skill
+  is data: `hit`, `avoid`, `crit`, `damage`, `def`, `res`, optionally only `when` attacking,
+  attacked, wounded (below half HP) or after a charge (attacking 4+ tiles from where the
+  unit stood), or on some `terrain`; an `aura` gives its hit and avoid to allies within range
+  instead; and rules: `noDouble`, `noCrit`, `noEffective`, `heal` (staves), `lockpick`
+  (sets the class's `picksLocks`). Nothing is random.
+- `engine/skills.ts` (`combatMods`) adds them up for one side of a fight; `forecast` uses
+  them, so the forecast, the AI and the fight agree, and names the skills that took effect.
+  The stat screen shows a unit's skill and folds unconditional ones into its numbers.
+- **Skills belong to the player's army.** Enemies and green allies of the same class have
+  none: the chapters are balanced without them (with enemy skills, 4 of 16 simulated
+  campaigns finished instead of 12; Bulwark bosses and Seafarer pirates dominated).
+- `promotesTo` lists one or two classes. With two, the Mentor Crest's Use asks which
+  (`use-item` carries `promoteTo`), describing each class's weapons, Mov and skill. Nine
+  promoted classes were added in 1.4 for the second options (Great Knight, Drake Knight,
+  Ranger, Mage Knight, Templar, Blademaster, Nightblade, Warlock, Reaver).
+- The simulation spreads its choices over the army by unit id, so both branches are played.
+
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
@@ -405,6 +425,7 @@ All problems are collected and reported together, each prefixed with file and pa
 | `content/classes.json` | `id, name, letter` (placeholder glyph)`, moveType, mov, weaponTypes` (incl. `"staff"`)`, baseStats, growths, caps` |
 | `content/items.json` | By `kind` — weapon (`sword`…`dark`): `might, hit, crit, weight, range[min,max], uses, rank, wexp, effective?`; `"staff"`: `heal, range, uses, rank, wexp, exp`; `"consumable"`: `heal, uses` |
 | (chapters) `gold`, `shop` | Reward for winning, and the preparations shop's stock (item ids with a `price`) |
+| `content/skills.json` | Class skills: `id, name, text` and effects (§5.5f) |
 | `content/supports.json` | Support pairs: `units` (two unit ids), `C`, `B`, `A` (dialogue lines), `ending` |
 | `content/units.json` | Playable characters: `id, name, classId, level, stats, growths, items, ranks` (e.g. `{"sword": "D"}`)`, isLord?` |
 | `content/chapters/*.json` | One file per chapter (below) |

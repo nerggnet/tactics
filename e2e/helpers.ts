@@ -1,7 +1,7 @@
 // Shared helpers: the game's ?e2e hook (window.__tactics) and input shortcuts.
 import { expect, type Page } from "@playwright/test";
 
-export type Unit = { id: string; name: string; faction: string; pos: { x: number; y: number }; hp: number; hasActed: boolean; items: string[] };
+export type Unit = { id: string; name: string; classId: string; faction: string; pos: { x: number; y: number }; hp: number; hasActed: boolean; items: string[] };
 export type Info = {
   scene: string;
   title?: string;

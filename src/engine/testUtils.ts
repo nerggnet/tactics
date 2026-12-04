@@ -33,7 +33,7 @@ export const testData: GameData = {
   classes: {
     walker: {
       id: "walker", name: "Walker", letter: "W", moveType: "foot", mov: 3, weaponTypes: ["sword", "lance", "axe", "bow", "staff"],
-      ...generic(), promotesTo: "hero",
+      ...generic(), promotesTo: ["hero"],
     },
     hero: {
       id: "hero", name: "Hero", letter: "H", moveType: "foot", mov: 4, weaponTypes: ["sword", "lance", "axe", "bow", "staff", "anima"],
@@ -69,6 +69,7 @@ export const testData: GameData = {
     tonic: { id: "tonic", name: "Power Tonic", kind: "consumable", boost: { stat: "str", amount: 2 }, uses: 1 },
     seal: { id: "seal", name: "Mentor Crest", kind: "consumable", promotes: true, uses: 1 },
   },
+  skills: {},
 };
 
 const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village", B: "ballista", d: "sand", o: "oasis" };

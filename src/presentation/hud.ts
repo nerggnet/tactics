@@ -126,9 +126,16 @@ export class ForecastWindow extends Panel {
   private readonly leftWeapon = label("", { size: 7, color: PALETTE.textDim });
   private readonly rightWeapon = label("", { size: 7, color: PALETTE.textDim });
   private readonly rows: Array<{ left: Text; mid: Text; right: Text }> = [];
+  /** Skills in effect on each side (their numbers are already in the rows above). */
+  private readonly leftSkills = label("", { size: 7, color: PALETTE.advantage });
+  private readonly rightSkills = label("", { size: 7, color: PALETTE.advantage });
 
   constructor() {
-    super(FC_W, 30 + 4 * FC_ROW);
+    super(FC_W, 30 + 5 * FC_ROW);
+    this.leftSkills.position.set(4, 24 + 4 * FC_ROW);
+    this.rightSkills.anchor.set(1, 0);
+    this.rightSkills.position.set(FC_W - 4, 24 + 4 * FC_ROW);
+    this.addChild(this.leftSkills, this.rightSkills);
     this.leftName.position.set(4, 2);
     this.rightName.anchor.set(1, 0);
     this.rightName.position.set(FC_W - 4, 2);
@@ -166,6 +173,8 @@ export class ForecastWindow extends Panel {
     this.rightWeapon.text = f.defender.weapon?.name ?? "—";
     this.fillColumn(f.attacker, "left");
     this.fillColumn(f.defender, "right");
+    this.leftSkills.text = skillsLine(f.attacker.skills);
+    this.rightSkills.text = skillsLine(f.defender.skills);
   }
 
   private fillColumn(c: CombatantStats, side: "left" | "right"): void {
@@ -184,6 +193,9 @@ export class ForecastWindow extends Panel {
     crt.text = String(c.crit);
   }
 }
+
+/** "Charge", or "Charge+" when more skills are in effect (the window is narrow). */
+const skillsLine = (names: readonly string[]): string => (names.length === 0 ? "" : names.length === 1 ? names[0]! : `${names[0]}+`);
 
 /** HP readout for both combatants while a fight plays out. */
 export class CombatPanel extends Container {

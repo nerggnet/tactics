@@ -22,7 +22,8 @@ import {
 } from "./items";
 import { canSeize, evaluateOutcome } from "./objectives";
 import { combatExp, EXP_PER_LEVEL, gainExp, gainWeaponExp } from "./progression";
-import { canPromote, promote } from "./promotion";
+import { canPromote, promote, promotionOptions } from "./promotion";
+import { staffHeal } from "./skills";
 import type { Faction, GameData, GameState, Pos, Rect, StaffDef, UnitState } from "./types";
 
 export { CONVOY_SIZE, type ApplyResult };
@@ -204,7 +205,7 @@ function applyStaff(data: GameData, state: GameState, action: Extract<Action, { 
   if (!areAllied(unit.faction, target.faction)) return fail(`${target.name} is not an ally`);
   if (target.hp >= target.stats.hp) return fail(`${target.name} is not hurt`);
 
-  const amount = Math.min(target.stats.hp - target.hp, unit.stats.mag + (staff.heal ?? 0));
+  const amount = Math.min(target.stats.hp - target.hp, staffHeal(data, unit, staff));
   const spent = spendUse(unit.inventory, action.slot);
   const events: GameEvent[] = [
     ...moved,
@@ -260,8 +261,12 @@ function applyUseItem(data: GameData, state: GameState, action: Extract<Action, 
 
   if (item.promotes) {
     if (!canPromote(data, unit)) return fail(`${unit.name} cannot promote yet`);
+    const options = promotionOptions(data, unit);
+    const to = action.promoteTo ?? (options.length === 1 ? options[0]! : undefined);
+    if (!to) return fail(`Choose what ${unit.name} becomes`);
+    if (!options.includes(to)) return fail(`${unit.name} can't become that`);
     const spent = spendUse(unit.inventory, action.slot);
-    const p = promote(data, { ...unit, inventory: spent.inventory });
+    const p = promote(data, { ...unit, inventory: spent.inventory }, to);
     const promoted: UnitState = { ...p.unit, pos: end, hasActed: true };
     const events: GameEvent[] = [
       ...moved,

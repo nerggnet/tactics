@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
 import type { Action } from "../engine/actions";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
@@ -81,5 +82,27 @@ describe("chapter 2", () => {
     expect(s.objective).toEqual({ type: "seize", at: { x: 16, y: 1 } });
     expect(s.units.find((u) => u.name === "Hald")?.pos).toEqual({ x: 16, y: 1 });
     expect(s.map.terrain[1 * s.map.width + 16]).toBe("throne");
+  });
+});
+
+describe("classes", () => {
+  it("each have map and battle sprites for every side", () => {
+    const missing = Object.keys(content.data.classes).flatMap((id) =>
+      ["player", "enemy", "ally"].flatMap((side) =>
+        [`assets/units/${id}_${side}.png`, `assets/battle/${id}_${side}.png`].filter((f) => !existsSync(f)),
+      ),
+    );
+    expect(missing, "run npm run art").toEqual([]);
+  });
+
+  it("each have a skill, except the enemies' rank and file", () => {
+    const without = Object.values(content.data.classes).filter((c) => !c.skill).map((c) => c.id);
+    expect(without.sort()).toEqual(["brigand", "soldier"]);
+  });
+
+  it("promote into tier-2 classes, with two to choose from for all but the lord", () => {
+    for (const c of Object.values(content.data.classes).filter((c) => c.tier === 1 && c.promotesTo)) {
+      expect(c.promotesTo!.length, c.id).toBe(c.id === "lord" ? 1 : 2);
+    }
   });
 });

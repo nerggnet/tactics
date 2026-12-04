@@ -6,10 +6,11 @@ import type { Action } from "../../engine/actions";
 import { getClass, getUnit } from "../../engine/grid";
 import { canWield, equippedWeapon, getItem, isConsumable, MAX_INVENTORY } from "../../engine/items";
 import { computeMoveRange } from "../../engine/movement";
-import { canPromote } from "../../engine/promotion";
+import { canPromote, promotionOptions } from "../../engine/promotion";
+import { classSkill } from "../../engine/skills";
 import { CONVOY_SIZE } from "../../engine/reducer";
 import { unitThreat } from "../../engine/threat";
-import type { GameData, GameState, ItemStack, UnitState } from "../../engine/types";
+import type { GameData, GameState, ItemStack, RankType, UnitState } from "../../engine/types";
 import type { Button } from "../input";
 import { TransferSession } from "../transfer";
 import type { TransferScreen } from "../transferScreen";
@@ -26,7 +27,28 @@ export type ItemMenuHost = {
   perform(action: Action, alreadyMoved: string | null, then: () => void): void;
   openActionMenu(move: PendingMove): void;
   afterPlayerAction(): void;
+  /** Shows a short description over the map (the promotion choice), until the next input. */
+  showInfo(text: string, tag: string): void;
 };
+
+const WEAPON_NAMES: Readonly<Record<RankType, string>> = {
+  sword: "Sword",
+  lance: "Lance",
+  axe: "Axe",
+  bow: "Bow",
+  anima: "Anima",
+  light: "Light",
+  dark: "Dark",
+  staff: "Staff",
+};
+
+/** "Paladin: Sword, Lance, Mov 8. Charge: +3 damage ..." for the promotion choice. */
+export function classDescription(data: GameData, classId: string): string {
+  const cls = getClass(data, classId);
+  const skill = classSkill(data, classId);
+  const weapons = cls.weaponTypes.map((t) => WEAPON_NAMES[t]).join(", ");
+  return `${cls.name}: ${weapons}, Mov ${cls.mov}.${skill ? ` ${skill.name}: ${skill.text}.` : ""}`;
+}
 
 /** An inventory line: name and uses, with "E" marking the equipped weapon. */
 export const itemLabel = (data: GameData, stack: ItemStack, equipped = false): string =>
@@ -76,9 +98,13 @@ export class ItemMenus {
       this.openItemMenu(move);
     };
     switch (mode.menu.selected) {
-      case "Use":
+      case "Use": {
+        const item = getItem(this.host.data, move.unit.inventory[slot]!.itemId);
+        const options = promotionOptions(this.host.data, move.unit);
+        if (isConsumable(item) && item.promotes && options.length > 1) return this.openPromoteMenu(move, slot, options);
         this.host.perform({ type: "use-item", unitId: move.unit.id, path: move.path, slot }, move.unit.id, () => this.host.afterPlayerAction());
         return;
+      }
       case "Equip":
         this.host.perform({ type: "equip", unitId: move.unit.id, slot }, null, refresh);
         return;
@@ -86,6 +112,29 @@ export class ItemMenus {
         this.host.perform({ type: "discard", unitId: move.unit.id, slot }, null, refresh);
         return;
     }
+  }
+
+  /** A Mentor Crest with two classes to choose from: the menu, with the highlighted class described. */
+  openPromoteMenu(move: PendingMove, slot: number, options: readonly string[]): void {
+    const menu = new Menu(options.map((id) => getClass(this.host.data, id).name));
+    this.host.enterMode({ kind: "promote-menu", move, slot, menu, options });
+    this.describePromotion(menu, options);
+  }
+
+  describePromotion(menu: Menu, options: readonly string[]): void {
+    this.host.showInfo(classDescription(this.host.data, options[menu.selectedIndex]!), "Promote to");
+  }
+
+  handlePromoteMenu(mode: Extract<Mode, { kind: "promote-menu" }>, button: Button): void {
+    const { move, slot, menu, options } = mode;
+    if (button === "up" || button === "down") {
+      menu.move(button === "up" ? -1 : 1);
+      this.describePromotion(menu, options);
+    } else if (button === "a") {
+      const promoteTo = options[menu.selectedIndex]!;
+      this.host.perform({ type: "use-item", unitId: move.unit.id, path: move.path, slot, promoteTo }, move.unit.id, () => this.host.afterPlayerAction());
+    } else if (button === "b") this.openItemActions(move, slot);
+    else this.describePromotion(menu, options);
   }
 
   openTrade(move: PendingMove, partner: UnitState): void {

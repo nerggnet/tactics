@@ -51,11 +51,11 @@ export const classFileSchema = z.array(
     caps: statsSchema,
     tier: z.union([z.literal(1), z.literal(2)]).default(1),
     /** Class a Mentor Crest promotes this class to (level 10+). */
-    promotesTo: idSchema.optional(),
+    /** One class, or two to choose between. */
+    promotesTo: z.union([idSchema, z.array(idSchema).min(1).max(2)]).optional(),
+    skill: idSchema.optional(),
     /** Stat bonuses when promoting into this class. */
     promotionGains: statsShape(z.int().min(0)).partial().optional(),
-    /** Thieves: open doors and chests without a key. */
-    picksLocks: z.boolean().optional(),
     /** As enemies, units of this class raze villages they reach. */
     razesVillages: z.boolean().optional(),
     /** Vision range in fog of war (default 3). */
@@ -63,6 +63,33 @@ export const classFileSchema = z.array(
     /** Per-terrain move costs overriding the move type's (null = impassable). */
     terrainCosts: z.record(idSchema, z.int().min(1).nullable()).optional(),
   }),
+);
+
+/** content/skills.json: class skills (see SkillDef in engine/types.ts). */
+export const skillFileSchema = z.array(
+  z
+    .strictObject({
+      id: idSchema,
+      name: z.string().min(1),
+      text: z.string().min(1).max(44),
+      hit: z.int().optional(),
+      avoid: z.int().optional(),
+      crit: z.int().optional(),
+      damage: z.int().optional(),
+      def: z.int().optional(),
+      res: z.int().optional(),
+      when: z.enum(["attacking", "attacked", "wounded", "charge"]).optional(),
+      terrain: z.array(idSchema).min(1).optional(),
+      aura: z.int().min(1).max(5).optional(),
+      noDouble: z.literal(true).optional(),
+      noCrit: z.literal(true).optional(),
+      noEffective: z.literal(true).optional(),
+      heal: z.int().min(1).optional(),
+      lockpick: z.literal(true).optional(),
+    })
+    .refine((s) => !s.aura || (s.crit === undefined && s.damage === undefined && s.def === undefined && s.res === undefined), {
+      message: "an aura gives only hit and avoid",
+    }),
 );
 
 const rangeSchema = z.tuple([z.int().min(1), z.int().min(1)]);

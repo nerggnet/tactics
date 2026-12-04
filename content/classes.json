@@ -42,7 +42,8 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "great_lord"
+    "promotesTo": "great_lord",
+    "skill": "inspire"
   },
   {
     "id": "cavalier",
@@ -88,7 +89,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "paladin"
+    "promotesTo": [
+      "paladin",
+      "great_knight"
+    ],
+    "skill": "charge"
   },
   {
     "id": "pegasus",
@@ -133,7 +138,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "falcon_knight"
+    "promotesTo": [
+      "falcon_knight",
+      "drake_knight"
+    ],
+    "skill": "windborne"
   },
   {
     "id": "archer",
@@ -178,7 +187,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "sniper"
+    "promotesTo": [
+      "sniper",
+      "ranger"
+    ],
+    "skill": "keen_eye"
   },
   {
     "id": "fighter",
@@ -223,7 +236,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "warrior"
+    "promotesTo": [
+      "warrior",
+      "hero"
+    ],
+    "skill": "fury"
   },
   {
     "id": "brigand",
@@ -357,7 +374,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "general"
+    "promotesTo": [
+      "general",
+      "great_knight"
+    ],
+    "skill": "bulwark"
   },
   {
     "id": "mage",
@@ -402,7 +423,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "sage"
+    "promotesTo": [
+      "sage",
+      "mage_knight"
+    ],
+    "skill": "spellcraft"
   },
   {
     "id": "cleric",
@@ -447,7 +472,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "bishop"
+    "promotesTo": [
+      "bishop",
+      "templar"
+    ],
+    "skill": "mercy"
   },
   {
     "id": "mercenary",
@@ -492,7 +521,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "hero"
+    "promotesTo": [
+      "hero",
+      "blademaster"
+    ],
+    "skill": "duelist"
   },
   {
     "id": "thief",
@@ -537,9 +570,12 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "rogue",
-    "picksLocks": true,
-    "vision": 6
+    "promotesTo": [
+      "rogue",
+      "nightblade"
+    ],
+    "vision": 6,
+    "skill": "lockpick"
   },
   {
     "id": "shaman",
@@ -584,7 +620,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "druid"
+    "promotesTo": [
+      "druid",
+      "warlock"
+    ],
+    "skill": "shroud"
   },
   {
     "id": "pirate",
@@ -629,8 +669,12 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "corsair",
-    "razesVillages": true
+    "promotesTo": [
+      "corsair",
+      "reaver"
+    ],
+    "razesVillages": true,
+    "skill": "seafarer"
   },
   {
     "id": "monk",
@@ -675,7 +719,11 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "bishop"
+    "promotesTo": [
+      "bishop",
+      "sage"
+    ],
+    "skill": "purity"
   },
   {
     "id": "nomad",
@@ -720,10 +768,14 @@
       "con": 20
     },
     "tier": 1,
-    "promotesTo": "nomad_trooper",
+    "promotesTo": [
+      "nomad_trooper",
+      "sniper"
+    ],
     "terrainCosts": {
       "sand": 1
-    }
+    },
+    "skill": "keen_eye"
   },
   {
     "id": "great_lord",
@@ -779,7 +831,8 @@
       "def": 3,
       "res": 2,
       "con": 1
-    }
+    },
+    "skill": "command"
   },
   {
     "id": "paladin",
@@ -835,7 +888,8 @@
       "def": 2,
       "res": 1,
       "con": 2
-    }
+    },
+    "skill": "charge"
   },
   {
     "id": "falcon_knight",
@@ -891,7 +945,8 @@
       "def": 2,
       "res": 2,
       "con": 1
-    }
+    },
+    "skill": "windborne"
   },
   {
     "id": "sniper",
@@ -946,7 +1001,8 @@
       "def": 2,
       "res": 3,
       "con": 1
-    }
+    },
+    "skill": "deadeye"
   },
   {
     "id": "warrior",
@@ -1002,7 +1058,8 @@
       "def": 2,
       "res": 3,
       "con": 2
-    }
+    },
+    "skill": "fury"
   },
   {
     "id": "hero",
@@ -1058,7 +1115,8 @@
       "def": 2,
       "res": 2,
       "con": 1
-    }
+    },
+    "skill": "duelist"
   },
   {
     "id": "bishop",
@@ -1114,7 +1172,8 @@
       "def": 2,
       "res": 2,
       "con": 1
-    }
+    },
+    "skill": "mercy"
   },
   {
     "id": "general",
@@ -1171,7 +1230,8 @@
       "def": 2,
       "res": 3,
       "con": 2
-    }
+    },
+    "skill": "steadfast"
   },
   {
     "id": "sage",
@@ -1227,7 +1287,8 @@
       "def": 2,
       "res": 3,
       "con": 1
-    }
+    },
+    "skill": "spellcraft"
   },
   {
     "id": "rogue",
@@ -1283,8 +1344,8 @@
       "res": 2,
       "con": 1
     },
-    "picksLocks": true,
-    "vision": 7
+    "vision": 7,
+    "skill": "lockpick"
   },
   {
     "id": "druid",
@@ -1340,7 +1401,8 @@
       "def": 2,
       "res": 2,
       "con": 1
-    }
+    },
+    "skill": "shroud"
   },
   {
     "id": "corsair",
@@ -1397,7 +1459,8 @@
       "res": 1,
       "con": 2
     },
-    "razesVillages": true
+    "razesVillages": true,
+    "skill": "seafarer"
   },
   {
     "id": "nomad_trooper",
@@ -1456,6 +1519,519 @@
     },
     "terrainCosts": {
       "sand": 1
-    }
+    },
+    "skill": "sandrider"
+  },
+  {
+    "id": "great_knight",
+    "name": "Great Knight",
+    "letter": "G",
+    "moveType": "horse",
+    "mov": 7,
+    "weaponTypes": [
+      "sword",
+      "lance",
+      "axe"
+    ],
+    "baseStats": {
+      "hp": 17,
+      "str": 5,
+      "mag": 0,
+      "skl": 2,
+      "spd": 0,
+      "lck": 0,
+      "def": 9,
+      "res": 0,
+      "con": 13
+    },
+    "growths": {
+      "hp": 80,
+      "str": 40,
+      "mag": 0,
+      "skl": 30,
+      "spd": 15,
+      "lck": 20,
+      "def": 28,
+      "res": 5,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 25,
+      "mag": 25,
+      "skl": 28,
+      "spd": 24,
+      "lck": 30,
+      "def": 28,
+      "res": 25,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 4,
+      "str": 2,
+      "mag": 0,
+      "skl": 1,
+      "spd": 0,
+      "lck": 0,
+      "def": 3,
+      "res": 1,
+      "con": 2
+    },
+    "skill": "bulwark"
+  },
+  {
+    "id": "drake_knight",
+    "name": "Drake Knight",
+    "letter": "D",
+    "moveType": "flier",
+    "mov": 7,
+    "weaponTypes": [
+      "lance",
+      "axe"
+    ],
+    "baseStats": {
+      "hp": 14,
+      "str": 3,
+      "mag": 0,
+      "skl": 5,
+      "spd": 8,
+      "lck": 0,
+      "def": 2,
+      "res": 5,
+      "con": 5
+    },
+    "growths": {
+      "hp": 55,
+      "str": 30,
+      "mag": 5,
+      "skl": 45,
+      "spd": 55,
+      "lck": 40,
+      "def": 10,
+      "res": 35,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 27,
+      "mag": 25,
+      "skl": 28,
+      "spd": 25,
+      "lck": 30,
+      "def": 27,
+      "res": 20,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 5,
+      "str": 3,
+      "mag": 0,
+      "skl": 1,
+      "spd": 0,
+      "lck": 0,
+      "def": 3,
+      "res": 0,
+      "con": 2
+    },
+    "skill": "scales"
+  },
+  {
+    "id": "ranger",
+    "name": "Ranger",
+    "letter": "R",
+    "moveType": "foot",
+    "mov": 6,
+    "weaponTypes": [
+      "bow",
+      "sword"
+    ],
+    "baseStats": {
+      "hp": 17,
+      "str": 4,
+      "mag": 0,
+      "skl": 4,
+      "spd": 3,
+      "lck": 0,
+      "def": 3,
+      "res": 0,
+      "con": 7
+    },
+    "growths": {
+      "hp": 70,
+      "str": 40,
+      "mag": 0,
+      "skl": 45,
+      "spd": 35,
+      "lck": 20,
+      "def": 15,
+      "res": 10,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 25,
+      "mag": 25,
+      "skl": 28,
+      "spd": 28,
+      "lck": 30,
+      "def": 25,
+      "res": 25,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 3,
+      "str": 1,
+      "mag": 0,
+      "skl": 2,
+      "spd": 2,
+      "lck": 0,
+      "def": 1,
+      "res": 1,
+      "con": 1
+    },
+    "skill": "woodsman"
+  },
+  {
+    "id": "mage_knight",
+    "name": "Mage Knight",
+    "letter": "M",
+    "moveType": "horse",
+    "mov": 7,
+    "weaponTypes": [
+      "anima",
+      "sword"
+    ],
+    "baseStats": {
+      "hp": 16,
+      "str": 0,
+      "mag": 1,
+      "skl": 2,
+      "spd": 3,
+      "lck": 0,
+      "def": 1,
+      "res": 3,
+      "con": 5
+    },
+    "growths": {
+      "hp": 55,
+      "str": 0,
+      "mag": 50,
+      "skl": 40,
+      "spd": 40,
+      "lck": 20,
+      "def": 10,
+      "res": 30,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 25,
+      "mag": 24,
+      "skl": 28,
+      "spd": 28,
+      "lck": 30,
+      "def": 25,
+      "res": 25,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 4,
+      "str": 1,
+      "mag": 1,
+      "skl": 1,
+      "spd": 1,
+      "lck": 0,
+      "def": 2,
+      "res": 2,
+      "con": 2
+    },
+    "skill": "charge"
+  },
+  {
+    "id": "templar",
+    "name": "Templar",
+    "letter": "T",
+    "moveType": "horse",
+    "mov": 7,
+    "weaponTypes": [
+      "staff",
+      "light"
+    ],
+    "baseStats": {
+      "hp": 16,
+      "str": 0,
+      "mag": 2,
+      "skl": 1,
+      "spd": 2,
+      "lck": 0,
+      "def": 1,
+      "res": 6,
+      "con": 4
+    },
+    "growths": {
+      "hp": 50,
+      "str": 0,
+      "mag": 50,
+      "skl": 30,
+      "spd": 40,
+      "lck": 50,
+      "def": 10,
+      "res": 55,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 25,
+      "mag": 25,
+      "skl": 28,
+      "spd": 28,
+      "lck": 30,
+      "def": 25,
+      "res": 25,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 4,
+      "str": 0,
+      "mag": 1,
+      "skl": 1,
+      "spd": 2,
+      "lck": 0,
+      "def": 1,
+      "res": 2,
+      "con": 1
+    },
+    "skill": "mercy"
+  },
+  {
+    "id": "blademaster",
+    "name": "Blademaster",
+    "letter": "B",
+    "moveType": "foot",
+    "mov": 6,
+    "weaponTypes": [
+      "sword"
+    ],
+    "baseStats": {
+      "hp": 18,
+      "str": 4,
+      "mag": 0,
+      "skl": 8,
+      "spd": 8,
+      "lck": 0,
+      "def": 4,
+      "res": 0,
+      "con": 9
+    },
+    "growths": {
+      "hp": 80,
+      "str": 40,
+      "mag": 0,
+      "skl": 40,
+      "spd": 40,
+      "lck": 30,
+      "def": 20,
+      "res": 15,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 25,
+      "mag": 25,
+      "skl": 30,
+      "spd": 30,
+      "lck": 30,
+      "def": 23,
+      "res": 25,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 3,
+      "str": 1,
+      "mag": 0,
+      "skl": 3,
+      "spd": 3,
+      "lck": 0,
+      "def": 1,
+      "res": 1,
+      "con": 0
+    },
+    "skill": "edge"
+  },
+  {
+    "id": "nightblade",
+    "name": "Nightblade",
+    "letter": "N",
+    "moveType": "foot",
+    "mov": 7,
+    "weaponTypes": [
+      "sword"
+    ],
+    "baseStats": {
+      "hp": 16,
+      "str": 3,
+      "mag": 0,
+      "skl": 4,
+      "spd": 9,
+      "lck": 0,
+      "def": 2,
+      "res": 0,
+      "con": 6
+    },
+    "growths": {
+      "hp": 55,
+      "str": 25,
+      "mag": 0,
+      "skl": 40,
+      "spd": 55,
+      "lck": 40,
+      "def": 10,
+      "res": 15,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 25,
+      "mag": 25,
+      "skl": 30,
+      "spd": 30,
+      "lck": 30,
+      "def": 25,
+      "res": 25,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 3,
+      "str": 2,
+      "mag": 0,
+      "skl": 3,
+      "spd": 2,
+      "lck": 0,
+      "def": 1,
+      "res": 1,
+      "con": 1
+    },
+    "vision": 7,
+    "skill": "lethal"
+  },
+  {
+    "id": "warlock",
+    "name": "Warlock",
+    "letter": "W",
+    "moveType": "foot",
+    "mov": 6,
+    "weaponTypes": [
+      "dark",
+      "anima"
+    ],
+    "baseStats": {
+      "hp": 16,
+      "str": 0,
+      "mag": 2,
+      "skl": 2,
+      "spd": 3,
+      "lck": 0,
+      "def": 2,
+      "res": 4,
+      "con": 6
+    },
+    "growths": {
+      "hp": 55,
+      "str": 0,
+      "mag": 50,
+      "skl": 35,
+      "spd": 35,
+      "lck": 25,
+      "def": 15,
+      "res": 35,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 25,
+      "mag": 27,
+      "skl": 28,
+      "spd": 28,
+      "lck": 30,
+      "def": 25,
+      "res": 25,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 3,
+      "str": 0,
+      "mag": 2,
+      "skl": 1,
+      "spd": 1,
+      "lck": 0,
+      "def": 1,
+      "res": 2,
+      "con": 1
+    },
+    "skill": "dark_pact"
+  },
+  {
+    "id": "reaver",
+    "name": "Reaver",
+    "letter": "R",
+    "moveType": "pirate",
+    "mov": 6,
+    "weaponTypes": [
+      "axe"
+    ],
+    "baseStats": {
+      "hp": 19,
+      "str": 5,
+      "mag": 0,
+      "skl": 2,
+      "spd": 5,
+      "lck": 0,
+      "def": 3,
+      "res": 0,
+      "con": 10
+    },
+    "growths": {
+      "hp": 80,
+      "str": 50,
+      "mag": 0,
+      "skl": 30,
+      "spd": 35,
+      "lck": 20,
+      "def": 15,
+      "res": 5,
+      "con": 0
+    },
+    "caps": {
+      "hp": 60,
+      "str": 28,
+      "mag": 25,
+      "skl": 28,
+      "spd": 28,
+      "lck": 30,
+      "def": 25,
+      "res": 22,
+      "con": 25
+    },
+    "tier": 2,
+    "promotionGains": {
+      "hp": 5,
+      "str": 3,
+      "mag": 0,
+      "skl": 1,
+      "spd": 1,
+      "lck": 0,
+      "def": 1,
+      "res": 0,
+      "con": 2
+    },
+    "skill": "frenzy"
   }
 ]

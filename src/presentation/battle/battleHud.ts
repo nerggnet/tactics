@@ -2,6 +2,7 @@
 // and heal preview, banners, the stat screen, EXP and level-ups, and the end screen. Each
 // window is placed on the side of the screen away from the cursor (or the target).
 
+import { staffHeal } from "../../engine/skills";
 import { Container } from "pixi.js";
 import { forecast, statusHitRate } from "../../engine/combat";
 import { getClass, terrainAt } from "../../engine/grid";
@@ -87,7 +88,7 @@ export class BattleHud extends Container {
     if (staff.sleep !== undefined) {
       this.healPreview.showStatus(staff.name, target, `Sleep  Hit ${statusHitRate(mode.move.unit, target)}%`);
     } else {
-      const amount = Math.min(target.stats.hp - target.hp, mode.move.unit.stats.mag + (staff.heal ?? 0));
+      const amount = Math.min(target.stats.hp - target.hp, staffHeal(this.data, mode.move.unit, staff));
       this.healPreview.show(staff.name, target, amount);
     }
     this.placeTop(this.healPreview, this.camera.onLeft(target.pos, true));

@@ -22,7 +22,7 @@ import { forecast } from "../engine/combat";
 import { canUseStaff, canWield, getItem, isConsumable, isWeapon, MAX_INVENTORY, weaponReaches } from "../engine/items";
 import { armedAt, weaponChoices } from "../engine/siege";
 import { computeMoveRange, shortestPath } from "../engine/movement";
-import { canPromote, isPromotionItem, promote } from "../engine/promotion";
+import { canPromote, isPromotionItem, promote, promotionOptions } from "../engine/promotion";
 import { apply } from "../engine/reducer";
 import { exposure as dangerAt, threatMap } from "../engine/danger";
 import type { Action } from "../engine/actions";
@@ -63,6 +63,16 @@ const effectiveLevel = (content: GameContent, u: { classId: string; level: numbe
 const usableWeapon = (content: GameContent, u: RosterUnit) =>
   u.inventory.some((s) => canWield(content.data, u as unknown as UnitState, s) || canUseStaff(content.data, u as unknown as UnitState, s));
 
+/**
+ * Which class a unit promotes into. Not a judgement of the better class: the choice is spread
+ * over the army (by unit id), so the simulation exercises both branches of a promotion.
+ */
+function promotionChoice(content: GameContent, u: RosterUnit): string {
+  const options = promotionOptions(content.data, u);
+  const n = [...u.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return options[n % options.length]!;
+}
+
 /** Preparations: promote, re-arm from the convoy, deploy the strongest. */
 function prepare(content: GameContent, campaign: CampaignState): { prepared: CampaignState; promoted: string[] } {
   let c = prepareChapter(content, campaign);
@@ -87,7 +97,7 @@ function prepare(content: GameContent, campaign: CampaignState): { prepared: Cam
     if (i < 0 && fromInventory < 0) continue;
     const base = fromInventory >= 0 ? { ...u, inventory: u.inventory.filter((_, k) => k !== fromInventory) } : u;
     if (i >= 0) convoy = convoy.filter((_, k) => k !== i);
-    const p = promote(data, { ...(base as unknown as UnitState), hp: base.stats.hp }).unit;
+    const p = promote(data, { ...(base as unknown as UnitState), hp: base.stats.hp }, promotionChoice(content, u)).unit;
     roster = roster.map((r) => (r.id === u.id ? { ...base, classId: p.classId, level: p.level, exp: p.exp, stats: p.stats, weaponRanks: p.weaponRanks } : r));
     promoted.push(u.name);
   }

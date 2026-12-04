@@ -39,6 +39,8 @@ export type Mode =
   /** Choose one of several tiles (talk partner, rescue target, drop tile, door/chest). */
   | { kind: "pick"; move: PendingMove; tiles: readonly Pos[]; index: number; onPick: (p: Pos) => void }
   | { kind: "map-menu"; menu: Menu }
+  /** A Mentor Crest on a class with two promotions: which class (`options`, as listed). */
+  | { kind: "promote-menu"; move: PendingMove; slot: number; menu: Menu; options: readonly string[] }
   /** Casual mode: back to the start of one of the last player phases (`targets`, as the menu lists them). */
   | { kind: "rewind-menu"; menu: Menu; targets: readonly GameState[] }
   | { kind: "objective" }

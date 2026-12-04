@@ -1,0 +1,161 @@
+[
+  {
+    "id": "inspire",
+    "name": "Inspire",
+    "text": "Allies within 2 tiles: +5 hit, +5 avoid",
+    "hit": 5,
+    "avoid": 5,
+    "aura": 2
+  },
+  {
+    "id": "command",
+    "name": "Command",
+    "text": "Allies within 2 tiles: +10 hit, +10 avoid",
+    "hit": 10,
+    "avoid": 10,
+    "aura": 2
+  },
+  {
+    "id": "charge",
+    "name": "Charge",
+    "text": "+3 damage attacking after a 4+ tile move",
+    "damage": 3,
+    "when": "charge"
+  },
+  {
+    "id": "bulwark",
+    "name": "Bulwark",
+    "text": "+3 Def and Res when attacked",
+    "def": 3,
+    "res": 3,
+    "when": "attacked"
+  },
+  {
+    "id": "steadfast",
+    "name": "Steadfast",
+    "text": "Never struck twice for speed",
+    "noDouble": true
+  },
+  {
+    "id": "windborne",
+    "name": "Windborne",
+    "text": "+10 avoid",
+    "avoid": 10
+  },
+  {
+    "id": "scales",
+    "name": "Scales",
+    "text": "No weapon is effective against it",
+    "noEffective": true
+  },
+  {
+    "id": "keen_eye",
+    "name": "Keen Eye",
+    "text": "+10 hit",
+    "hit": 10
+  },
+  {
+    "id": "deadeye",
+    "name": "Deadeye",
+    "text": "+15 crit",
+    "crit": 15
+  },
+  {
+    "id": "woodsman",
+    "name": "Woodsman",
+    "text": "+20 avoid in forests",
+    "avoid": 20,
+    "terrain": [
+      "forest"
+    ]
+  },
+  {
+    "id": "sandrider",
+    "name": "Sandrider",
+    "text": "+20 avoid on sand",
+    "avoid": 20,
+    "terrain": [
+      "sand"
+    ]
+  },
+  {
+    "id": "fury",
+    "name": "Fury",
+    "text": "+3 damage below half HP",
+    "damage": 3,
+    "when": "wounded"
+  },
+  {
+    "id": "frenzy",
+    "name": "Frenzy",
+    "text": "+25 crit below half HP",
+    "crit": 25,
+    "when": "wounded"
+  },
+  {
+    "id": "duelist",
+    "name": "Duelist",
+    "text": "+10 crit",
+    "crit": 10
+  },
+  {
+    "id": "edge",
+    "name": "Edge",
+    "text": "+15 crit, +5 avoid",
+    "crit": 15,
+    "avoid": 5
+  },
+  {
+    "id": "lethal",
+    "name": "Lethal",
+    "text": "+15 crit",
+    "crit": 15
+  },
+  {
+    "id": "lockpick",
+    "name": "Lockpick",
+    "text": "Opens doors and chests without keys",
+    "lockpick": true
+  },
+  {
+    "id": "spellcraft",
+    "name": "Spellcraft",
+    "text": "+10 hit",
+    "hit": 10
+  },
+  {
+    "id": "mercy",
+    "name": "Mercy",
+    "text": "Staves heal 5 more HP",
+    "heal": 5
+  },
+  {
+    "id": "purity",
+    "name": "Purity",
+    "text": "+3 Res",
+    "res": 3
+  },
+  {
+    "id": "shroud",
+    "name": "Shroud",
+    "text": "Enemies never land critical hits on it",
+    "noCrit": true
+  },
+  {
+    "id": "dark_pact",
+    "name": "Dark Pact",
+    "text": "+3 damage, -10 avoid",
+    "damage": 3,
+    "avoid": -10
+  },
+  {
+    "id": "seafarer",
+    "name": "Seafarer",
+    "text": "+20 avoid on water and sea",
+    "avoid": 20,
+    "terrain": [
+      "water",
+      "sea"
+    ]
+  }
+]

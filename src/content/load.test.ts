@@ -3,6 +3,7 @@ import classes from "../../content/classes.json";
 import items from "../../content/items.json";
 import terrain from "../../content/terrain.json";
 import units from "../../content/units.json";
+import skills from "../../content/skills.json";
 import ch1 from "../../content/chapters/ch1.json";
 import map1 from "../../maps/ch1.json";
 import tileset from "../../maps/terrain-tileset.json";
@@ -19,6 +20,7 @@ function files(overrides: Partial<ContentFiles> = {}): ContentFiles {
     units: clone(units),
     chapters: { "ch1.json": clone(lonely) },
     maps: { "ch1.json": clone(map1), "terrain-tileset.json": clone(tileset) },
+    skills: clone(skills),
     ...overrides,
   };
 }
@@ -74,6 +76,20 @@ describe("loadContent", () => {
     const found = problems(files({ chapters: { "ch1.json": lonely } }));
     expect(found).toContain("content/chapters/ch1.json: shop: unknown item 'banana'");
     expect(found).toContain("content/chapters/ch1.json: shop: 'master_seal' has no price");
+  });
+
+  it("loads skills, derives lock-picking from them, and reports bad references", () => {
+    const c = loadContent(files());
+    expect(c.data.classes.thief).toMatchObject({ skill: "lockpick", picksLocks: true, promotesTo: ["rogue", "nightblade"] });
+    expect(c.data.classes.nightblade!.picksLocks).toBeUndefined();
+    expect(c.data.classes.lord!.promotesTo).toEqual(["great_lord"]);
+    const bad = clone(classes);
+    Object.assign(bad[0]!, { skill: "flying", promotesTo: ["great_lord", "great_lord"] });
+    const badSkills = [...clone(skills), { id: "swim", name: "Swim", text: "+5 avoid in lava", avoid: 5, terrain: ["lava"] }];
+    const found = problems(files({ classes: bad, skills: badSkills }));
+    expect(found).toContain("content/classes.json: lord: unknown skill 'flying'");
+    expect(found).toContain("content/classes.json: lord: promotesTo names a class twice");
+    expect(found).toContain("content/skills.json: swim: unknown terrain 'lava'");
   });
 
   it("loads supports and reports bad pairs", () => {

@@ -76,11 +76,13 @@ export type ClassDef = {
   readonly caps: Stats;
   /** 1 = base class, 2 = promoted. */
   readonly tier: 1 | 2;
-  /** Class a Mentor Crest promotes this class to. */
-  readonly promotesTo?: string;
+  /** Classes a Mentor Crest can promote this class to (the player chooses when there are two). */
+  readonly promotesTo?: readonly string[];
+  /** The class's skill (content/skills.json). */
+  readonly skill?: string;
   /** Stat bonuses gained when promoting into this class. */
   readonly promotionGains?: Stats;
-  /** Thieves: open doors and chests without a key. */
+  /** Opens doors and chests without a key (set from a skill with `lockpick`). */
   readonly picksLocks?: boolean;
   /** Brigands and pirates: as enemies, they raze villages they reach. */
   readonly razesVillages?: boolean;
@@ -151,11 +153,48 @@ export type ConsumableDef = {
 
 export type ItemDef = WeaponDef | StaffDef | ConsumableDef;
 
+/**
+ * A class skill. Always on, never random: flat bonuses, perhaps only in some situations, and
+ * a few special rules. Combat effects are part of the forecast (engine/skills.ts).
+ */
+export type SkillDef = {
+  readonly id: string;
+  readonly name: string;
+  /** One short line for the stat screen. */
+  readonly text: string;
+  readonly hit?: number;
+  readonly avoid?: number;
+  readonly crit?: number;
+  readonly damage?: number;
+  readonly def?: number;
+  readonly res?: number;
+  /**
+   * Only then: when it attacks, when it is attacked, below half HP, or attacking after a move
+   * of CHARGE_TILES or more.
+   */
+  readonly when?: "attacking" | "attacked" | "wounded" | "charge";
+  /** Only while standing on one of these terrains. */
+  readonly terrain?: readonly string[];
+  /** The hit and avoid go to allies within this many tiles instead (not the unit itself). */
+  readonly aura?: number;
+  /** Enemies never strike it twice for speed. */
+  readonly noDouble?: boolean;
+  /** Enemies never land critical hits on it. */
+  readonly noCrit?: boolean;
+  /** No weapon is effective against it. */
+  readonly noEffective?: boolean;
+  /** Its healing staves restore this much more. */
+  readonly heal?: number;
+  /** Opens doors and chests without a key. */
+  readonly lockpick?: boolean;
+};
+
 /** All static content the engine needs to evaluate rules. */
 export type GameData = {
   readonly terrain: Readonly<Record<string, TerrainDef>>;
   readonly classes: Readonly<Record<string, ClassDef>>;
   readonly items: Readonly<Record<string, ItemDef>>;
+  readonly skills: Readonly<Record<string, SkillDef>>;
 };
 
 // ---------------------------------------------------------------------------

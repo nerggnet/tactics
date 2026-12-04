@@ -72,7 +72,7 @@ export class BattleScene implements Scene {
   /** The action, weapon and staff menus after a move (battle/unitActions.ts). */
   private readonly actions: UnitActions;
   /** What the helpers in battle/ need from the scene; also drives the enemy phase (battle/enemyTurn.ts). */
-  private readonly host: EnemyTurnHost & { afterPlayerAction(): void };
+  private readonly host: EnemyTurnHost & { afterPlayerAction(): void; showInfo(text: string, tag: string): void };
   private state: GameState;
   /** Casual mode: the battle at the start of recent player phases, oldest first (for Rewind). */
   private turnStarts: GameState[] = [];
@@ -99,6 +99,7 @@ export class BattleScene implements Scene {
       enterMode: (m: Mode) => this.enterMode(m),
       perform: (action: Action, moved: string | null, then: () => void) => this.perform(action, moved, then),
       afterPlayerAction: () => this.afterPlayerAction(),
+      showInfo: (text: string, tag: string) => this.hud.hint.show(text, this.camera.screenY(this.cursor.tile) < 0.5, tag),
     });
     this.items = new ItemMenus({ ...host, transferScreen: this.hud.transferScreen, openActionMenu: (m) => this.actions.openActionMenu(m) });
     this.actions = new UnitActions({ ...host, items: this.items });
@@ -195,6 +196,7 @@ export class BattleScene implements Scene {
       case "staff-menu":
       case "item-menu":
       case "item-action":
+      case "promote-menu":
       case "map-menu":
       case "rewind-menu":
         return mode.menu;
@@ -313,6 +315,10 @@ export class BattleScene implements Scene {
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
         else if (button === "a" && mode.enabled[mode.menu.selectedIndex]) this.items.chooseItemAction(mode);
         else if (button === "b") this.items.openItemMenu(mode.move);
+        return;
+
+      case "promote-menu":
+        this.items.handlePromoteMenu(mode, button);
         return;
 
       case "trade-select":
@@ -644,7 +650,7 @@ export class BattleScene implements Scene {
       hint: this.hud.hint.current,
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },
-      units: this.state.units.map((u) => ({ id: u.id, name: u.name, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed, items: u.inventory.map((s) => s.itemId) })),
+      units: this.state.units.map((u) => ({ id: u.id, name: u.name, classId: u.classId, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed, items: u.inventory.map((s) => s.itemId) })),
     };
   }
 

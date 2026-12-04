@@ -2,13 +2,14 @@
 // Every problem is collected so a single run reports everything that is wrong.
 
 import type { z } from "zod";
-import { RANK_THRESHOLDS, type ClassDef, type GameData, type ItemDef, type RankType, type Stats, type TerrainDef } from "../engine/types";
+import { RANK_THRESHOLDS, type ClassDef, type GameData, type ItemDef, type RankType, type SkillDef, type Stats, type TerrainDef } from "../engine/types";
 import {
   type EnemySpec,
   chapterFileSchema,
   classFileSchema,
   itemFileSchema,
   terrainFileSchema,
+  skillFileSchema,
   supportFileSchema,
   unitFileSchema,
   type ChapterFile,
@@ -56,6 +57,8 @@ export type ContentFiles = {
   readonly maps: Readonly<Record<string, unknown>>;
   /** content/supports.json; none when absent. */
   readonly supports?: unknown;
+  /** content/skills.json; none when absent. */
+  readonly skills?: unknown;
 };
 
 const ZERO_STATS: Stats = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, lck: 0, def: 0, res: 0, con: 0 };
@@ -98,11 +101,17 @@ export function loadContent(files: ContentFiles): GameContent {
     (parse(terrainFileSchema, files.terrain, "content/terrain.json") ?? []).map((t) => defined(t) as TerrainDef),
     "content/terrain.json",
   );
+  const skills = byId<SkillDef>(
+    (parse(skillFileSchema, files.skills ?? [], "content/skills.json") ?? []).map((s) => defined(s) as SkillDef),
+    "content/skills.json",
+  );
   const classes = byId<ClassDef>(
     (parse(classFileSchema, files.classes, "content/classes.json") ?? []).map((c) => {
-      const { promotionGains, ...rest } = c;
+      const { promotionGains, promotesTo, ...rest } = c;
       const gains = promotionGains ? { ...ZERO_STATS, ...defined(promotionGains) } : undefined;
-      return defined({ ...rest, promotionGains: gains }) as ClassDef;
+      const to = promotesTo === undefined ? undefined : typeof promotesTo === "string" ? [promotesTo] : promotesTo;
+      const picksLocks = c.skill && skills[c.skill]?.lockpick ? true : undefined;
+      return defined({ ...rest, promotionGains: gains, promotesTo: to, picksLocks }) as ClassDef;
     }),
     "content/classes.json",
   );
@@ -120,14 +129,21 @@ export function loadContent(files: ContentFiles): GameContent {
     }
   }
   for (const c of Object.values(classes)) {
-    const to = c.promotesTo ? classes[c.promotesTo] : undefined;
-    if (c.promotesTo && !to) report("content/classes.json", `${c.id}: promotesTo unknown class '${c.promotesTo}'`);
-    else if (to && to.tier !== 2) report("content/classes.json", `${c.id}: promotes to '${to.id}', which is not tier 2`);
+    for (const id of c.promotesTo ?? []) {
+      const to = classes[id];
+      if (!to) report("content/classes.json", `${c.id}: promotesTo unknown class '${id}'`);
+      else if (to.tier !== 2) report("content/classes.json", `${c.id}: promotes to '${to.id}', which is not tier 2`);
+    }
+    if (c.promotesTo && new Set(c.promotesTo).size !== c.promotesTo.length) report("content/classes.json", `${c.id}: promotesTo names a class twice`);
+    if (c.skill && !skills[c.skill]) report("content/classes.json", `${c.id}: unknown skill '${c.skill}'`);
     for (const t of Object.keys(c.terrainCosts ?? {})) {
       if (!terrain[t]) report("content/classes.json", `${c.id}: terrainCosts names unknown terrain '${t}'`);
     }
   }
-  const data: GameData = { terrain, classes, items };
+  for (const s of Object.values(skills)) {
+    for (const t of s.terrain ?? []) if (!terrain[t]) report("content/skills.json", `${s.id}: unknown terrain '${t}'`);
+  }
+  const data: GameData = { terrain, classes, items, skills };
 
   const checkItems = (file: string, where: string, ids: readonly string[]) => {
     for (const id of ids) if (!items[id]) report(file, `${where}: unknown item '${id}'`);

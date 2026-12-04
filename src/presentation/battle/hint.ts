@@ -26,9 +26,10 @@ export class HintPanel extends Container {
     return this.visible ? this.text.text : null;
   }
 
-  /** Shows a tip at the top of the screen, or the bottom when `atBottom`. */
-  show(text: string, atBottom: boolean): void {
+  /** Shows a tip at the top of the screen, or the bottom when `atBottom`, under the label `tag`. */
+  show(text: string, atBottom: boolean, tag = "Tip"): void {
     this.text.text = text;
+    this.tag.text = tag;
     const h = Math.ceil(this.text.height) + 20;
     this.bg.clear().roundRect(0, 0, WIDTH, h, 3).fill({ color: 0x0c1430, alpha: 0.94 }).stroke({ width: 1, color: PALETTE.crit });
     this.position.set((SCREEN_W - WIDTH) / 2, atBottom ? SCREEN_H - h - 4 : 4);

@@ -198,6 +198,18 @@ Unit commands appear when they apply: Attack, Staff, Talk (recruit some enemies)
 (villages), Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use,
 equip, discard; a Mentor Crest promotes at level 10+), Trade, Supply (convoy), Seize, Wait.
 
+**Classes and skills:** every class of your army has a skill, shown on the stat screen (R)
+and named in the forecast when it takes effect; its numbers are already in the forecast.
+Skills are always on and never random: flat bonuses (Keen Eye: +10 hit), bonuses in a
+situation (Charge: +3 damage attacking after a 4+ tile move; Bulwark: +3 Def and Res when
+attacked; Fury below half HP; Woodsman in forests), an aura (Aren's Inspire: allies within 2
+tiles get +5 hit and avoid) or a rule (Steadfast: never struck twice; Shroud: never critted;
+Scales: no weapon is effective against it; Mercy: staves heal more; Lockpick). Enemies don't
+have skills. Promoting with a Mentor Crest offers two classes for every class but the lord's,
+each described with its weapons, Mov and skill: a Cavalier becomes a Paladin or a Great
+Knight, a Thief a Rogue (who keeps Lockpick) or a Nightblade (who strikes harder but can't
+open locks), and so on.
+
 In dialogue, A advances and Start skips the scene. **Hold B** to fast-forward animations
 and enemy turns.
 
@@ -242,7 +254,7 @@ trends (level curve, attrition, weapon supply), not exact difficulty.
 
 `npm run balance` is a quick, deterministic version (four campaigns, about ten seconds)
 that CI runs before every deploy: it fails if a chapter is never won, no campaign reaches
-the ending, the army trails the enemies by more than five levels, or a unit is deployed
+the ending, the army trails the enemies by more than six levels, or a unit is deployed
 without a usable weapon. If a deliberate change trips it, check `npm run sim` and adjust
 the limits in src/sim/balance.sim.ts.
 

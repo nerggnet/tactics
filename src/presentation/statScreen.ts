@@ -1,5 +1,6 @@
 // Full-screen unit stat page (R on a unit). Up/Down cycles units of the same faction.
 
+import { skillOf } from "../engine/skills";
 import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { art } from "./art";
 import { battleStats } from "../engine/combat";
@@ -49,6 +50,8 @@ export class StatScreen extends Container {
   private readonly itemsTitle = label("Items", { color: PALETTE.textDim });
   private readonly itemTexts: Text[] = [];
   private readonly combat = label("");
+  /** The skill's description, under the weapon ranks. */
+  private readonly skillText = label("", { size: 7, color: PALETTE.textDim });
   private readonly hint = label("↑↓ unit   B close", { size: 7, color: PALETTE.textDim });
 
   constructor() {
@@ -60,11 +63,12 @@ export class StatScreen extends Container {
     this.level.position.set(150, 8);
     this.hp.position.set(150, 20);
     this.extra.position.set(8, 120);
-    this.ranks.position.set(8, 132);
+    this.ranks.position.set(8, 130);
     this.itemsTitle.position.set(126, 42);
     this.combat.position.set(126, 112);
     this.hint.anchor.set(1, 1);
     this.hint.position.set(SCREEN_W - 4, SCREEN_H - 2);
+    this.skillText.position.set(8, 142); // a full-width line between the ranks and the hint
     this.picture.position.set(6, 6);
     this.addChild(this.bg, this.portrait, this.picture, this.initials, this.unitName, this.className, this.level, this.hp, this.bars);
 
@@ -80,7 +84,7 @@ export class StatScreen extends Container {
       this.itemTexts.push(t);
       this.addChild(t);
     }
-    this.addChild(this.extra, this.ranks, this.itemsTitle, this.combat, this.hint);
+    this.addChild(this.extra, this.ranks, this.itemsTitle, this.combat, this.skillText, this.hint);
     this.visible = false;
   }
 
@@ -96,7 +100,7 @@ export class StatScreen extends Container {
       .fill({ color, alpha: 0.85 })
       .rect(0, 36, SCREEN_W, 1)
       .fill(PALETTE.panelBorder)
-      .rect(118, 40, 1, 112)
+      .rect(118, 40, 1, 98)
       .fill({ color: PALETTE.panelBorder, alpha: 0.4 });
     this.portrait.clear().rect(5, 5, 34, 34).fill(PALETTE.panelBorder).rect(6, 6, 32, 32).fill(PALETTE.panelFill);
     this.initials.text = unit.name.slice(0, 2);
@@ -109,7 +113,10 @@ export class StatScreen extends Container {
     }
 
     this.unitName.text = unit.name;
-    this.className.text = cls.name;
+    // Skills are the player's (enemies of the same class don't have them).
+    const skill = skillOf(data, unit);
+    this.className.text = skill ? `${cls.name} · ${skill.name}` : cls.name;
+    this.skillText.text = skill ? skill.text : "";
     this.level.text = unit.growths ? `Lv ${unit.level}  E ${unit.exp}` : `Lv ${unit.level}`;
     this.hp.text = `HP ${unit.hp}/${unit.stats.hp}`;
 

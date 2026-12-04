@@ -21,6 +21,7 @@ const BASE = {
   B: "#8a5430", b: "#583420", R: "#d8483c", r: "#9a2c28",
   N: "#b07a4a", n: "#7a5030", P: "#f4f4fa", p: "#b8bcd0",
   D: "#3a3048", d: "#262034", K: "#6a6a7a", Y: "#e8d6a0", y: "#bca86e",
+  V: "#7a6a9a", v: "#4e4268",
 };
 
 // --- parts --------------------------------------------------------------------------
@@ -268,6 +269,26 @@ const WINGS_UP = [0, 1, [
   "..CCCC.",
   "...cc..",
 ]];
+// A drake: a slate-violet wyvern, longer in the neck, with a tail and leathery wings.
+const DRAKE = [0, 5, [
+  "...........vVV..",
+  "..........vVVVVV",
+  "..........VVVVEV",
+  ".........VVVV...",
+  "..vVVVVVVVVVV...",
+  "vVVVVVVVVVVVV...",
+  "v..VVVVVVVVVv...",
+  "...VV.V...VV.V..",
+  "...V..V...V...V.",
+]];
+const DRAKE_WINGS = [0, 1, [
+  ".v.....",
+  "vVv....",
+  "VVVv...",
+  ".VVVv..",
+  "..VVVv.",
+  "...vv..",
+]];
 const SADDLE = [4, 9, ["BBBBB"]];
 const RIDER_LEGS = [6, 9, ["11", "1b", "b."]];
 
@@ -376,6 +397,16 @@ const CLASSES = {
   corsair: { hair: BLACK, parts: [CAPE, STRIPES, FACE_BEARD, CAPTAIN_HAT], weapon: "axe" },
   nomad: { hair: BLACK, mount: HORSE_SAND, sand: true, parts: [LEATHER, FACE, TURBAN], weapon: "bow" },
   nomad_trooper: { hair: BLACK, mount: HORSE_SAND, sand: true, parts: [CAPE, MAIL, GOLD_TRIM, FACE, TURBAN], weapon: "sword" },
+  // Second promotions (1.4).
+  great_knight: { hair: BROWN, mount: HORSE, parts: [CAPE, ARMOR, HELMET_BIG], weapon: "axe" },
+  drake_knight: { hair: RED, mount: DRAKE, parts: [ARMOR, HELMET], weapon: "axe" },
+  ranger: { hair: BROWN, parts: [QUIVER, CAPE, LEATHER, FACE, HEADBAND], weapon: "bow" },
+  mage_knight: { hair: BLOND, mount: HORSE, parts: [CAPE, ROBE, FACE, HAT_MAGE], weapon: "tome" },
+  templar: { hair: BLOND, mount: HORSE, parts: [CAPE_GOLD, ROBE_WHITE, FACE_LONG], weapon: "staff", battleWeapon: "light" },
+  blademaster: { hair: RED, parts: [CAPE, LEATHER, GOLD_TRIM, FACE_SPIKY, HEADBAND], weapon: "sword" },
+  nightblade: { hair: BLACK, parts: [CAPE, ROBE_DARK, HOOD_DARK], weapon: "sword" },
+  warlock: { hair: BLACK, parts: [CAPE, ROBE_DARK, GOLD_TRIM, FACE_BEARD, HAT_MAGE], weapon: "dark" },
+  reaver: { hair: RED, parts: [CAPE, VEST, FACE_BEARD, BANDANA], weapon: "axe" },
 };
 
 const MOUNT_RIDER_SHIFT = -1; // riders sit higher on a horse
@@ -486,6 +517,7 @@ function frame(spec, faction, bob, pose = null) {
   const riderDy = (mounted ? MOUNT_RIDER_SHIFT : 0) + (bob ? 1 : 0);
   if (mounted) {
     if (spec.mount === PEGASUS) draw(c, WINGS_UP, pal, bob ? 1 : 0);
+    if (spec.mount === DRAKE) draw(c, DRAKE_WINGS, pal, bob ? 1 : 0);
     draw(c, spec.mount, pal, 0);
     draw(c, SADDLE, pal, 0);
     // The rider: upper body only (first 3 body rows), legs over the flank.
