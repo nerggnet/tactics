@@ -1,0 +1,115 @@
+# Velden 2.0 Roadmap: "The Road Between Battles"
+
+*Status: proposal, written after 1.0.0 (2026-12-04). Nothing here is built yet.*
+
+## 1. Where 1.0 stands
+
+1.0 does the battles well: honest forecasts, threat zones, permadeath, three modes, a balance
+simulation in CI, and it runs on desktop and phones. What's thin is everything **between**
+battles. Today the player only does this between fights: dialogue, then preparations, then
+the next map. Some things players of the genre expect are missing:
+
+- **No relationships between units.** There are 19 named characters, but they never form
+  bonds. With permadeath, that's where the emotional weight comes from.
+- **No choices that last.** There's no gold or shops, every chapter has a fixed convoy,
+  there are no skills, promotions have no branches, and the route is one line.
+- **No way to replay a chapter or grind.** You can't redo a map for practice or levels,
+  and there's no post-game.
+- **A short campaign.** 13 chapters, where GBA games usually have 20 to 30.
+
+**What 2.0 adds:** the player decides who grows close, what to buy, which class each unit
+becomes, and which road to take. All of it runs on the existing engine, and none of it
+breaks the "readable tactics" pillar ([DESIGN.md §1](DESIGN.md#1-vision)).
+
+## 2. Features, best value first
+
+### 2.1 Bonds (supports)
+
+The biggest gain.
+
+- Pairs earn points by fighting next to each other or ending turns adjacent. Points are
+  computed from engine events, so they stay deterministic.
+- Points unlock C, B and A conversations, watched in camp (§2.2).
+- Bonded units within 3 tiles get small bonuses (hit, avoid, crit). The forecast shows
+  them, so nothing is hidden.
+- The epilogue gets paired endings for A-rank pairs.
+- Reuses the dialogue scene and its `if`/`unless` lines. Plan on about 20 pairs, roughly
+  60 short scenes.
+
+### 2.2 Camp and armory
+
+- Gold from villages, chests and some enemy drops; a shop in camp; shop or armory tiles on
+  some maps.
+- Cut back the free chapter convoys so the money matters.
+- The camp screen becomes the hub between chapters: Supports, Shop, Preparations, Records.
+
+### 2.3 Branching promotion and class skills
+
+- Each tier-1 class chooses between two promoted classes: about 13 new classes. The art is
+  generated from `tools/pixelart`, so the cost is design work, not drawing.
+- Each class gets one passive skill that's always on (for example "+15 avoid in forests"
+  or "can't be doubled"). No skills that trigger on a random roll: they would break
+  pillar 2, and the forecast has to keep telling the truth.
+- The promotion ceremony gets a choice screen.
+
+### 2.4 The divided road
+
+- Split the campaign after chapter 6. The existing chapters 7 to 10 become one route, and
+  a new 4-chapter route (for example overland, through mountains) joins back at
+  chapter 11.
+- 3 or 4 side chapters that unlock on conditions, such as recruiting someone or protecting
+  every village.
+- The objectives and AI that DESIGN.md lists as "later": escape points, escorting an NPC,
+  thieves going for chests, and changing terrain like tides or sandstorms. Each new route
+  has 1 or 2 recruits.
+- About 8 new maps and roughly 21 to 25 chapters in total.
+
+### 2.5 World map and skirmishes
+
+- A map of Velden that shows your route.
+- Optional skirmishes: replayable fights on cleared maps, with enemy sets picked from a
+  seed. They're for levels and gold. Hard mode limits them.
+
+### 2.6 Reasons to replay
+
+- Per-unit records (battles, wins, kills) and a rank for each chapter, both shown in the
+  epilogue.
+- An extras menu with a support viewer, a sound room and a gallery.
+- A turn rewind for Casual only. Because `apply` is deterministic, this is cheap: keep a
+  snapshot at the start of each player phase.
+
+## 3. Release roadmap
+
+Every step is a working release that deploys from `main`.
+
+| Release | Contents | Engineering notes |
+|---|---|---|
+| **1.1 Foundations** | Save v3 with campaign flags, gold, support points and unit records. Records and chapter ranks are visible. Casual turn rewind. | `SAVE_VERSION` bump plus migration. A 1.0 save starts with empty values. New fixtures folder. |
+| **1.2 Bonds** | Support points and bonuses, the camp screen with conversations, the first ~8 pairs, paired endings. | Support bonuses live inside `combat.ts` so the forecast stays exact. The sim player learns to keep bonded pairs together. |
+| **1.3 Armory** | Gold, prices, the camp shop, map shops, selling, smaller chapter convoys. | Sim player buys weapons and healing items. Re-tune balance: `npm run balance` limits are likely to move. |
+| **1.4 Paths** | Branching promotions, about 13 new classes with art, one passive skill per class. | New class schema fields and a skill registry in the engine. The stat screen and forecast show skills. The sim picks promotions. |
+| **1.5 World map** | World map scene, skirmishes, Hard-mode limits. | Skirmish setup is seeded, so it's reproducible and testable. |
+| **1.6–1.8 The divided road** | Route choice after chapter 6, the 4 new route chapters, side chapters, new objectives and AI behaviours, new recruits, 2 or 3 new music tracks. | Flags drive branching. `next` becomes conditional. A 1.0 save past chapter 6 continues on the original route. Balance runs every route. |
+| **1.9 Writing pass** | Supports for the remaining pairs, extras menu, a Hard-mode pass. | The dialogue-fit test covers all new text. |
+| **2.0** | Polish, an e2e pass over the whole campaign, release notes, fixtures. | Update DESIGN.md, README and ART.md as you go. |
+
+## 4. Risks
+
+- **Balance with more choices:** once players can shop, grind and choose promotions, the
+  "careful player" simulation (`src/sim/campaignSim.ts`) has to make those choices too.
+  Otherwise the CI balance check no longer tells us anything. Budget sim work into every
+  release above.
+- **Writing is the bottleneck,** not code: about 60 support scenes and 8 or more chapters
+  of story. Lines must stay short and fit the text box, and dialogue has to survive
+  permadeath (fallback speakers).
+- **Old saves:** every system has to start sensibly from a 1.0 save, which the fixtures and
+  `saveFixtures.test.ts` enforce. The existing chapters becoming one of the two routes is
+  what makes that work.
+- **Hold the aesthetic:** stay at 240×160, keep turns snappy, keep every number visible.
+  No online features.
+
+## 5. If 2.0 must be smaller
+
+Ship 1.1 to 1.4 (records, bonds, armory, branching promotion). That gives most of the
+extra fun at about a third of the cost. The new route is the expensive part, mostly in
+writing and map design.

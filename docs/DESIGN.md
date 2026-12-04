@@ -594,6 +594,11 @@ Each milestone ends with something runnable.
   built-in updater, which offers new versions on the title screen.
 - Not done: code signing (Windows SmartScreen warns), macOS builds (paused; they need paid signing).
 
+### Next — 2.0
+- Proposed in [ROADMAP-2.0.md](ROADMAP-2.0.md): supports, camp and armory, branching
+  promotion with class skills, a divided campaign route, a world map with skirmishes, and
+  replay features, shipped as releases 1.1 to 2.0.
+
 ## 11. Open decisions
 
 Proposed defaults are in **bold**; revisit before the milestone that needs them.
