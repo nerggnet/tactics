@@ -55,4 +55,40 @@
     DeleteRegKey SHCTX "${OLD_UNINSTKEY}"
     DeleteRegKey SHCTX "Software\${MANUFACTURER}\Tactics"
   ${EndIf}
+
+  ; Up to 3.0.1 there was also an .msi installer (a per-machine install, in Program Files).
+  ; From 3.0.2 only this setup is built, so the in-game update of an MSI install runs this
+  ; setup, which installs per user. Once it has, this removes the MSI install (msiexec asks
+  ; for administrator rights), so only one game is left, and adds the Start menu shortcut
+  ; the MSI had. The saves stay: the app data folder is per user and not the installer's.
+  !define /ifndef MSI_UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall"
+  SetRegView 64
+  StrCpy $R3 0
+  StrCpy $R6 0
+  ${Do}
+    EnumRegKey $R4 HKLM "${MSI_UNINSTALL}" $R3
+    ${If} $R4 == ""
+      ${Break}
+    ${EndIf}
+    IntOp $R3 $R3 + 1
+    ReadRegDWORD $R5 HKLM "${MSI_UNINSTALL}\$R4" "WindowsInstaller"
+    ReadRegStr $R7 HKLM "${MSI_UNINSTALL}\$R4" "DisplayName"
+    ${If} $R5 = 1
+    ${AndIf} $R7 == "${PRODUCTNAME}"
+      ; The key is the MSI's product code.
+      ExecWait '"$SYSDIR\msiexec.exe" /x $R4 /passive /norestart'
+      ReadRegStr $R7 HKLM "${MSI_UNINSTALL}\$R4" "DisplayName"
+      ${If} $R7 == ""
+        ; Removed: the keys after it moved up one.
+        IntOp $R3 $R3 - 1
+        StrCpy $R6 1
+      ${EndIf}
+    ${EndIf}
+  ${Loop}
+  SetRegView lastused
+  ${If} $R6 = 1
+  ${AndIfNot} ${FileExists} "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+    CreateShortcut "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+  ${EndIf}
 !macroend

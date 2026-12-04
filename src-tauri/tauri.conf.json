@@ -32,7 +32,6 @@
       "app",
       "dmg",
       "nsis",
-      "msi",
       "appimage"
     ],
     "icon": [
@@ -53,9 +52,6 @@
       }
     },
     "windows": {
-      "wix": {
-        "upgradeCode": "50678769-11c3-581b-84dd-e98e9de96aef"
-      },
       "nsis": {
         "installerHooks": "windows/hooks.nsh"
       }

@@ -3,7 +3,7 @@
 # Used by .github/workflows/release.yml (needs GH_TOKEN); can also be run by hand:
 #   scripts/publish-release.sh v0.31.0
 #
-# - Checks the files: Windows (.exe, .msi), the Linux AppImage and the update manifest
+# - Checks the files: Windows (the setup .exe), the Linux AppImage and the update manifest
 #   (latest.json) are required. (No macOS builds for now: see release.yml.)
 # - Notes: docs/releases/<tag>.md if it exists, otherwise the commit subjects since the
 #   previous tag; plus the standard download/signing footer.
@@ -71,7 +71,6 @@ $renamed && echo "AppImage published as $stable"
 
 required=(
   "Velden_${version}_x64-setup.exe"
-  "Velden_${version}_x64_en-US.msi"
   "$stable" # Linux, any distribution; updates itself
   "latest.json" # what installed apps check for updates
 )

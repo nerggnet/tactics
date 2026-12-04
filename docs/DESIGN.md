@@ -813,7 +813,7 @@ Each milestone ends with something runnable.
 - The web version on GitHub Pages: installable, works offline, updates itself;
   on-screen touch controls for phones.
 - Battle screens with battle sprites, and the promotion ceremony.
-- Desktop releases for Windows (.exe, .msi) and Linux (AppImage), signed for the
+- Desktop releases for Windows (a setup .exe; an .msi too until 3.0.1) and Linux (AppImage), signed for the
   built-in updater, which offers new versions on the title screen.
 - Not done: code signing (Windows SmartScreen warns), macOS builds (paused; they need paid signing).
 

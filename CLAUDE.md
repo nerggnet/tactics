@@ -66,7 +66,7 @@ When asked to "bump the version, tag and publish a release":
    and the `tactics` entry in `src-tauri/Cargo.lock`, then run `npm install --package-lock-only`.
    If saves hold anything new since the last fixtures, run `npm run fixtures` too.
 3. Commit "Release X.Y.Z", tag `vX.Y.Z`, push the commit and the tag.
-4. `release.yml` builds Windows (.exe, .msi) and Linux (AppImage). Then
+4. `release.yml` builds Windows (setup .exe) and Linux (AppImage). Then
    `scripts/publish-release.sh` renames the AppImage to `Velden-x86_64.AppImage`, checks
    the files and `latest.json`, and publishes. Watch the run; `release-retry.yml`
    re-runs failed jobs.
