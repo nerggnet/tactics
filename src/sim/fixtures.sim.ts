@@ -6,8 +6,8 @@
 // - slot1: Classic on the mountain road, side chapters played, after chapter 9, with fallen units
 // - slot2: Casual, finished, with a chapter replayed for a better rank
 // - slot3: Hard New Game+ after chapter 2, Ironman and Frugal, with instant level-ups on (cheated)
-// - suspend: slot2 replaying chapter 11 (the Glass Desert: a shop on the map, a regenerating
-//   boss), one round in, with a Salve bought at the shop and a unit fallen (its items kept)
+// - suspend: slot2 replaying chapter 7 (the Ashen Coast: villages whose lines have faces,
+//   raiders burning them), one round in, with a unit fallen (its items kept for later)
 // - settings: none of them the default
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -79,17 +79,6 @@ function roundsIn(prepared: CampaignState, rounds = 1): GameState {
   return s;
 }
 
-/** A player unit (not the lord) steps onto the battle's shop and buys its first item. */
-function withPurchase(state: GameState): GameState {
-  const shop = state.shops?.[0];
-  const buyer = state.units.find((u) => u.faction === "player" && !u.isLord);
-  if (!shop || !buyer) throw new Error("no shop or buyer");
-  const placed = { ...state, units: state.units.map((u) => (u.id === buyer.id ? { ...u, pos: shop.at } : u)) };
-  const r = apply(content.data, placed, { type: "buy", unitId: buyer.id, path: [shop.at], itemId: shop.items[0]! });
-  if (!r.ok) throw new Error(r.error);
-  return r.state;
-}
-
 /** The battle with one player unit (not the lord) fallen, as the reducer leaves a Casual battle. */
 function withFallen(state: GameState): GameState {
   const fallen = state.units.find((u) => u.faction === "player" && !u.isLord && u.inventory.length > 0);
@@ -110,16 +99,16 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   const classic = campaignAfter(1, "classic", 9, mountains, "all");
   const done = finishedCampaign(2, "casual");
   const replayed = finishReplay(content, done, "ch2", { turns: content.chapters.ch2!.par, fallen: 0 }).campaign;
-  const desert = prepareReplay(replayed, "ch11");
+  const coast = prepareReplay(replayed, "ch7");
   const hard = campaignAfter(3, "hard", 2);
   await saves.saveCampaign("slot1", classic.after);
   await saves.saveCampaign("slot2", replayed);
   await saves.saveCampaign("slot3", { ...hard.after, plus: 1, rules: { ironman: true, frugal: true }, instantLevel: true, cheated: true });
   expect(classic.after.completed).toContain("hl8x");
-  const battle = withFallen(withPurchase(roundsIn(desert)));
+  const battle = withFallen(roundsIn(coast));
   expect(battle.outcome).toBe("ongoing");
-  expect(battle.units.some((u) => u.trait === "regenerate")).toBe(true);
-  await saves.suspend("slot2", replayed, desert, battle);
+  expect(battle.villages.some((v) => v.lines.some((l) => l.face))).toBe(true);
+  await saves.suspend("slot2", replayed, coast, battle);
   await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
 
   mkdirSync(out, { recursive: true });
