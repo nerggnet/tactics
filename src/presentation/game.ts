@@ -4,6 +4,7 @@
 import type { Container } from "pixi.js";
 import { createBattle, skirmishBattle } from "../content/battle";
 import {
+  battleSlots,
   campaignAt,
   deployedUnits,
   deploySlotCount,
@@ -16,6 +17,8 @@ import {
   chapterLines,
   newCampaign,
   newGamePlus,
+  loseCampaign,
+  type CampaignRules,
   finishReplay,
   prepareReplay,
   prepareChapter,
@@ -176,6 +179,7 @@ export class Game {
       ...(s instanceof WorldMapScene ? { world: s.debugInfo() } : {}),
       ...(s instanceof ExtrasScene ? { extras: s.debugInfo() } : {}),
       ...(s instanceof FinishedScene ? { finished: s.debugInfo() } : {}),
+      ...(s instanceof ModeScene ? { mode: s.debugInfo() } : {}),
       ...(s instanceof DialogueScene ? { heading: s.heading } : {}),
       chapterId: this.campaign?.chapterId ?? null,
     };
@@ -370,16 +374,16 @@ export class Game {
         slots,
         (slot) =>
           purpose === "new"
-            ? this.show(new ModeScene((mode) => this.run(() => this.newGame(slot, mode)), () => void this.pickSlot("new")))
+            ? this.show(new ModeScene((mode, rules) => this.run(() => this.newGame(slot, mode, rules)), () => void this.pickSlot("new")))
             : this.run(() => this.continueGame(slot)),
         () => void this.showTitle(),
       ),
     );
   }
 
-  private async newGame(slot: SlotId, mode: CampaignMode): Promise<void> {
+  private async newGame(slot: SlotId, mode: CampaignMode, rules: CampaignRules = {}): Promise<void> {
     this.slot = slot;
-    const campaign = newCampaign(this.content, mode);
+    const campaign = newCampaign(this.content, mode, rules);
     await this.saves.saveCampaign(slot, campaign);
     void requestPersistentStorage(); // ask the browser to keep the saves
     this.playChapter(campaign);
@@ -389,6 +393,11 @@ export class Game {
     const save = await this.saves.loadCampaign(slot);
     if (!save) return this.showTitle();
     this.slot = slot;
+    if (save.campaign.lost) {
+      const where = chapterHeading(this.content, save.campaign.lost);
+      this.show(new MessageScene("Campaign lost", `This Ironman campaign was lost in ${where}. Start a new game to try again.`, () => void this.showTitle()));
+      return;
+    }
     if (!save.campaign.chapterId) return this.showFinished(save.campaign);
     // After the first chapter the campaign goes on from the world map.
     if (save.campaign.completed.length > 0) this.showWorldMap(save.campaign);
@@ -450,7 +459,7 @@ export class Game {
           newGamePlus: () =>
             this.show(
               new ModeScene(
-                (mode) => this.run(() => this.startNewGamePlus(campaign, mode)),
+                (mode, rules) => this.run(() => this.startNewGamePlus(campaign, mode, rules)),
                 () => this.showFinished(campaign),
               ),
             ),
@@ -470,10 +479,18 @@ export class Game {
   }
 
   /** New Game+ in the finished campaign's slot (it is replaced). */
-  private async startNewGamePlus(finished: CampaignState, mode: CampaignMode): Promise<void> {
-    const campaign = newGamePlus(this.content, finished, mode);
+  private async startNewGamePlus(finished: CampaignState, mode: CampaignMode, rules: CampaignRules): Promise<void> {
+    const campaign = newGamePlus(this.content, finished, mode, rules);
     if (this.slot) await this.saves.saveCampaign(this.slot, campaign);
     this.playChapter(campaign);
+  }
+
+  /** Ironman: a lost chapter ends the campaign (saved as lost). */
+  private async campaignLost(campaign: CampaignState, chapterId: string): Promise<void> {
+    const lost = loseCampaign(campaign, chapterId);
+    this.campaign = lost;
+    if (this.slot) await this.saves.saveCampaign(this.slot, lost);
+    this.show(new MessageScene("The campaign is lost", `${chapterHeading(this.content, chapterId)} was lost, and with it the Ironman campaign.`, () => void this.showTitle()));
   }
 
   /** A won replay: the chapter's rank and the best so far, kept; nothing else changes. */
@@ -494,7 +511,7 @@ export class Game {
   private playSkirmish(campaign: CampaignState, skirmish: Skirmish): void {
     this.campaign = campaign;
     const prepared = prepareSkirmish(campaign, skirmish, START_GOLD);
-    this.showPrep(prepared, deploySlotCount(this.content, skirmish.at), (p) => this.showBattle(p, skirmishBattle(this.content, p)));
+    this.showPrep(prepared, battleSlots(this.content, prepared), (p) => this.showBattle(p, skirmishBattle(this.content, p)));
   }
 
   private playChapter(campaign: CampaignState, withIntro = true): void {
@@ -530,9 +547,11 @@ export class Game {
     const replay = prepared.replay === true;
     const chapterId = skirmish?.at ?? prepared.chapterId!;
     // A lost skirmish costs nothing: back to the world map as it was; a lost replay, back to the list.
+    const ironman = this.campaign?.rules?.ironman === true && !skirmish && !replay;
     const defeated = () => {
       const campaign = withBattleCheats(this.campaign!, scene.currentState);
       if (replay) return this.showFinished(this.campaign!, this.replayView ?? { kind: "chapters", index: 0 });
+      if (ironman) return void this.run(() => this.campaignLost(campaign, chapterId));
       return skirmish ? this.showWorldMap(campaign) : this.playChapter(campaign, false);
     };
     const scene = new BattleScene(
@@ -548,6 +567,7 @@ export class Game {
             this.leaveBattle().then(() => (replay ? this.replayWon(prepared, final) : skirmish ? this.skirmishWon(prepared, final) : this.chapterWon(prepared, final))),
           ),
         onDefeat: () => this.run(() => this.leaveBattle().then(defeated)),
+        ironman,
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {

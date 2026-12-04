@@ -108,7 +108,9 @@ export class PrepScene implements Scene {
 
   private makeMenu(): Menu {
     const supports = this.onSupport ? [supportList(this.content, this.campaign).some((s) => s.ready) ? SUPPORTS_NEW : "Supports"] : [];
-    const m = new Menu(["Pick Units", "Items", "Armory", "Shop", ...supports, "Fight!"]);
+    // Frugal (a challenge rule): no shop and no free Armory.
+    const buying = this.campaign.rules?.frugal ? [] : ["Armory", "Shop"];
+    const m = new Menu(["Pick Units", "Items", ...buying, ...supports, "Fight!"]);
     m.position.set((SCREEN_W - m.panelWidth) / 2, 56);
     return m;
   }

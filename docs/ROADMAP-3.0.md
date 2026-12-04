@@ -118,7 +118,7 @@ A short campaign set a year after the ending, played with the army that survived
 | **2.1 Battle scenes** ✅ | Fighters at full resolution, an animation for every weapon, criticals, dodges, scenery. |
 | **2.2 Housekeeping** ✅ | Map tools (`npm run map`); every simulated battle starts from scratch; the libraries in their own chunk (Pixi's renderers still lazy); nightly deep check. |
 | **2.3 Again!** ✅ | Chapter select for finished campaigns (best ranks); New Game+. |
-| **2.4 Proving grounds** | Generated maps and the Proving Ground; Ironman and Frugal rules. |
+| **2.4 Proving grounds** ✅ | Generated maps (5 recipes, fairness-tested) and the Proving Ground; Ironman and Frugal rules. |
 | **2.5 Hard edges** | Enemy skills on Hard; boss traits (Rally, Regenerate); map shops. |
 | **2.6 Living maps** | Animated water; snow, sand and tide effects; smoke. |
 | **2.7 Faces** | Portrait expressions; dialogue backdrops. |

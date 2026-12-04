@@ -1,7 +1,7 @@
 // Title screen, save-slot picker and a simple message screen.
 
 import { Container, Graphics, type Text } from "pixi.js";
-import { chapterTag, type CampaignMode } from "../content/campaign";
+import { chapterTag, type CampaignMode, type CampaignRules } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { SlotId } from "../platform/saveFormat";
 import type { SlotSummary } from "../platform/saves";
@@ -152,9 +152,13 @@ export class SlotScene implements Scene {
         const lord = alive.find((u) => u.isLord);
         b.text = camp.chapterId
           ? `Chapter ${chapterTag(this.content, camp.chapterId)}: ${this.content.chapters[camp.chapterId]?.title ?? "?"}`
-          : "Campaign complete";
+          : camp.lost
+            ? `Lost in chapter ${chapterTag(this.content, camp.lost)}`
+            : "Campaign complete";
         if (camp.mode) b.text += camp.mode === "casual" ? "  · Casual" : "  · Hard";
         if (camp.plus) b.text += `  · NG+${camp.plus > 1 ? camp.plus : ""}`;
+        if (camp.rules?.ironman) b.text += "  · Ironman";
+        if (camp.rules?.frugal) b.text += "  · Frugal";
         if (camp.cheated) b.text += "  · cheats used";
         const army = camp.roster.length === 0 ? "New campaign" : `${lord ? `${lord.name} Lv ${lord.level}  ·  ` : ""}${alive.length} units`;
         c.text = `${army}  ·  ${new Date(s.save.savedAt).toLocaleString()}`;
@@ -510,45 +514,78 @@ export class HelpScene implements Scene {
   }
 }
 
-/** New Game: Classic (permadeath), Casual (fallen units return after the chapter) or Hard. */
+/**
+ * New Game: Classic (permadeath), Casual (fallen units return after the chapter) or Hard, and
+ * the challenge rules below them (Ironman, Frugal), toggled with A before choosing a mode.
+ */
 export class ModeScene implements Scene {
   readonly root = new Container();
-  private readonly menu = new Menu(["Classic", "Casual", "Hard"]);
+  private menu: Menu;
   private readonly about = label("", { color: PALETTE.text, size: readingSize(9) });
+  private readonly rules: { ironman: boolean; frugal: boolean } = { ironman: false, frugal: false };
   private static readonly ABOUT = [
     "Fallen units are lost for good — the way the genre was meant to be played. Every decision counts.",
     "Fallen units leave the battle but return after the chapter, with their items and the stats they had before it. " +
       "If Aren falls, the battle is still lost. Start → Rewind goes back a few turns.",
     "Classic, against tougher enemies: they are a level or two higher and their commanders are stronger. " +
       "For players who know the genre.",
+    "A challenge rule: a chapter lost is the campaign lost, and there is no Rewind. (Skirmishes can still be lost.)",
+    "A challenge rule: no shop and no free Armory. The army makes do with what it finds and carries.",
   ];
   private static readonly MODES = ["classic", "casual", "hard"] as const;
 
   constructor(
-    private readonly onChoose: (mode: CampaignMode) => void,
+    private readonly onChoose: (mode: CampaignMode, rules: CampaignRules) => void,
     private readonly onBack: () => void,
   ) {
     const title = label("New Game: choose a mode", { bold: true });
     title.position.set(8, 6);
-    this.menu.position.set(8, 26);
+    this.menu = this.makeMenu(0);
     this.about.style.wordWrap = true;
     this.about.style.wordWrapWidth = SCREEN_W - 24;
-    this.about.position.set(12, 74);
-    const hint = label("You can't change it later.   A: choose   B: back", { size: 7, color: PALETTE.textDim });
+    this.about.position.set(12, 96);
+    const hint = label("You can't change these later.   A: choose   B: back", { size: 7, color: PALETTE.textDim });
     hint.anchor.set(0.5, 1);
     hint.position.set(SCREEN_W / 2, SCREEN_H - 3);
     this.root.addChild(backdrop(), title, this.menu, this.about, hint);
     this.render();
   }
 
+  private makeMenu(index: number): Menu {
+    const on = (b: boolean) => (b ? "on" : "off");
+    const m = new Menu(["Classic", "Casual", "Hard", `Ironman: ${on(this.rules.ironman)}`, `Frugal: ${on(this.rules.frugal)}`]);
+    m.position.set(8, 24);
+    m.select(index);
+    return m;
+  }
+
   private render(): void {
     this.about.text = ModeScene.ABOUT[this.menu.selectedIndex]!;
+  }
+
+  private choose(i: number): void {
+    if (i < ModeScene.MODES.length) {
+      const rules: CampaignRules = { ...(this.rules.ironman ? { ironman: true } : {}), ...(this.rules.frugal ? { frugal: true } : {}) };
+      return this.onChoose(ModeScene.MODES[i]!, rules);
+    }
+    if (i === 3) this.rules.ironman = !this.rules.ironman;
+    else this.rules.frugal = !this.rules.frugal;
+    const old = this.menu;
+    this.menu = this.makeMenu(i);
+    this.root.addChildAt(this.menu, this.root.getChildIndex(old));
+    old.destroy({ children: true });
+    this.render();
+  }
+
+  /** The challenge rules as toggled so far (e2e). */
+  debugInfo(): Record<string, unknown> {
+    return { index: this.menu.selectedIndex, options: [...this.menu.options] };
   }
 
   update(_dt: number, buttons: readonly Button[]): void {
     for (const b of buttons) {
       if (b === "up" || b === "down") this.menu.move(b === "up" ? -1 : 1);
-      else if (b === "a") return this.onChoose(ModeScene.MODES[this.menu.selectedIndex]!);
+      else if (b === "a") return this.choose(this.menu.selectedIndex);
       else if (b === "b") return this.onBack();
     }
     this.render();
@@ -558,6 +595,6 @@ export class ModeScene implements Scene {
     const i = this.menu.indexAt(x, y);
     if (i < 0) return;
     this.menu.select(i);
-    this.onChoose(ModeScene.MODES[i]!);
+    this.choose(i);
   }
 }

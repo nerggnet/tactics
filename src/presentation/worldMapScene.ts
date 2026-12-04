@@ -5,6 +5,7 @@ import { Container, Graphics } from "pixi.js";
 import { chapterTag, marchOptions, type CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { skirmishReward, type Skirmish } from "../content/skirmish";
+import { GROUND_NAMES } from "../content/mapgen";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
@@ -75,6 +76,12 @@ export class WorldMapScene implements Scene {
     return this.content.chapters[chapterId]!.world;
   }
 
+  /** Where a choice is marked: its place, a Proving Ground just beside it (up and to the right). */
+  private at(choice: WorldChoice): { x: number; y: number } {
+    const p = this.pos(this.placeOf(choice));
+    return choice.kind === "skirmish" && choice.skirmish.ground ? { x: Math.min(SCREEN_W - 8, p.x + 9), y: Math.max(18, p.y - 8) } : p;
+  }
+
   private background(): Graphics {
     const g = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(SEA);
     for (let y = 8; y < SCREEN_H; y += 12) for (let x = (y / 12) % 2 ? 4 : 10; x < SCREEN_W; x += 16) g.rect(x, y, 4, 1).fill(SEA_LIGHT);
@@ -126,11 +133,19 @@ export class WorldMapScene implements Scene {
     }
     for (const c of this.choices) {
       if (c.kind !== "skirmish") continue;
-      const p = this.pos(c.skirmish.at);
-      g.poly([p.x, p.y - 6, p.x + 5, p.y - 1, p.x, p.y + 4, p.x - 5, p.y - 1]).fill(PALETTE.enemy).stroke({ width: 1, color: PALETTE.panelShadow });
+      const p = this.at(c);
+      if (c.skirmish.ground) {
+        // A Proving Ground: a gold star by the chapter just won.
+        const star = Array.from({ length: 10 }, (_, i) => {
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const r = i % 2 ? 2.4 : 5.5;
+          return [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r];
+        }).flat();
+        g.poly(star).fill(PALETTE.crit).stroke({ width: 1, color: PALETTE.panelShadow });
+      } else g.poly([p.x, p.y - 6, p.x + 5, p.y - 1, p.x, p.y + 4, p.x - 5, p.y - 1]).fill(PALETTE.enemy).stroke({ width: 1, color: PALETTE.panelShadow });
     }
     // The cursor: corner brackets around the chosen place.
-    const sel = this.pos(this.placeOf(this.choices[this.index]!));
+    const sel = this.at(this.choices[this.index]!);
     const r = 8;
     for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
       const cx = sel.x + dx * r;
@@ -150,6 +165,9 @@ export class WorldMapScene implements Scene {
       const what = chapter.side ? (chapter.road ?? "A side chapter") : fork ? (chapter.road ?? "One road of two") : "The next battle";
       this.heading.text = `Chapter ${chapterTag(this.content, chapter.id)}: ${chapter.title}`;
       this.detail.text = `${what}  ·  A: march on${more}`;
+    } else if (c.skirmish.ground) {
+      this.heading.text = `Proving Ground: ${GROUND_NAMES[c.skirmish.ground]}`;
+      this.detail.text = `A new battlefield  ·  Enemies Lv ${c.skirmish.level}  ·  ${skirmishReward(this.campaign, c.skirmish)} gold${more}`;
     } else {
       this.heading.text = `Skirmish at ${chapter.title}`;
       this.detail.text = `Enemies Lv ${c.skirmish.level}  ·  ${skirmishReward(this.campaign, c.skirmish)} gold  ·  A: fight${more}`;
@@ -171,8 +189,8 @@ export class WorldMapScene implements Scene {
   /** A tap on a place selects it; a tap on the selected place (or the panel) chooses it. */
   tap(x: number, y: number): void {
     const hit = this.choices.findIndex((c) => {
-      const p = this.pos(this.placeOf(c));
-      return Math.abs(p.x - x) <= 9 && Math.abs(p.y - y) <= 9;
+      const p = this.at(c);
+      return Math.abs(p.x - x) <= 7 && Math.abs(p.y - y) <= 7;
     });
     if (hit === this.index || (hit < 0 && y >= SCREEN_H - PANEL_H - 4)) return this.onChoose(this.choices[this.index]!);
     if (hit >= 0) {
@@ -183,6 +201,6 @@ export class WorldMapScene implements Scene {
 
   /** What is on screen, for end-to-end tests (?e2e). */
   debugInfo(): Record<string, unknown> {
-    return { choices: this.choices.map((c) => (c.kind === "chapter" ? `chapter:${c.chapterId}` : `skirmish:${c.skirmish.at}`)), index: this.index, heading: this.heading.text };
+    return { choices: this.choices.map((c) => (c.kind === "chapter" ? `chapter:${c.chapterId}` : c.skirmish.ground ? `ground:${c.skirmish.ground}` : `skirmish:${c.skirmish.at}`)), index: this.index, heading: this.heading.text };
   }
 }

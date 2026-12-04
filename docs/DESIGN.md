@@ -403,6 +403,17 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - Hard's generic enemies are `HARD_LEVELS` (2) levels higher, 1 in the first chapters and for
   promoted enemies; a chapter can lower that with `hardLevels` (Varn Keep: 1, where the
   simulated Hard campaigns on the coast road stalled).
+- **Proving Grounds** (`content/mapgen.ts`): a seeded generator draws an 18×12 map from a
+  recipe (river, forest, ruins, pass, desert), places 8 deploy tiles on the left and 12 enemy
+  tiles on the right, and keeps it only if every deploy tile reaches every enemy tile on foot
+  within 44 movement (otherwise the next seed). `newSkirmishes` adds one (a `Skirmish` with
+  `ground`) by the chapter just won from the third chapter on, Hard included; its enemies are
+  a seeded pick of the ordinary enemies of every chapter won. A test generates 60 maps per
+  recipe; the simulation must win at least 3 of 4 per recipe with an army that kept up.
+- **Challenge rules** (`rules` on the campaign, chosen under the modes at New Game):
+  *Ironman*: a lost chapter (not a skirmish or replay) ends the campaign (`loseCampaign`:
+  `chapterId` null, `lost` the chapter) and there is no Rewind; *Frugal*: preparations have
+  no Shop and no Armory. Quitting mid-battle isn't prevented.
 - **After the ending** (`presentation/finishedScene.ts`): a finished campaign (`chapterId`
   null) can replay any chapter it won (`prepareReplay`: the final army, no recruits or convoy
   items, characters already in the army left off the map, no talks; `prepared.replay` marks

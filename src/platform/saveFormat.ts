@@ -6,6 +6,7 @@
 // that turns version N-1 data into version N.
 
 import { z } from "zod";
+import { GROUND_RECIPES } from "../content/mapgen";
 import type { CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
@@ -59,7 +60,7 @@ const rosterUnit = z.strictObject({
   records: z.strictObject({ chapters: int.min(0), combats: int.min(0), kills: int.min(0) }).optional(),
 });
 
-const skirmish = z.strictObject({ at: z.string(), seed: int.min(0), level: int.min(1) });
+const skirmish = z.strictObject({ at: z.string(), seed: int.min(0), level: int.min(1), ground: z.enum(GROUND_RECIPES).optional() });
 
 const campaign = z.strictObject({
   chapterId: z.string().nullable(),
@@ -78,6 +79,8 @@ const campaign = z.strictObject({
   plus: int.min(1).optional(),
   bestRanks: z.record(z.string(), z.enum(["S", "A", "B", "C", "D"])).optional(),
   replay: z.boolean().optional(),
+  rules: z.strictObject({ ironman: z.boolean().optional(), frugal: z.boolean().optional() }).optional(),
+  lost: z.string().optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });

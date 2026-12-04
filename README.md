@@ -220,6 +220,16 @@ while the partner is within 3 tiles; the forecast shows a raised hit rate in pin
 reach A with one partner only, and a pair at A who both survive share a page in the ending.
 There are 20 pairs, some of them only on one road.
 
+**Proving Grounds:** from the third chapter won, every victory also opens a *Proving Ground*
+(a gold star on the world map): a skirmish on a map generated for it, a river crossing, a
+forest clearing, a ruined fort, a mountain pass or an oasis, against ordinary enemies from the
+chapters already won. Each one is new; the generator only keeps fair maps (every deploy tile
+can walk to every enemy tile).
+
+**Challenge rules:** New Game also offers two rules, toggled under the modes: **Ironman** (a
+chapter lost is the campaign lost, and there's no Rewind; skirmishes can still be lost) and
+**Frugal** (no shop and no free Armory).
+
 **After the ending:** Continue on a finished campaign offers **Replay a chapter**: fight any
 chapter it won again with the army as it ended, for a better rank (the list keeps each
 chapter's best). Nothing else from a replay is kept, so deaths there don't count, and

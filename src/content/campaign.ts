@@ -13,6 +13,7 @@ import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/
 import type { GameContent } from "./load";
 import { newSkirmishes, skirmishReward, type Skirmish } from "./skirmish";
 import { chapterRank, RANKS, type ChapterRank } from "./records";
+import { GROUND_SLOTS } from "./mapgen";
 import { bondsAfterBattle, pairedEndings, type Bond } from "./supports";
 
 export type RosterUnit = {
@@ -82,7 +83,14 @@ export type CampaignState = {
   readonly bestRanks?: Readonly<Record<string, ChapterRank>>;
   /** Set on a finished campaign prepared to replay one of its chapters (`chapterId`). */
   readonly replay?: boolean;
+  /** Challenge rules chosen at New Game (absent: none). */
+  readonly rules?: CampaignRules;
+  /** Ironman: the chapter where the campaign was lost (it is then over, `chapterId` null). */
+  readonly lost?: string;
 };
+
+/** Challenge rules: Ironman (a chapter lost is the campaign lost; no Rewind), Frugal (no shop, no free Armory). */
+export type CampaignRules = { readonly ironman?: boolean; readonly frugal?: boolean };
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
 
@@ -91,8 +99,9 @@ export type CampaignMode = "classic" | "casual" | "hard";
 /** Gold a new campaign starts with: enough to stock the first chapter's healing. */
 export const START_GOLD = 1200;
 
-export function newCampaign(content: GameContent, mode: CampaignMode = "classic"): CampaignState {
-  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], gold: START_GOLD, ...(mode !== "classic" ? { mode } : {}) };
+export function newCampaign(content: GameContent, mode: CampaignMode = "classic", rules: CampaignRules = {}): CampaignState {
+  const chosen = rules.ironman || rules.frugal ? { rules } : {};
+  return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], gold: START_GOLD, ...(mode !== "classic" ? { mode } : {}), ...chosen };
 }
 
 function recruit(content: GameContent, unitId: string): RosterUnit {
@@ -117,14 +126,20 @@ function recruit(content: GameContent, unitId: string): RosterUnit {
  * New Game+: a new campaign from a finished one. Support ranks (and points) carry over, the
  * purse starts twice as full, and `plus` counts up (enemies grow with it). Units start fresh.
  */
-export function newGamePlus(content: GameContent, finished: CampaignState, mode: CampaignMode): CampaignState {
+export function newGamePlus(content: GameContent, finished: CampaignState, mode: CampaignMode, rules: CampaignRules = {}): CampaignState {
   const plus = (finished.plus ?? 0) + 1;
-  return { ...newCampaign(content, mode), gold: START_GOLD * 2, plus, ...(finished.bonds ? { bonds: finished.bonds } : {}) };
+  return { ...newCampaign(content, mode, rules), gold: START_GOLD * 2, plus, ...(finished.bonds ? { bonds: finished.bonds } : {}) };
+}
+
+/** Ironman: the campaign once a chapter is lost — over, remembering where. */
+export function loseCampaign(campaign: CampaignState, chapterId: string): CampaignState {
+  const { deployment: _d, skirmishes: _s, ...rest } = campaign;
+  return { ...rest, chapterId: null, lost: chapterId };
 }
 
 /** The chapters a finished campaign can replay (chapter select): every one it won, in order. */
 export function replayable(content: GameContent, campaign: CampaignState): string[] {
-  if (campaign.chapterId !== null) return [];
+  if (campaign.chapterId !== null || campaign.lost) return [];
   return campaign.completed.filter((id, i, all) => content.chapters[id] && all.indexOf(id) === i);
 }
 
@@ -188,6 +203,7 @@ type BattleEnd = Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" 
 
 /** Deploy slots of the battle `prepared` is for: a skirmish's place, or the chapter. */
 export function battleSlots(content: GameContent, prepared: CampaignState): number {
+  if (prepared.skirmish?.ground) return GROUND_SLOTS;
   return deploySlotCount(content, prepared.skirmish?.at ?? prepared.chapterId!);
 }
 

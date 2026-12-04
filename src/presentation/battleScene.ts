@@ -52,6 +52,8 @@ export type BattleCallbacks = {
   readonly onDefeat: () => void;
   /** The player chose Suspend; null when suspending is not available. */
   readonly onSuspend: ((state: GameState) => void) | null;
+  /** Ironman (a challenge rule): no Rewind, and a lost chapter ends the campaign. */
+  readonly ironman?: boolean;
 };
 
 export class BattleScene implements Scene {
@@ -500,7 +502,7 @@ export class BattleScene implements Scene {
 
   /** Player-phase starts the battle can go back to, the latest first; not the moment it is in now. */
   private rewindTargets(): GameState[] {
-    if (!this.state.casual || this.state.phase !== "player" || this.state.outcome !== "ongoing") return [];
+    if (!this.state.casual || this.callbacks.ironman || this.state.phase !== "player" || this.state.outcome !== "ongoing") return [];
     return this.turnStarts.filter((s) => s !== this.state).reverse();
   }
 
@@ -532,7 +534,7 @@ export class BattleScene implements Scene {
 
   private endHint(outcome: "victory" | "defeat"): string {
     if (outcome === "victory") return "Press A to continue";
-    return this.skirmish ? "Press A to return to the map" : "Press A to retry the chapter";
+    return this.skirmish ? "Press A to return to the map" : this.callbacks.ironman ? "Ironman: the campaign is lost" : "Press A to retry the chapter";
   }
 
   private afterPlayerAction(): void {

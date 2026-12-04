@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createBattle, PLUS_LEVELS } from "./battle";
-import { campaignAt, finishedCampaign, finishReplay, newCampaign, newGamePlus, prepareChapter, prepareReplay, replayable } from "./campaign";
+import { campaignAt, finishedCampaign, finishReplay, loseCampaign, newCampaign, newGamePlus, prepareChapter, prepareReplay, replayable } from "./campaign";
 import { content } from "./index";
 
 describe("chapter select (replays)", () => {
@@ -50,5 +50,18 @@ describe("New Game+", () => {
     expect(level(plus, "Rook")).toBe(level(base, "Rook"));
     const hald = (b: typeof base) => b.units.find((u) => u.name === "Hald")!;
     expect(hald(plus).stats.hp).toBeGreaterThan(hald(base).stats.hp);
+  });
+});
+
+describe("challenge rules", () => {
+  it("are kept with the campaign, and only when chosen", () => {
+    expect(newCampaign(content, "classic").rules).toBeUndefined();
+    expect(newCampaign(content, "hard", { ironman: true }).rules).toEqual({ ironman: true });
+  });
+
+  it("Ironman: a lost chapter ends the campaign, which can't be replayed", () => {
+    const lost = loseCampaign({ ...campaignAt(content, "ch4"), rules: { ironman: true } }, "ch4");
+    expect(lost).toMatchObject({ chapterId: null, lost: "ch4", rules: { ironman: true } });
+    expect(replayable(content, lost)).toEqual([]);
   });
 });

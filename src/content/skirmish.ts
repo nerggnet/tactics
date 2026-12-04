@@ -5,6 +5,7 @@
 import { nextFloat } from "../engine/rng";
 import type { CampaignState } from "./campaign";
 import type { GameContent } from "./load";
+import { GROUND_RECIPES, type GroundRecipe } from "./mapgen";
 
 export type Skirmish = {
   /** The chapter whose map it is fought on. */
@@ -13,7 +14,12 @@ export type Skirmish = {
   readonly seed: number;
   /** The enemies' level. */
   readonly level: number;
+  /** A Proving Ground: fought on a map generated from this recipe (and the seed), not the chapter's. */
+  readonly ground?: GroundRecipe;
 };
+
+/** A Proving Ground opens with every victory from this many chapters won on. */
+export const GROUND_FROM = 3;
 
 /** Skirmishes a victory opens (Hard mode: fewer). */
 export const SKIRMISHES = 2;
@@ -54,6 +60,13 @@ export function newSkirmishes(content: GameContent, campaign: CampaignState, see
     rng = after;
     const [at] = places.splice(Math.floor(f * places.length), 1);
     out.push({ at: at!, seed: Math.floor(g * 2 ** 32) >>> 0, level });
+  }
+  // And a Proving Ground, by the chapter just won: a new map every time (Hard too).
+  const last = campaign.completed.at(-1);
+  if (last && content.chapters[last] && new Set(campaign.completed).size >= GROUND_FROM) {
+    const [f, next] = nextFloat(rng);
+    const [g] = nextFloat(next);
+    out.push({ at: last, seed: Math.floor(g * 2 ** 32) >>> 0, level, ground: GROUND_RECIPES[Math.floor(f * GROUND_RECIPES.length)]! });
   }
   return out;
 }

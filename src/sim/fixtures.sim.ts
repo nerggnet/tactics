@@ -5,7 +5,7 @@
 // The campaigns are played by the campaign simulation, so they hold what real play leaves:
 // - slot1: Classic on the mountain road, side chapters played, after chapter 9, with fallen units
 // - slot2: Casual, finished, with a chapter replayed for a better rank
-// - slot3: Hard New Game+ after chapter 2, with instant level-ups on (a cheated campaign)
+// - slot3: Hard New Game+ after chapter 2, Ironman and Frugal, with instant level-ups on (cheated)
 // - suspend: slot2 replaying the side chapter after chapter 11 (sandstorms), one round in,
 //   with a unit fallen (its items kept for later)
 // - settings: none of them the default
@@ -103,7 +103,7 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   const hard = campaignAfter(3, "hard", 2);
   await saves.saveCampaign("slot1", classic.after);
   await saves.saveCampaign("slot2", replayed);
-  await saves.saveCampaign("slot3", { ...hard.after, plus: 1, instantLevel: true, cheated: true });
+  await saves.saveCampaign("slot3", { ...hard.after, plus: 1, rules: { ironman: true, frugal: true }, instantLevel: true, cheated: true });
   expect(classic.after.completed).toContain("hl8x");
   expect(replayed.completed).toContain("ch11x");
   const storm = withFallen(roundsIn(dunes));

@@ -421,6 +421,11 @@ function holdAction(content: GameContent, state: GameState, unit: UnitState): Ac
   return a;
 }
 
+/** One battle played to the end by the simulation (the careful player against the AI). */
+export function simulateBattle(content: GameContent, start: GameState, maxTurns = 40): GameState {
+  return playBattle(content, start, maxTurns);
+}
+
 /** Plays one battle to the end with the AI on both sides (lord policy above). */
 function playBattle(content: GameContent, start: GameState, maxTurns: number): GameState {
   let s: GameState = start;

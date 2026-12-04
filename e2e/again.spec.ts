@@ -69,3 +69,32 @@ test("New Game+ starts again from chapter 1, with stronger enemies", async ({ pa
   expect(started.campaign).toMatchObject({ chapterId: "ch1", plus: 1, completed: [] });
   expect(errors).toEqual([]);
 });
+
+test("Frugal hides the shop and the Armory; an Ironman campaign lost stays lost", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openGame(page);
+  await consoleOn(page);
+  await press(page, "ArrowDown", "x"); // from Options to New Game
+  await waitFor(page, "slots");
+  await press(page, "x"); // slot 1
+  await waitFor(page, "mode");
+  await press(page, "ArrowUp", "x", "ArrowUp", "x"); // Frugal on, Ironman on
+  expect(((await info(page)) as { mode?: { options: string[] } }).mode!.options.slice(3)).toEqual(["Ironman: on", "Frugal: on"]);
+  await press(page, "ArrowUp", "ArrowUp", "ArrowUp", "x"); // Classic
+  await waitFor(page, "dialogue");
+  await press(page, "Enter");
+  expect((await waitFor(page, "prep")).prep!.menu).toEqual(["Pick Units", "Items", "Supports", "Fight!"]);
+  await press(page, "ArrowUp", "x"); // Fight!
+  await waitFor(page, "battle", "browse");
+  await page.keyboard.type(":");
+  await page.keyboard.type("kill aren");
+  await press(page, "Enter", "Escape");
+  await waitFor(page, "battle", "ended");
+  await press(page, "x");
+  expect((await waitFor(page, "message")).title).toBe("The campaign is lost");
+  const saved = (await readSave(page, "slot1")) as unknown as { campaign: { chapterId: null; lost: string; rules: unknown } };
+  expect(saved.campaign).toMatchObject({ chapterId: null, lost: "ch1", rules: { ironman: true, frugal: true } });
+  await continueSlot1(page);
+  expect((await waitFor(page, "message")).title).toBe("Campaign lost");
+  expect(errors).toEqual([]);
+});

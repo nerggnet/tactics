@@ -7,6 +7,7 @@ import { campaignAt, chapterNumber, deployedUnits, prepareChapter, type Campaign
 import type { ChapterDef, GameContent } from "./load";
 import type { ParsedMap } from "./tiled";
 import { EXTRA_ENEMIES, pickEnemies } from "./skirmish";
+import { generateGround, type GroundRecipe } from "./mapgen";
 import { battleBonds } from "./supports";
 import type { EnemySpec } from "./schema";
 
@@ -100,6 +101,7 @@ export function skirmishBattle(content: GameContent, prepared: CampaignState): G
   const s = prepared.skirmish;
   const chapter = s ? content.chapters[s.at] : undefined;
   if (!s || !chapter) throw new Error("Not set up for a skirmish");
+  if (s.ground) return groundBattle(content, prepared, s.ground);
   const parsed = content.maps[chapter.map]!;
   const party = partyOnMap(prepared, parsed);
   const recruitable = new Set(chapter.talks.map((t) => t.to));
@@ -137,8 +139,53 @@ export function skirmishBattle(content: GameContent, prepared: CampaignState): G
   };
 }
 
+/**
+ * A Proving Ground (2.4): a skirmish on a generated map (content/mapgen.ts), against a seeded
+ * pick of the ordinary enemies of every chapter the army has won, at the skirmish's level.
+ */
+function groundBattle(content: GameContent, prepared: CampaignState, recipe: GroundRecipe): GameState {
+  const s = prepared.skirmish!;
+  const ground = generateGround(recipe, s.seed);
+  const party = partyOnMap(prepared, { deploySlots: ground.deploySlots });
+  // Every ordinary enemy (no bosses, named or recruitable characters) of the chapters won.
+  const pool = prepared.completed
+    .filter((id, i, all) => content.chapters[id] && all.indexOf(id) === i)
+    .flatMap((id) => {
+      const ch = content.chapters[id]!;
+      const recruitable = new Set(ch.talks.map((t) => t.to));
+      return [...ch.enemies, ...ch.reinforcements]
+        .filter((e) => e.classId && !e.unit && !e.boss && !recruitable.has(e.spawn))
+        .map((e) => ({ ch, e }));
+    });
+  const count = Math.min(ground.spawns.length, party.length + EXTRA_ENEMIES);
+  const enemies = pickEnemies(pool.length, count, s.seed).map((k, i) => {
+    const { ch, e } = pool[k]!;
+    const { ai: _a, zone: _z, exit: _x, bonus: _b, name: _n, ...plain } = e;
+    return { ...enemyUnit(content, ch, { ...plain, level: s.level }), id: `enemy_ground${i}`, pos: ground.spawns[i]! };
+  });
+  const bonds = battleBonds(content, prepared, party.map((u) => u.id));
+  return {
+    ...(bonds.length > 0 ? { bonds } : {}),
+    ...(prepared.gold ? { gold: prepared.gold } : {}),
+    map: ground.map,
+    units: [...party, ...enemies],
+    turn: 1,
+    phase: "player",
+    objective: { type: "rout" },
+    outcome: "ongoing",
+    rng: s.seed,
+    convoy: prepared.convoy,
+    reinforcements: [],
+    villages: [],
+    chests: [],
+    talks: [],
+    ...(prepared.mode === "casual" ? { casual: true } : {}),
+    ...(prepared.instantLevel ? { instantLevel: true } : {}),
+  };
+}
+
 /** The deployed units on the map's deploy slots, in deployment order, at full HP. */
-function partyOnMap(campaign: CampaignState, parsed: ParsedMap): UnitState[] {
+function partyOnMap(campaign: CampaignState, parsed: Pick<ParsedMap, "deploySlots">): UnitState[] {
   return deployedUnits(campaign, parsed.deploySlots.length).map(
     (u, i): UnitState => ({
       id: u.id,
