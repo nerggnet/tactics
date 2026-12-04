@@ -1,6 +1,7 @@
 // Builds the initial GameState for a chapter from validated content.
 
 import { getItem, isConsumable } from "../engine/items";
+import { MAX_LEVEL } from "../engine/progression";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type Pos, type RankType, type Rect, type Stats, type UnitState } from "../engine/types";
 import { campaignAt, chapterNumber, deployedUnits, prepareChapter, type CampaignState } from "./campaign";
 import type { ChapterDef, GameContent } from "./load";
@@ -38,15 +39,20 @@ export function createBattle(
 
   const party = partyOnMap(campaign, parsed);
 
-  // Hard mode strengthens the enemies, except those who can be talked into joining.
+  // Hard mode (and New Game+) strengthens the enemies, except those who can be talked into joining.
   const recruitable = new Set(chapter.talks.filter((t) => t.recruit).map((t) => t.to));
   const hard = (e: EnemySpec) => campaign.mode === "hard" && !recruitable.has(e.spawn);
-  const enemies = chapter.enemies.map((e) => enemyUnit(content, chapter, e, hard(e)));
+  const plus = (e: EnemySpec) => (recruitable.has(e.spawn) ? 0 : (campaign.plus ?? 0));
+  // A replay (chapter select) leaves out the characters already in the army, and recruits nobody.
+  const inArmy = new Set(campaign.roster.map((u) => u.id));
+  const present = (e: EnemySpec) => !(campaign.replay && e.unit && inArmy.has(e.unit));
+  const talks = campaign.replay ? [] : chapter.talks;
+  const enemies = chapter.enemies.filter(present).map((e) => enemyUnit(content, chapter, e, hard(e), plus(e)));
   const objective = resolveObjective(chapter, content);
   // The unit to escort walks to the goal on its own.
   const escorted = (u: UnitState): UnitState =>
     objective.type === "escort" && u.id === objective.unitId ? { ...u, ai: u.ai ?? "travel", aiExit: objective.at } : u;
-  const allies = chapter.allies.map((e) => escorted({ ...enemyUnit(content, chapter, e), id: allyId(e.spawn), faction: "ally" as const }));
+  const allies = chapter.allies.filter(present).map((e) => escorted({ ...enemyUnit(content, chapter, e), id: allyId(e.spawn), faction: "ally" as const }));
   const tide = chapter.tide ? rectTiles(parsed.objects.get(chapter.tide.at)!.rect) : null;
   const objectPos = (name: string) => parsed.objects.get(name)!.pos;
 
@@ -65,14 +71,14 @@ export function createBattle(
     outcome: "ongoing",
     rng: seed,
     convoy: campaign.convoy,
-    reinforcements: chapter.reinforcements.map((r) => ({ turn: r.turn, unit: enemyUnit(content, chapter, r, hard(r)) })),
+    reinforcements: chapter.reinforcements.filter(present).map((r) => ({ turn: r.turn, unit: enemyUnit(content, chapter, r, hard(r), plus(r)) })),
     villages: chapter.villages.map((v) => ({ at: objectPos(v.at), item: v.item ?? null, ...(v.gold ? { gold: v.gold } : {}), lines: v.lines, visited: false })),
     chests: chapter.chests.map((c) => ({ at: objectPos(c.at), item: c.item })),
     ...(chapter.fog ? { fog: true } : {}),
     ...(chapter.storm ? { storm: { every: chapter.storm.every, blowing: false } } : {}),
     ...(campaign.mode === "casual" ? { casual: true } : {}),
     ...(campaign.instantLevel ? { instantLevel: true } : {}),
-    talks: chapter.talks.map((t) => {
+    talks: talks.map((t) => {
       const target = chapter.enemies.find((e) => e.spawn === t.to)!;
       const def = target.unit ? content.units[target.unit] : undefined;
       return {
@@ -164,15 +170,19 @@ const HARD_EASY_CHAPTERS = 3;
 export const HARD_BONUS: Readonly<Partial<Stats>> = { hp: 4, str: 2, mag: 2, skl: 2, spd: 2, def: 2, res: 1 };
 
 /** An enemy (or reinforcement) on its spawn tile: a generic unit or a named character. */
-function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec, hard = false): UnitState {
+/** New Game+: generic enemies are this many levels higher for each round (named ones get HARD_BONUS). */
+export const PLUS_LEVELS = 2;
+
+function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec, hard = false, plus = 0): UnitState {
   const parsed = content.maps[chapter.map]!;
   const def = e.unit ? content.units[e.unit]! : undefined;
   const classId = def?.classId ?? e.classId!;
   const cls = content.data.classes[classId]!;
   // Promoted enemies are already the elite: one level more is plenty for them.
   const extra = chapterNumber(content, chapter.id) <= HARD_EASY_CHAPTERS || cls.tier === 2 ? Math.min(1, chapter.hardLevels ?? 1) : (chapter.hardLevels ?? HARD_LEVELS);
-  const level = (def?.level ?? e.level!) + (hard && !def ? extra : 0);
-  const stats = def ? (hard ? addStats(def.stats, HARD_BONUS) : def.stats) : genericStats(cls, level, e.bonus);
+  const level = Math.min(MAX_LEVEL, (def?.level ?? e.level!) + (hard && !def ? extra : 0) + (def ? 0 : plus * PLUS_LEVELS));
+  const bonusRounds = (hard ? 1 : 0) + plus;
+  const stats = def ? addStats(def.stats, HARD_BONUS, bonusRounds) : genericStats(cls, level, e.bonus);
   const items = e.items ?? def?.items ?? [];
   return {
     id: enemyId(e.spawn),
@@ -195,8 +205,8 @@ function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec, hard
   };
 }
 
-const addStats = (s: Stats, bonus: Readonly<Partial<Stats>>): Stats =>
-  Object.fromEntries(STAT_KEYS.map((k) => [k, s[k] + (bonus[k] ?? 0)])) as Stats;
+const addStats = (s: Stats, bonus: Readonly<Partial<Stats>>, times = 1): Stats =>
+  Object.fromEntries(STAT_KEYS.map((k) => [k, s[k] + (bonus[k] ?? 0) * times])) as Stats;
 
 const stacks = (content: GameContent, ids: readonly string[]) =>
   ids.map((itemId) => ({ itemId, uses: content.data.items[itemId]!.uses }));

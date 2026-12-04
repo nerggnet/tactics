@@ -154,6 +154,7 @@ export class SlotScene implements Scene {
           ? `Chapter ${chapterTag(this.content, camp.chapterId)}: ${this.content.chapters[camp.chapterId]?.title ?? "?"}`
           : "Campaign complete";
         if (camp.mode) b.text += camp.mode === "casual" ? "  · Casual" : "  · Hard";
+        if (camp.plus) b.text += `  · NG+${camp.plus > 1 ? camp.plus : ""}`;
         if (camp.cheated) b.text += "  · cheats used";
         const army = camp.roster.length === 0 ? "New campaign" : `${lord ? `${lord.name} Lv ${lord.level}  ·  ` : ""}${alive.length} units`;
         c.text = `${army}  ·  ${new Date(s.save.savedAt).toLocaleString()}`;
@@ -412,7 +413,7 @@ export const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     text:
       "Pairs who fight side by side grow closer: watch their talks under Supports in the preparations, and they hit and dodge " +
       "better near each other. Extras on the title screen replays the talks you have seen, plays the music and shows everyone you have met. " +
-      "Back up your saves from the title screen too.",
+      "After the ending, Continue replays chapters for better ranks or starts New Game+. Back up your saves from the title screen.",
   },
   {
     title: "Tips",

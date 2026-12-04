@@ -403,6 +403,13 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - Hard's generic enemies are `HARD_LEVELS` (2) levels higher, 1 in the first chapters and for
   promoted enemies; a chapter can lower that with `hardLevels` (Varn Keep: 1, where the
   simulated Hard campaigns on the coast road stalled).
+- **After the ending** (`presentation/finishedScene.ts`): a finished campaign (`chapterId`
+  null) can replay any chapter it won (`prepareReplay`: the final army, no recruits or convoy
+  items, characters already in the army left off the map, no talks; `prepared.replay` marks
+  it, also in suspend saves). `finishReplay` keeps the chapter's best rank (`bestRanks`) and
+  nothing else. **New Game+** (`newGamePlus`) restarts in the same slot with `plus` + 1, the
+  bonds and twice the starting gold; generic enemies are `PLUS_LEVELS` (2) higher per round
+  and named ones get `HARD_BONUS` per round, recruitable characters excepted.
 - **Extras** (title screen; `presentation/extrasScene.ts`): the support conversations seen in
   any campaign, a sound room, a gallery of the characters met, and the credits. What is
   unlocked (`content/extras.ts`) is the union of the slots in use and a record kept apart from

@@ -4,17 +4,17 @@
 //
 // The campaigns are played by the campaign simulation, so they hold what real play leaves:
 // - slot1: Classic on the mountain road, side chapters played, after chapter 9, with fallen units
-// - slot2: Casual after chapter 11
-// - slot3: Hard after chapter 2, with instant level-ups on (a cheated campaign)
-// - suspend: Casual, the side chapter after chapter 11 (sandstorms), one round in, with a unit
-//   fallen (its items kept for later)
+// - slot2: Casual, finished, with a chapter replayed for a better rank
+// - slot3: Hard New Game+ after chapter 2, with instant level-ups on (a cheated campaign)
+// - suspend: slot2 replaying the side chapter after chapter 11 (sandstorms), one round in,
+//   with a unit fallen (its items kept for later)
 // - settings: none of them the default
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { content } from "../content";
 import { createBattle } from "../content/battle";
-import { prepareChapter, type CampaignMode, type CampaignState } from "../content/campaign";
+import { finishReplay, prepareReplay, type CampaignMode, type CampaignState } from "../content/campaign";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
@@ -49,6 +49,16 @@ function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, s
     if (after && prepared) return { after: after as CampaignState, prepared: prepared as CampaignState };
   }
   throw new Error(`no ${mode} campaign got past chapter ${n + 1}`);
+}
+
+/** A campaign played to the end (side chapters included), from the first seed from `seed` on that finishes. */
+function finishedCampaign(seed: number, mode: CampaignMode): CampaignState {
+  for (let s = seed; s < seed + 50; s++) {
+    let last: CampaignState | null = null;
+    const report = simulateCampaign(content, s, { mode, sides: "all", onChapter: (_p, _f, next) => (last = next) });
+    if (report.finished && last) return last;
+  }
+  throw new Error(`no ${mode} campaign finished`);
 }
 
 /** A battle `rounds` rounds in: the player waits, the other sides act. */
@@ -87,16 +97,18 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   const saves = new Saves(store, content);
   const mountains = content.routes.findIndex((r) => r.includes("hl9"));
   const classic = campaignAfter(1, "classic", 9, mountains, "all");
-  const casual = campaignAfter(2, "casual", 11);
-  const dunes = prepareChapter(content, { ...casual.after, chapterId: "ch11x" });
+  const done = finishedCampaign(2, "casual");
+  const replayed = finishReplay(content, done, "ch2", { turns: content.chapters.ch2!.par, fallen: 0 }).campaign;
+  const dunes = prepareReplay(replayed, "ch11x");
   const hard = campaignAfter(3, "hard", 2);
   await saves.saveCampaign("slot1", classic.after);
-  await saves.saveCampaign("slot2", casual.after);
-  await saves.saveCampaign("slot3", { ...hard.after, instantLevel: true, cheated: true });
+  await saves.saveCampaign("slot2", replayed);
+  await saves.saveCampaign("slot3", { ...hard.after, plus: 1, instantLevel: true, cheated: true });
   expect(classic.after.completed).toContain("hl8x");
+  expect(replayed.completed).toContain("ch11x");
   const storm = withFallen(roundsIn(dunes));
   expect(storm).toMatchObject({ outcome: "ongoing", storm: { every: 2, blowing: false } });
-  await saves.suspend("slot2", { ...casual.after, chapterId: "ch11x" }, dunes, storm);
+  await saves.suspend("slot2", replayed, dunes, storm);
   await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
 
   mkdirSync(out, { recursive: true });

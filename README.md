@@ -220,6 +220,14 @@ while the partner is within 3 tiles; the forecast shows a raised hit rate in pin
 reach A with one partner only, and a pair at A who both survive share a page in the ending.
 There are 20 pairs, some of them only on one road.
 
+**After the ending:** Continue on a finished campaign offers **Replay a chapter**: fight any
+chapter it won again with the army as it ended, for a better rank (the list keeps each
+chapter's best). Nothing else from a replay is kept, so deaths there don't count, and
+characters already in the army aren't on the map. **New Game+** starts the campaign again
+from chapter 1 in that slot: support ranks carry over, the purse starts twice as full, and
+ordinary enemies are two levels higher for each round of New Game+ (named ones a little
+stronger), on top of the mode. The units themselves start fresh.
+
 **Extras** (title screen): replay any support conversation seen in any campaign, listen to
 the soundtrack in the sound room, and browse a gallery of the characters you have met; the
 credits are there too. What you have unlocked is remembered even after a campaign is

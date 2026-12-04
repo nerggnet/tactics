@@ -75,6 +75,9 @@ const campaign = z.strictObject({
   gold: int.min(0).optional(),
   skirmishes: z.array(skirmish).optional(),
   skirmish: skirmish.optional(),
+  plus: int.min(1).optional(),
+  bestRanks: z.record(z.string(), z.enum(["S", "A", "B", "C", "D"])).optional(),
+  replay: z.boolean().optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });

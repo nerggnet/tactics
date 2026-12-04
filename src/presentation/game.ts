@@ -15,6 +15,9 @@ import {
   lastChapter,
   chapterLines,
   newCampaign,
+  newGamePlus,
+  finishReplay,
+  prepareReplay,
   prepareChapter,
   withBattleCheats,
   type CampaignMode,
@@ -26,6 +29,7 @@ import { raiseBond } from "../content/supports";
 import { prepareSkirmish, skirmishReward, type Skirmish } from "../content/skirmish";
 import { WorldMapScene } from "./worldMapScene";
 import { ExtrasScene, type ExtrasView } from "./extrasScene";
+import { FinishedScene, type FinishedView } from "./finishedScene";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
 import type { SaveStore, Saves } from "../platform/saves";
@@ -70,6 +74,8 @@ export class Game {
   /** When recent errors happened (fail() gives up after several in quick succession). */
   private failures: number[] = [];
   private crashNext = false;
+  /** Where the replay list was, to come back to it after a replay. */
+  private replayView: FinishedView | null = null;
 
   constructor(
     private readonly stage: Container,
@@ -169,6 +175,7 @@ export class Game {
       ...(s instanceof PrepScene ? { prep: s.debugInfo() } : {}),
       ...(s instanceof WorldMapScene ? { world: s.debugInfo() } : {}),
       ...(s instanceof ExtrasScene ? { extras: s.debugInfo() } : {}),
+      ...(s instanceof FinishedScene ? { finished: s.debugInfo() } : {}),
       ...(s instanceof DialogueScene ? { heading: s.heading } : {}),
       chapterId: this.campaign?.chapterId ?? null,
     };
@@ -382,10 +389,7 @@ export class Game {
     const save = await this.saves.loadCampaign(slot);
     if (!save) return this.showTitle();
     this.slot = slot;
-    if (!save.campaign.chapterId) {
-      this.show(new MessageScene("Campaign complete", "This story has been played to the end. Start a new game to play again.", () => void this.showTitle()));
-      return;
-    }
+    if (!save.campaign.chapterId) return this.showFinished(save.campaign);
     // After the first chapter the campaign goes on from the world map.
     if (save.campaign.completed.length > 0) this.showWorldMap(save.campaign);
     else this.playChapter(save.campaign);
@@ -434,6 +438,58 @@ export class Game {
     );
   }
 
+  /** A finished campaign: replay a chapter (chapter select) or start New Game+. */
+  private showFinished(campaign: CampaignState, view?: FinishedView): void {
+    this.campaign = campaign;
+    this.show(
+      new FinishedScene(
+        this.content,
+        campaign,
+        {
+          replay: (chapterId, v) => this.playReplay(campaign, chapterId, v),
+          newGamePlus: () =>
+            this.show(
+              new ModeScene(
+                (mode) => this.run(() => this.startNewGamePlus(campaign, mode)),
+                () => this.showFinished(campaign),
+              ),
+            ),
+          back: () => void this.showTitle(),
+        },
+        view,
+      ),
+    );
+  }
+
+  /** Replays a won chapter of a finished campaign with its final army: preparations, then the battle. */
+  private playReplay(campaign: CampaignState, chapterId: string, view: FinishedView): void {
+    this.campaign = campaign;
+    this.replayView = view;
+    const prepared = prepareReplay(campaign, chapterId);
+    this.showPrep(prepared, deploySlotCount(this.content, chapterId), (p) => this.showBattle(p, createBattle(this.content, p, this.options.seed)));
+  }
+
+  /** New Game+ in the finished campaign's slot (it is replaced). */
+  private async startNewGamePlus(finished: CampaignState, mode: CampaignMode): Promise<void> {
+    const campaign = newGamePlus(this.content, finished, mode);
+    if (this.slot) await this.saves.saveCampaign(this.slot, campaign);
+    this.playChapter(campaign);
+  }
+
+  /** A won replay: the chapter's rank and the best so far, kept; nothing else changes. */
+  private async replayWon(prepared: CampaignState, final: GameState): Promise<void> {
+    const chapterId = prepared.chapterId!;
+    const fallen = fallenInBattle(this.content, prepared, final).length;
+    const { campaign, rank, best } = finishReplay(this.content, this.campaign!, chapterId, { turns: final.turn, fallen });
+    if (this.slot) await this.saves.saveCampaign(this.slot, campaign);
+    const better = rank === best && this.campaign!.bestRanks?.[chapterId] !== best;
+    const body = `Won on turn ${final.turn}${fallen ? `, ${fallen} fallen (they're fine: this was a replay)` : ""}.\nRank ${rank}${better ? "  · a new best!" : `  ·  best ${best}`}`;
+    this.show(
+      new MessageScene(`${chapterHeading(this.content, chapterId)}: replayed`, body, () => this.showFinished(campaign, this.replayView ?? { kind: "chapters", index: 0 })),
+      "keep",
+    );
+  }
+
   /** A skirmish: preparations, then the battle on the chapter's map. */
   private playSkirmish(campaign: CampaignState, skirmish: Skirmish): void {
     this.campaign = campaign;
@@ -471,10 +527,12 @@ export class Game {
 
   private showBattle(prepared: CampaignState, battle: GameState): void {
     const skirmish = prepared.skirmish;
+    const replay = prepared.replay === true;
     const chapterId = skirmish?.at ?? prepared.chapterId!;
-    // A lost skirmish costs nothing: back to the world map as it was.
+    // A lost skirmish costs nothing: back to the world map as it was; a lost replay, back to the list.
     const defeated = () => {
       const campaign = withBattleCheats(this.campaign!, scene.currentState);
+      if (replay) return this.showFinished(this.campaign!, this.replayView ?? { kind: "chapters", index: 0 });
       return skirmish ? this.showWorldMap(campaign) : this.playChapter(campaign, false);
     };
     const scene = new BattleScene(
@@ -485,7 +543,10 @@ export class Game {
         speed: () => this.settings.animationSpeed,
         battleScenes: () => this.settings.battleScenes,
         onOptions: () => this.openOptions(),
-        onVictory: (final) => this.run(() => this.leaveBattle().then(() => (skirmish ? this.skirmishWon(prepared, final) : this.chapterWon(prepared, final)))),
+        onVictory: (final) =>
+          this.run(() =>
+            this.leaveBattle().then(() => (replay ? this.replayWon(prepared, final) : skirmish ? this.skirmishWon(prepared, final) : this.chapterWon(prepared, final))),
+          ),
         onDefeat: () => this.run(() => this.leaveBattle().then(defeated)),
         onSuspend: this.slot
           ? (state) =>
@@ -616,6 +677,7 @@ function sceneName(s: Scene | null): string {
     [MessageScene, "message"],
     [WorldMapScene, "world"],
     [ExtrasScene, "extras"],
+    [FinishedScene, "finished"],
   ];
   return names.find(([type]) => s instanceof type)?.[1] ?? "other";
 }

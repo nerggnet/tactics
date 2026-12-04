@@ -72,7 +72,7 @@ export class PrepScene implements Scene {
     const skirmish = prepared.skirmish ? content.chapters[prepared.skirmish.at] : undefined;
     this.title.text = skirmish
       ? `Preparations · Skirmish at ${skirmish.title}`
-      : `Preparations · Chapter ${chapterTag(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
+      : `${prepared.replay ? "Replay" : "Preparations"} · Chapter ${chapterTag(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
     fitText(this.title, SCREEN_W - 12, this.title.style.fontSize as number);
     this.title.position.set(6, 5);
     this.info.anchor.set(0.5, 1);

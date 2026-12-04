@@ -12,6 +12,7 @@ import type { DialogueLine, GameState, ItemStack, RankType, Stats, Tally, UnitSt
 import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/items";
 import type { GameContent } from "./load";
 import { newSkirmishes, skirmishReward, type Skirmish } from "./skirmish";
+import { chapterRank, RANKS, type ChapterRank } from "./records";
 import { bondsAfterBattle, pairedEndings, type Bond } from "./supports";
 
 export type RosterUnit = {
@@ -75,6 +76,12 @@ export type CampaignState = {
   readonly skirmishes?: readonly Skirmish[];
   /** The skirmish being fought (only while preparing or fighting one). */
   readonly skirmish?: Skirmish;
+  /** New Game+: how many times this campaign has been started over from a finished one. */
+  readonly plus?: number;
+  /** A finished campaign's best rank in each chapter replayed (chapter select). */
+  readonly bestRanks?: Readonly<Record<string, ChapterRank>>;
+  /** Set on a finished campaign prepared to replay one of its chapters (`chapterId`). */
+  readonly replay?: boolean;
 };
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
@@ -104,6 +111,43 @@ function recruit(content: GameContent, unitId: string): RosterUnit {
     isLord: def.isLord,
     status: "alive",
   };
+}
+
+/**
+ * New Game+: a new campaign from a finished one. Support ranks (and points) carry over, the
+ * purse starts twice as full, and `plus` counts up (enemies grow with it). Units start fresh.
+ */
+export function newGamePlus(content: GameContent, finished: CampaignState, mode: CampaignMode): CampaignState {
+  const plus = (finished.plus ?? 0) + 1;
+  return { ...newCampaign(content, mode), gold: START_GOLD * 2, plus, ...(finished.bonds ? { bonds: finished.bonds } : {}) };
+}
+
+/** The chapters a finished campaign can replay (chapter select): every one it won, in order. */
+export function replayable(content: GameContent, campaign: CampaignState): string[] {
+  if (campaign.chapterId !== null) return [];
+  return campaign.completed.filter((id, i, all) => content.chapters[id] && all.indexOf(id) === i);
+}
+
+/** A finished campaign prepared to replay `chapterId` with its army as it ended (no recruits, no convoy items). */
+export function prepareReplay(campaign: CampaignState, chapterId: string): CampaignState {
+  const { deployment: _d, skirmish: _s, ...rest } = campaign;
+  return { ...rest, chapterId, replay: true };
+}
+
+/**
+ * After a replay is won: the finished campaign as it was, with the chapter's best rank kept.
+ * Nothing else changes (deaths, experience and items in a replay don't count).
+ */
+export function finishReplay(
+  content: GameContent,
+  campaign: CampaignState,
+  chapterId: string,
+  result: { turns: number; fallen: number },
+): { campaign: CampaignState; rank: ChapterRank; best: ChapterRank } {
+  const rank = chapterRank(content.chapters[chapterId]!.par, result);
+  const old = campaign.bestRanks?.[chapterId];
+  const best = old && RANKS.indexOf(old) <= RANKS.indexOf(rank) ? old : rank;
+  return { campaign: { ...campaign, bestRanks: { ...campaign.bestRanks, [chapterId]: best } }, rank, best };
 }
 
 /** Adds the chapter's recruits (once) and its starting convoy items. */
