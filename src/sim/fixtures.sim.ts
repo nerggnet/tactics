@@ -6,8 +6,8 @@
 // - slot1: Classic on the mountain road, side chapters played, after chapter 9, with fallen units
 // - slot2: Casual after chapter 11
 // - slot3: Hard after chapter 2, with instant level-ups on (a cheated campaign)
-// - suspend: Casual, the side chapter after chapter 11, two rounds in (the sandstorm blowing),
-//   with a unit fallen (its items kept for later)
+// - suspend: Casual, the side chapter after chapter 11 (sandstorms), one round in, with a unit
+//   fallen (its items kept for later)
 // - settings: none of them the default
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -94,8 +94,8 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   await saves.saveCampaign("slot2", casual.after);
   await saves.saveCampaign("slot3", { ...hard.after, instantLevel: true, cheated: true });
   expect(classic.after.completed).toContain("hl8x");
-  const storm = withFallen(roundsIn(dunes, 2));
-  expect(storm).toMatchObject({ outcome: "ongoing", storm: { blowing: true } });
+  const storm = withFallen(roundsIn(dunes));
+  expect(storm).toMatchObject({ outcome: "ongoing", storm: { every: 2, blowing: false } });
   await saves.suspend("slot2", { ...casual.after, chapterId: "ch11x" }, dunes, storm);
   await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
 
