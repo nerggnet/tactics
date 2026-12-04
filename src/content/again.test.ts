@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createBattle, PLUS_LEVELS } from "./battle";
-import { campaignAt, finishedCampaign, finishReplay, loseCampaign, newCampaign, newGamePlus, prepareChapter, prepareReplay, replayable } from "./campaign";
+import { campaignAt, finishChapter, finishedCampaign, finishReplay, loseCampaign, newCampaign, newGamePlus, prepareChapter, prepareReplay, replayable } from "./campaign";
 import { content } from "./index";
 
 describe("chapter select (replays)", () => {
@@ -54,6 +54,16 @@ describe("New Game+", () => {
 });
 
 describe("challenge rules", () => {
+  it("last the whole campaign, as New Game+ does (they were lost after the first chapter won)", () => {
+    const c = prepareChapter(content, { ...newCampaign(content, "hard", { ironman: true, frugal: true }), plus: 2 });
+    const next = finishChapter(content, c, createBattle(content, c, 1));
+    expect(next).toMatchObject({ mode: "hard", plus: 2, rules: { ironman: true, frugal: true } });
+    const plain = prepareChapter(content, newCampaign(content));
+    const after = finishChapter(content, plain, createBattle(content, plain, 1));
+    expect(after.plus).toBeUndefined();
+    expect(after.rules).toBeUndefined();
+  });
+
   it("are kept with the campaign, and only when chosen", () => {
     expect(newCampaign(content, "classic").rules).toBeUndefined();
     expect(newCampaign(content, "hard", { ironman: true }).rules).toEqual({ ironman: true });

@@ -274,6 +274,9 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
     gold,
     ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
     ...(prepared.mode ? { mode: prepared.mode } : {}),
+    // New Game+ and the challenge rules hold for the whole campaign.
+    ...(prepared.plus ? { plus: prepared.plus } : {}),
+    ...(prepared.rules ? { rules: prepared.rules } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),
   };
   const skirmishes = newSkirmishes(content, next, final.rng);
