@@ -11,7 +11,7 @@ export const TILE = 16;
  */
 export const FONT = '"Tactics Mono", Menlo, Consolas, monospace';
 
-export const PALETTE = {
+const STANDARD = {
   player: 0x2f5fd0,
   enemy: 0xc8323c,
   ally: 0x2e9e4a,
@@ -39,7 +39,39 @@ export const PALETTE = {
   crit: 0xffe040,
   /** Hit raised by a bonded partner nearby (supports). */
   bond: 0xff9ad8,
-} as const;
+};
+
+/**
+ * Options → Colours: colour-blind friendly (2.8). Red and green never carry meaning on their
+ * own: the factions are blue, vermillion and yellow, ranges blue, orange and sky blue, the
+ * danger zone purple (from the Okabe–Ito palette), and the overlays get patterns too.
+ */
+const COLOR_BLIND: Partial<typeof STANDARD> = {
+  player: 0x0072b2,
+  enemy: 0xd55e00,
+  ally: 0xe8d838,
+  hpFill: 0x56b4e9,
+  moveRange: 0x2a7ad8,
+  threat: 0xcc79a7,
+  attackRange: 0xe69f00,
+  staffRange: 0x56e4e9,
+  advantage: 0x56b4e9,
+  disadvantage: 0xe69f00,
+};
+
+/** The colours in use: the standard palette, or the colour-blind one (setColorBlind). */
+export const PALETTE: { -readonly [K in keyof typeof STANDARD]: number } = { ...STANDARD };
+
+let colorBlind = false;
+
+/** Switches the palette. Scenes read PALETTE as they draw, so what is drawn next uses it. */
+export function setColorBlind(on: boolean): void {
+  colorBlind = on;
+  Object.assign(PALETTE, STANDARD, on ? COLOR_BLIND : {});
+}
+
+/** Whether the colour-blind palette (and the overlay patterns) is on. */
+export const isColorBlind = (): boolean => colorBlind;
 
 /** Placeholder terrain colours: [base, detail]. */
 export const TERRAIN_COLORS: Readonly<Record<string, readonly [number, number]>> = {

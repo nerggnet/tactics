@@ -35,6 +35,8 @@ export type Settings = {
   readonly devConsole: boolean;
   /** Bigger text in dialogue, messages, tips and the help pages. */
   readonly largeText: boolean;
+  /** Colour-blind friendly colours, with patterns on the map overlays (2.8). */
+  readonly colorBlind: boolean;
   /** Fill the window, or only whole-number scales (every art pixel exactly the same size). */
   readonly wholePixels: boolean;
   /** Which fights play on the close-up battle screen: all, only those you start, or none (the map). */
@@ -69,7 +71,7 @@ const OLD_DEFAULT_KEYS: Readonly<Record<Button, readonly string[]>> = {
   select: ["Tab"],
 };
 
-export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto", devConsole: false, largeText: false, wholePixels: false, battleScenes: "on" };
+export const DEFAULT_SETTINGS: Settings = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, keys: DEFAULT_KEYS, touchControls: "auto", devConsole: false, largeText: false, wholePixels: false, battleScenes: "on", colorBlind: false };
 
 const volume = z.int().min(0).max(10);
 const keyList = z.array(z.string().min(1)).min(1);
@@ -83,6 +85,7 @@ const settingsSchema = z.object({
   devConsole: z.boolean().default(false),
   largeText: z.boolean().default(false),
   wholePixels: z.boolean().default(false),
+  colorBlind: z.boolean().default(false),
   // (0.37 stored a boolean.)
   battleScenes: z.union([z.enum(BATTLE_SCENES), z.boolean().transform((on): BattleScenes => (on ? "on" : "off"))]).default("on"),
 });

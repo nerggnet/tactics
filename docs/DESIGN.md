@@ -133,6 +133,12 @@ The single most important rule: **the engine is pure and knows nothing about ren
   play on the map, with attack bumps and damage numbers). A promotion has a short
   ceremony. A, Start or a tap skips to the end of a fight. All animations obey the speed
   setting (normal / fast / instant), and holding B speeds them up further.
+- **Colour-blind mode** (2.8, Options → Colours): `setColorBlind` swaps `PALETTE` (in
+  `theme.ts`) for colours from the Okabe–Ito palette, so red and green never carry meaning
+  alone; the map overlays get patterns (attack range striped, danger dotted, staff range
+  crossed). Scenes read `PALETTE` as they draw, so the change shows on the next redraw. The
+  map sprites' art keeps its colours: factions also differ by facing and the line under
+  each unit.
 
 ### Controls
 

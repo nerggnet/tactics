@@ -395,7 +395,7 @@ export const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     title: "Your turn",
     text:
       "Select a unit, pick where it moves (blue), then an action: Attack, Staff, Item, Trade, Talk, Rescue, " +
-      "Visit, Seize, Escape or Wait. Red tiles show what it could attack. When everyone has acted the enemy moves; " +
+      "Visit, Seize, Escape or Wait. Red tiles (orange and striped with colour-blind colours) show what it could attack. When everyone has acted the enemy moves; " +
       "end your turn early from the Start menu.",
   },
   {

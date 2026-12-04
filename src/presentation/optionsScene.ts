@@ -60,7 +60,7 @@ function choice<K extends "animationSpeed" | "touchControls" | "battleScenes">(
 }
 
 /** On/off: A or ←/→ switch it. */
-function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels", on: string, off: string): Row {
+function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels" | "colorBlind", on: string, off: string): Row {
   return { name, value: (s) => `◀ ${s[key] ? on : off} ▶`, change: (s, step, a) => (step || a ? { ...s, [key]: !s[key] } : null) };
 }
 
@@ -80,6 +80,7 @@ const MAIN_ROWS: readonly Row[] = [
   toggle("Developer console", "devConsole", "On (press :)", "Off"),
   toggle("Text size", "largeText", "Large", "Normal"),
   toggle("Screen size", "wholePixels", "Whole pixels", "Fill window"),
+  toggle("Colours", "colorBlind", "Colour-blind", "Standard"),
   { name: "Controls…", value: () => "", action: "controls" },
   { name: "Back", value: () => "", action: "back" },
 ];

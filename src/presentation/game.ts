@@ -52,6 +52,7 @@ import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./s
 import type { Track } from "./songs";
 import { setLargeText } from "./ui";
 import { setWholePixels } from "./display";
+import { setColorBlind } from "./theme";
 import type { ConsoleHost } from "./commands";
 
 export type GameOptions = {
@@ -106,6 +107,7 @@ export class Game {
     this.options.touch?.setMode(s.touchControls);
     setLargeText(s.largeText);
     setWholePixels(s.wholePixels);
+    setColorBlind(s.colorBlind);
   }
 
   /** Shows Options on top of the current scene and returns to it afterwards. */

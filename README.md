@@ -162,7 +162,10 @@ it up, or press A or Start to skip to the end. *Options → Battle scenes* choos
 
 **Options → Text size: Large** enlarges dialogue, messages, tips and the help pages
 (handy on phones). Enemies are told apart by more than colour: they face left and have a
-dashed line under them (allies a dotted one).
+dashed line under them (allies a dotted one). **Options → Colours: Colour-blind** swaps red
+and green for blue, vermillion, orange, yellow and purple (the factions, the move, attack and
+danger overlays, HP bars), and marks the overlays with patterns: attack range striped, the
+enemies' reach dotted, staff range crossed.
 
 New to the game? **How to Play** on the title screen explains the goal, the controls,
 a turn, combat and the preparations in seven short pages, and the first chapters show tips

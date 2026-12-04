@@ -26,7 +26,7 @@
     },
     {
       "on": "move",
-      "text": "Blue tiles: where he can move. Red: what he can attack from there. Choose a tile and press A again, then pick an action. B (Z key) cancels."
+      "text": "Blue tiles: where he can move. Red (orange and striped with colour-blind colours): what he can attack from there. Choose a tile and press A again, then pick an action. B (Z key) cancels."
     },
     {
       "on": "target",

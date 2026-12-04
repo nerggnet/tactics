@@ -125,10 +125,17 @@ export function drawTerrainTile(g: Graphics, terrainId: string, px: number, py: 
   }
 }
 
+/** Read when drawing, so a palette change (Options → Colours) shows on the next redraw. */
 const FACTION_COLORS: Readonly<Record<Faction, number>> = {
-  player: PALETTE.player,
-  enemy: PALETTE.enemy,
-  ally: PALETTE.ally,
+  get player() {
+    return PALETTE.player;
+  },
+  get enemy() {
+    return PALETTE.enemy;
+  },
+  get ally() {
+    return PALETTE.ally;
+  },
 };
 
 /** Placeholder unit: a coloured box with the class letter and a tiny HP bar. */

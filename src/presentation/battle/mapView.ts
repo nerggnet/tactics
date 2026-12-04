@@ -10,7 +10,7 @@ import type { GameData, GameState, Pos, UnitState } from "../../engine/types";
 import { art } from "../art";
 import { drawTerrainTile, UnitSprite } from "../sprites";
 import { MapEffects, type Weather } from "./mapEffects";
-import { PALETTE, TILE } from "../theme";
+import { isColorBlind, PALETTE, TILE } from "../theme";
 
 /** What to highlight on the map. */
 export type Highlights = {
@@ -23,6 +23,43 @@ export type Highlights = {
   /** The planned move. */
   readonly path?: readonly Pos[];
 };
+
+/** Overlay patterns for colour-blind mode: attack range striped, danger dotted, staff range crossed. */
+type Pattern = "none" | "stripes" | "dots" | "cross";
+
+/** The diagonal stripe bands of one tile, as polygons clipped to the tile (computed once). */
+const STRIPES: readonly (readonly [number, number])[][] = (() => {
+  const size = TILE - 1;
+  const square: [number, number][] = [[0, 0], [size, 0], [size, size], [0, size]];
+  // Keeps the part of a polygon where f(x, y) >= 0 (Sutherland–Hodgman, one edge).
+  const clip = (pts: [number, number][], f: (x: number, y: number) => number) => {
+    const out: [number, number][] = [];
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length]!;
+      const [fp, fq] = [f(...p), f(...q)];
+      if (fp >= 0) out.push(p);
+      if (fp >= 0 !== fq >= 0) {
+        const t = fp / (fp - fq);
+        out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+      }
+    });
+    return out;
+  };
+  const bands: [number, number][][] = [];
+  for (let d = 2; d < 2 * size; d += 5) {
+    const band = clip(clip(square, (x, y) => x + y - d), (x, y) => d + 2 - (x + y));
+    if (band.length >= 3) bands.push(band);
+  }
+  return bands;
+})();
+
+function drawPattern(g: Graphics, px: number, py: number, pattern: Pattern, color: number): void {
+  const ink = { color: 0x000000, alpha: 0.5 };
+  // Diagonal stripes, two pixels wide, every five pixels: bands between x + y = d and d + 2.
+  if (pattern === "stripes") for (const band of STRIPES) g.poly(band.flatMap(([x, y]) => [px + x, py + y])).fill(ink);
+  else if (pattern === "dots") for (const [dx, dy] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]] as const) g.rect(px + dx, py + dy, 2, 2).fill({ color, alpha: 0.9 });
+  else if (pattern === "cross") g.rect(px + 7, py + 4, 1, 7).fill(ink).rect(px + 4, py + 7, 7, 1).fill(ink);
+}
 
 /** How long each frame of moving terrain (water) shows. */
 const TILE_FRAME_MS = 320;
@@ -213,16 +250,19 @@ export class MapView extends Container {
   /** Draws the highlights (replacing the previous ones). */
   highlight(h: Highlights): void {
     const g = this.overlay.clear();
-    const tile = (key: string, color: number, alpha: number) => {
+    // Colour-blind mode marks each kind of tile with a pattern as well as a colour.
+    const patterned = isColorBlind();
+    const tile = (key: string, color: number, alpha: number, pattern: Pattern = "none") => {
       const [x, y] = key.split(",").map(Number) as [number, number];
       g.rect(x * TILE, y * TILE, TILE - 1, TILE - 1).fill({ color, alpha });
+      if (patterned) drawPattern(g, x * TILE, y * TILE, pattern, color);
     };
-    for (const key of h.danger ?? []) tile(key, PALETTE.threat, 0.22);
+    for (const key of h.danger ?? []) tile(key, PALETTE.threat, 0.22, "dots");
     if (h.threat) {
       for (const key of h.threat.move) tile(key, PALETTE.moveRange, 0.5);
-      for (const key of h.threat.attack) tile(key, PALETTE.attackRange, 0.45);
+      for (const key of h.threat.attack) tile(key, PALETTE.attackRange, 0.45, "stripes");
     }
-    for (const p of h.tiles?.at ?? []) tile(posKey(p), h.tiles!.color, 0.45);
+    for (const p of h.tiles?.at ?? []) tile(posKey(p), h.tiles!.color, 0.45, h.tiles!.color === PALETTE.staffRange ? "cross" : "stripes");
     this.drawPath(h.path ?? []);
   }
 
