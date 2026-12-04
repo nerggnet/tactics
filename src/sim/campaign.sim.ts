@@ -6,10 +6,12 @@ import { env, simulateCampaign, type CampaignReport } from "./campaignSim";
 const RUNS = Number(env("SIM_RUNS") ?? 8);
 /** SIM_MODE=hard simulates Hard mode. */
 const MODE = env("SIM_MODE") === "hard" ? "hard" : "classic";
+/** SIM_SKIRMISH=1: the player also fights every skirmish that opens. */
+const SKIRMISH = env("SIM_SKIRMISH") === "1";
 
 for (const resetOnDeath of [false, true]) it(`full campaign × ${RUNS}, ${resetOnDeath ? "restarting a chapter when someone dies" : "ironman"}`, () => {
   const runs: CampaignReport[] = [];
-  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath, mode: MODE }));
+  for (let seed = 1; seed <= RUNS; seed++) runs.push(simulateCampaign(content, seed, { resetOnDeath, mode: MODE, skirmishes: SKIRMISH }));
 
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
   const f = (n: number, d = 1) => n.toFixed(d).padStart(5);
@@ -51,5 +53,10 @@ for (const resetOnDeath of [false, true]) it(`full campaign × ${RUNS}, ${resetO
   const unarmed = new Map<string, number>();
   for (const r of runs) for (const c of r.chapters) for (const u of c.unarmed) unarmed.set(`${u}@${c.chapterId}`, 1 + (unarmed.get(`${u}@${c.chapterId}`) ?? 0));
   if (unarmed.size) lines.push(`Unarmed when deployed: ${[...unarmed].map(([k, n]) => `${k}×${n}`).join(", ")}`);
+  if (SKIRMISH) {
+    const sum = (k: "fought" | "won") => runs.reduce((n, r) => n + (r.skirmishes?.[k] ?? 0), 0);
+    const fell = runs.flatMap((r) => r.skirmishes?.deaths ?? []);
+    lines.push(`Skirmishes: ${sum("won")}/${sum("fought")} won, ${fell.length} deaths${fell.length ? ` (${fell.join(", ")})` : ""}`);
+  }
   console.log(lines.join("\n"));
 }, 600_000);

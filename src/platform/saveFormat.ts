@@ -59,6 +59,8 @@ const rosterUnit = z.strictObject({
   records: z.strictObject({ chapters: int.min(0), combats: int.min(0), kills: int.min(0) }).optional(),
 });
 
+const skirmish = z.strictObject({ at: z.string(), seed: int.min(0), level: int.min(1) });
+
 const campaign = z.strictObject({
   chapterId: z.string().nullable(),
   roster: z.array(rosterUnit),
@@ -71,6 +73,8 @@ const campaign = z.strictObject({
   history: z.array(z.strictObject({ chapterId: z.string(), turns: int.min(1), fallen: int.min(0) })).optional(),
   bonds: z.record(z.string(), z.strictObject({ points: int.min(0), rank: z.enum(["C", "B", "A"]).optional() })).optional(),
   gold: int.min(0).optional(),
+  skirmishes: z.array(skirmish).optional(),
+  skirmish: skirmish.optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });
@@ -227,6 +231,7 @@ function checkReferences(content: GameContent, c: CampaignState, battle?: GameSt
   const item = (id: string) => content.data.items[id] || missing.push(`item '${id}'`);
   const cls = (id: string) => content.data.classes[id] || missing.push(`class '${id}'`);
   if (c.chapterId !== null && !content.chapters[c.chapterId]) missing.push(`chapter '${c.chapterId}'`);
+  for (const s of [...(c.skirmishes ?? []), ...(c.skirmish ? [c.skirmish] : [])]) if (!content.chapters[s.at]) missing.push(`chapter '${s.at}'`);
   for (const u of c.roster) {
     cls(u.classId);
     u.inventory.forEach((s) => item(s.itemId));

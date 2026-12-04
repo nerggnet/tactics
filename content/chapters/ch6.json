@@ -3,6 +3,10 @@
   "title": "The Capital",
   "map": "ch6",
   "par": 7,
+  "world": {
+    "x": 92,
+    "y": 46
+  },
   "gold": 1500,
   "shop": [
     "vulnerary",

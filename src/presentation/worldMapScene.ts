@@ -1,0 +1,173 @@
+// The world map between chapters: the road travelled so far, the next chapter, and any open
+// skirmishes. The player picks where the army goes next. Drawn in code (no art files).
+
+import { Container, Graphics } from "pixi.js";
+import { chapterNumber, type CampaignState } from "../content/campaign";
+import type { GameContent } from "../content/load";
+import { skirmishReward, type Skirmish } from "../content/skirmish";
+import type { Button } from "./input";
+import type { Scene } from "./scene";
+import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
+import { fitText, label, Panel } from "./ui";
+
+export type WorldChoice = { readonly kind: "chapter" } | { readonly kind: "skirmish"; readonly skirmish: Skirmish };
+
+const SEA = 0x2a5596;
+const SEA_LIGHT = 0x4a78b8;
+const LAND = 0x6aa04e;
+const LAND_DARK = 0x46783a;
+const SAND = 0xd8c07a;
+const MOUNTAIN = 0x8a7458;
+const ROAD = 0xf2e6c0;
+
+// Coastlines and features, in screen pixels. Places (chapter `world`) stay above the panel.
+const VELDEN = [6, 30, 40, 18, 90, 22, 120, 30, 126, 60, 118, 80, 126, 104, 122, 128, 130, 150, 100, 156, 60, 156, 20, 150, 8, 120, 4, 80];
+const VARNHOLD = [160, 30, 200, 20, 236, 28, 236, 150, 170, 150, 162, 120, 170, 96, 158, 70];
+const DESERT = [168, 86, 200, 82, 214, 112, 178, 128, 166, 110];
+const MOUNTAINS: ReadonlyArray<readonly [number, number]> = [[26, 50], [52, 48], [18, 66], [58, 58]];
+const TREES: ReadonlyArray<readonly [number, number]> = [[62, 62], [74, 60], [82, 68], [60, 78], [80, 80], [86, 74]];
+
+const PANEL_H = 30;
+
+export class WorldMapScene implements Scene {
+  readonly root = new Container();
+  private readonly marks = new Graphics();
+  private readonly panel = new Panel(SCREEN_W - 8, PANEL_H);
+  private readonly heading = label("", { bold: true });
+  private readonly detail = label("", { size: 7, color: PALETTE.textDim });
+  private readonly choices: WorldChoice[];
+  private index = 0;
+  private time = 0;
+
+  constructor(
+    private readonly content: GameContent,
+    private readonly campaign: CampaignState,
+    private readonly onChoose: (choice: WorldChoice) => void,
+  ) {
+    this.choices = [{ kind: "chapter" }, ...(campaign.skirmishes ?? []).map((skirmish) => ({ kind: "skirmish" as const, skirmish }))];
+    const title = label("Velden and Varnhold", { size: 7, color: PALETTE.textDim });
+    title.position.set(6, 3);
+    const gold = label(`${campaign.gold ?? 0} gold`, { size: 7, color: PALETTE.crit });
+    gold.anchor.set(1, 0);
+    gold.position.set(SCREEN_W - 6, 3);
+    this.panel.position.set(4, SCREEN_H - PANEL_H - 4);
+    this.heading.position.set(6, 3);
+    this.detail.position.set(6, 17);
+    this.panel.addChild(this.heading, this.detail);
+    this.root.addChild(this.background(), this.marks, title, gold, this.panel);
+    this.render();
+  }
+
+  /** The chapter a choice leads to (for a skirmish, where it is fought). */
+  private placeOf(choice: WorldChoice): string {
+    return choice.kind === "chapter" ? this.campaign.chapterId! : choice.skirmish.at;
+  }
+
+  private pos(chapterId: string): { x: number; y: number } {
+    return this.content.chapters[chapterId]!.world;
+  }
+
+  private background(): Graphics {
+    const g = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(SEA);
+    for (let y = 8; y < SCREEN_H; y += 12) for (let x = (y / 12) % 2 ? 4 : 10; x < SCREEN_W; x += 16) g.rect(x, y, 4, 1).fill(SEA_LIGHT);
+    for (const coast of [VELDEN, VARNHOLD]) g.poly(coast).fill(LAND).stroke({ width: 2, color: LAND_DARK });
+    g.poly(DESERT).fill(SAND);
+    for (const [x, y] of MOUNTAINS) g.poly([x - 6, y + 5, x, y - 5, x + 6, y + 5]).fill(MOUNTAIN).poly([x - 2, y - 2, x, y - 5, x + 2, y - 2]).fill(0xeeeeee);
+    for (const [x, y] of TREES) g.circle(x, y, 3).fill(LAND_DARK);
+    const name = (text: string, x: number, y: number) => {
+      const t = label(text, { size: 7, bold: true, color: 0x22381c });
+      t.alpha = 0.6;
+      t.position.set(x, y);
+      g.addChild(t);
+    };
+    name("VELDEN", 30, 34);
+    name("VARNHOLD", 164, 34);
+    const sea = label("Gray Sea", { size: 7, color: 0xb8cce8 });
+    sea.alpha = 0.8;
+    sea.position.set(128, 60);
+    g.addChild(sea);
+    return g;
+  }
+
+  private render(): void {
+    const g = this.marks.clear();
+    const done = this.campaign.completed.filter((id) => this.content.chapters[id]);
+    const next = this.campaign.chapterId;
+    // The road: every chapter won, in order, then the next one.
+    const road = [...done, ...(next ? [next] : [])].map((id) => this.pos(id));
+    for (let i = 1; i < road.length; i++) {
+      const [a, b] = [road[i - 1]!, road[i]!];
+      const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 4));
+      for (let s = 0; s < steps; s += 2) {
+        const t = s / steps;
+        g.rect(Math.round(a.x + (b.x - a.x) * t), Math.round(a.y + (b.y - a.y) * t), 2, 2).fill(ROAD);
+      }
+    }
+    for (const id of done) {
+      const p = this.pos(id);
+      g.circle(p.x, p.y, 3).fill(PALETTE.panelBorder).stroke({ width: 1, color: PALETTE.panelShadow });
+    }
+    const pulse = 1 + Math.round((Math.sin(this.time / 200) + 1) / 2);
+    if (next) {
+      const p = this.pos(next);
+      g.circle(p.x, p.y, 3 + pulse).fill(PALETTE.cursor).stroke({ width: 1, color: PALETTE.cursorShadow });
+    }
+    for (const c of this.choices) {
+      if (c.kind !== "skirmish") continue;
+      const p = this.pos(c.skirmish.at);
+      g.poly([p.x, p.y - 6, p.x + 5, p.y - 1, p.x, p.y + 4, p.x - 5, p.y - 1]).fill(PALETTE.enemy).stroke({ width: 1, color: PALETTE.panelShadow });
+    }
+    // The cursor: corner brackets around the chosen place.
+    const sel = this.pos(this.placeOf(this.choices[this.index]!));
+    const r = 8;
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      const cx = sel.x + dx * r;
+      const cy = sel.y + dy * r;
+      g.rect(cx - (dx > 0 ? 3 : 0), cy - (dy > 0 ? 0 : 0), 4, 1).fill(PALETTE.cursor).rect(cx, cy - (dy > 0 ? 3 : 0), 1, 4).fill(PALETTE.cursor);
+    }
+    this.describe();
+  }
+
+  private describe(): void {
+    const c = this.choices[this.index]!;
+    const chapter = this.content.chapters[this.placeOf(c)]!;
+    const more = this.choices.length > 1 ? "  ·  ←→ choose" : "";
+    if (c.kind === "chapter") {
+      this.heading.text = `Chapter ${chapterNumber(this.content, chapter.id)}: ${chapter.title}`;
+      this.detail.text = `The next battle  ·  A: march on${more}`;
+    } else {
+      this.heading.text = `Skirmish at ${chapter.title}`;
+      this.detail.text = `Enemies Lv ${c.skirmish.level}  ·  ${skirmishReward(this.campaign, c.skirmish)} gold  ·  A: fight${more}`;
+    }
+    fitText(this.heading, SCREEN_W - 24, 8);
+    fitText(this.detail, SCREEN_W - 24, 7, 6);
+  }
+
+  update(dtMs: number, buttons: readonly Button[]): void {
+    this.time += dtMs;
+    for (const b of buttons) {
+      if (b === "left" || b === "up") this.index = (this.index - 1 + this.choices.length) % this.choices.length;
+      else if (b === "right" || b === "down") this.index = (this.index + 1) % this.choices.length;
+      else if (b === "a" || b === "start") return this.onChoose(this.choices[this.index]!);
+    }
+    this.render();
+  }
+
+  /** A tap on a place selects it; a tap on the selected place (or the panel) chooses it. */
+  tap(x: number, y: number): void {
+    const hit = this.choices.findIndex((c) => {
+      const p = this.pos(this.placeOf(c));
+      return Math.abs(p.x - x) <= 9 && Math.abs(p.y - y) <= 9;
+    });
+    if (hit === this.index || (hit < 0 && y >= SCREEN_H - PANEL_H - 4)) return this.onChoose(this.choices[this.index]!);
+    if (hit >= 0) {
+      this.index = hit;
+      this.render();
+    }
+  }
+
+  /** What is on screen, for end-to-end tests (?e2e). */
+  debugInfo(): Record<string, unknown> {
+    return { choices: this.choices.map((c) => (c.kind === "chapter" ? "chapter" : `skirmish:${c.skirmish.at}`)), index: this.index, heading: this.heading.text };
+  }
+}

@@ -248,6 +248,8 @@ export const chapterFileSchema = z.strictObject({
   next: idSchema.optional(),
   /** Turns a good player needs; the chapter's rank compares the turns taken with it. */
   par: z.int().min(1),
+  /** Where the chapter is on the world map (screen pixels; clear of the title line and the info panel). */
+  world: z.strictObject({ x: z.int().min(8).max(231), y: z.int().min(16).max(118) }),
   /** Gold paid to the army for winning the chapter. */
   gold: z.int().min(0).default(0),
   /** What the shop in this chapter's preparations sells. */

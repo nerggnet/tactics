@@ -3,6 +3,10 @@
   "title": "Duskwood",
   "map": "ch4",
   "par": 8,
+  "world": {
+    "x": 70,
+    "y": 70
+  },
   "gold": 1000,
   "shop": [
     "vulnerary",

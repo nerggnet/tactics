@@ -3,6 +3,10 @@
   "title": "Saltmere",
   "map": "ch8",
   "par": 7,
+  "world": {
+    "x": 96,
+    "y": 105
+  },
   "gold": 1500,
   "shop": [
     "vulnerary",

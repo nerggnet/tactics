@@ -2,13 +2,15 @@
 // Owns the campaign, the save slot in use and the current scene.
 
 import type { Container } from "pixi.js";
-import { createBattle } from "../content/battle";
+import { createBattle, skirmishBattle } from "../content/battle";
 import {
   campaignAt,
   deployedUnits,
   deploySlotCount,
   fallenInBattle,
   finishChapter,
+  finishSkirmish,
+  START_GOLD,
   finishedCampaign,
   lastChapter,
   chapterLines,
@@ -21,6 +23,8 @@ import {
 import type { GameContent } from "../content/load";
 import { mostKills } from "../content/records";
 import { raiseBond } from "../content/supports";
+import { prepareSkirmish, skirmishReward, type Skirmish } from "../content/skirmish";
+import { WorldMapScene } from "./worldMapScene";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
 import type { SaveStore, Saves } from "../platform/saves";
@@ -33,7 +37,7 @@ import { OptionsScene } from "./optionsScene";
 import { BackupScene, CreditsScene, HelpScene, MessageScene, ModeScene, SlotScene, TitleScene } from "./menuScenes";
 import { requestPersistentStorage } from "../platform/backupFile";
 import { backupActions } from "./backupActions";
-import { chapterHeading, chapterSummary, endingPages } from "./chapterText";
+import { chapterHeading, chapterSummary, endingPages, skirmishSummary } from "./chapterText";
 import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
@@ -162,6 +166,7 @@ export class Game {
       ...(s instanceof MessageScene ? { title: s.title, body: s.body } : {}),
       ...(s instanceof BattleScene ? { battle: s.debugInfo() } : {}),
       ...(s instanceof PrepScene ? { prep: s.debugInfo() } : {}),
+      ...(s instanceof WorldMapScene ? { world: s.debugInfo() } : {}),
       ...(s instanceof DialogueScene ? { heading: s.heading } : {}),
       chapterId: this.campaign?.chapterId ?? null,
     };
@@ -180,7 +185,8 @@ export class Game {
       restart: () => {
         if (!(this.scene instanceof BattleScene) || !this.campaign?.chapterId) return false;
         const campaign = withBattleCheats(this.campaign, this.scene.currentState);
-        this.run(() => this.leaveBattle().then(() => this.playChapter(campaign, false)));
+        const skirmish = this.battle?.prepared.skirmish;
+        this.run(() => this.leaveBattle().then(() => (skirmish ? this.playSkirmish(campaign, skirmish) : this.playChapter(campaign, false))));
         return true;
       },
       jumpTo: (chapterId) => {
@@ -360,7 +366,9 @@ export class Game {
       this.show(new MessageScene("Campaign complete", "This story has been played to the end. Start a new game to play again.", () => void this.showTitle()));
       return;
     }
-    this.playChapter(save.campaign);
+    // After the first chapter the campaign goes on from the world map.
+    if (save.campaign.completed.length > 0) this.showWorldMap(save.campaign);
+    else this.playChapter(save.campaign);
   }
 
   private async resume(): Promise<void> {
@@ -378,24 +386,46 @@ export class Game {
     return new Set(campaign.roster.map((u) => u.name));
   }
 
+  /** Between chapters: the world map, where the next chapter or a skirmish is chosen. */
+  private showWorldMap(campaign: CampaignState): void {
+    this.campaign = campaign;
+    this.show(
+      new WorldMapScene(this.content, campaign, (choice) =>
+        choice.kind === "chapter" ? this.playChapter(campaign) : this.playSkirmish(campaign, choice.skirmish),
+      ),
+      "prep",
+    );
+  }
+
+  /** The preparations screen for `prepared` (a chapter's or a skirmish's), with `slots` deploy slots. */
+  private showPrep(prepared: CampaignState, slots: number, fight: (p: CampaignState) => void, onSupports = false): void {
+    this.show(
+      new PrepScene(
+        this.content,
+        prepared,
+        slots,
+        prepared.deployment ?? deployedUnits(prepared, slots).map((u) => u.id),
+        fight,
+        (edited, key) => this.run(() => this.watchSupport(edited, key, (raised) => this.showPrep(raised, slots, fight, true))),
+        onSupports,
+      ),
+    );
+  }
+
+  /** A skirmish: preparations, then the battle on the chapter's map. */
+  private playSkirmish(campaign: CampaignState, skirmish: Skirmish): void {
+    this.campaign = campaign;
+    const prepared = prepareSkirmish(campaign, skirmish, START_GOLD);
+    this.showPrep(prepared, deploySlotCount(this.content, skirmish.at), (p) => this.showBattle(p, skirmishBattle(this.content, p)));
+  }
+
   private playChapter(campaign: CampaignState, withIntro = true): void {
     this.campaign = campaign;
     const prepared = prepareChapter(this.content, campaign);
     const chapter = this.content.chapters[prepared.chapterId!]!;
     const slots = deploySlotCount(this.content, chapter.id);
     const fight = (p: CampaignState) => this.showBattle(p, createBattle(this.content, p, this.options.seed));
-    const begin = (p = prepared, onSupports = false): void =>
-      this.show(
-        new PrepScene(
-          this.content,
-          p,
-          slots,
-          p.deployment ?? deployedUnits(p, slots).map((u) => u.id),
-          fight,
-          (edited, key) => this.run(() => this.watchSupport(edited, key, (raised) => begin(raised, true))),
-          onSupports,
-        ),
-      );
+    const begin = (): void => this.showPrep(prepared, slots, fight);
     if (withIntro && chapter.intro.length > 0) {
       this.show(new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "intro", prepared), this.allies(prepared), () => begin()));
     } else {
@@ -418,13 +448,23 @@ export class Game {
   }
 
   private showBattle(prepared: CampaignState, battle: GameState): void {
-    const chapterId = prepared.chapterId!;
-    const scene = new BattleScene(this.content, chapterId, battle, {
+    const skirmish = prepared.skirmish;
+    const chapterId = skirmish?.at ?? prepared.chapterId!;
+    // A lost skirmish costs nothing: back to the world map as it was.
+    const defeated = () => {
+      const campaign = withBattleCheats(this.campaign!, scene.currentState);
+      return skirmish ? this.showWorldMap(campaign) : this.playChapter(campaign, false);
+    };
+    const scene = new BattleScene(
+      this.content,
+      chapterId,
+      battle,
+      {
         speed: () => this.settings.animationSpeed,
         battleScenes: () => this.settings.battleScenes,
         onOptions: () => this.openOptions(),
-        onVictory: (final) => this.run(() => this.leaveBattle().then(() => this.chapterWon(prepared, final))),
-        onDefeat: () => this.run(() => this.leaveBattle().then(() => this.playChapter(withBattleCheats(this.campaign!, scene.currentState), false))),
+        onVictory: (final) => this.run(() => this.leaveBattle().then(() => (skirmish ? this.skirmishWon(prepared, final) : this.chapterWon(prepared, final)))),
+        onDefeat: () => this.run(() => this.leaveBattle().then(defeated)),
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {
@@ -433,7 +473,9 @@ export class Game {
                 await this.showTitle();
               })
           : null,
-      });
+      },
+      skirmish !== undefined,
+    );
     this.battle = { scene, prepared };
     this.show(scene);
   }
@@ -479,7 +521,7 @@ export class Game {
     });
 
     const afterSummary = () => {
-      if (next.chapterId) this.playChapter(next);
+      if (next.chapterId) this.showWorldMap(next);
       else this.showEnding(next);
     };
     const showSummary = () => this.show(new MessageScene(`${chapter.title}: complete`, summary, afterSummary), "keep");
@@ -491,6 +533,23 @@ export class Game {
     } else {
       showSummary();
     }
+  }
+
+  private async skirmishWon(prepared: CampaignState, final: GameState): Promise<void> {
+    const skirmish = prepared.skirmish!;
+    const next = finishSkirmish(this.content, prepared, final);
+    this.campaign = next;
+    if (this.slot) await this.saves.saveCampaign(this.slot, next);
+    const best = mostKills(final.tally);
+    const summary = skirmishSummary({
+      slot: this.slot,
+      fallen: fallenInBattle(this.content, prepared, final).map((u) => u.name),
+      best: best ? { name: next.roster.find((u) => u.id === best.unitId)?.name ?? best.unitId, kills: best.kills } : null,
+      casual: next.mode === "casual",
+      cheated: final.cheated === true,
+      gold: { reward: skirmishReward(prepared, skirmish), total: next.gold ?? 0 },
+    });
+    this.show(new MessageScene(`Skirmish at ${this.content.chapters[skirmish.at]!.title}: won`, summary, () => this.showWorldMap(next)), "keep");
   }
 
   /** The final chapter's outro, then the epilogue. */
@@ -533,6 +592,7 @@ function sceneName(s: Scene | null): string {
     [ModeScene, "mode"],
     [OptionsScene, "options"],
     [MessageScene, "message"],
+    [WorldMapScene, "world"],
   ];
   return names.find(([type]) => s instanceof type)?.[1] ?? "other";
 }

@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { decideAction } from "../engine/ai";
+import { getUnit } from "../engine/grid";
+import { apply } from "../engine/reducer";
+import type { GameState } from "../engine/types";
+import { createBattle, skirmishBattle } from "./battle";
+import { campaignAt, chapterOrder, finishChapter, finishSkirmish, prepareChapter, START_GOLD, type CampaignState } from "./campaign";
+import { content } from "./index";
+import { armyLevel, EXTRA_ENEMIES, HARD_SKIRMISHES, LEVELS_BELOW, newSkirmishes, pickEnemies, prepareSkirmish, SKIRMISHES, skirmishReward, type Skirmish } from "./skirmish";
+
+const order = chapterOrder(content);
+
+/** The campaign right after winning `chapterId` (everyone deployed survives, as the battle began). */
+function after(chapterId: string, mode?: "hard"): CampaignState {
+  const prepared = prepareChapter(content, { ...campaignAt(content, chapterId), ...(mode ? { mode } : {}) });
+  return finishChapter(content, prepared, createBattle(content, prepared, 7));
+}
+
+describe("skirmishes", () => {
+  it("open after a victory, at places already won, fixed when they open", () => {
+    const c = after(order[3]!);
+    expect(c.skirmishes).toHaveLength(SKIRMISHES);
+    const places = c.skirmishes!.map((s) => s.at);
+    expect(new Set(places).size).toBe(places.length);
+    for (const at of places) expect(c.completed).toContain(at);
+    expect(c.skirmishes).toEqual(after(order[3]!).skirmishes); // the same battle seed gives the same skirmishes
+    expect(after(order[3]!, "hard").skirmishes).toHaveLength(HARD_SKIRMISHES);
+  });
+
+  it("are two levels below the army (one on Hard), and none once the campaign is over", () => {
+    const c = after(order[5]!);
+    expect(c.skirmishes![0]!.level).toBe(Math.max(1, armyLevel(content, c) - LEVELS_BELOW));
+    expect(newSkirmishes(content, { ...c, mode: "hard" }, 1)[0]!.level).toBe(armyLevel(content, c) - LEVELS_BELOW + 1);
+    expect(newSkirmishes(content, { ...c, chapterId: null }, 1)).toEqual([]);
+  });
+
+  it("count promoted units as higher in the army's level", () => {
+    const c = after(order[2]!);
+    const promoted = { ...c, roster: c.roster.map((u) => (u.id === "bryn" ? { ...u, classId: "paladin" } : u)) };
+    expect(armyLevel(content, promoted)).toBeGreaterThan(armyLevel(content, c));
+  });
+
+  it("pick their enemies in a seeded order", () => {
+    expect(pickEnemies(10, 4, 42)).toEqual(pickEnemies(10, 4, 42));
+    expect(pickEnemies(10, 4, 42)).toHaveLength(4);
+    expect(new Set(pickEnemies(10, 10, 42)).size).toBe(10);
+    expect(pickEnemies(3, 8, 1)).toHaveLength(3);
+  });
+
+  it.each(order.slice(0, -1))("can be fought on the map of %s", (chapterId) => {
+    const campaign = prepareChapter(content, campaignAt(content, order[order.indexOf(chapterId) + 1]!));
+    const s: Skirmish = { at: chapterId, seed: 99, level: 8 };
+    const battle = skirmishBattle(content, prepareSkirmish(campaign, s, START_GOLD));
+    const players = battle.units.filter((u) => u.faction === "player");
+    const enemies = battle.units.filter((u) => u.faction === "enemy");
+    expect(players.length).toBeGreaterThan(0);
+    expect(enemies.length).toBeGreaterThan(0);
+    expect(enemies.length).toBeLessThanOrEqual(players.length + EXTRA_ENEMIES);
+    for (const e of enemies) expect(e).toMatchObject({ level: 8, faction: "enemy" });
+    expect(enemies.some((e) => e.isBoss || e.ai)).toBe(false);
+    expect(battle.objective).toEqual({ type: "rout" });
+    // Nobody shares a tile, and the enemy phase plays.
+    expect(new Set(battle.units.map((u) => `${u.pos.x},${u.pos.y}`)).size).toBe(battle.units.length);
+    let s2: GameState = battle;
+    const step = (a: Parameters<typeof apply>[2]) => {
+      const r = apply(content.data, s2, a);
+      if (!r.ok) throw new Error(r.error);
+      s2 = r.state;
+    };
+    step({ type: "end-phase" });
+    for (let i = 0; i < 40 && s2.phase === "enemy" && s2.outcome === "ongoing"; i++) {
+      const next = s2.units.find((u) => u.faction === "enemy" && !u.hasActed);
+      step(next ? decideAction(content.data, s2, next.id) : { type: "end-phase" });
+    }
+  });
+});
+
+describe("winning a skirmish", () => {
+  const c = after(order[3]!);
+  const s = c.skirmishes![0]!;
+  const prepared = prepareSkirmish(c, s, START_GOLD);
+  const battle = skirmishBattle(content, prepared);
+
+  it("pays its reward, closes it, and leaves the next chapter as it was", () => {
+    const lord = battle.units.find((u) => u.isLord)!;
+    const final = { ...battle, units: battle.units.filter((u) => u.faction === "player"), tally: { [lord.id]: { combats: 2, kills: 1 } } };
+    const next = finishSkirmish(content, prepared, final);
+    expect(next.chapterId).toBe(c.chapterId);
+    expect(next.completed).toEqual(c.completed);
+    expect(next.history).toEqual(c.history);
+    expect(next.gold).toBe((c.gold ?? 0) + skirmishReward(c, s));
+    expect(next.skirmishes).toEqual(c.skirmishes!.slice(1));
+    expect(next.skirmish).toBeUndefined();
+    expect(next.deployment).toBeUndefined();
+    // Fights and kills count in the records, but it isn't a chapter.
+    const before = c.roster.find((u) => u.id === lord.id)!.records!;
+    expect(next.roster.find((u) => u.id === lord.id)!.records).toEqual({ chapters: before.chapters, combats: before.combats + 2, kills: before.kills + 1 });
+  });
+
+  it("is deadly in Classic: a unit lost there is gone", () => {
+    const victim = battle.units.find((u) => u.faction === "player" && !u.isLord)!;
+    const final = { ...battle, units: battle.units.filter((u) => u.faction === "player" && u.id !== victim.id) };
+    const next = finishSkirmish(content, prepared, final);
+    expect(next.roster.find((u) => u.id === victim.id)).toMatchObject({ status: "dead", diedIn: s.at });
+    expect(getUnit(final, victim.id)).toBeUndefined();
+  });
+});

@@ -3,6 +3,10 @@
   "title": "Port Hale",
   "map": "ch9",
   "par": 9,
+  "world": {
+    "x": 116,
+    "y": 115
+  },
   "gold": 1500,
   "shop": [
     "vulnerary",

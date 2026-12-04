@@ -3,6 +3,10 @@
   "title": "The Ashen Coast",
   "map": "ch7",
   "par": 10,
+  "world": {
+    "x": 104,
+    "y": 79
+  },
   "gold": 1200,
   "shop": [
     "vulnerary",

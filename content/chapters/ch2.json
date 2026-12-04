@@ -3,6 +3,10 @@
   "title": "The Old Fort",
   "map": "ch2",
   "par": 11,
+  "world": {
+    "x": 28,
+    "y": 85
+  },
   "gold": 1000,
   "shop": [
     "vulnerary",

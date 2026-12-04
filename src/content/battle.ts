@@ -4,6 +4,8 @@ import { getItem, isConsumable } from "../engine/items";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type RankType, type Stats, type UnitState } from "../engine/types";
 import { campaignAt, chapterNumber, deployedUnits, prepareChapter, type CampaignState } from "./campaign";
 import type { ChapterDef, GameContent } from "./load";
+import type { ParsedMap } from "./tiled";
+import { EXTRA_ENEMIES, pickEnemies } from "./skirmish";
 import { battleBonds } from "./supports";
 import type { EnemySpec } from "./schema";
 
@@ -34,25 +36,7 @@ export function createBattle(
   const parsed = content.maps[chapter.map];
   if (!parsed) throw new Error(`Chapter '${chapterId}' uses missing map '${chapter.map}'`);
 
-  const party = deployedUnits(campaign, parsed.deploySlots.length).map(
-    (u, i): UnitState => ({
-      id: u.id,
-      name: u.name,
-      classId: u.classId,
-      faction: "player",
-      level: u.level,
-      exp: u.exp,
-      pos: parsed.deploySlots[i]!,
-      hp: u.stats.hp,
-      stats: u.stats,
-      growths: u.growths,
-      inventory: u.inventory,
-      weaponRanks: u.weaponRanks,
-      hasActed: false,
-      hasMoved: false,
-      ...(u.isLord ? { isLord: true } : {}),
-    }),
-  );
+  const party = partyOnMap(campaign, parsed);
 
   // Hard mode strengthens the enemies, except those who can be talked into joining.
   const recruitable = new Set(chapter.talks.filter((t) => t.recruit).map((t) => t.to));
@@ -90,6 +74,75 @@ export function createBattle(
       };
     }),
   };
+}
+
+/**
+ * The battle for the skirmish `prepared` is set up for: the chapter's map, a seeded pick of its
+ * ordinary enemies (no bosses or named characters) at the skirmish's level, all coming for the
+ * army; rout to win. No villages, chests, talks, reinforcements or fog.
+ */
+export function skirmishBattle(content: GameContent, prepared: CampaignState): GameState {
+  const s = prepared.skirmish;
+  const chapter = s ? content.chapters[s.at] : undefined;
+  if (!s || !chapter) throw new Error("Not set up for a skirmish");
+  const parsed = content.maps[chapter.map]!;
+  const party = partyOnMap(prepared, parsed);
+  const recruitable = new Set(chapter.talks.map((t) => t.to));
+  // Each spawn tile once (reinforcement waves often share one), never a deploy slot.
+  const taken = new Set(parsed.deploySlots.map((p) => `${p.x},${p.y}`));
+  const candidates = [...chapter.enemies, ...chapter.reinforcements].filter((e) => {
+    const p = parsed.objects.get(e.spawn)!.pos;
+    const key = `${p.x},${p.y}`;
+    if (!e.classId || e.unit || e.boss || recruitable.has(e.spawn) || taken.has(key)) return false;
+    taken.add(key);
+    return true;
+  });
+  const enemies = pickEnemies(candidates.length, party.length + EXTRA_ENEMIES, s.seed).map((i) => {
+    const { ai: _a, zone: _z, bonus: _b, name: _n, ...plain } = candidates[i]!;
+    return enemyUnit(content, chapter, { ...plain, level: s.level });
+  });
+  const bonds = battleBonds(content, prepared, party.map((u) => u.id));
+  return {
+    ...(bonds.length > 0 ? { bonds } : {}),
+    ...(prepared.gold ? { gold: prepared.gold } : {}),
+    map: parsed.map,
+    units: [...party, ...enemies],
+    turn: 1,
+    phase: "player",
+    objective: { type: "rout" },
+    outcome: "ongoing",
+    rng: s.seed,
+    convoy: prepared.convoy,
+    reinforcements: [],
+    villages: [],
+    chests: [],
+    talks: [],
+    ...(prepared.mode === "casual" ? { casual: true } : {}),
+    ...(prepared.instantLevel ? { instantLevel: true } : {}),
+  };
+}
+
+/** The deployed units on the map's deploy slots, in deployment order, at full HP. */
+function partyOnMap(campaign: CampaignState, parsed: ParsedMap): UnitState[] {
+  return deployedUnits(campaign, parsed.deploySlots.length).map(
+    (u, i): UnitState => ({
+      id: u.id,
+      name: u.name,
+      classId: u.classId,
+      faction: "player",
+      level: u.level,
+      exp: u.exp,
+      pos: parsed.deploySlots[i]!,
+      hp: u.stats.hp,
+      stats: u.stats,
+      growths: u.growths,
+      inventory: u.inventory,
+      weaponRanks: u.weaponRanks,
+      hasActed: false,
+      hasMoved: false,
+      ...(u.isLord ? { isLord: true } : {}),
+    }),
+  );
 }
 
 const enemyId = (spawn: string) => `enemy_${spawn}`;

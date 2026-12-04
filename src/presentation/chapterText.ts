@@ -42,6 +42,21 @@ export function chapterSummary(s: ChapterSummary): string {
   ].join("\n");
 }
 
+/** The message after a won skirmish: who did best, the reward, who fell, where it was saved. */
+export function skirmishSummary(s: Omit<ChapterSummary, "turns" | "par">): string {
+  return [
+    ...(s.best ? [`Best: ${s.best.name}, ${s.best.kills} defeated`] : []),
+    ...(s.gold && s.gold.reward > 0 ? [`Reward: ${s.gold.reward} gold (${s.gold.total} in all)`] : []),
+    s.fallen.length === 0
+      ? "Everyone made it through."
+      : s.casual
+        ? `${s.fallen.join(", ")} fell, and will rejoin for the next battle.`
+        : `Fallen: ${s.fallen.join(", ")}.`,
+    s.slot ? `Progress saved to slot ${s.slot.slice(-1)}.` : "Progress is not saved in this run.",
+    ...(s.cheated ? ["Cheats were used in this battle; the save is marked."] : []),
+  ].join("\n");
+}
+
 /** After the final chapter: one page per surviving character, then "The End". */
 export function endingPages(content: GameContent, campaign: CampaignState): Array<{ title: string; text: string }> {
   const { endings, fallen } = epilogue(content, campaign);

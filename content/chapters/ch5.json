@@ -3,6 +3,10 @@
   "title": "Brenn",
   "map": "ch5",
   "par": 6,
+  "world": {
+    "x": 64,
+    "y": 95
+  },
   "gold": 1000,
   "shop": [
     "vulnerary",

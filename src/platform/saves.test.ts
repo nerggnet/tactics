@@ -53,6 +53,20 @@ describe.each<[string, () => SaveStore]>([
     await saves.clearSuspend();
   });
 
+  it("keeps open skirmishes and the one being fought", async () => {
+    const saves = new Saves(makeStore(), content);
+    const skirmishes = [{ at: content.firstChapter, seed: 12, level: 3 }];
+    const c = { ...prepared, skirmishes };
+    await saves.saveCampaign("slot2", c);
+    expect((await saves.loadCampaign("slot2"))?.campaign).toEqual(c);
+    const fighting = { ...c, skirmish: skirmishes[0]! };
+    await saves.suspend("slot2", c, fighting, battle);
+    expect((await saves.loadSuspend())?.prepared).toEqual(fighting);
+    await saves.clearSuspend();
+    await saves.saveCampaign("slot2", { ...c, skirmishes: [{ at: "nowhere", seed: 1, level: 1 }] });
+    expect((await saves.slots()).find((s) => s.slot === "slot2")).toMatchObject({ state: "error" });
+  });
+
   it("reports unreadable slots instead of failing", async () => {
     const store = makeStore();
     await store.save("slot3", { hello: "world" });

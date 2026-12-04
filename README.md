@@ -163,6 +163,15 @@ the first time something new comes up (selecting and moving, the forecast, the e
 and each new kind of objective).
 
 
+**World map and skirmishes:** after each chapter's summary (and on *Continue*) a map of
+Velden and Varnhold shows the road so far. Choose the next chapter (pulsing yellow) or a
+**skirmish** (red): winning a chapter opens two at places already won (one on Hard). A
+skirmish is fought on that chapter's map against a seeded pick of its ordinary enemies (no
+bosses), two levels below the army (one on Hard), at most one more than you deploy; rout them
+for EXP and a gold reward. Deaths count as in chapters; losing one costs nothing else (back to
+the map). Skirmishes add to supports and records, but not to ranks. `SIM_SKIRMISH=1 npm run
+sim` lets the simulated player fight them all.
+
 **Gold and the shop:** a new campaign starts with 1,200 gold; every chapter won pays a reward
 (shown in the summary), and some villages give gold. The preparations screen's **Shop** sells
 that chapter's stock, which grows through the campaign (Salves, steel and later silver

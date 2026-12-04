@@ -333,6 +333,27 @@ The forecast is computed by the same engine function as the resolution, so it ne
   Ranger, Mage Knight, Templar, Blademaster, Nightblade, Warlock, Reaver).
 - The simulation spreads its choices over the army by unit id, so both branches are played.
 
+### 5.5g World map and skirmishes
+
+- Each chapter has a place on the world map (`world`: screen pixels). The world map
+  (`presentation/worldMapScene.ts`, drawn in code) shows the chapters won, the road between
+  them, the next chapter and the open skirmishes; it comes after each chapter's summary and on
+  Continue (once a chapter is won).
+- `finishChapter` opens new skirmishes in place of any not fought (`content/skirmish.ts`): two
+  (Hard: one) at different places won, each fixed when it opens: place, seed (from the battle's
+  RNG) and enemy level (the army's average level, promoted units counting 15 more, minus 2;
+  Hard minus 1).
+- `skirmishBattle` builds it on the chapter's map: a seeded pick of the chapter's generic
+  enemies and reinforcements (no bosses, named or recruitable units; each spawn tile once),
+  at most one more than the army deploys, all aggressive; rout; no villages, chests, talks or
+  fog. The prepared campaign carries `skirmish` (also in suspend saves).
+- `finishSkirmish`: the same roster rules as a chapter (deaths, Casual returns, records without
+  a chapter, bonds), the reward (200 + 100 per place in the campaign), the skirmish closed;
+  the next chapter is unchanged. A lost skirmish returns to the world map.
+- Tuning: with 3 extra enemies one level down, 23% of the simulated player's skirmishes cost
+  a life (2–4 deaths per campaign). With the current numbers about 15% do, while fighting them
+  all lifts the army well above the enemies' levels.
+
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
@@ -526,6 +547,7 @@ Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
        Suspend (map menu) → save mid-battle → title
   → Chapter outro dialogue
   → Summary ("progress saved", who fell) — the campaign is saved automatically
+  → World map: the next chapter, or a skirmish (→ preparations → battle → summary → world map)
   → next chapter, or after the last one the epilogue: one page per surviving character
     (their `ending` in units.json), then "The End" naming the fallen
 ```

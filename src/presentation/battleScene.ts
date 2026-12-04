@@ -84,6 +84,8 @@ export class BattleScene implements Scene {
     private readonly chapterId: string,
     initial: GameState,
     private readonly callbacks: BattleCallbacks,
+    /** A skirmish on this chapter's map: no chapter tips, and a defeat goes back to the world map. */
+    private readonly skirmish = false,
   ) {
     this.data = content.data;
     this.state = initial;
@@ -142,7 +144,7 @@ export class BattleScene implements Scene {
 
   /** Shows the chapter's tip for `on`, once per battle. */
   private showHint(on: "start" | "move" | "target" | "enemy-phase"): void {
-    if (this.shownHints.has(on)) return;
+    if (this.skirmish || this.shownHints.has(on)) return;
     const hint = this.chapter.hints.find((h) => h.on === on);
     if (!hint) return;
     this.shownHints.add(on);
@@ -160,7 +162,10 @@ export class BattleScene implements Scene {
     const hud = this.hud;
     hud.banner.hide();
     if (mode.kind === "banner") hud.banner.show(mode.phase, this.state.turn);
-    if (mode.kind === "title") hud.banner.showText(this.chapter.title, `Chapter ${chapterNumber(this.content, this.chapterId)}`, PALETTE.panelFill);
+    if (mode.kind === "title") {
+      const over = this.skirmish ? "Skirmish" : `Chapter ${chapterNumber(this.content, this.chapterId)}`;
+      hud.banner.showText(this.chapter.title, over, PALETTE.panelFill);
+    }
     if (mode.kind === "browse" && this.state.phase === "player") this.showHint("start");
     if (mode.kind === "move-select") this.showHint("move");
     if (mode.kind === "target-select") this.showHint("target");
@@ -173,7 +178,7 @@ export class BattleScene implements Scene {
       audio.play(mode.outcome === "victory" ? "victory" : "defeat");
     }
     hud.objectivePanel.visible = mode.kind === "objective";
-    if (mode.kind === "objective") hud.objectivePanel.show(this.chapter.title, describeObjective(this.state), this.state.turn);
+    if (mode.kind === "objective") hud.objectivePanel.show(this.skirmish ? `Skirmish: ${this.chapter.title}` : this.chapter.title, describeObjective(this.state), this.state.turn);
     hud.statScreen.visible = mode.kind === "stats";
     if (mode.kind === "stats") hud.statScreen.show(this.data, getUnit(this.state, mode.unitIds[mode.index]!)!);
     hud.forecastWindow.visible = mode.kind === "target-select";
@@ -517,7 +522,8 @@ export class BattleScene implements Scene {
   }
 
   private endHint(outcome: "victory" | "defeat"): string {
-    return outcome === "defeat" ? "Press A to retry the chapter" : "Press A to continue";
+    if (outcome === "victory") return "Press A to continue";
+    return this.skirmish ? "Press A to return to the map" : "Press A to retry the chapter";
   }
 
   private afterPlayerAction(): void {

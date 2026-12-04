@@ -11,11 +11,12 @@
 //
 // Deaths are permanent. Run it with `npm run sim`.
 
-import { createBattle } from "../content/battle";
-import { armoryFor, chapterOrder, deploySlotCount, finishChapter, newCampaign, prepareChapter, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
+import { createBattle, skirmishBattle } from "../content/battle";
+import { armoryFor, battleSlots, chapterOrder, deploySlotCount, finishChapter, finishSkirmish, newCampaign, prepareChapter, START_GOLD, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { raiseBond, supportList } from "../content/supports";
 import { buyItem, shopStock } from "../content/shop";
+import { prepareSkirmish, type Skirmish } from "../content/skirmish";
 import { decideAction } from "../engine/ai";
 import { manhattan, posKey, samePos } from "../engine/grid";
 import { forecast } from "../engine/combat";
@@ -52,7 +53,12 @@ export type ChapterReport = {
   readonly promoted: readonly string[];
 };
 
-export type CampaignReport = { readonly chapters: readonly ChapterReport[]; readonly finished: boolean };
+export type CampaignReport = {
+  readonly chapters: readonly ChapterReport[];
+  readonly finished: boolean;
+  /** With `skirmishes`: how many were fought and won, and who fell in them. */
+  readonly skirmishes?: { readonly fought: number; readonly won: number; readonly deaths: readonly string[] };
+};
 
 const TIER_BONUS = 20;
 
@@ -73,9 +79,9 @@ function promotionChoice(content: GameContent, u: RosterUnit): string {
   return options[n % options.length]!;
 }
 
-/** Preparations: promote, re-arm from the convoy, deploy the strongest. */
-function prepare(content: GameContent, campaign: CampaignState): { prepared: CampaignState; promoted: string[] } {
-  let c = prepareChapter(content, campaign);
+/** Preparations (for the next chapter, or `skirmish`): promote, re-arm from the convoy, deploy the strongest. */
+function prepare(content: GameContent, campaign: CampaignState, skirmish?: Skirmish): { prepared: CampaignState; promoted: string[] } {
+  let c = skirmish ? prepareSkirmish(campaign, skirmish, START_GOLD) : prepareChapter(content, campaign);
   // Every support conversation that is ready gets watched (the first A for a unit wins).
   for (let ready = supportList(content, c).find((s) => s.ready); ready; ready = supportList(content, c).find((s) => s.ready)) {
     c = raiseBond(content, c, ready.support.key);
@@ -137,7 +143,7 @@ function prepare(content: GameContent, campaign: CampaignState): { prepared: Cam
   });
 
   // Deploy the lords and then the strongest units; they shop first.
-  const slots = deploySlotCount(content, c.chapterId!);
+  const slots = battleSlots(content, c);
   const alive = roster.filter((u) => u.status === "alive");
   const order = [...alive.filter((u) => u.isLord), ...alive.filter((u) => !u.isLord).sort((a, b) => effectiveLevel(content, b) - effectiveLevel(content, a))];
   const deployment = order.slice(0, slots).map((u) => u.id);
@@ -446,10 +452,13 @@ export function simulateCampaign(
     resetOnDeath = false,
     mode = "classic" as CampaignMode,
     onChapter = undefined as ((prepared: CampaignState, final: GameState, next: CampaignState) => void) | undefined,
+    /** Fight every skirmish that opens, once each (a lost one costs nothing). */
+    skirmishes = false,
   } = {},
 ): CampaignReport {
   let campaign = newCampaign(content, mode);
   const chapters: ChapterReport[] = [];
+  const sk = { fought: 0, won: 0, deaths: [] as string[] };
   for (const chapterId of chapterOrder(content)) {
     if (campaign.chapterId !== chapterId) break;
     const { prepared, promoted } = prepare(content, campaign);
@@ -501,6 +510,18 @@ export function simulateCampaign(
       promoted,
     });
     campaign = next;
+    if (skirmishes) {
+      for (const s of campaign.skirmishes ?? []) {
+        const { prepared: ps } = prepare(content, campaign, s);
+        const end = playBattle(content, skirmishBattle(content, ps), maxTurns);
+        sk.fought++;
+        if (end.outcome !== "victory") continue;
+        sk.won++;
+        const after = finishSkirmish(content, ps, end);
+        sk.deaths.push(...after.roster.filter((u) => u.status === "dead" && campaign.roster.find((r) => r.id === u.id)?.status === "alive").map((u) => u.name));
+        campaign = after;
+      }
+    }
   }
-  return { chapters, finished: campaign.chapterId === null };
+  return { chapters, finished: campaign.chapterId === null, ...(skirmishes ? { skirmishes: sk } : {}) };
 }

@@ -3,6 +3,10 @@
   "title": "Varn Keep",
   "map": "ch12",
   "par": 7,
+  "world": {
+    "x": 196,
+    "y": 72
+  },
   "gold": 2000,
   "shop": [
     "vulnerary",

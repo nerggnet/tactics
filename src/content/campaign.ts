@@ -11,6 +11,7 @@
 import type { DialogueLine, GameState, ItemStack, RankType, Stats, Tally, UnitState } from "../engine/types";
 import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/items";
 import type { GameContent } from "./load";
+import { newSkirmishes, skirmishReward, type Skirmish } from "./skirmish";
 import { bondsAfterBattle, pairedEndings, type Bond } from "./supports";
 
 export type RosterUnit = {
@@ -68,6 +69,10 @@ export type CampaignState = {
   readonly bonds?: Readonly<Record<string, Bond>>;
   /** The army's gold (absent in campaigns from before 1.3, which get START_GOLD at their next chapter). */
   readonly gold?: number;
+  /** Skirmishes open on the world map (from the last victory). */
+  readonly skirmishes?: readonly Skirmish[];
+  /** The skirmish being fought (only while preparing or fighting one). */
+  readonly skirmish?: Skirmish;
 };
 
 const stack = (content: GameContent, itemId: string): ItemStack => ({ itemId, uses: content.data.items[itemId]!.uses });
@@ -131,20 +136,29 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
   return content.maps[chapter.map]!.deploySlots.length;
 }
 
+/** What a finished battle leaves for the campaign. */
+type BattleEnd = Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds" | "gold" | "rng">;
+
+/** Deploy slots of the battle `prepared` is for: a skirmish's place, or the chapter. */
+export function battleSlots(content: GameContent, prepared: CampaignState): number {
+  return deploySlotCount(content, prepared.skirmish?.at ?? prepared.chapterId!);
+}
+
 /**
- * After a victory: survivors keep their growth and items, deployed units that are
- * no longer on the field have fallen for good (in Casual mode they return with the stats
- * they had before the chapter and their items), and the convoy is taken from the battle —
- * in Classic and Hard it holds the fallen units' items.
+ * The roster after a won battle at `where`: survivors keep their growth and items, deployed
+ * units that are no longer on the field have fallen for good (in Casual mode they return with
+ * the stats they had before it and their items), and everyone deployed adds the battle to
+ * their records (a chapter only for chapters). Characters recruited in it join.
  */
-export function finishChapter(
+function rosterAfterBattle(
   content: GameContent,
   prepared: CampaignState,
-  final: Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds" | "gold">,
-): CampaignState {
-  const chapterId = prepared.chapterId!;
-  const deployed = new Set(deployedUnits(prepared, deploySlotCount(content, chapterId)).map((u) => u.id));
-  // Units being carried when the chapter ends are survivors too.
+  final: BattleEnd,
+  where: string,
+  chapter: boolean,
+): { roster: RosterUnit[]; fallen: number } {
+  const deployed = new Set(deployedUnits(prepared, battleSlots(content, prepared)).map((u) => u.id));
+  // Units being carried when the battle ends are survivors too.
   const onField = final.units.flatMap((u) => (u.carrying ? [u, u.carrying] : [u]));
   const survivors = new Map(onField.filter((u) => u.faction === "player").map((u) => [u.id, u]));
   const grown = (u: RosterUnit, s: UnitState): RosterUnit => ({
@@ -159,27 +173,37 @@ export function finishChapter(
 
   const roster = prepared.roster.map((unit): RosterUnit => {
     if (!deployed.has(unit.id)) return unit;
-    const u = withRecords(unit, final.tally?.[unit.id]);
+    const u = withRecords(unit, final.tally?.[unit.id], chapter);
     const s = survivors.get(u.id);
     // A fallen unit's items went to the convoy when it fell (see the engine's attack); in
     // Casual mode they stayed with the unit (saves from before that have none here).
     if (!s && prepared.mode === "casual") return { ...u, inventory: final.fallenItems?.find((f) => f.unitId === u.id)?.items ?? [] };
-    if (!s) return { ...u, status: "dead", diedIn: chapterId, inventory: [] };
+    if (!s) return { ...u, status: "dead", diedIn: where, inventory: [] };
     return grown(u, s);
   });
   // Characters recruited during the battle (e.g. by talking) join the roster.
   const known = new Set(roster.map((u) => u.id));
   const joined = [...survivors.values()]
     .filter((s) => !known.has(s.id) && content.units[s.id])
-    .map((s) => grown(withRecords(recruit(content, s.id), final.tally?.[s.id]), s));
-  const fallen = [...deployed].filter((id) => !survivors.has(id)).length;
+    .map((s) => grown(withRecords(recruit(content, s.id), final.tally?.[s.id], chapter), s));
+  return { roster: [...roster, ...joined], fallen: [...deployed].filter((id) => !survivors.has(id)).length };
+}
+
+/**
+ * After a chapter is won: the roster (see rosterAfterBattle), the convoy as the battle left it
+ * (in Classic and Hard it holds the fallen units' items), the chapter's reward, its result for
+ * the rank, and new skirmishes in place of any not fought.
+ */
+export function finishChapter(content: GameContent, prepared: CampaignState, final: BattleEnd): CampaignState {
+  const chapterId = prepared.chapterId!;
+  const { roster, fallen } = rosterAfterBattle(content, prepared, final, chapterId, true);
   const bonds = bondsAfterBattle(prepared, final.bonds);
   // The battle carries the purse (villages add to it); winning adds the chapter's reward.
   const gold = (final.gold ?? prepared.gold ?? 0) + content.chapters[chapterId]!.gold;
 
-  return {
+  const next: CampaignState = {
     chapterId: content.chapters[chapterId]!.next ?? null,
-    roster: [...roster, ...joined],
+    roster,
     convoy: final.convoy,
     completed: [...prepared.completed, chapterId],
     history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen }],
@@ -189,12 +213,36 @@ export function finishChapter(
     ...(prepared.mode ? { mode: prepared.mode } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),
   };
+  const skirmishes = newSkirmishes(content, next, final.rng);
+  return skirmishes.length > 0 ? { ...next, skirmishes } : next;
 }
 
-/** A unit's records with one more chapter, and what it did in it. */
-function withRecords(u: RosterUnit, tally: Tally | undefined): RosterUnit {
+/**
+ * After a skirmish is won: the roster (deaths count as in chapters), the convoy, the reward,
+ * and the skirmish closed. The next chapter stays the same.
+ */
+export function finishSkirmish(content: GameContent, prepared: CampaignState, final: BattleEnd): CampaignState {
+  const s = prepared.skirmish!;
+  const { roster } = rosterAfterBattle(content, prepared, final, s.at, false);
+  const bonds = bondsAfterBattle(prepared, final.bonds);
+  const { skirmish: _s, deployment: _d, skirmishes: open, ...rest } = prepared;
+  const left = (open ?? []).filter((x) => !(x.at === s.at && x.seed === s.seed));
+  return {
+    ...rest,
+    roster,
+    convoy: final.convoy,
+    gold: (final.gold ?? prepared.gold ?? 0) + skirmishReward(prepared, s),
+    ...(bonds ? { bonds } : {}),
+    ...(left.length > 0 ? { skirmishes: left } : {}),
+    ...(prepared.cheated || final.cheated ? { cheated: true } : {}),
+    ...(final.instantLevel ? { instantLevel: true } : {}),
+  };
+}
+
+/** A unit's records with what it did in a battle (and one more chapter, for chapters). */
+function withRecords(u: RosterUnit, tally: Tally | undefined, chapter: boolean): RosterUnit {
   const r = u.records ?? { chapters: 0, combats: 0, kills: 0 };
-  return { ...u, records: { chapters: r.chapters + 1, combats: r.combats + (tally?.combats ?? 0), kills: r.kills + (tally?.kills ?? 0) } };
+  return { ...u, records: { chapters: r.chapters + (chapter ? 1 : 0), combats: r.combats + (tally?.combats ?? 0), kills: r.kills + (tally?.kills ?? 0) } };
 }
 
 /**
@@ -209,7 +257,7 @@ export function withBattleCheats(campaign: CampaignState, battle: Pick<GameState
 /** Deployed units who fell in the battle (in Casual mode they return after the chapter). */
 export function fallenInBattle(content: GameContent, prepared: CampaignState, final: { readonly units: readonly UnitState[] }): RosterUnit[] {
   const onField = new Set(final.units.flatMap((u) => (u.carrying ? [u.id, u.carrying.id] : [u.id])));
-  return deployedUnits(prepared, deploySlotCount(content, prepared.chapterId!)).filter((u) => !onField.has(u.id));
+  return deployedUnits(prepared, battleSlots(content, prepared)).filter((u) => !onField.has(u.id));
 }
 
 /**

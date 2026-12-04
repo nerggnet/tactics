@@ -3,6 +3,10 @@
   "title": "Hold the Pass",
   "map": "ch3",
   "par": 8,
+  "world": {
+    "x": 40,
+    "y": 61
+  },
   "gold": 1000,
   "shop": [
     "vulnerary",

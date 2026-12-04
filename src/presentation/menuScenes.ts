@@ -405,6 +405,7 @@ const HELP_PAGES: ReadonlyArray<{ title: string; text: string }> = [
     text:
       "In the preparations pick who fights, trade items, use the convoy, take free basic weapons from the " +
       "Armory, and buy or sell in the Shop with the gold you win. Units gain EXP and level up; at level 10 a Mentor Crest promotes a unit, mostly into one of two classes. " +
+      "Between chapters the world map shows the road; skirmishes there give extra EXP and gold. " +
       "Pairs who fight side by side grow closer: watch their talks under Supports, and they hit and dodge " +
       "better near each other. Back up your saves from the title screen.",
   },

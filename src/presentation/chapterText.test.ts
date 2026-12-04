@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chapterOrder, finishedCampaign } from "../content/campaign";
 import { content } from "../content";
-import { chapterHeading, chapterSummary, endingPages } from "./chapterText";
+import { chapterHeading, chapterSummary, endingPages, skirmishSummary } from "./chapterText";
 
 describe("chapter texts", () => {
   it("names chapters by number and title", () => {
@@ -18,6 +18,12 @@ describe("chapter texts", () => {
     expect(chapterSummary({ ...won, fallen: ["Bryn", "Ilse"], casual: true })).toContain("Bryn, Ilse fell, and will rejoin");
     expect(chapterSummary({ ...won, gold: { reward: 800, total: 1450 } })).toContain("\nReward: 800 gold (1450 in all)\n");
     expect(chapterSummary({ ...won, gold: { reward: 0, total: 1450 } })).not.toContain("Reward");
+  });
+
+  it("sums up a won skirmish: no rank, the reward", () => {
+    expect(skirmishSummary({ slot: "slot1", fallen: [], best: { name: "Tove", kills: 3 }, casual: false, cheated: false, gold: { reward: 600, total: 2100 } })).toBe(
+      "Best: Tove, 3 defeated\nReward: 600 gold (2100 in all)\nEveryone made it through.\nProgress saved to slot 1.",
+    );
   });
 
   it("ends with a page per survivor, then The End remembering the fallen", () => {

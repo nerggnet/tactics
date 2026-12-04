@@ -3,6 +3,10 @@
   "title": "The Glass Desert",
   "map": "ch11",
   "par": 15,
+  "world": {
+    "x": 182,
+    "y": 103
+  },
   "gold": 2000,
   "shop": [
     "vulnerary",

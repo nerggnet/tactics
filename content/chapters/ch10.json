@@ -3,6 +3,10 @@
   "title": "The Gray Sea",
   "map": "ch10",
   "par": 6,
+  "world": {
+    "x": 146,
+    "y": 100
+  },
   "gold": 1800,
   "shop": [
     "vulnerary",
