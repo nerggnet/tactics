@@ -77,6 +77,16 @@ describe("reinforcements", () => {
     expect(getUnit(r.state, "r")).toBeUndefined();
     expect(r.state.reinforcements).toHaveLength(1);
   });
+
+  it("still arrive when the map has been cleared before their turn (the enemy phase isn't skipped)", () => {
+    let s: GameState = { ...makeState(open6, [p]), reinforcements: [{ turn: 2, unit: arrival }] };
+    s = ok(s, { type: "end-phase" }).state; // T1: no enemies and nobody due yet, straight to T2
+    expect({ phase: s.phase, turn: s.turn }).toEqual({ phase: "player", turn: 2 });
+    const r = ok(s, { type: "end-phase" }); // T2 enemy phase: they come
+    expect({ phase: r.state.phase, turn: r.state.turn }).toEqual({ phase: "enemy", turn: 2 });
+    expect(getUnit(r.state, "r")).toBeDefined();
+  });
+
 });
 
 describe("villages", () => {

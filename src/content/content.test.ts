@@ -149,3 +149,17 @@ describe("backdrops", () => {
     expect(BACKDROPS.filter((b) => !existsSync(`assets/backdrops/${b}.png`))).toEqual([]);
   });
 });
+
+describe("Hold the Pass (chapter 3)", () => {
+  it("ends early once every wave is beaten, even if the map was cleared before the last one", () => {
+    const b = chapterBattle(content, "ch3", 1);
+    // Turn 5: everything so far beaten; the turn-6 wave is still to come.
+    const lastWave = b.reinforcements.filter((r) => r.turn === 6);
+    let s: GameState = { ...b, turn: 5, phase: "player", units: b.units.filter((u) => u.faction === "player"), reinforcements: lastWave };
+    s = step(s, { type: "end-phase" }); // no enemy phase on turn 5: nobody there, nobody due
+    expect({ phase: s.phase, turn: s.turn }).toEqual({ phase: "player", turn: 6 });
+    s = step(s, { type: "end-phase" }); // turn 6: the wave arrives (its phase used to be skipped)
+    expect(s.units.filter((u) => u.faction === "enemy")).toHaveLength(lastWave.length);
+    expect(s.reinforcements).toEqual([]);
+  });
+});

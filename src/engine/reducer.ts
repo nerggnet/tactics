@@ -395,15 +395,21 @@ function applySeize(data: GameData, state: GameState, action: Extract<Action, { 
   return done({ ...state, units, outcome: "victory" }, [...moved, { type: "battle-ended", outcome: "victory" }]);
 }
 
-/** Next faction (in phase order) that has living units, wrapping around to a new turn. */
+/**
+ * Next faction (in phase order) that has living units, wrapping around to a new turn. The
+ * enemy phase also comes when reinforcements are due, even with no enemy left on the map:
+ * they arrive at its start (skipping it left them waiting for ever once the map was cleared).
+ */
 export function nextPhase(state: GameState): { phase: Faction; turn: number } {
   const start = PHASE_ORDER.indexOf(state.phase);
   for (let step = 1; step <= PHASE_ORDER.length; step++) {
     const idx = (start + step) % PHASE_ORDER.length;
     const phase = PHASE_ORDER[idx]!;
     const wrapped = start + step >= PHASE_ORDER.length;
-    if (phase === "player" || state.units.some((u) => u.faction === phase)) {
-      return { phase, turn: wrapped ? state.turn + 1 : state.turn };
+    const turn = wrapped ? state.turn + 1 : state.turn;
+    const arriving = phase === "enemy" && state.reinforcements.some((r) => r.turn <= turn);
+    if (phase === "player" || arriving || state.units.some((u) => u.faction === phase)) {
+      return { phase, turn };
     }
   }
   return { phase: state.phase, turn: state.turn };
