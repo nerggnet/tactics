@@ -11,6 +11,23 @@ export default defineConfig({
   clearScreen: false,
   // The version, shown in Credits.
   define: { __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version) },
+  // The libraries (Pixi above all) in a chunk of their own: they rarely change, so after an
+  // update the browser and the offline cache keep them and download only the game's code.
+  // Pixi's WebGL and WebGPU renderers stay out of it, loaded only when used (one of the two).
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // Only what loads at startup ($initial), and not what those modules import lazily, so
+          // the renderers stay apart.
+          includeDependenciesRecursively: false,
+          groups: [{ name: "vendor", test: /node_modules/, tags: ["$initial"] }],
+        },
+      },
+    },
+    // The game's own code (content included) and the libraries are each about 0.6–0.7 MB.
+    chunkSizeWarningLimit: 800,
+  },
   plugins: [
     // The license texts ship with the game (licenses/ next to index.html), as the font's
     // license asks; Credits points to them.
