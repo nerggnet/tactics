@@ -139,6 +139,11 @@ The single most important rule: **the engine is pure and knows nothing about ren
   crossed). Scenes read `PALETTE` as they draw, so the change shows on the next redraw. The
   map sprites' art keeps its colours: factions also differ by facing and the line under
   each unit.
+- **Translation-ready text** (2.8): the menu and system text lives in one strings table,
+  `presentation/strings.ts` (`t("key", { placeholders })`); a language is added by copying
+  its `EN` table, translating the values and registering it in `LANGUAGES`, and
+  `strings.test.ts` checks the keys, the placeholders and that menu labels still fit. Story
+  text stays in `content/*.json`, and the engine's own words (objectives) stay in the engine.
 
 ### Controls
 

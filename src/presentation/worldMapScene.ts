@@ -8,6 +8,7 @@ import { skirmishReward, type Skirmish } from "../content/skirmish";
 import { GROUND_NAMES } from "../content/mapgen";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
+import { t } from "./strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { fitText, label, Panel } from "./ui";
 
@@ -54,9 +55,9 @@ export class WorldMapScene implements Scene {
       ...(campaign.skirmishes ?? []).map((skirmish) => ({ kind: "skirmish" as const, skirmish })),
     ];
     this.index = Math.max(0, roads.indexOf(campaign.chapterId ?? ""));
-    const title = label("Velden and Varnhold", { size: 7, color: PALETTE.textDim });
+    const title = label(t("world.title"), { size: 7, color: PALETTE.textDim });
     title.position.set(6, 3);
-    const gold = label(`${campaign.gold ?? 0} gold`, { size: 7, color: PALETTE.crit });
+    const gold = label(t("world.gold", { n: campaign.gold ?? 0 }), { size: 7, color: PALETTE.crit });
     gold.anchor.set(1, 0);
     gold.position.set(SCREEN_W - 6, 3);
     this.panel.position.set(4, SCREEN_H - PANEL_H - 4);
@@ -95,9 +96,9 @@ export class WorldMapScene implements Scene {
       t.position.set(x, y);
       g.addChild(t);
     };
-    name("VELDEN", 30, 34);
-    name("VARNHOLD", 164, 34);
-    const sea = label("Gray Sea", { size: 7, color: 0xb8cce8 });
+    name(t("world.velden"), 30, 34);
+    name(t("world.varnhold"), 164, 34);
+    const sea = label(t("world.sea"), { size: 7, color: 0xb8cce8 });
     sea.alpha = 0.8;
     sea.position.set(128, 60);
     g.addChild(sea);
@@ -158,19 +159,19 @@ export class WorldMapScene implements Scene {
   private describe(): void {
     const c = this.choices[this.index]!;
     const chapter = this.content.chapters[this.placeOf(c)]!;
-    const more = this.choices.length > 1 ? "  ·  ←→ choose" : "";
+    const more = this.choices.length > 1 ? t("world.choose") : "";
     if (c.kind === "chapter") {
       const fork = this.choices.filter((x) => x.kind === "chapter" && !this.content.chapters[x.chapterId]!.side).length > 1;
       // A side chapter (green on the map) can be left out; its line says what it is about.
-      const what = chapter.side ? (chapter.road ?? "A side chapter") : fork ? (chapter.road ?? "One road of two") : "The next battle";
-      this.heading.text = `Chapter ${chapterTag(this.content, chapter.id)}: ${chapter.title}`;
-      this.detail.text = `${what}  ·  A: march on${more}`;
+      const what = chapter.side ? (chapter.road ?? t("world.side")) : fork ? (chapter.road ?? t("world.fork")) : t("world.next");
+      this.heading.text = t("world.chapter", { tag: chapterTag(this.content, chapter.id), title: chapter.title });
+      this.detail.text = t("world.march", { what, more });
     } else if (c.skirmish.ground) {
-      this.heading.text = `Proving Ground: ${GROUND_NAMES[c.skirmish.ground]}`;
-      this.detail.text = `A new battlefield  ·  Enemies Lv ${c.skirmish.level}  ·  ${skirmishReward(this.campaign, c.skirmish)} gold${more}`;
+      this.heading.text = t("world.ground", { name: GROUND_NAMES[c.skirmish.ground] });
+      this.detail.text = t("world.groundDetail", { level: c.skirmish.level, gold: skirmishReward(this.campaign, c.skirmish), more });
     } else {
-      this.heading.text = `Skirmish at ${chapter.title}`;
-      this.detail.text = `Enemies Lv ${c.skirmish.level}  ·  ${skirmishReward(this.campaign, c.skirmish)} gold  ·  A: fight${more}`;
+      this.heading.text = t("world.skirmish", { title: chapter.title });
+      this.detail.text = t("world.skirmishDetail", { level: c.skirmish.level, gold: skirmishReward(this.campaign, c.skirmish), more });
     }
     fitText(this.heading, SCREEN_W - 24, 8);
     fitText(this.detail, SCREEN_W - 24, 7, 6);

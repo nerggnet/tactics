@@ -12,28 +12,19 @@ import { audio } from "./audio";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { TRACKS, type Track } from "./songs";
+import { t } from "./strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { fitText, label } from "./ui";
 
 const ROW_H = 11;
 const LIST_TOP = 22;
 const VISIBLE = 11;
-const MENU = ["Supports", "Sound Room", "Gallery", "Credits"] as const;
+/** The menu, in order: each option's name, and the line about it under the list. */
+const MENU = ["supports", "sound", "gallery", "credits"] as const;
 
-/** The sound room's names for the tracks, and where each plays. */
-const TRACK_INFO: Readonly<Record<Track, { name: string; where: string }>> = {
-  title: { name: "Velden", where: "on the title screen" },
-  story: { name: "Tales by the Fire", where: "in chapter intros and outros" },
-  prep: { name: "Before the March", where: "in preparations" },
-  player: { name: "Forward!", where: "in your phase" },
-  enemy: { name: "The Enemy Moves", where: "in the enemy phase" },
-  boss: { name: "The Serpent's Guard", where: "in the hardest enemy phases" },
-  highland: { name: "Over the Wolfspine", where: "on the mountain road" },
-  coast: { name: "Salt and Smoke", where: "on the coast road" },
-  desert: { name: "The Singing Dunes", where: "in the desert" },
-  finale: { name: "The Last Fight", where: "in the final chapter" },
-  ending: { name: "Home Again", where: "in the ending" },
-};
+/** The sound room's name for a track, and where it plays. */
+const trackName = (track: Track): string => t(`extras.track.${track}`);
+const trackWhere = (track: Track): string => t(`extras.track.${track}.where`);
 
 export type ExtrasView =
   | { readonly kind: "menu"; readonly index: number }
@@ -87,7 +78,7 @@ export class ExtrasScene implements Scene {
   }
 
   private name(id: string): string {
-    return this.unlocked.met.has(id) ? (this.content.units[id]?.name ?? id) : "???";
+    return this.unlocked.met.has(id) ? (this.content.units[id]?.name ?? id) : t("extras.unknown");
   }
 
   private pairName(i: number): string {
@@ -118,37 +109,37 @@ export class ExtrasScene implements Scene {
   private render(): void {
     const v = this.view;
     let lines: string[] = [];
-    let title = "Extras";
+    let title = t("extras.title");
     let hint = "";
     this.portrait.visible = false;
     this.about.text = "";
     switch (v.kind) {
       case "menu": {
-        lines = [...MENU];
-        hint = ["Watch support conversations again", "Listen to the music", "The characters you have met", "Who made the game"][v.index]!;
+        lines = MENU.map((m) => t(`extras.menu.${m}`));
+        hint = t(`extras.about.${MENU[v.index]!}`);
         break;
       }
       case "supports": {
         const seen = this.unlocked.supports.size;
-        title = `Extras · Supports (${seen}/${this.content.supports.length * BOND_RANKS.length} seen)`;
+        title = t("extras.supportsTitle", { seen, total: this.content.supports.length * BOND_RANKS.length });
         lines = this.content.supports.map((_, i) => `${this.pairName(i).padEnd(18)} ${BOND_RANKS.map((r) => (this.seen(i, r) ? r : "-")).join(" ")}`);
-        hint = BOND_RANKS.some((r) => this.seen(v.index, r)) ? "A: choose a conversation  ·  B: back" : "Not seen yet: grow closer in a campaign  ·  B: back";
+        hint = t(BOND_RANKS.some((r) => this.seen(v.index, r)) ? "extras.chooseHint" : "extras.notSeenHint");
         break;
       }
       case "ranks": {
-        title = `Extras · ${this.pairName(v.pair)}`;
-        lines = BOND_RANKS.map((r) => (this.seen(v.pair, r) ? `Support ${r}` : `Support ${r}  (not seen yet)`));
-        hint = this.seen(v.pair, BOND_RANKS[v.index]!) ? "A: watch  ·  B: back" : "Reach this rank in a campaign first  ·  B: back";
+        title = t("extras.pairTitle", { pair: this.pairName(v.pair) });
+        lines = BOND_RANKS.map((r) => t(this.seen(v.pair, r) ? "extras.support" : "extras.supportNotSeen", { rank: r }));
+        hint = t(this.seen(v.pair, BOND_RANKS[v.index]!) ? "extras.watchHint" : "extras.reachHint");
         break;
       }
       case "sound": {
-        title = "Extras · Sound Room";
-        lines = TRACKS.map((t) => `${t === this.playing ? "> " : "  "}${TRACK_INFO[t].name}`);
-        hint = `Heard ${TRACK_INFO[TRACKS[v.index]!].where}  ·  A: play  ·  B: back`;
+        title = t("extras.soundTitle");
+        lines = TRACKS.map((track) => `${track === this.playing ? "> " : "  "}${trackName(track)}`);
+        hint = t("extras.heard", { where: trackWhere(TRACKS[v.index]!) });
         break;
       }
       case "gallery": {
-        title = `Extras · Gallery (${this.gallery.filter((id) => this.unlocked.met.has(id)).length}/${this.gallery.length} met)`;
+        title = t("extras.galleryTitle", { met: this.gallery.filter((id) => this.unlocked.met.has(id)).length, total: this.gallery.length });
         lines = this.gallery.map((id) => this.name(id));
         const id = this.gallery[v.index]!;
         if (this.unlocked.met.has(id)) {
@@ -160,9 +151,9 @@ export class ExtrasScene implements Scene {
             this.portrait.visible = true;
           }
           const joins = this.joinsIn(id);
-          this.about.text = `${unit.name}\n${this.content.data.classes[unit.classId]?.name ?? unit.classId}${joins ? `\nChapter ${joins}` : ""}`;
+          this.about.text = `${unit.name}\n${this.content.data.classes[unit.classId]?.name ?? unit.classId}${joins ? `\n${t("extras.joins", { tag: joins })}` : ""}`;
         }
-        hint = "B: back";
+        hint = t("extras.back");
         break;
       }
     }
@@ -173,8 +164,8 @@ export class ExtrasScene implements Scene {
     const scroll = Math.max(0, v.index - VISIBLE + 1);
     const width = v.kind === "gallery" ? 136 : SCREEN_W - 8;
     this.listBg.clear();
-    this.rows.forEach((t, i) => {
-      t.text = lines[scroll + i] ?? "";
+    this.rows.forEach((row, i) => {
+      row.text = lines[scroll + i] ?? "";
       if (scroll + i === v.index) {
         const y = LIST_TOP + i * ROW_H;
         this.listBg.rect(4, y, width - 4, ROW_H).fill(PALETTE.highlight).poly([6, y + 3, 10, y + 5.5, 6, y + 8]).fill(PALETTE.cursor);
@@ -209,7 +200,7 @@ export class ExtrasScene implements Scene {
         if (!this.seen(v.pair, rank)) return;
         const s = this.content.supports[v.pair]!;
         const names = s.units.map((u) => this.content.units[u]!.name);
-        return this.actions.watch(`${names.join(" & ")}: support ${rank}`, s.conversations[rank], new Set(names), v);
+        return this.actions.watch(t("message.support", { names: names.join(" & "), rank }), s.conversations[rank], new Set(names), v);
       }
       case "sound": {
         const track = TRACKS[v.index]!;

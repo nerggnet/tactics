@@ -3,6 +3,7 @@
 import { Container, Graphics, type Text } from "pixi.js";
 import { STAT_KEYS } from "../engine/progression";
 import type { Stats, UnitState } from "../engine/types";
+import { t } from "./strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { label, Panel } from "./ui";
 
@@ -44,17 +45,7 @@ export class ExpPanel extends Panel {
   }
 }
 
-const STAT_NAMES: Readonly<Record<keyof Stats, string>> = {
-  hp: "HP",
-  str: "Str",
-  mag: "Mag",
-  skl: "Skl",
-  spd: "Spd",
-  lck: "Lck",
-  def: "Def",
-  res: "Res",
-  con: "Con",
-};
+const statName = (stat: keyof Stats): string => t(`stat.${stat}`);
 
 /** Level-up summary: every stat with its new value, gains highlighted. */
 export class LevelUpWindow extends Panel {
@@ -76,11 +67,11 @@ export class LevelUpWindow extends Panel {
   }
 
   show(unit: UnitState, level: number, stats: Stats, gains: Stats, header?: string): void {
-    this.header.text = header ?? `Level Up!  ${unit.name}  Lv ${level}`;
+    this.header.text = header ?? t("toast.levelUp", { name: unit.name, level });
     STAT_KEYS.forEach((k, i) => {
       const cell = this.cells[i]!;
       const gained = gains[k] > 0;
-      cell.text = `${STAT_NAMES[k].padEnd(3)} ${String(stats[k]).padStart(2)}${gained ? ` +${gains[k]}` : ""}`;
+      cell.text = `${statName(k).padEnd(3)} ${String(stats[k]).padStart(2)}${gained ? ` +${gains[k]}` : ""}`;
       cell.style.fill = gained ? PALETTE.advantage : PALETTE.textDim;
     });
     this.visible = true;
@@ -119,7 +110,7 @@ export class HealPreview extends Container {
 
   show(staffName: string, target: UnitState, amount: number): void {
     this.title.text = `${staffName} → ${target.name}`;
-    this.body.text = `HP ${target.hp} → ${target.hp + amount} / ${target.stats.hp}`;
+    this.body.text = `${t("stat.hp")} ${target.hp} → ${target.hp + amount} / ${target.stats.hp}`;
     this.visible = true;
   }
 

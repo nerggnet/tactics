@@ -6,6 +6,7 @@ import type { Strike } from "../engine/combat";
 import type { Pos } from "../engine/types";
 import type { Button } from "./input";
 import type { UnitSprite } from "./sprites";
+import * as strings from "./strings";
 import { PALETTE, SCREEN_W, TILE } from "./theme";
 import { label } from "./ui";
 
@@ -111,10 +112,10 @@ export class StrikeAnim implements Anim {
       this.impacted = true;
       this.onImpact();
       const s = this.strike;
-      const text = !s.hit ? "MISS" : s.crit ? `CRIT ${s.damage}` : String(s.damage);
+      const text = !s.hit ? strings.t("battle.miss") : s.crit ? strings.t("battle.crit", { n: s.damage }) : String(s.damage);
       const color = !s.hit ? PALETTE.textDim : s.crit ? PALETTE.crit : PALETTE.text;
       this.addPopup(text, color, s.crit ? 12 : 11, d);
-      if (s.weaponBroke) this.addPopup("Broke!", PALETTE.disadvantage, 9, a);
+      if (s.weaponBroke) this.addPopup(strings.t("battle.broke"), PALETTE.disadvantage, 9, a);
     }
 
     if (this.impacted) {

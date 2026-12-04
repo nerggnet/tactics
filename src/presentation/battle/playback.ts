@@ -12,6 +12,7 @@ import { DialogueAnim } from "../dialogueScene";
 import type { CombatPanel } from "../hud";
 import type { ExpPanel, LevelUpWindow, Toast } from "../progressUi";
 import type { UnitSprite } from "../sprites";
+import { t, type StringKey } from "../strings";
 import { PALETTE } from "../theme";
 import { battleScreenAnimations, hasBattleArt, promotionAnimations } from "./battleView";
 import { tideWaves } from "./mapEffects";
@@ -93,8 +94,8 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
       }
       case "items-to-convoy": {
         const name = getUnit(before, ev.unitId)?.name ?? "";
-        const lost = ev.lost.length > 0 ? ` (convoy full: ${ev.lost.length} lost)` : "";
-        if (ev.itemIds.length > 0 || ev.lost.length > 0) anims.push(...toastAnims(ctx, `${name}'s items went to the convoy${lost}`));
+        const lost = ev.lost.length > 0 ? t("toast.convoyFull", { n: ev.lost.length }) : "";
+        if (ev.itemIds.length > 0 || ev.lost.length > 0) anims.push(...toastAnims(ctx, `${t("toast.toConvoy", { name })}${lost}`));
         break;
       }
       case "healed": {
@@ -115,7 +116,7 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         if (closeScreen) break; // the battle screen showed it
         const unit = getUnit(state, ev.unitId);
         const item = getItem(data, ev.itemId);
-        const text = `${item.name} ${isConsumable(item) ? "used up" : "broke!"}`;
+        const text = t(isConsumable(item) ? "toast.usedUp" : "toast.broke", { item: item.name });
         if (unit) anims.push(new Popup(fxLayer, text, isConsumable(item) ? PALETTE.textDim : PALETTE.disadvantage, unit.pos, 900));
         break;
       }
@@ -155,7 +156,7 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
       case "promoted": {
         const unit = getUnit(state, ev.unitId);
         if (!unit) break;
-        const header = `Promotion!  ${unit.name}: ${getClass(data, ev.classTo).name}`;
+        const header = t("toast.promotion", { name: unit.name, class: getClass(data, ev.classTo).name });
         // The ceremony (with battle scenes on), then the gains on top of it.
         const ceremony =
           ctx.battleScenes === "off"
@@ -177,13 +178,13 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         break;
       }
       case "item-gained":
-        anims.push(...toastAnims(ctx, `${ev.toConvoy ? "Sent to convoy" : "Got"}: ${getItem(data, ev.itemId).name}`));
+        anims.push(...toastAnims(ctx, t(ev.toConvoy ? "toast.sentToConvoy" : "toast.got", { item: getItem(data, ev.itemId).name })));
         break;
       case "item-bought":
-        anims.push(...toastAnims(ctx, `${ev.toConvoy ? "Sent to convoy" : "Bought"}: ${getItem(data, ev.itemId).name} (${ev.total} gold left)`));
+        anims.push(...toastAnims(ctx, t(ev.toConvoy ? "toast.boughtToConvoy" : "toast.bought", { item: getItem(data, ev.itemId).name, gold: ev.total })));
         break;
       case "gold-gained":
-        anims.push(...toastAnims(ctx, `Got ${ev.amount} gold (${ev.total} in all)`));
+        anims.push(...toastAnims(ctx, t("toast.gold", { amount: ev.amount, total: ev.total })));
         break;
       case "terrain-changed":
         // A tide's tiles change together with the tide event, wave by wave.
@@ -194,22 +195,23 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         if (!unit) break;
         anims.push(
           sound(ev.hit ? "heal" : "miss"),
-          new Popup(fxLayer, ev.hit ? "Asleep!" : "Resisted", ev.hit ? PALETTE.staffRange : PALETTE.textDim, unit.pos),
+          new Popup(fxLayer, t(ev.hit ? "toast.asleep" : "toast.resisted"), ev.hit ? PALETTE.staffRange : PALETTE.textDim, unit.pos),
         );
         break;
       }
       case "stat-boosted": {
         const unit = getUnit(state, ev.unitId);
-        const label = { hp: "HP", str: "Str", mag: "Mag", skl: "Skl", spd: "Spd", lck: "Lck", def: "Def", res: "Res", con: "Con" }[ev.stat] ?? ev.stat;
+        const key = Object.hasOwn(STAT_LABELS, ev.stat) ? STAT_LABELS[ev.stat] : undefined;
+        const label = key ? t(key) : ev.stat;
         if (unit) anims.push(sound("levelup"), new Popup(fxLayer, `+${ev.amount} ${label}`, PALETTE.advantage, unit.pos, 1000));
         break;
       }
       case "village-razed":
-        anims.push(sound("crit"), ...toastAnims(ctx, "A village was burned!"));
+        anims.push(sound("crit"), ...toastAnims(ctx, t("toast.razed")));
         break;
       case "recruited": {
         const name = getUnit(state, ev.unitId)?.name ?? "";
-        anims.push(...toastAnims(ctx, `${name} joined the army!`));
+        anims.push(...toastAnims(ctx, t("toast.joined", { name })));
         break;
       }
       case "rescued": {
@@ -221,12 +223,12 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         const unit = getUnit(before, ev.unitId);
         const sprite = sprites.get(ev.unitId);
         if (sprite) anims.push(sound("cursor"), new FadeOut(sprite, 300));
-        if (unit?.faction === "player") anims.push(...toastAnims(ctx, `${unit.name} escaped`));
-        else if (unit && ev.stolen.length > 0) anims.push(...toastAnims(ctx, `${unit.name} got away with the ${getItem(data, ev.stolen[0]!).name}!`));
+        if (unit?.faction === "player") anims.push(...toastAnims(ctx, t("toast.escaped", { name: unit.name })));
+        else if (unit && ev.stolen.length > 0) anims.push(...toastAnims(ctx, t("toast.gotAway", { name: unit.name, item: getItem(data, ev.stolen[0]!).name })));
         break;
       }
       case "storm":
-        anims.push(...toastAnims(ctx, ev.blowing ? "A sandstorm blows in!" : "The sandstorm dies down."));
+        anims.push(...toastAnims(ctx, t(ev.blowing ? "toast.stormIn" : "toast.stormOut")));
         break;
       case "tide": {
         // The water washes in from the open sea (and drains back toward it), a row of tiles at a time.
@@ -235,15 +237,15 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         const terrainOf = new Map(changes.map((c) => [posKey(c.at), c.terrain]));
         const waves = tideWaves(before.map, changes.map((c) => c.at));
         if (!ev.rising) waves.reverse();
-        anims.push(new Call(() => ctx.toast.show(ev.rising ? "The tide is coming in!" : "The tide is going out.")), sound("item"));
+        anims.push(new Call(() => ctx.toast.show(t(ev.rising ? "toast.tideIn" : "toast.tideOut"))), sound("item"));
         const step = Math.min(TIDE_WAVE_MS, TIDE_MS / Math.max(1, waves.length));
         for (const wave of waves) anims.push(new Call(() => wave.forEach((p) => ctx.setTerrain(p, terrainOf.get(posKey(p))!))), new Delay(step));
         anims.push(new Delay(Math.max(300, 1300 - waves.length * step)), new Call(() => ctx.toast.hide()));
         break;
       }
       case "item-stolen": {
-        const name = getUnit(before, ev.unitId)?.name ?? "A thief";
-        anims.push(sound("crit"), ...toastAnims(ctx, `${name} stole the ${getItem(data, ev.itemId).name}!`));
+        const name = getUnit(before, ev.unitId)?.name ?? t("toast.thief");
+        anims.push(sound("crit"), ...toastAnims(ctx, t("toast.stole", { name, item: getItem(data, ev.itemId).name })));
         break;
       }
       default:
@@ -255,6 +257,19 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
 }
 
 /** Events that belong to a fight and show on its battle screen. */
+/** A boosted stat's short name (a stat booster's popup). */
+const STAT_LABELS: Readonly<Record<string, StringKey>> = {
+  hp: "stat.hp",
+  str: "stat.str",
+  mag: "stat.mag",
+  skl: "stat.skl",
+  spd: "stat.spd",
+  lck: "stat.lck",
+  def: "stat.def",
+  res: "stat.res",
+  con: "stat.con",
+};
+
 const ON_BATTLE_SCREEN: ReadonlySet<GameEvent["type"]> = new Set(["unit-died", "item-broke", "items-to-convoy", "exp-gained", "level-up"]);
 
 function showOnBattleScreen(ctx: PlaybackContext, ev: Extract<GameEvent, { type: "combat" }>): boolean {

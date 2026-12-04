@@ -12,6 +12,7 @@ import type { GameData, GameState, Pos, StaffDef, UnitState } from "../../engine
 import { CombatPanel, EndScreen, ForecastWindow, ObjectivePanel, PhaseBanner, TerrainInfoWindow, UnitInfoWindow } from "../hud";
 import { ExpPanel, HealPreview, LevelUpWindow, Toast } from "../progressUi";
 import { StatScreen } from "../statScreen";
+import { t } from "../strings";
 import { SCREEN_H, SCREEN_W } from "../theme";
 import { TransferScreen } from "../transferScreen";
 import { BATTLE_SCREEN } from "./battleView";
@@ -86,7 +87,7 @@ export class BattleHud extends Container {
     const target = mode.option.targets[mode.index]!;
     const staff = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId) as StaffDef;
     if (staff.sleep !== undefined) {
-      this.healPreview.showStatus(staff.name, target, `Sleep  Hit ${statusHitRate(mode.move.unit, target)}%`);
+      this.healPreview.showStatus(staff.name, target, t("battle.sleepHit", { n: statusHitRate(mode.move.unit, target) }));
     } else {
       const amount = Math.min(target.stats.hp - target.hp, staffHeal(this.data, mode.move.unit, staff));
       this.healPreview.show(staff.name, target, amount);

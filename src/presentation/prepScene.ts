@@ -11,14 +11,23 @@ import { getItem, MAX_INVENTORY, partitionItems } from "../engine/items";
 import type { ItemStack } from "../engine/types";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
+import { t, type StringKey } from "./strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { TransferSession } from "./transfer";
 import { TransferScreen } from "./transferScreen";
 import { fitText, label, Menu } from "./ui";
 
 const ROW_H = 11;
-/** The Supports option when a conversation is ready. */
-const SUPPORTS_NEW = "Supports (new)";
+/** The preparations menu's options: what each does, and its name in the strings table. */
+type MenuChoice = "units" | "items" | "armory" | "shop" | "supports" | "fight";
+const MENU_NAMES: Readonly<Record<MenuChoice, StringKey>> = {
+  units: "prep.menu.units",
+  items: "prep.menu.items",
+  armory: "prep.menu.armory",
+  shop: "prep.menu.shop",
+  supports: "prep.menu.supports",
+  fight: "prep.menu.fight",
+};
 const LIST_TOP = 24;
 const VISIBLE = 11;
 
@@ -47,6 +56,8 @@ export class PrepScene implements Scene {
   private readonly listBg = new Graphics();
   private readonly transferScreen = new TransferScreen();
   private menu: Menu;
+  /** What each option of `menu` does, in order. */
+  private menuChoices: MenuChoice[] = [];
   private view: View = { kind: "menu" };
   private campaign: CampaignState;
   private deployment: string[];
@@ -71,8 +82,8 @@ export class PrepScene implements Scene {
     const chapterId = prepared.chapterId!;
     const skirmish = prepared.skirmish ? content.chapters[prepared.skirmish.at] : undefined;
     this.title.text = skirmish
-      ? `Preparations · Skirmish at ${skirmish.title}`
-      : `${prepared.replay ? "Replay" : "Preparations"} · Chapter ${chapterTag(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
+      ? t("prep.titleSkirmish", { title: skirmish.title })
+      : t(prepared.replay ? "prep.titleReplay" : "prep.title", { tag: chapterTag(content, chapterId), title: content.chapters[chapterId]!.title });
     fitText(this.title, SCREEN_W - 12, this.title.style.fontSize as number);
     this.title.position.set(6, 5);
     this.info.anchor.set(0.5, 1);
@@ -107,10 +118,13 @@ export class PrepScene implements Scene {
   }
 
   private makeMenu(): Menu {
-    const supports = this.onSupport ? [supportList(this.content, this.campaign).some((s) => s.ready) ? SUPPORTS_NEW : "Supports"] : [];
+    const supports: MenuChoice[] = this.onSupport ? ["supports"] : [];
     // Frugal (a challenge rule): no shop and no free Armory.
-    const buying = this.campaign.rules?.frugal ? [] : ["Armory", "Shop"];
-    const m = new Menu(["Pick Units", "Items", ...buying, ...supports, "Fight!"]);
+    const buying: MenuChoice[] = this.campaign.rules?.frugal ? [] : ["armory", "shop"];
+    this.menuChoices = ["units", "items", ...buying, ...supports, "fight"];
+    // The Supports option says when a conversation is ready.
+    const ready = this.onSupport !== null && supportList(this.content, this.campaign).some((s) => s.ready);
+    const m = new Menu(this.menuChoices.map((c) => t(c === "supports" && ready ? "prep.menu.supportsNew" : MENU_NAMES[c])));
     m.position.set((SCREEN_W - m.panelWidth) / 2, 56);
     return m;
   }
@@ -126,18 +140,18 @@ export class PrepScene implements Scene {
         if (b === "up" || b === "down") this.menu.move(b === "up" ? -1 : 1);
         else if (b === "start") return this.fight();
         else if (b === "a") {
-          const choice = this.menu.selected;
-          if (choice === "Fight!") return this.fight();
-          if (choice.startsWith("Supports")) {
+          const choice = this.menuChoices[this.menu.selectedIndex];
+          if (choice === "fight") return this.fight();
+          if (choice === "supports") {
             this.view = { kind: "supports", index: 0 };
             break;
           }
-          if (choice === "Shop") {
+          if (choice === "shop") {
             this.view = { kind: "shop", index: 0 };
             break;
           }
           this.view =
-            choice === "Pick Units" ? { kind: "units", index: 0 } : choice === "Armory" ? { kind: "armory-unit", index: 0 } : { kind: "item-unit", index: 0 };
+            choice === "units" ? { kind: "units", index: 0 } : choice === "armory" ? { kind: "armory-unit", index: 0 } : { kind: "item-unit", index: 0 };
         }
         break;
 
@@ -181,7 +195,7 @@ export class PrepScene implements Scene {
           if (typeof r === "string") v.message = r;
           else {
             this.campaign = r;
-            v.message = `Took ${getItem(this.content.data, items[v.index]!).name}`;
+            v.message = t("prep.took", { item: getItem(this.content.data, items[v.index]!).name });
           }
         } else if (b === "b") this.view = { kind: "armory-unit", index: Math.max(0, this.alive().findIndex((u) => u.id === v.unitId)) };
         break;
@@ -208,7 +222,7 @@ export class PrepScene implements Scene {
           v.message = "";
         } else if (b === "a" && stock[v.index]) {
           const price = getItem(this.content.data, stock[v.index]!).price ?? 0;
-          if (price > (this.campaign.gold ?? 0)) v.message = "Not enough gold";
+          if (price > (this.campaign.gold ?? 0)) v.message = t("prep.notEnoughGold");
           else this.view = { kind: "buy-to", itemId: stock[v.index]!, index: 0 };
         } else if (b === "b") this.view = { kind: "shop", index: 0 };
         break;
@@ -224,7 +238,7 @@ export class PrepScene implements Scene {
           else {
             this.campaign = r;
             const name = getItem(this.content.data, v.itemId).name;
-            this.view = back(owners[v.index]!.id ? `${owners[v.index]!.name} got ${name}` : `${name} sent to the convoy`);
+            this.view = back(owners[v.index]!.id ? t("prep.got", { name: owners[v.index]!.name, item: name }) : t("prep.sentToConvoy", { item: name }));
           }
         } else if (b === "b") this.view = back("");
         break;
@@ -246,16 +260,16 @@ export class PrepScene implements Scene {
           v.message = "";
         } else if (b === "a" && items[v.index]) {
           const value = sellValue(this.content, items[v.index]!);
-          if (value === null) v.message = "The shop won't buy that";
+          if (value === null) v.message = t("prep.wontBuy");
           else if (v.confirm !== v.index) {
             v.confirm = v.index;
-            v.message = `Sell for ${value} gold? A: yes`;
+            v.message = t("prep.sellFor", { value });
           } else {
             const r = sellItem(this.content, this.campaign, v.unitId, v.index);
             if (typeof r === "string") v.message = r;
             else {
               this.campaign = r;
-              v.message = `Sold ${getItem(this.content.data, items[v.index]!.itemId).name} for ${value} gold`;
+              v.message = t("prep.sold", { item: getItem(this.content.data, items[v.index]!.itemId).name, value });
               v.index = Math.max(0, Math.min(v.index, this.itemsOf(v.unitId).length - 1));
             }
             v.confirm = null;
@@ -320,7 +334,7 @@ export class PrepScene implements Scene {
 
   /** Convoy first, then every living unit (who a purchase goes to, or whose items to sell). */
   private owners(): Array<{ id: string | null; name: string }> {
-    return [{ id: null, name: "Convoy" }, ...this.alive().map((u) => ({ id: u.id, name: u.name }))];
+    return [{ id: null, name: t("prep.convoy") }, ...this.alive().map((u) => ({ id: u.id, name: u.name }))];
   }
 
   private itemsOf(unitId: string | null): readonly ItemStack[] {
@@ -329,7 +343,7 @@ export class PrepScene implements Scene {
 
   /** Convoy first, then the other living units. */
   private partners(unitId: string): Array<{ id: string | null; name: string }> {
-    return [{ id: null, name: "Convoy" }, ...this.alive().filter((u) => u.id !== unitId).map((u) => ({ id: u.id, name: u.name }))];
+    return [{ id: null, name: t("prep.convoy") }, ...this.alive().filter((u) => u.id !== unitId).map((u) => ({ id: u.id, name: u.name }))];
   }
 
   private toggle(u: RosterUnit): void {
@@ -374,7 +388,7 @@ export class PrepScene implements Scene {
     return { ...this.campaign, deployment: order.map((u) => u.id) };
   }
 
-  private gold = (): string => `${this.campaign.gold ?? 0} gold`;
+  private gold = (): string => t("prep.gold", { n: this.campaign.gold ?? 0 });
 
   private itemLabel = (s: ItemStack) => `${getItem(this.content.data, s.itemId).name.padEnd(11)} ${String(s.uses).padStart(2)}`;
 
@@ -382,8 +396,8 @@ export class PrepScene implements Scene {
     const v = this.view;
     this.menu.visible = v.kind === "menu";
     if (v.kind === "transfer") {
-      const titles = [this.unitById(v.unitId).name, v.partnerId ? this.unitById(v.partnerId).name : "Convoy"] as const;
-      this.transferScreen.show(v.session, titles, this.itemLabel, v.session.options.capacity, v.partnerId ? "A pick / place   B done" : "A send / take   B done");
+      const titles = [this.unitById(v.unitId).name, v.partnerId ? this.unitById(v.partnerId).name : t("prep.convoy")] as const;
+      this.transferScreen.show(v.session, titles, this.itemLabel, v.session.options.capacity, t(v.partnerId ? "prep.transferSwapHint" : "prep.transferMoveHint"));
       return;
     }
     this.transferScreen.hide();
@@ -392,54 +406,55 @@ export class PrepScene implements Scene {
     let index = -1;
     let hint = "";
     if (v.kind === "menu") {
-      hint = `${this.deployment.length}/${this.slots} units deployed  ·  ${this.gold()}  ·  Start: fight`;
+      hint = t("prep.menuHint", { deployed: this.deployment.length, slots: this.slots, gold: this.gold() });
     } else if (v.kind === "units") {
       lines = this.alive().map((u) => {
         const mark = this.deployment.includes(u.id) ? "✓" : " ";
         const cls = this.content.data.classes[u.classId]!.name;
-        return `${mark} ${u.name.padEnd(7)} ${cls.padEnd(11)} Lv${String(u.level).padStart(2)}${u.isLord ? "  (lord)" : ""}`;
+        return `${mark} ${u.name.padEnd(7)} ${cls.padEnd(11)} ${t("stat.lv")}${String(u.level).padStart(2)}${u.isLord ? t("prep.lord") : ""}`;
       });
       index = v.index;
       // The highlighted unit's records, once it has fought a chapter.
       const r = this.alive()[v.index]?.records;
-      const records = r ? `${r.chapters} ${r.chapters === 1 ? "chapter" : "chapters"}, ${r.kills} defeated` : null;
-      hint = `Deploy ${this.deployment.length}/${this.slots}  ·  ${records ? `${this.alive()[v.index]!.name}: ${records}` : "A: toggle  ·  B: back"}`;
+      const records = r ? t(r.chapters === 1 ? "prep.recordsOne" : "prep.recordsMany", { n: r.chapters, kills: r.kills }) : null;
+      const deploy = t("prep.deploy", { deployed: this.deployment.length, slots: this.slots });
+      hint = `${deploy}  ·  ${records ? t("prep.unitRecords", { name: this.alive()[v.index]!.name, records }) : t("prep.toggleHint")}`;
     } else if (v.kind === "item-unit") {
       lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
       index = v.index;
-      hint = "Whose items?  ·  A: choose  ·  B: back";
+      hint = t("prep.whoseItems");
     } else if (v.kind === "armory-unit") {
       lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.length}/${MAX_INVENTORY}  ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
       index = v.index;
-      hint = "Armory: free basic gear  ·  who?  ·  B: back";
+      hint = t("prep.armoryWho");
     } else if (v.kind === "armory-item") {
       const unit = this.unitById(v.unitId);
       lines = armoryFor(this.content, unit).map((id) => {
         const item = getItem(this.content.data, id);
-        return `${item.name.padEnd(12)} ${String(item.uses).padStart(2)} uses`;
+        return `${item.name.padEnd(12)} ${t("prep.uses", { n: String(item.uses).padStart(2) })}`;
       });
       index = v.index;
-      hint = `${unit.name} ${unit.inventory.length}/${MAX_INVENTORY}${v.message ? `  ·  ${v.message}` : ""}  ·  A: take  ·  B: back`;
+      hint = `${unit.name} ${unit.inventory.length}/${MAX_INVENTORY}${v.message ? `  ·  ${v.message}` : ""}  ·  ${t("prep.armoryHint")}`;
     } else if (v.kind === "shop") {
-      lines = ["Buy", "Sell"];
+      lines = [t("prep.buy"), t("prep.sell")];
       index = v.index;
-      hint = `${this.gold()}  ·  B: back`;
+      hint = `${this.gold()}  ·  ${t("prep.back")}`;
     } else if (v.kind === "buy-item") {
       const stock = shopStock(this.content, this.campaign);
       lines = stock.map((id) => {
         const item = getItem(this.content.data, id);
-        return `${item.name.padEnd(13)} ${String(item.uses).padStart(2)} ${item.uses === 1 ? "use " : "uses"} ${String(item.price ?? 0).padStart(6)}`;
+        return `${item.name.padEnd(13)} ${String(item.uses).padStart(2)} ${t(item.uses === 1 ? "prep.use" : "prep.usesShort")} ${String(item.price ?? 0).padStart(6)}`;
       });
       index = stock.length > 0 ? v.index : -1;
-      hint = stock.length === 0 ? `Nothing for sale here  ·  B: back` : `${this.gold()}${v.message ? `  ·  ${v.message}` : "  ·  A: buy  ·  B: back"}`;
+      hint = stock.length === 0 ? t("prep.nothingForSale") : `${this.gold()}  ·  ${v.message || t("prep.buyHint")}`;
     } else if (v.kind === "buy-to") {
-      lines = this.owners().map((o) => (o.id ? `${o.name.padEnd(8)} ${this.unitById(o.id).inventory.length}/${MAX_INVENTORY}` : `Convoy   ${this.campaign.convoy.length}/${CONVOY_SIZE}`));
+      lines = this.owners().map((o) => (o.id ? `${o.name.padEnd(8)} ${this.unitById(o.id).inventory.length}/${MAX_INVENTORY}` : t("prep.convoyCount", { n: this.campaign.convoy.length, size: CONVOY_SIZE })));
       index = v.index;
-      hint = `${getItem(this.content.data, v.itemId).name}: who gets it?  ·  B: back`;
+      hint = t("prep.whoGets", { item: getItem(this.content.data, v.itemId).name });
     } else if (v.kind === "sell-from") {
-      lines = this.owners().map((o) => (o.id ? `${o.name.padEnd(8)} ${this.unitById(o.id).inventory.length} items` : `Convoy   ${this.campaign.convoy.length} items`));
+      lines = this.owners().map((o) => (o.id ? `${o.name.padEnd(8)} ${t("prep.items", { n: this.unitById(o.id).inventory.length })}` : t("prep.convoyItems", { n: this.campaign.convoy.length })));
       index = v.index;
-      hint = `Sell whose items?  ·  ${this.gold()}`;
+      hint = t("prep.sellWhose", { gold: this.gold() });
     } else if (v.kind === "sell-item") {
       const items = this.itemsOf(v.unitId);
       lines = items.map((s) => {
@@ -447,28 +462,28 @@ export class PrepScene implements Scene {
         return `${this.itemLabel(s)}  ${value === null ? "     -" : String(value).padStart(6)}`;
       });
       index = items.length > 0 ? v.index : -1;
-      hint = items.length === 0 ? "Nothing to sell  ·  B: back" : `${this.gold()}  ·  ${v.message || "A: sell  ·  B: back"}`;
+      hint = items.length === 0 ? t("prep.nothingToSell") : `${this.gold()}  ·  ${v.message || t("prep.sellHint")}`;
     } else if (v.kind === "supports") {
       const list = supportList(this.content, this.campaign);
       const name = (id: string) => this.unitById(id).name;
       lines = list.map((s) => {
         const next = nextRank(s.rank);
-        const state = s.ready ? `Ready for ${s.ready}` : s.blocked ? "A is taken" : next ? `${s.points}/${BOND_POINTS[next]}` : "";
+        const state = s.ready ? t("prep.readyFor", { rank: s.ready }) : s.blocked ? t("prep.aTaken") : next ? `${s.points}/${BOND_POINTS[next]}` : "";
         return `${`${name(s.support.units[0])} & ${name(s.support.units[1])}`.padEnd(16)} ${(s.rank ?? "-").padEnd(2)} ${state}`;
       });
       index = list.length > 0 ? v.index : -1;
       hint =
         list.length === 0
-          ? "No pairs in the army yet  ·  B: back"
+          ? t("prep.noPairs")
           : list[v.index]?.ready
-            ? "A: watch their conversation  ·  B: back"
+            ? t("prep.watchHint")
             : list[v.index]?.blocked
-              ? "Each unit can reach A with one partner  ·  B: back"
-              : "Fight side by side to grow closer  ·  B: back";
+              ? t("prep.blockedHint")
+              : t("prep.growHint");
     } else if (v.kind === "item-partner") {
-      lines = this.partners(v.unitId).map((p) => (p.id ? `Trade with ${p.name}` : `Convoy (${this.campaign.convoy.length} items)`));
+      lines = this.partners(v.unitId).map((p) => (p.id ? t("prep.tradeWith", { name: p.name }) : t("prep.convoyWith", { n: this.campaign.convoy.length })));
       index = v.index;
-      hint = `${this.unitById(v.unitId).name}: exchange items with…  ·  B: back`;
+      hint = t("prep.exchange", { name: this.unitById(v.unitId).name });
     }
 
     const scroll = Math.max(0, index - VISIBLE + 1);

@@ -4,32 +4,34 @@ import { Container, Graphics, type Text } from "pixi.js";
 import type { Button, Input } from "./input";
 import type { Scene } from "./scene";
 import { ANIMATION_SPEEDS, BATTLE_SCENES, BUTTONS, DEFAULT_KEYS, keyName, rebind, TOUCH_MODES, type Settings } from "./settings";
+import { t, type StringKey } from "./strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { label } from "./ui";
 
 const ROW_H = 11;
 const TOP = 24;
 
-const BUTTON_LABELS: Readonly<Record<Button, string>> = {
-  up: "Up",
-  down: "Down",
-  left: "Left",
-  right: "Right",
-  a: "A  confirm",
-  b: "B  cancel / hold: fast",
-  l: "L  next unit",
-  r: "R  unit info",
-  start: "Start  map menu",
-  select: "Select  danger zone",
+const BUTTON_LABELS: Readonly<Record<Button, StringKey>> = {
+  up: "button.up",
+  down: "button.down",
+  left: "button.left",
+  right: "button.right",
+  a: "button.a",
+  b: "button.b",
+  l: "button.l",
+  r: "button.r",
+  start: "button.start",
+  select: "button.select",
 };
 
-const SPEED_NAMES = { normal: "Normal", fast: "Fast", instant: "Instant" } as const;
-const TOUCH_NAMES = { auto: "Auto", on: "On", off: "Off" } as const;
-const BATTLE_SCENE_NAMES = { on: "On", player: "Your attacks", off: "Off (map)" } as const;
+const SPEED_NAMES = { normal: "options.value.normal", fast: "options.value.fast", instant: "options.value.instant" } as const;
+const TOUCH_NAMES = { auto: "options.value.auto", on: "options.value.on", off: "options.value.off" } as const;
+const BATTLE_SCENE_NAMES = { on: "options.value.on", player: "options.value.yourAttacks", off: "options.value.offMap" } as const;
 
 /** One row of the main Options list. */
 type Row = {
-  readonly name: string;
+  /** The row's name, in the strings table. */
+  readonly name: StringKey;
   /** The value shown on the right. */
   readonly value: (s: Settings) => string;
   /** The settings after A (`a`) or ←/→ (`step`); null when nothing changes. */
@@ -44,14 +46,14 @@ const VOLUME_BAR = (v: number) => "■".repeat(v) + "□".repeat(10 - v);
 
 /** A value picked from a list: ←/→ step through it, A moves to the next one. */
 function choice<K extends "animationSpeed" | "touchControls" | "battleScenes">(
-  name: string,
+  name: StringKey,
   key: K,
   values: readonly Settings[K][],
-  names: Readonly<Record<Settings[K], string>>,
+  names: Readonly<Record<Settings[K], StringKey>>,
 ): Row {
   return {
     name,
-    value: (s) => `◀ ${names[s[key]]} ▶`,
+    value: (s) => `◀ ${t(names[s[key]])} ▶`,
     change: (s, step, a) => {
       const by = step || (a ? 1 : 0);
       return by ? { ...s, [key]: values[(values.indexOf(s[key]) + by + values.length) % values.length]! } : null;
@@ -60,36 +62,36 @@ function choice<K extends "animationSpeed" | "touchControls" | "battleScenes">(
 }
 
 /** On/off: A or ←/→ switch it. */
-function toggle(name: string, key: "devConsole" | "largeText" | "wholePixels" | "colorBlind", on: string, off: string): Row {
-  return { name, value: (s) => `◀ ${s[key] ? on : off} ▶`, change: (s, step, a) => (step || a ? { ...s, [key]: !s[key] } : null) };
+function toggle(name: StringKey, key: "devConsole" | "largeText" | "wholePixels" | "colorBlind", on: StringKey, off: StringKey): Row {
+  return { name, value: (s) => `◀ ${t(s[key] ? on : off)} ▶`, change: (s, step, a) => (step || a ? { ...s, [key]: !s[key] } : null) };
 }
 
 /** A volume bar: ←/→ change it by one, a tap on the bar sets it. */
-function volume(name: string, key: "musicVolume" | "sfxVolume"): Row {
+function volume(name: StringKey, key: "musicVolume" | "sfxVolume"): Row {
   const set = (s: Settings, level: number): Settings => ({ ...s, [key]: Math.max(0, Math.min(10, level)) });
   return { name, value: (s) => VOLUME_BAR(s[key]), change: (s, step) => (step ? set(s, s[key] + step) : null), setLevel: set };
 }
 
 /** The main list, top to bottom: add a setting by adding a row here. */
 const MAIN_ROWS: readonly Row[] = [
-  choice("Animation speed", "animationSpeed", ANIMATION_SPEEDS, SPEED_NAMES),
-  choice("Battle scenes", "battleScenes", BATTLE_SCENES, BATTLE_SCENE_NAMES),
-  volume("Music", "musicVolume"),
-  volume("Sound effects", "sfxVolume"),
-  choice("Touch controls", "touchControls", TOUCH_MODES, TOUCH_NAMES),
-  toggle("Developer console", "devConsole", "On (press :)", "Off"),
-  toggle("Text size", "largeText", "Large", "Normal"),
-  toggle("Screen size", "wholePixels", "Whole pixels", "Fill window"),
-  toggle("Colours", "colorBlind", "Colour-blind", "Standard"),
-  { name: "Controls…", value: () => "", action: "controls" },
-  { name: "Back", value: () => "", action: "back" },
+  choice("options.row.animationSpeed", "animationSpeed", ANIMATION_SPEEDS, SPEED_NAMES),
+  choice("options.row.battleScenes", "battleScenes", BATTLE_SCENES, BATTLE_SCENE_NAMES),
+  volume("options.row.music", "musicVolume"),
+  volume("options.row.sfx", "sfxVolume"),
+  choice("options.row.touch", "touchControls", TOUCH_MODES, TOUCH_NAMES),
+  toggle("options.row.devConsole", "devConsole", "options.value.onConsole", "options.value.off"),
+  toggle("options.row.textSize", "largeText", "options.value.large", "options.value.normal"),
+  toggle("options.row.screenSize", "wholePixels", "options.value.wholePixels", "options.value.fillWindow"),
+  toggle("options.row.colours", "colorBlind", "options.value.colourBlind", "options.value.standard"),
+  { name: "options.row.controls", value: () => "", action: "controls" },
+  { name: "options.row.back", value: () => "", action: "back" },
 ];
 const CONTROLS_ROW = MAIN_ROWS.findIndex((r) => r.action === "controls");
 
 export class OptionsScene implements Scene {
   readonly root = new Container();
   private readonly bg = new Graphics();
-  private readonly title = label("Options", { bold: true });
+  private readonly title = label(t("options.title"), { bold: true });
   private readonly hint = label("", { size: 7, color: PALETTE.textDim });
   private readonly rows: Array<{ left: Text; right: Text }> = [];
   private view: "main" | "controls" = "main";
@@ -208,16 +210,16 @@ export class OptionsScene implements Scene {
     const g = this.bg.clear().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430).rect(0, 20, SCREEN_W, 1).fill(PALETTE.panelBorder);
     let lines: Array<[string, string]>;
     if (this.view === "main") {
-      this.title.text = "Options";
-      lines = MAIN_ROWS.map((r) => [r.name, r.value(s)]);
-      this.hint.text = "←→ change   B back";
+      this.title.text = t("options.title");
+      lines = MAIN_ROWS.map((r) => [t(r.name), r.value(s)]);
+      this.hint.text = t("options.hint");
     } else {
-      this.title.text = "Options · Controls";
+      this.title.text = t("options.controlsTitle");
       lines = [
-        ...BUTTONS.map((b): [string, string] => [BUTTON_LABELS[b], this.waitingFor === b ? "press a key…" : s.keys[b].map(keyName).join(", ")]),
-        ["Reset to defaults", ""],
+        ...BUTTONS.map((b): [string, string] => [t(BUTTON_LABELS[b]), this.waitingFor === b ? t("options.pressKey") : s.keys[b].map(keyName).join(", ")]),
+        [t("options.reset"), ""],
       ];
-      this.hint.text = this.waitingFor ? "Press the new key" : "A rebind   B back   (gamepads always work)";
+      this.hint.text = t(this.waitingFor ? "options.waiting" : "options.controlsHint");
     }
     this.rows.forEach((row, i) => {
       const line = lines[i];

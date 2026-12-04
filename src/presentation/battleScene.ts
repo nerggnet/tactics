@@ -27,18 +27,28 @@ import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed, type BattleScenes } f
 import { Cursor } from "./cursor";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
+import { t, type StringKey } from "./strings";
 import { PALETTE } from "./theme";
 import { Menu } from "./ui";
 import { Camera } from "./battle/camera";
 import type { Weather } from "./battle/mapEffects";
 import { MapView, type Highlights } from "./battle/mapView";
-import { BANNER_MS, BROWSE, destination, DIRS, inputSound, onMap, REWIND_TURNS, TITLE_MS, WATCHING, type Mode, type PendingMove } from "./battle/modes";
+import { BANNER_MS, BROWSE, destination, DIRS, inputSound, onMap, REWIND_TURNS, TITLE_MS, WATCHING, type MapMenuChoice, type Mode, type PendingMove } from "./battle/modes";
 import { eventAnimations } from "./battle/playback";
 import { weaponFor } from "./battle/options";
 import { ItemMenus } from "./battle/itemMenus";
 import { BattleHud } from "./battle/battleHud";
 import { UnitActions } from "./battle/unitActions";
 import { tickEnemyTurn, type EnemyTurnHost } from "./battle/enemyTurn";
+
+/** The map menu's options by name in the strings table. */
+const MAP_MENU_NAMES: Readonly<Record<MapMenuChoice, StringKey>> = {
+  objective: "mapMenu.objective",
+  rewind: "mapMenu.rewind",
+  suspend: "mapMenu.suspend",
+  options: "mapMenu.options",
+  "end-turn": "mapMenu.endTurn",
+};
 
 export type BattleCallbacks = {
   /** Current animation speed setting. */
@@ -168,7 +178,7 @@ export class BattleScene implements Scene {
     hud.banner.hide();
     if (mode.kind === "banner") hud.banner.show(mode.phase, this.state.turn);
     if (mode.kind === "title") {
-      const over = this.skirmish ? "Skirmish" : `Chapter ${chapterTag(this.content, this.chapterId)}`;
+      const over = this.skirmish ? t("battle.skirmish") : t("battle.chapter", { tag: chapterTag(this.content, this.chapterId) });
       hud.banner.showText(this.chapter.title, over, PALETTE.panelFill);
     }
     if (mode.kind === "browse" && this.state.phase === "player") this.showHint("start");
@@ -187,11 +197,11 @@ export class BattleScene implements Scene {
       const tide = tideTurn(this.state);
       const storm = stormTurn(this.state);
       const note = tide
-        ? `tide ${tide.rising ? "in" : "out"} on turn ${tide.turn}`
+        ? t(tide.rising ? "battle.tideIn" : "battle.tideOut", { turn: tide.turn })
         : storm
-          ? `${storm.blowing ? "storm" : "calm"} on turn ${storm.turn}`
+          ? t(storm.blowing ? "battle.stormOn" : "battle.calmOn", { turn: storm.turn })
           : "";
-      hud.objectivePanel.show(this.skirmish ? `Skirmish: ${this.chapter.title}` : this.chapter.title, describeObjective(this.state), this.state.turn, note);
+      hud.objectivePanel.show(this.skirmish ? t("battle.skirmishTitle", { title: this.chapter.title }) : this.chapter.title, describeObjective(this.state), this.state.turn, note);
     }
     hud.statScreen.visible = mode.kind === "stats";
     if (mode.kind === "stats") hud.statScreen.show(this.data, getUnit(this.state, mode.unitIds[mode.index]!)!);
@@ -262,7 +272,7 @@ export class BattleScene implements Scene {
 
       case "action-menu":
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
-        else if (button === "a") this.actions.choose(mode.move, mode.menu.selected);
+        else if (button === "a") this.actions.choose(mode.move, mode.actions[mode.menu.selectedIndex]!);
         else if (button === "b" && !mode.move.locked) {
           // Undo the tentative move.
           this.map.placeSprite(mode.move.unit.id, mode.move.unit.pos);
@@ -380,11 +390,14 @@ export class BattleScene implements Scene {
       case "map-menu":
         if (button === "up" || button === "down") mode.menu.move(button === "up" ? -1 : 1);
         else if (button === "b") this.enterMode(BROWSE);
-        else if (button === "a" && mode.menu.selected === "End Turn") this.perform({ type: "end-phase" }, null, () => {});
-        else if (button === "a" && mode.menu.selected === "Objective") this.enterMode({ kind: "objective" });
-        else if (button === "a" && mode.menu.selected === "Suspend") this.callbacks.onSuspend?.(this.state);
-        else if (button === "a" && mode.menu.selected === "Options") this.callbacks.onOptions();
-        else if (button === "a" && mode.menu.selected === "Rewind") this.openRewindMenu();
+        else if (button === "a") {
+          const choice = mode.choices[mode.menu.selectedIndex];
+          if (choice === "end-turn") this.perform({ type: "end-phase" }, null, () => {});
+          else if (choice === "objective") this.enterMode({ kind: "objective" });
+          else if (choice === "suspend") this.callbacks.onSuspend?.(this.state);
+          else if (choice === "options") this.callbacks.onOptions();
+          else if (choice === "rewind") this.openRewindMenu();
+        }
         return;
 
       case "rewind-menu":
@@ -493,9 +506,10 @@ export class BattleScene implements Scene {
 
 
   private openMapMenu(): void {
-    const rewind = this.rewindTargets().length > 0 ? ["Rewind"] : [];
-    const options = ["Objective", ...rewind, ...(this.callbacks.onSuspend ? ["Suspend"] : []), "Options", "End Turn"];
-    this.enterMode({ kind: "map-menu", menu: new Menu(options) });
+    const rewind: MapMenuChoice[] = this.rewindTargets().length > 0 ? ["rewind"] : [];
+    const suspend: MapMenuChoice[] = this.callbacks.onSuspend ? ["suspend"] : [];
+    const choices: MapMenuChoice[] = ["objective", ...rewind, ...suspend, "options", "end-turn"];
+    this.enterMode({ kind: "map-menu", menu: new Menu(choices.map((c) => t(MAP_MENU_NAMES[c]))), choices });
   }
 
   // -------------------------------------------------------------------------
@@ -517,7 +531,7 @@ export class BattleScene implements Scene {
   private openRewindMenu(): void {
     const targets = this.rewindTargets();
     const latest = this.turnStarts.at(-1);
-    const labels = targets.map((s) => (s === latest ? `Start of turn ${s.turn}` : `Turn ${s.turn}`));
+    const labels = targets.map((s) => t(s === latest ? "battle.startOfTurn" : "battle.turn", { turn: s.turn }));
     this.enterMode({ kind: "rewind-menu", menu: new Menu(labels), targets });
   }
 
@@ -541,8 +555,8 @@ export class BattleScene implements Scene {
   }
 
   private endHint(outcome: "victory" | "defeat"): string {
-    if (outcome === "victory") return "Press A to continue";
-    return this.skirmish ? "Press A to return to the map" : this.callbacks.ironman ? "Ironman: the campaign is lost" : "Press A to retry the chapter";
+    if (outcome === "victory") return t("battle.victoryHint");
+    return t(this.skirmish ? "battle.skirmishLostHint" : this.callbacks.ironman ? "battle.ironmanLostHint" : "battle.retryHint");
   }
 
   private afterPlayerAction(): void {

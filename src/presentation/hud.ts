@@ -4,6 +4,7 @@ import { Container, Graphics, type Text } from "pixi.js";
 import type { CombatantStats, Forecast } from "../engine/combat";
 import type { Faction, TerrainDef, UnitState } from "../engine/types";
 import { factionColor } from "./sprites";
+import { t } from "./strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { fitText, label, Panel } from "./ui";
 
@@ -28,14 +29,14 @@ export class UnitInfoWindow extends Panel {
 
   show(unit: UnitState, className: string): void {
     this.title.text = unit.name;
-    this.status.text = unit.sleep ? "Asleep" : "";
-    this.className.text = `${className}  Lv${unit.level}`;
+    this.status.text = unit.sleep ? t("battle.asleep") : "";
+    this.className.text = `${className}  ${t("stat.lv")}${unit.level}`;
     // Wider than usual when a long name, status or class needs it.
     const nameRow = this.title.width + (this.status.text ? 6 + this.status.width : 0);
     const width = Math.max(UNIT_WINDOW_W, Math.ceil(Math.max(nameRow, this.className.width)) + 10);
     if (width !== this.panelWidth) this.resize(width, this.panelHeight);
     this.status.position.set(width - 5, 3);
-    this.hp.text = `HP ${unit.hp}/${unit.stats.hp}`;
+    this.hp.text = `${t("stat.hp")} ${unit.hp}/${unit.stats.hp}`;
     const ratio = unit.stats.hp > 0 ? unit.hp / unit.stats.hp : 0;
     this.bar
       .clear()
@@ -61,8 +62,8 @@ export class TerrainInfoWindow extends Panel {
 
   show(terrain: TerrainDef): void {
     this.title.text = terrain.name;
-    this.def.text = `DEF ${terrain.def}`;
-    this.avo.text = `AVO ${terrain.avoid}`;
+    this.def.text = t("battle.def", { n: terrain.def });
+    this.avo.text = t("battle.avo", { n: terrain.avoid });
   }
 }
 
@@ -83,8 +84,8 @@ export class PhaseBanner extends Container {
   }
 
   show(phase: Faction, turn: number): void {
-    const name = { player: "Player Phase", enemy: "Enemy Phase", ally: "Ally Phase" }[phase];
-    this.showText(name, `Turn ${turn}`, factionColor(phase));
+    const name = t(({ player: "battle.playerPhase", enemy: "battle.enemyPhase", ally: "battle.allyPhase" } as const)[phase]);
+    this.showText(name, t("battle.turn", { turn }), factionColor(phase));
   }
 
   /** Any title card, e.g. a chapter name. */
@@ -144,7 +145,7 @@ export class ForecastWindow extends Panel {
     this.rightWeapon.position.set(FC_W - 4, 12);
     this.addChild(this.header, this.leftName, this.rightName, this.leftWeapon, this.rightWeapon);
 
-    for (const [i, name] of ["HP", "Mt", "Hit", "Crt"].entries()) {
+    for (const [i, name] of [t("stat.hp"), t("forecast.mt"), t("forecast.hit"), t("forecast.crt")].entries()) {
       const y = 23 + i * FC_ROW;
       const left = label("");
       const mid = label(name, { color: PALETTE.textDim });
@@ -278,7 +279,7 @@ export class EndScreen extends Container {
 
   show(outcome: "victory" | "defeat", hint: string): void {
     this.hint.text = hint;
-    this.title.text = outcome === "victory" ? "Victory!" : "Game Over";
+    this.title.text = t(outcome === "victory" ? "battle.victory" : "battle.gameOver");
     this.title.style.fill = outcome === "victory" ? PALETTE.crit : PALETTE.disadvantage;
     this.visible = true;
   }
@@ -309,7 +310,7 @@ export class ObjectivePanel extends Panel {
     fitText(this.title, 170 - 12, 8);
     this.goal.text = goal;
     fitText(this.goal, 170 - 12, 8, 6);
-    this.turn.text = `Turn ${turn}${note ? `  ·  ${note}` : ""}`;
+    this.turn.text = note ? t("battle.turnNote", { turn, note }) : t("battle.turn", { turn });
     fitText(this.turn, 170 - 12, 8, 6);
     this.visible = true;
   }

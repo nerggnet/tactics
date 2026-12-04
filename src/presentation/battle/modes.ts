@@ -9,6 +9,7 @@ import type { Sfx } from "../audio";
 import type { Button } from "../input";
 import type { TransferSession } from "../transfer";
 import type { Menu } from "../ui";
+import type { ActionId } from "./options";
 
 /**
  * A unit's tentative move, carried through the action menus. After a trade or
@@ -27,19 +28,20 @@ export type Mode =
   | { kind: "banner"; remaining: number; phase: Faction }
   | { kind: "browse"; inspect: Threat | null; inspectId: string | null }
   | { kind: "move-select"; move: PendingMove }
-  | { kind: "action-menu"; move: PendingMove; menu: Menu }
+  /** `actions`: what each option of the menu does, in order. */
+  | { kind: "action-menu"; move: PendingMove; menu: Menu; actions: readonly ActionId[] }
   | { kind: "weapon-menu"; move: PendingMove; menu: Menu; options: readonly TargetOption[] }
   | { kind: "target-select"; move: PendingMove; option: TargetOption; index: number; viaWeaponMenu: boolean }
   | { kind: "staff-menu"; move: PendingMove; menu: Menu; options: readonly TargetOption[] }
   | { kind: "staff-select"; move: PendingMove; option: TargetOption; index: number; viaStaffMenu: boolean }
   | { kind: "item-menu"; move: PendingMove; menu: Menu }
   | { kind: "shop-menu"; move: PendingMove; menu: Menu; items: readonly string[]; affordable: readonly boolean[] }
-  | { kind: "item-action"; move: PendingMove; slot: number; menu: Menu; enabled: readonly boolean[] }
+  | { kind: "item-action"; move: PendingMove; slot: number; menu: Menu; actions: readonly ItemActionId[]; enabled: readonly boolean[] }
   | { kind: "trade-select"; move: PendingMove; partners: readonly UnitState[]; index: number }
   | { kind: "transfer"; move: PendingMove; session: TransferSession; partnerId: string | null }
   /** Choose one of several tiles (talk partner, rescue target, drop tile, door/chest). */
   | { kind: "pick"; move: PendingMove; tiles: readonly Pos[]; index: number; onPick: (p: Pos) => void }
-  | { kind: "map-menu"; menu: Menu }
+  | { kind: "map-menu"; menu: Menu; choices: readonly MapMenuChoice[] }
   /** A Mentor Crest on a class with two promotions: which class (`options`, as listed). */
   | { kind: "promote-menu"; move: PendingMove; slot: number; menu: Menu; options: readonly string[] }
   /** Casual mode: back to the start of one of the last player phases (`targets`, as the menu lists them). */
@@ -49,6 +51,12 @@ export type Mode =
   | { kind: "playback"; anims: Anim[]; then: () => void }
   | { kind: "ai"; pending: string[]; delay: number; queued: Action | null }
   | { kind: "ended"; outcome: "victory" | "defeat" };
+
+/** What can be done with an item in the Item menu. */
+export type ItemActionId = "use" | "equip" | "discard";
+
+/** The map menu's options (Start), in the order they can appear. */
+export type MapMenuChoice = "objective" | "rewind" | "suspend" | "options" | "end-turn";
 
 export const BANNER_MS = 1100;
 /** Casual mode: how many player-phase starts Rewind can go back to. */

@@ -5,10 +5,11 @@ import { chapterTag, epilogue, type CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { SlotId } from "../platform/saveFormat";
 import { chapterRank, rankOf, recordsLine } from "../content/records";
+import { t } from "./strings";
 
 /** "Chapter 3: Hold the Pass". */
 export function chapterHeading(content: GameContent, chapterId: string): string {
-  return `Chapter ${chapterTag(content, chapterId)}: ${content.chapters[chapterId]!.title}`;
+  return t("chapter.heading", { tag: chapterTag(content, chapterId), title: content.chapters[chapterId]!.title });
 }
 
 export type ChapterSummary = {
@@ -29,32 +30,26 @@ export type ChapterSummary = {
 export function chapterSummary(s: ChapterSummary): string {
   const rank = chapterRank(s.par, { turns: s.turns, fallen: s.fallen.length });
   return [
-    `Rank ${rank} · ${s.turns} ${s.turns === 1 ? "turn" : "turns"} (par ${s.par})`,
-    ...(s.best ? [`Best: ${s.best.name}, ${s.best.kills} defeated`] : []),
-    ...(s.gold && s.gold.reward > 0 ? [`Reward: ${s.gold.reward} gold (${s.gold.total} in all)`] : []),
-    s.fallen.length === 0
-      ? "Everyone made it through."
-      : s.casual
-        ? `${s.fallen.join(", ")} fell, and will rejoin for the next chapter.`
-        : `Fallen: ${s.fallen.join(", ")}.`,
-    s.slot ? `Progress saved to slot ${s.slot.slice(-1)}.` : "Progress is not saved in this run.",
-    ...(s.cheated ? ["Cheats were used in this battle; the save is marked."] : []),
+    t(s.turns === 1 ? "chapter.rankTurn" : "chapter.rankTurns", { rank, turns: s.turns, par: s.par }),
+    ...summaryLines(s, "chapter.rejoinChapter"),
   ].join("\n");
 }
 
 /** The message after a won skirmish: who did best, the reward, who fell, where it was saved. */
 export function skirmishSummary(s: Omit<ChapterSummary, "turns" | "par">): string {
+  return summaryLines(s, "chapter.rejoinBattle").join("\n");
+}
+
+/** A won battle's lines after the rank: who did best, the reward, who fell, where it was saved. */
+function summaryLines(s: Omit<ChapterSummary, "turns" | "par">, rejoin: "chapter.rejoinChapter" | "chapter.rejoinBattle"): string[] {
+  const names = s.fallen.join(", ");
   return [
-    ...(s.best ? [`Best: ${s.best.name}, ${s.best.kills} defeated`] : []),
-    ...(s.gold && s.gold.reward > 0 ? [`Reward: ${s.gold.reward} gold (${s.gold.total} in all)`] : []),
-    s.fallen.length === 0
-      ? "Everyone made it through."
-      : s.casual
-        ? `${s.fallen.join(", ")} fell, and will rejoin for the next battle.`
-        : `Fallen: ${s.fallen.join(", ")}.`,
-    s.slot ? `Progress saved to slot ${s.slot.slice(-1)}.` : "Progress is not saved in this run.",
-    ...(s.cheated ? ["Cheats were used in this battle; the save is marked."] : []),
-  ].join("\n");
+    ...(s.best ? [t("chapter.best", { name: s.best.name, kills: s.best.kills })] : []),
+    ...(s.gold && s.gold.reward > 0 ? [t("chapter.reward", { reward: s.gold.reward, total: s.gold.total })] : []),
+    s.fallen.length === 0 ? t("chapter.everyone") : s.casual ? t(rejoin, { names }) : t("chapter.fallen", { names }),
+    s.slot ? t("chapter.saved", { n: s.slot.slice(-1) }) : t("chapter.notSaved"),
+    ...(s.cheated ? [t("chapter.cheated")] : []),
+  ];
 }
 
 /** After the final chapter: one page per surviving character, then "The End". */
@@ -72,17 +67,22 @@ export function endingPages(content: GameContent, campaign: CampaignState): Arra
         // A pair's shared ending counts their fights and enemies together.
         const fights = records.reduce((n, r) => n + r.combats, 0);
         const kills = records.reduce((n, r) => n + r.kills, 0);
-        line = `Together: ${fights} ${fights === 1 ? "fight" : "fights"}, ${kills} ${kills === 1 ? "enemy" : "enemies"} defeated`;
+        line = t("chapter.together", {
+          fights,
+          fightsWord: t(fights === 1 ? "chapter.fight" : "chapter.fights"),
+          kills,
+          killsWord: t(kills === 1 ? "chapter.enemy" : "chapter.enemies"),
+        });
       }
       return { title: e.name, text: line ? `${e.text}\n\n${line}.` : e.text };
     }),
     {
-      title: "The End",
+      title: t("chapter.theEnd"),
       text: [
-        "Thank you for playing!",
-        fallen.length > 0 ? `In memory of ${fallen.join(", ")}.` : "Everyone came home.",
-        ...(ranks.length > 0 ? [`${turns} turns · ${ranks.filter((r) => r === "S").length} of ${ranks.length} chapters ranked S`] : []),
-        ...(campaign.cheated ? ["(Cheats were used in this playthrough.)"] : []),
+        t("chapter.thanks"),
+        fallen.length > 0 ? t("chapter.inMemory", { names: fallen.join(", ") }) : t("chapter.cameHome"),
+        ...(ranks.length > 0 ? [t("chapter.ranks", { turns, s: ranks.filter((r) => r === "S").length, count: ranks.length })] : []),
+        ...(campaign.cheated ? [t("chapter.cheatedRun")] : []),
       ].join("\n\n"),
     },
   ];

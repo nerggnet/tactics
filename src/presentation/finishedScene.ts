@@ -7,13 +7,19 @@ import type { GameContent } from "../content/load";
 import { rankOf } from "../content/records";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
+import { t, type StringKey } from "./strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "./theme";
 import { fitText, label } from "./ui";
 
 const ROW_H = 11;
 const LIST_TOP = 22;
 const VISIBLE = 11;
-const MENU = ["Replay a chapter", "New Game+", "Back"] as const;
+/** The menu (Replay, New Game+, Back): each option's name, and the line about it under the list. */
+const MENU: ReadonlyArray<readonly [StringKey, StringKey]> = [
+  ["finished.menu.replay", "finished.about.replay"],
+  ["finished.menu.plus", "finished.about.plus"],
+  ["finished.menu.back", "finished.about.back"],
+];
 
 export type FinishedView = { readonly kind: "menu"; readonly index: number } | { readonly kind: "chapters"; readonly index: number };
 
@@ -67,29 +73,25 @@ export class FinishedScene implements Scene {
     const v = this.view;
     let lines: string[];
     if (v.kind === "menu") {
-      const plus = this.campaign.plus ? `  ·  New Game+${this.campaign.plus > 1 ? this.campaign.plus : ""}` : "";
-      this.heading.text = `Campaign complete${plus}`;
-      lines = [...MENU];
-      this.hint.text = [
-        "Fight a chapter again with your final army, for a better rank",
-        "Start again from chapter 1: supports carry over, enemies are stronger",
-        "Back to the title screen",
-      ][v.index]!;
+      const plus = this.campaign.plus ? t("finished.plus", { n: this.campaign.plus > 1 ? this.campaign.plus : "" }) : "";
+      this.heading.text = t("finished.heading", { plus });
+      lines = MENU.map(([name]) => t(name));
+      this.hint.text = t(MENU[v.index]![1]);
     } else {
-      this.heading.text = "Replay a chapter";
+      this.heading.text = t("finished.replayTitle");
       lines = this.chapters.map((id) => {
         const best = this.campaign.bestRanks?.[id] ?? this.firstRank(id);
         const name = `${chapterTag(this.content, id)}. ${this.content.chapters[id]!.title}`;
-        return `${name.slice(0, 30).padEnd(30)} ${best ? `best ${best}` : ""}`;
+        return `${name.slice(0, 30).padEnd(30)} ${best ? t("finished.best", { rank: best }) : ""}`;
       });
-      this.hint.text = "A: fight it again (nothing you do there is kept but the rank)  ·  B: back";
+      this.hint.text = t("finished.replayHint");
     }
     fitText(this.heading, SCREEN_W - 16, 8, 7);
     fitText(this.hint, SCREEN_W - 16, 7, 6);
     const scroll = Math.max(0, v.index - VISIBLE + 1);
     this.listBg.clear();
-    this.rows.forEach((t, i) => {
-      t.text = lines[scroll + i] ?? "";
+    this.rows.forEach((row, i) => {
+      row.text = lines[scroll + i] ?? "";
       if (scroll + i === v.index) {
         const y = LIST_TOP + i * ROW_H;
         this.listBg.rect(4, y, SCREEN_W - 8, ROW_H).fill(PALETTE.highlight).poly([6, y + 3, 10, y + 5.5, 6, y + 8]).fill(PALETTE.cursor);

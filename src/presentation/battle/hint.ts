@@ -1,6 +1,7 @@
 // A tip for new players, shown over the map (away from the cursor) until the next input.
 
 import { Container, Graphics } from "pixi.js";
+import { t } from "../strings";
 import { PALETTE, SCREEN_H, SCREEN_W } from "../theme";
 import { label, readingSize } from "../ui";
 
@@ -9,7 +10,7 @@ const WIDTH = SCREEN_W - 40;
 export class HintPanel extends Container {
   private readonly bg = new Graphics();
   private readonly text = label("", { size: readingSize(9) > 8 ? 9 : 7, color: PALETTE.text });
-  private readonly tag = label("Tip", { size: 7, bold: true, color: PALETTE.crit });
+  private readonly tag = label(t("battle.tip"), { size: 7, bold: true, color: PALETTE.crit });
 
   constructor() {
     super();
@@ -27,7 +28,7 @@ export class HintPanel extends Container {
   }
 
   /** Shows a tip at the top of the screen, or the bottom when `atBottom`, under the label `tag`. */
-  show(text: string, atBottom: boolean, tag = "Tip"): void {
+  show(text: string, atBottom: boolean, tag = t("battle.tip")): void {
     this.text.text = text;
     this.tag.text = tag;
     const h = Math.ceil(this.text.height) + 20;

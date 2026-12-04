@@ -4,6 +4,7 @@ import { defaultStore, Saves } from "../platform/saves";
 import { art } from "./art";
 import { Game } from "./game";
 import { Input } from "./input";
+import { t } from "./strings";
 import { SCREEN_H, SCREEN_W } from "./theme";
 import { PANEL_HEIGHT, SIDE_WIDTH, TouchControls } from "./touchControls";
 import { DevConsole } from "./devConsole";
@@ -83,7 +84,7 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   const fonts = loadFonts();
   await art.load((done) => {
     if (fill) fill.style.width = `${Math.round(done * 100)}%`;
-    if (text) text.textContent = `Loading artwork… ${Math.round(done * 100)}%`;
+    if (text) text.textContent = t("app.loading", { percent: Math.round(done * 100) });
   }); // optional artwork from assets/; placeholders otherwise
   await fonts;
   performance.measure("tactics:art", "tactics:art-start");

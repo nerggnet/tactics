@@ -15,8 +15,9 @@ import type { GameData, GameState, ItemStack, RankType, UnitState } from "../../
 import type { Button } from "../input";
 import { TransferSession } from "../transfer";
 import type { TransferScreen } from "../transferScreen";
+import { t, type StringKey } from "../strings";
 import { Menu } from "../ui";
-import type { Mode, PendingMove } from "./modes";
+import type { ItemActionId, Mode, PendingMove } from "./modes";
 
 /** What the menus need from the battle scene. */
 export type ItemMenuHost = {
@@ -32,23 +33,16 @@ export type ItemMenuHost = {
   showInfo(text: string, tag: string): void;
 };
 
-const WEAPON_NAMES: Readonly<Record<RankType, string>> = {
-  sword: "Sword",
-  lance: "Lance",
-  axe: "Axe",
-  bow: "Bow",
-  anima: "Anima",
-  light: "Light",
-  dark: "Dark",
-  staff: "Staff",
-};
+const ITEM_ACTION_NAMES: Readonly<Record<ItemActionId, StringKey>> = { use: "item.use", equip: "item.equip", discard: "item.discard" };
+
+const weaponName = (type: RankType): string => t(`weapon.${type}`);
 
 /** "Paladin: Sword, Lance, Mov 8. Charge: +3 damage ..." for the promotion choice. */
 export function classDescription(data: GameData, classId: string): string {
   const cls = getClass(data, classId);
   const skill = classSkill(data, classId);
-  const weapons = cls.weaponTypes.map((t) => WEAPON_NAMES[t]).join(", ");
-  return `${cls.name}: ${weapons}, Mov ${cls.mov}.${skill ? ` ${skill.name}: ${skill.text}.` : ""}`;
+  const weapons = cls.weaponTypes.map(weaponName).join(", ");
+  return `${t("item.class", { class: cls.name, weapons, mov: cls.mov })}${skill ? t("item.skill", { name: skill.name, text: skill.text }) : ""}`;
 }
 
 /** An inventory line: name and uses, with "E" marking the equipped weapon. */
@@ -71,10 +65,10 @@ export class ItemMenus {
   openItemActions(move: PendingMove, slot: number): void {
     const stack = move.unit.inventory[slot]!;
     const item = getItem(this.host.data, stack.itemId);
-    const options: string[] = [];
+    const options: ItemActionId[] = [];
     const enabled: boolean[] = [];
     if (isConsumable(item)) {
-      options.push("Use");
+      options.push("use");
       enabled.push(
         item.heal !== undefined
           ? move.unit.hp < move.unit.stats.hp
@@ -83,13 +77,16 @@ export class ItemMenus {
             : item.promotes === true && canPromote(this.host.data, move.unit),
       );
     } else if (item.kind !== "staff") {
-      options.push("Equip");
+      options.push("equip");
       enabled.push(canWield(this.host.data, move.unit, stack) && equippedWeapon(this.host.data, move.unit)?.slot !== slot);
     }
-    options.push("Discard");
+    options.push("discard");
     enabled.push(true);
-    const menu = new Menu(options, enabled.map((e) => !e));
-    this.host.enterMode({ kind: "item-action", move, slot, menu, enabled });
+    const menu = new Menu(
+      options.map((o) => t(ITEM_ACTION_NAMES[o])),
+      enabled.map((e) => !e),
+    );
+    this.host.enterMode({ kind: "item-action", move, slot, menu, actions: options, enabled });
   }
 
   chooseItemAction(mode: Extract<Mode, { kind: "item-action" }>): void {
@@ -98,18 +95,18 @@ export class ItemMenus {
       move.unit = getUnit(this.host.state(), move.unit.id)!;
       this.openItemMenu(move);
     };
-    switch (mode.menu.selected) {
-      case "Use": {
+    switch (mode.actions[mode.menu.selectedIndex]) {
+      case "use": {
         const item = getItem(this.host.data, move.unit.inventory[slot]!.itemId);
         const options = promotionOptions(this.host.data, move.unit);
         if (isConsumable(item) && item.promotes && options.length > 1) return this.openPromoteMenu(move, slot, options);
         this.host.perform({ type: "use-item", unitId: move.unit.id, path: move.path, slot }, move.unit.id, () => this.host.afterPlayerAction());
         return;
       }
-      case "Equip":
+      case "equip":
         this.host.perform({ type: "equip", unitId: move.unit.id, slot }, null, refresh);
         return;
-      case "Discard":
+      case "discard":
         this.host.perform({ type: "discard", unitId: move.unit.id, slot }, null, refresh);
         return;
     }
@@ -123,7 +120,7 @@ export class ItemMenus {
   }
 
   describePromotion(menu: Menu, options: readonly string[]): void {
-    this.host.showInfo(classDescription(this.host.data, options[menu.selectedIndex]!), "Promote to");
+    this.host.showInfo(classDescription(this.host.data, options[menu.selectedIndex]!), t("battle.promoteTo"));
   }
 
   handlePromoteMenu(mode: Extract<Mode, { kind: "promote-menu" }>, button: Button): void {
@@ -152,8 +149,8 @@ export class ItemMenus {
 
   renderTransfer(mode: Extract<Mode, { kind: "transfer" }>): void {
     const partner = mode.partnerId ? getUnit(this.host.state(), mode.partnerId) : undefined;
-    const titles = [mode.move.unit.name, partner ? partner.name : "Convoy"] as const;
-    const hint = partner ? "A pick / place   B done" : "A send / take   ←→ switch   B done";
+    const titles = [mode.move.unit.name, partner ? partner.name : t("battle.convoy")] as const;
+    const hint = t(partner ? "battle.tradeHint" : "battle.supplyHint");
     this.host.transferScreen.show(mode.session, titles, (st) => itemLabel(this.host.data, st).trimStart(), mode.session.options.capacity, hint);
   }
 
@@ -194,7 +191,7 @@ export class ItemMenus {
     if (!shop) return this.host.openActionMenu(move);
     const gold = state.gold ?? 0;
     const prices = shop.items.map((id) => getItem(this.host.data, id).price ?? 0);
-    const labels = [...shop.items.map((id, i) => `${getItem(this.host.data, id).name.padEnd(11)} ${String(prices[i]).padStart(5)}`), `Gold ${String(gold).padStart(12)}`];
+    const labels = [...shop.items.map((id, i) => `${getItem(this.host.data, id).name.padEnd(11)} ${String(prices[i]).padStart(5)}`), `${t("battle.gold")} ${String(gold).padStart(12)}`];
     const affordable = [...prices.map((p) => p <= gold), false];
     const menu = new Menu(labels, affordable.map((a) => !a));
     menu.select(Math.min(index, shop.items.length - 1));

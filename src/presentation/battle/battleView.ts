@@ -18,6 +18,7 @@ import type { Button } from "../input";
 import { art } from "../art";
 import { fighterArt, type FighterStep } from "./fighterArt";
 import { audio } from "../audio";
+import { t } from "../strings";
 import { PALETTE, SCREEN_H, SCREEN_W, TERRAIN_COLORS } from "../theme";
 import { label } from "../ui";
 
@@ -206,7 +207,7 @@ class SidePanel extends Container {
     weapon.anchor.set(1, 0);
     weapon.position.set(w - 5, 3);
     const n = (v: number) => (stats.canStrike ? String(v) : "--");
-    const numbers = label(`HIT ${n(stats.hit)}  DMG ${n(stats.damage)}  CRT ${n(stats.crit)}`, { size: 7 });
+    const numbers = label(t("battle.screenNumbers", { hit: n(stats.hit), dmg: n(stats.damage), crt: n(stats.crit) }), { size: 7 });
     numbers.position.set(5, 14);
     this.hpText = label("", { bold: true });
     this.hpText.position.set(5, 26);
@@ -226,7 +227,7 @@ class SidePanel extends Container {
 
   private draw(): void {
     const shown = Math.max(0, Math.round(this.hp));
-    this.hpText.text = `HP ${String(shown).padStart(2)}`;
+    this.hpText.text = `${t("stat.hp")} ${String(shown).padStart(2)}`;
     const x = 44;
     const width = SCREEN_W / 2 - x - 6;
     this.bar
@@ -456,7 +457,7 @@ function strikeAnims(
   else if (MAGIC.has(kind)) anims.push(...spell(kind, striker, target, strike.crit, fx));
   else anims.push(...projectile(striker, target, kind, strike.crit, fx));
   anims.push(...impact(target, panel, strike, fx, whiteout, view));
-  if (strike.weaponBroke) anims.push(...popup(fx, "Broke!", PALETTE.disadvantage, striker.centre.x, striker.top + 8));
+  if (strike.weaponBroke) anims.push(...popup(fx, t("battle.broke"), PALETTE.disadvantage, striker.centre.x, striker.top + 8));
   anims.push(
     ...after,
     new Call(() => {
@@ -648,7 +649,7 @@ function impact(target: Fighter, panel: SidePanel, strike: Strike, fx: Container
   if (!strike.hit) {
     return [
       new Call(() => audio.play("miss")),
-      ...popup(fx, "MISS", PALETTE.textDim, x, target.top, [
+      ...popup(fx, t("battle.miss"), PALETTE.textDim, x, target.top, [
         react("dodge"),
         new Tween(320, (t) => (target.x = target.home - target.facing * 12 * Math.sin(t * Math.PI))),
       ]),
@@ -664,7 +665,7 @@ function impact(target: Fighter, panel: SidePanel, strike: Strike, fx: Container
     }),
     new Tween(320, (t) => (panel.value = from + (strike.targetHpAfter - from) * t)),
   ];
-  const text = strike.crit ? `CRITICAL ${strike.damage}` : String(strike.damage);
+  const text = strike.crit ? t("battle.critical", { n: strike.damage }) : String(strike.damage);
   return [
     new Call(() => {
       audio.play(strike.crit ? "crit" : "hit");

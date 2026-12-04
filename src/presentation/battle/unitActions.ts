@@ -10,12 +10,13 @@ import { getUnit, samePos, terrainAt } from "../../engine/grid";
 import { SIEGE_SLOT } from "../../engine/siege";
 import type { GameData, GameState, Pos } from "../../engine/types";
 import type { Cursor } from "../cursor";
+import { t } from "../strings";
 import { Menu } from "../ui";
 import type { ItemMenus } from "./itemMenus";
 import { itemLabel } from "./itemMenus";
 import type { MapView } from "./mapView";
 import { destination, type Mode, type PendingMove, type TargetOption } from "./modes";
-import { actionMenu, attackOptions, staffOptions, tradePartners } from "./options";
+import { ACTION_NAMES, actionMenu, attackOptions, staffOptions, tradePartners, type ActionId } from "./options";
 
 /** What the unit's menus need from the battle scene. */
 export type UnitActionHost = {
@@ -40,14 +41,14 @@ export class UnitActions {
   openActionMenu(move: PendingMove): void {
     const dest = destination(move);
     this.host.map.placeSprite(move.unit.id, dest);
-    const options = actionMenu(this.host.data, this.state, this.host.map.seen, move.unit, dest);
-    this.host.enterMode({ kind: "action-menu", move, menu: new Menu(options) });
+    const actions = actionMenu(this.host.data, this.state, this.host.map.seen, move.unit, dest);
+    this.host.enterMode({ kind: "action-menu", move, menu: new Menu(actions.map((a) => t(ACTION_NAMES[a]))), actions });
   }
 
   openWeaponMenu(move: PendingMove): void {
     const options = attackOptions(this.host.data, this.state, this.host.map.seen, move.unit, destination(move));
     const labels = options.map(({ slot }) => {
-      if (slot === SIEGE_SLOT) return "Ballista";
+      if (slot === SIEGE_SLOT) return t("battle.ballista");
       const stack = move.unit.inventory[slot]!;
       return `${getItem(this.host.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
     });
@@ -71,7 +72,7 @@ export class UnitActions {
   }
 
   /** Carries out the action menu's `choice`, or opens the menu or target choice it leads to. */
-  choose(move: PendingMove, choice: string): void {
+  choose(move: PendingMove, choice: ActionId): void {
     const { data, items } = this.host;
     const state = this.state;
     const dest = destination(move);

@@ -50,6 +50,7 @@ import { PrepScene } from "./prepScene";
 import type { Scene } from "./scene";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from "./settings";
 import type { Track } from "./songs";
+import { t } from "./strings";
 import { setLargeText } from "./ui";
 import { setWholePixels } from "./display";
 import { setColorBlind } from "./theme";
@@ -253,8 +254,8 @@ export class Game {
     const where = e instanceof Error ? (e.stack?.split("\n").find((l) => l.includes("at ")) ?? "").trim() : "";
     this.show(
       new MessageScene(
-        "Something went wrong",
-        `${saved ? "The battle was saved: choose Resume Chapter to continue it.\n\n" : ""}${message}${where ? `\n${where.slice(0, 80)}` : ""}`,
+        t("message.error"),
+        `${saved ? `${t("message.errorSaved")}\n\n` : ""}${message}${where ? `\n${where.slice(0, 80)}` : ""}`,
         () => void this.showTitle(),
       ),
     );
@@ -307,8 +308,8 @@ export class Game {
   private run(step: () => Promise<void>): void {
     step().catch((e: unknown) => {
       console.error(e);
-      const message = e instanceof SaveError ? `The save could not be loaded: ${e.message}` : String(e);
-      this.show(new MessageScene("Something went wrong", message, () => void this.showTitle()));
+      const message = e instanceof SaveError ? t("message.saveError", { message: e.message }) : String(e);
+      this.show(new MessageScene(t("message.error"), message, () => void this.showTitle()));
     });
   }
 
@@ -322,7 +323,7 @@ export class Game {
     try {
       canResume = (await this.saves.loadSuspend()) !== null;
     } catch (e) {
-      notice = `A suspended chapter could not be loaded and was discarded (${e instanceof Error ? e.message : String(e)}).`;
+      notice = t("message.suspendDiscarded", { message: e instanceof Error ? e.message : String(e) });
       await this.saves.clearSuspend();
     }
     const canContinue = slots.some((s) => s.state === "ok");
@@ -360,11 +361,11 @@ export class Game {
 
   /** Installs an update from the title screen (the game restarts when it's done). */
   private installUpdate(update: AppUpdate): void {
-    const screen = new MessageScene("Updating", "Starting…", () => {}, false);
+    const screen = new MessageScene(t("message.updating"), t("message.starting"), () => {}, false);
     this.show(screen);
     update.install((text) => screen.setBody(text)).catch((e: unknown) => {
       console.error(e);
-      this.show(new MessageScene("The update failed", `${e instanceof Error ? e.message : String(e)}\nYou can keep playing this version.`, () => void this.showTitle()));
+      this.show(new MessageScene(t("message.updateFailed"), t("message.updateFailedBody", { message: e instanceof Error ? e.message : String(e) }), () => void this.showTitle()));
     });
   }
 
@@ -398,7 +399,7 @@ export class Game {
     this.slot = slot;
     if (save.campaign.lost) {
       const where = chapterHeading(this.content, save.campaign.lost);
-      this.show(new MessageScene("Campaign lost", `This Ironman campaign was lost in ${where}. Start a new game to try again.`, () => void this.showTitle()));
+      this.show(new MessageScene(t("message.campaignLost"), t("message.campaignLostBody", { where }), () => void this.showTitle()));
       return;
     }
     if (!save.campaign.chapterId) return this.showFinished(save.campaign);
@@ -493,7 +494,7 @@ export class Game {
     const lost = loseCampaign(campaign, chapterId);
     this.campaign = lost;
     if (this.slot) await this.saves.saveCampaign(this.slot, lost);
-    this.show(new MessageScene("The campaign is lost", `${chapterHeading(this.content, chapterId)} was lost, and with it the Ironman campaign.`, () => void this.showTitle()));
+    this.show(new MessageScene(t("message.ironmanLost"), t("message.ironmanLostBody", { chapter: chapterHeading(this.content, chapterId) }), () => void this.showTitle()));
   }
 
   /** A won replay: the chapter's rank and the best so far, kept; nothing else changes. */
@@ -503,9 +504,10 @@ export class Game {
     const { campaign, rank, best } = finishReplay(this.content, this.campaign!, chapterId, { turns: final.turn, fallen });
     if (this.slot) await this.saves.saveCampaign(this.slot, campaign);
     const better = rank === best && this.campaign!.bestRanks?.[chapterId] !== best;
-    const body = `Won on turn ${final.turn}${fallen ? `, ${fallen} fallen (they're fine: this was a replay)` : ""}.\nRank ${rank}${better ? "  · a new best!" : `  ·  best ${best}`}`;
+    const won = `${t("message.replayWon", { turn: final.turn })}${fallen ? t("message.replayFallen", { n: fallen }) : ""}.`;
+    const body = `${won}\n${t("message.replayRank", { rank })}${better ? t("message.replayNewBest") : t("message.replayBest", { rank: best })}`;
     this.show(
-      new MessageScene(`${chapterHeading(this.content, chapterId)}: replayed`, body, () => this.showFinished(campaign, this.replayView ?? { kind: "chapters", index: 0 })),
+      new MessageScene(t("message.replayed", { chapter: chapterHeading(this.content, chapterId) }), body, () => this.showFinished(campaign, this.replayView ?? { kind: "chapters", index: 0 })),
       "keep",
     );
   }
@@ -544,7 +546,7 @@ export class Game {
     const names = support.units.map((id) => raised.roster.find((u) => u.id === id)!.name).join(" & ");
     this.campaign = { ...this.campaign!, bonds: raised.bonds! };
     if (this.slot) await this.saves.saveCampaign(this.slot, this.campaign);
-    this.show(new DialogueScene(`${names}: support ${rank}`, support.conversations[rank], this.allies(raised), () => then(raised)));
+    this.show(new DialogueScene(t("message.support", { names, rank }), support.conversations[rank], this.allies(raised), () => then(raised)));
   }
 
   private showBattle(prepared: CampaignState, battle: GameState): void {
@@ -633,7 +635,7 @@ export class Game {
       if (next.chapterId) this.showWorldMap(next);
       else this.showEnding(next);
     };
-    const showSummary = () => this.show(new MessageScene(`${chapter.title}: complete`, summary, afterSummary), "keep");
+    const showSummary = () => this.show(new MessageScene(t("message.chapterComplete", { title: chapter.title }), summary, afterSummary), "keep");
 
     if (chapter.outro.length > 0) {
       const heading = chapterHeading(this.content, chapter.id);
@@ -658,7 +660,7 @@ export class Game {
       cheated: final.cheated === true,
       gold: { reward: skirmishReward(prepared, skirmish), total: next.gold ?? 0 },
     });
-    this.show(new MessageScene(`Skirmish at ${this.content.chapters[skirmish.at]!.title}: won`, summary, () => this.showWorldMap(next)), "keep");
+    this.show(new MessageScene(t("message.skirmishWon", { title: this.content.chapters[skirmish.at]!.title }), summary, () => this.showWorldMap(next)), "keep");
   }
 
   /** The final chapter's outro, then the epilogue. */
