@@ -256,7 +256,7 @@ export function drawFighter(spec, pose, weapon) {
   p.part(new Mask().ellipse(sk.armB[2][0], sk.armB[2][1], 2.3, 2.3), R[spec.gloves ?? "skin"], { shade: 1 });
   if (!mounted) {
     p.part(limbMask(sk.legB, b.legR, b.legR * 0.85), legs, { shade: 1 });
-    foot(p, sk.legB[2], 1);
+    foot(p, sk.legB[2], 1, b.legR * 0.85);
   }
 
   // Torso (a robe flares to the ankles).
@@ -286,12 +286,12 @@ export function drawFighter(spec, pose, weapon) {
     drawMount(p, spec.mount, pose.gait ?? 0, "front");
     const knee = [hx + 5, hy + 6];
     p.part(new Mask().capsule(hx, hy, knee[0], knee[1], b.legR).capsule(knee[0], knee[1], knee[0] - 1, knee[1] + 9, b.legR * 0.9), legs);
-    foot(p, [knee[0] - 1, knee[1] + 9], 0);
+    foot(p, [knee[0] - 1, knee[1] + 9], 0, b.legR * 0.9);
   } else if (!spec.robe) {
     p.part(limbMask(sk.legF, b.legR, b.legR * 0.85), legs);
-    foot(p, sk.legF[2], 0);
+    foot(p, sk.legF[2], 0, b.legR * 0.85);
   } else {
-    foot(p, [sk.legF[2][0], FEET.y - 1], 0);
+    foot(p, [sk.legF[2][0], FEET.y], 0);
   }
 
   // Head: face, eye, hair and headgear.
@@ -306,8 +306,14 @@ export function drawFighter(spec, pose, weapon) {
   return p.finish();
 }
 
-function foot(p, [x, y], shade) {
-  p.part(new Mask().ellipse(x + 2, Math.min(y, FEET.y - 2), 3.8, 2.2), R.boot, { shade });
+/**
+ * A boot on the end of a leg: a shaft over the ankle and a toe pointing forward, standing on
+ * the ground (or where the foot is, in the air). It covers the leg's rounded end.
+ */
+function foot(p, [x, y], shade, legR = 3.4) {
+  const sole = Math.min(y + legR - 1, FEET.y);
+  const m = new Mask().capsule(x, sole - legR - 2.5, x + 0.5, sole - 1.5, legR + 0.6, legR + 0.6).ellipse(x + 2.5, sole - 1.8, legR + 1.2, 2.2);
+  p.part(m, R.boot, { shade });
 }
 
 function drawHead(p, spec, sk, b, hair, pose) {
