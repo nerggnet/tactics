@@ -375,6 +375,7 @@ export const CHARACTERS = {
   morwen: P({ female: true, skin: "pale", hair: "grey", style: "hood", hood: "grey", eyes: "violet", outfit: { kind: "hooded", color: "grey", trim: "purple" } }),
   corvane: P({ skin: "tan", hair: "grey", style: "short", eyes: "grey", age: "old", outfit: { kind: "armor", color: "black" }, beard: "full", extra: ["captain_hat"], hatColor: "black", brows: "stern" }),
   draven: P({ skin: "tan", hair: "black", style: "bald", eyes: "dark", outfit: { kind: "bare", color: "red" }, beard: "goatee", brows: "stern", scar: true, mouth: "frown" }),
+  bakr: P({ skin: "brown", hair: "black", style: "short", eyes: "dark", outfit: { kind: "robe", color: "black", trim: "gold" }, beard: "goatee", extra: ["turban"], brows: "stern", mouth: "smirk" }),
   hanne: P({ female: true, skin: "tan", hair: "white", style: "bun", eyes: "brown", age: "old", outfit: { kind: "leather", color: "brown" }, mouth: "smile", extra: ["scarf"], scarf: "red" }),
   ottla: P({ female: true, skin: "tan", hair: "red", style: "braids", eyes: "green", outfit: { kind: "stripes", color: "red" }, extra: ["bandana", "earring"], bandColor: "black", brows: "stern", mouth: "smirk", scar: true }),
   hrolf: P({ hair: "red", style: "bald", eyes: "dark", outfit: { kind: "bare", color: "brown" }, beard: "full", brows: "stern", mouth: "frown" }),

@@ -50,7 +50,7 @@ export const SONGS = {
 } as const satisfies Record<string, Song>;
 
 /** Every music track the game asks for; files in assets/music/ provide them. */
-export const TRACKS = ["title", "story", "prep", "player", "enemy", "boss", "finale", "ending", "highland"] as const;
+export const TRACKS = ["title", "story", "prep", "player", "enemy", "boss", "finale", "ending", "highland", "coast", "desert"] as const;
 export type Track = (typeof TRACKS)[number];
 
 /** The built-in chiptune that stands in for a track without a music file. */
@@ -64,6 +64,8 @@ export const SYNTH_FOR: Readonly<Record<Track, keyof typeof SONGS>> = {
   finale: "player",
   ending: "title",
   highland: "player",
+  coast: "player",
+  desert: "player",
 };
 
 export const isTrack = (s: string): s is Track => (TRACKS as readonly string[]).includes(s);

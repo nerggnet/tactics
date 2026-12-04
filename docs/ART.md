@@ -122,6 +122,8 @@ wrap around and the loop is seamless; its exact loop length goes into
 | `enemy` | enemy phase |
 | `boss` | enemy phase in Highgate and chapters 12–13 |
 | `highland` | player phase on the mountain road (Wolfspine Abbey to Highgate): a march in D dorian |
+| `coast` | player phase on the coast road (chapters 7–10, Low Tide): a shanty in A minor |
+| `desert` | player phase in the Glass Desert and the Singing Dunes: E phrygian, flute and hand drums |
 | `finale` | player phase in the final chapter |
 | `ending` | the final outro, the epilogue and "The End" |
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Action } from "./actions";
 import { decideAction } from "./ai";
 import { getUnit } from "./grid";
-import { describeObjective, tideTurn } from "./objectives";
+import { describeObjective, stormTurn, tideTurn } from "./objectives";
+import { canSee, visibleTiles } from "./vision";
 import { apply } from "./reducer";
 import { makeState, makeUnit, testData } from "./testUtils";
 import type { GameState } from "./types";
@@ -78,5 +79,27 @@ describe("the tide", () => {
     expect(t5.turn).toBe(5);
     expect(t5.tide!.high).toBe(false);
     for (const p of flats) expect(at(t5, p.x, p.y)).toBe("sand");
+  });
+});
+
+describe("sandstorms", () => {
+  const map = [".......", ".......", "......."];
+  const lord = makeUnit("lord", "walker", "player", 0, 1, { isLord: true, items: ["sword"] });
+  const foe = makeUnit("foe", "walker", "enemy", 6, 1, { items: ["sword"] });
+  const start: GameState = { ...makeState(map, [lord, foe]), storm: { every: 2, blowing: false } };
+  const endTurn = (s: GameState) => run(run(s, { type: "end-phase" }), { type: "end-phase" });
+
+  it("blow in after `every` calm turns and hide all but the tiles next to the army", () => {
+    expect(visibleTiles(testData, start)).toBeNull(); // calm: no fog on this map
+    expect(stormTurn(start)).toEqual({ turn: 3, blowing: true });
+    const t3 = endTurn(endTurn(start));
+    expect(t3.storm!.blowing).toBe(true);
+    const seen = visibleTiles(testData, t3)!;
+    expect(seen.has("1,1")).toBe(true);
+    expect(seen.has("2,1")).toBe(false);
+    expect(canSee(seen, foe.pos)).toBe(false);
+    const t5 = endTurn(endTurn(t3));
+    expect(t5.storm!.blowing).toBe(false);
+    expect(visibleTiles(testData, t5)).toBeNull();
   });
 });

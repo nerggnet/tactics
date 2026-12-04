@@ -113,10 +113,12 @@ export class MapView extends Container {
   private drawFog(state: GameState): void {
     const g = this.fogLayer.clear();
     if (!this.seen) return;
+    // Night is dark blue; a sandstorm is a haze of sand.
+    const fog = state.storm?.blowing ? { color: 0x8a6a3a, alpha: 0.7 } : { color: 0x050a1a, alpha: 0.55 };
     const { width, height } = state.map;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        if (!this.seen.has(`${x},${y}`)) g.rect(x * TILE, y * TILE, TILE, TILE).fill({ color: 0x050a1a, alpha: 0.55 });
+        if (!this.seen.has(`${x},${y}`)) g.rect(x * TILE, y * TILE, TILE, TILE).fill(fog);
       }
     }
   }

@@ -29,6 +29,9 @@
   "objective": {
     "type": "rout"
   },
+  "music": {
+    "player": "coast"
+  },
   "intro": [
     {
       "speaker": "Bryn",

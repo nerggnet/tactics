@@ -4,10 +4,10 @@
 //
 // The campaigns are played by the campaign simulation, so they hold what real play leaves:
 // - slot1: Classic on the mountain road, side chapters played, after chapter 9, with fallen units
-// - slot2: Casual after chapter 4
+// - slot2: Casual after chapter 11
 // - slot3: Hard after chapter 2, with instant level-ups on (a cheated campaign)
-// - suspend: Casual, the side chapter after chapter 4 (an escort), one round in, with a unit
-//   fallen (its items kept for later)
+// - suspend: Casual, the side chapter after chapter 11, two rounds in (the sandstorm blowing),
+//   with a unit fallen (its items kept for later)
 // - settings: none of them the default
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -51,18 +51,20 @@ function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, s
   throw new Error(`no ${mode} campaign got past chapter ${n + 1}`);
 }
 
-/** A battle one round in: the player waits, the other sides act. */
-function oneRoundIn(prepared: CampaignState): GameState {
+/** A battle `rounds` rounds in: the player waits, the other sides act. */
+function roundsIn(prepared: CampaignState, rounds = 1): GameState {
   let s = createBattle(content, prepared, 4242);
   const step = (a: Parameters<typeof apply>[2]) => {
     const r = apply(content.data, s, a);
     if (!r.ok) throw new Error(r.error);
     s = r.state;
   };
-  step({ type: "end-phase" });
-  while (s.phase !== "player" && s.outcome === "ongoing") {
-    const next = s.units.find((u) => u.faction === s.phase && !u.hasActed);
-    step(next ? decideAction(content.data, s, next.id) : { type: "end-phase" });
+  for (let i = 0; i < rounds; i++) {
+    step({ type: "end-phase" });
+    while (s.phase !== "player" && s.outcome === "ongoing") {
+      const next = s.units.find((u) => u.faction === s.phase && !u.hasActed);
+      step(next ? decideAction(content.data, s, next.id) : { type: "end-phase" });
+    }
   }
   return s;
 }
@@ -85,14 +87,16 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   const saves = new Saves(store, content);
   const mountains = content.routes.findIndex((r) => r.includes("hl9"));
   const classic = campaignAfter(1, "classic", 9, mountains, "all");
-  const casual = campaignAfter(2, "casual", 4);
-  const escort = prepareChapter(content, { ...casual.after, chapterId: "ch4x" });
+  const casual = campaignAfter(2, "casual", 11);
+  const dunes = prepareChapter(content, { ...casual.after, chapterId: "ch11x" });
   const hard = campaignAfter(3, "hard", 2);
   await saves.saveCampaign("slot1", classic.after);
   await saves.saveCampaign("slot2", casual.after);
   await saves.saveCampaign("slot3", { ...hard.after, instantLevel: true, cheated: true });
   expect(classic.after.completed).toContain("hl8x");
-  await saves.suspend("slot2", { ...casual.after, chapterId: "ch4x" }, escort, withFallen(oneRoundIn(escort)));
+  const storm = withFallen(roundsIn(dunes, 2));
+  expect(storm).toMatchObject({ outcome: "ongoing", storm: { blowing: true } });
+  await saves.suspend("slot2", { ...casual.after, chapterId: "ch11x" }, dunes, storm);
   await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on" });
 
   mkdirSync(out, { recursive: true });

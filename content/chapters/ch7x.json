@@ -40,6 +40,9 @@
     "type": "seize",
     "at": "cache"
   },
+  "music": {
+    "player": "coast"
+  },
   "hints": [
     {
       "on": "start",

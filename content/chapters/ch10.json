@@ -32,6 +32,9 @@
     "type": "defeat",
     "target": "boss"
   },
+  "music": {
+    "player": "coast"
+  },
   "recruits": [
     "halvard"
   ],

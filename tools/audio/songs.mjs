@@ -139,6 +139,63 @@ export const SONGS = {
     };
   },
 
+  // The coast road's player phase (chapters 7–10 by the sea): a shanty in A minor, accordion
+  // (organ) and fiddle (strings) over a rolling bass.
+  coast: () => {
+    const chords = parseChords("Am G Am E Am G C E F G Am E F G Am Am");
+    const melody = parseMelody(`
+      A4:2 C5:1 E5:1 A5:2 E5:2 | D5:2 B4:1 G4:1 D5:2 B4:2 | C5:2 E5:2 A5:3 G5:1 | E5:6 r:2 |
+      A5:2 G5:1 E5:1 C5:2 E5:2 | D5:2 G5:2 B5:3 A5:1 | G5:2 E5:1 C5:1 G5:2 E5:2 | B4:6 r:2 |
+      A5:2 C6:2 A5:2 F5:2 | G5:2 B5:2 D6:3 B5:1 | C6:2 A5:2 E5:2 C5:2 | B4:2 E5:2 G#5:4 |
+      A5:3 G5:1 F5:2 A5:2 | G5:3 F5:1 D5:2 B4:2 | A4:2 C5:2 E5:2 A5:2 | A5:6 r:2`, { octave: -1 });
+    return {
+      bpm: 120,
+      bars: 16,
+      parts: [
+        { inst: "strings", notes: melody, gain: 0.32, pan: 0.15, send: 0.25, opts: { attack: 0.03 } },
+        { inst: "lead", notes: melody, gain: 0.14, pan: -0.15, send: 0.2, opts: { duty: 0.5, cutoff: 2600 }, octave: 1 },
+        { inst: "organ", notes: pads(chords, { center: 60, every: 2 }), gain: 0.12, pan: -0.3, send: 0.3 },
+        { inst: "pluck", notes: arpeggio(chords, { center: 64, steps: 2, shape: [0, 1, 2, 1, 0, 1, 2, 1] }), gain: 0.15, pan: 0.4, send: 0.25 },
+        { inst: "bass", notes: bassLine(chords, [[0, 1.5, 1], [1.5, 0.5, 5], [2, 1.5, 1], [3.5, 0.5, 5]], 33), gain: 0.36, send: 0.05 },
+      ],
+      drums: {
+        hits: drums(16, { k: "x.....x.x.......", s: "....x.......x...", h: "x.xxx.xxx.xxx.xx" }, {
+          7: { s: "....x.....x.xxxx" },
+          15: { s: "....x.x.x.x.xxxx", c: "x..............." },
+        }),
+        gains: { k: 0.5, s: 0.3, h: 0.08, c: 0.2 },
+      },
+    };
+  },
+
+  // The desert (the Glass Desert and the Singing Dunes): E phrygian, flute over a staccato
+  // ostinato and hand drums.
+  desert: () => {
+    const chords = parseChords("E F E Dm E F G F Am G F E Dm F E E");
+    const melody = parseMelody(`
+      E5:2 F5:1 G#5:1 A5:2 G#5:2 | F5:3 E5:1 F5:2 A5:2 | G#5:2 F5:2 E5:4 | D5:3 E5:1 F5:2 D5:2 |
+      E5:2 G#5:2 B5:3 A5:1 | A5:2 G#5:1 F5:1 E5:2 F5:2 | G5:2 B5:2 D6:3 C6:1 | C6:2 A5:2 F5:4 |
+      E5:2 A5:2 C6:3 B5:1 | B5:2 G5:2 D5:4 | F5:2 A5:2 C6:2 A5:2 | G#5:6 r:2 |
+      F5:2 E5:1 D5:1 F5:2 A5:2 | G#5:2 A5:2 C6:4 | B5:2 A5:1 G#5:1 F5:2 E5:2 | E5:6 r:2`);
+    return {
+      bpm: 104,
+      bars: 16,
+      parts: [
+        { inst: "flute", notes: melody, gain: 0.46, pan: 0.1, send: 0.35 },
+        { inst: "choir", notes: pads(chords, { center: 59 }), gain: 0.1, pan: -0.25, send: 0.5 },
+        { inst: "staccato", notes: ostinato(chords, { pattern: [0, 7, 12, 7, 0, 7, 13, 7], low: 40 }), gain: 0.16, pan: 0.3, send: 0.2 },
+        { inst: "bass", notes: bassLine(chords, [[0, 1, 1], [1.5, 0.5, 1], [2, 1, 5], [3.5, 0.5, 1]], 33), gain: 0.34, send: 0.06 },
+      ],
+      drums: {
+        hits: drums(16, { t: "x..x..x...x.x...", k: "x.......x.......", h: "..x...x...x...x." }, {
+          7: { t: "x..x..x.x.x.xxxx" },
+          15: { t: "x..x..x.xxxxxxxx", T: "X..............." },
+        }),
+        gains: { t: 0.32, k: 0.45, h: 0.08, T: 0.35 },
+      },
+    };
+  },
+
   // Enemy phase: tense, D minor, a string ostinato under low brass.
   enemy: () => {
     const chords = parseChords("Dm Dm Bb A Dm Gm Bb A Gm Dm Bb A Gm Bb A A7");

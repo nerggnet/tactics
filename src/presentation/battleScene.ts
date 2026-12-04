@@ -10,7 +10,7 @@
 import { Container } from "pixi.js";
 import type { Action } from "../engine/actions";
 import { canSee } from "../engine/vision";
-import { describeObjective, tideTurn } from "../engine/objectives";
+import { describeObjective, stormTurn, tideTurn } from "../engine/objectives";
 import { getUnit, posKey, samePos, unitAt } from "../engine/grid";
 import { getItem, tilesInRange } from "../engine/items";
 import { computeMoveRange, extendPath, shortestPath } from "../engine/movement";
@@ -180,7 +180,12 @@ export class BattleScene implements Scene {
     hud.objectivePanel.visible = mode.kind === "objective";
     if (mode.kind === "objective") {
       const tide = tideTurn(this.state);
-      const note = tide ? `tide ${tide.rising ? "in" : "out"} on turn ${tide.turn}` : "";
+      const storm = stormTurn(this.state);
+      const note = tide
+        ? `tide ${tide.rising ? "in" : "out"} on turn ${tide.turn}`
+        : storm
+          ? `${storm.blowing ? "storm" : "calm"} on turn ${storm.turn}`
+          : "";
       hud.objectivePanel.show(this.skirmish ? `Skirmish: ${this.chapter.title}` : this.chapter.title, describeObjective(this.state), this.state.turn, note);
     }
     hud.statScreen.visible = mode.kind === "stats";

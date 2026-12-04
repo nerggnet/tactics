@@ -144,7 +144,7 @@
     {
       "spawn": "knight1",
       "classId": "knight",
-      "level": 7,
+      "level": 8,
       "items": [
         "steel_lance"
       ]
@@ -152,7 +152,7 @@
     {
       "spawn": "knight2",
       "classId": "knight",
-      "level": 7,
+      "level": 8,
       "items": [
         "javelin"
       ],
@@ -161,7 +161,7 @@
     {
       "spawn": "merc1",
       "classId": "mercenary",
-      "level": 7,
+      "level": 8,
       "items": [
         "steel_sword"
       ]
@@ -169,7 +169,7 @@
     {
       "spawn": "merc2",
       "classId": "mercenary",
-      "level": 7,
+      "level": 8,
       "items": [
         "iron_sword"
       ]
@@ -177,7 +177,7 @@
     {
       "spawn": "archer1",
       "classId": "archer",
-      "level": 7,
+      "level": 8,
       "items": [
         "iron_bow"
       ]
@@ -205,7 +205,7 @@
     {
       "spawn": "shaman1",
       "classId": "shaman",
-      "level": 7,
+      "level": 8,
       "items": [
         "shade"
       ]
@@ -213,7 +213,7 @@
     {
       "spawn": "fighter1",
       "classId": "fighter",
-      "level": 7,
+      "level": 8,
       "items": [
         "steel_axe"
       ],
@@ -225,7 +225,7 @@
     {
       "spawn": "r2a",
       "classId": "fighter",
-      "level": 7,
+      "level": 8,
       "items": [
         "iron_axe"
       ],
@@ -234,7 +234,7 @@
     {
       "spawn": "r2b",
       "classId": "mercenary",
-      "level": 7,
+      "level": 8,
       "items": [
         "iron_sword"
       ],
@@ -243,7 +243,7 @@
     {
       "spawn": "r4a",
       "classId": "soldier",
-      "level": 7,
+      "level": 8,
       "items": [
         "javelin"
       ],
@@ -252,11 +252,29 @@
     {
       "spawn": "r4b",
       "classId": "fighter",
-      "level": 7,
+      "level": 8,
       "items": [
         "steel_axe"
       ],
       "turn": 4
+    },
+    {
+      "spawn": "r6a",
+      "classId": "mercenary",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ],
+      "turn": 6
+    },
+    {
+      "spawn": "r6b",
+      "classId": "knight",
+      "level": 8,
+      "items": [
+        "iron_lance"
+      ],
+      "turn": 6
     }
   ],
   "chests": [

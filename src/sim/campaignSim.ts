@@ -267,22 +267,26 @@ function escapeAction(content: GameContent, state: GameState, unit: UnitState): 
 
 /**
  * Walking distance (move cost, around walls and enemies) from every tile to the nearest of
- * `sources`, for `unit`'s way of moving. Cached per phase, class and sources.
+ * `sources`, for `unit`'s way of moving. Cached per map, class, sources and the other sides'
+ * positions (a key without the map and the enemies let one battle's distances leak into
+ * another, so results depended on what had been simulated before).
  */
-const distanceCache = new Map<string, Map<string, number>>();
+const distanceCache = new WeakMap<GameState["map"], Map<string, Map<string, number>>>();
 function walkDistance(content: GameContent, state: GameState, unit: UnitState, sources: readonly Pos[]): Map<string, number> {
-  const key = `${state.turn}:${state.phase}:${unit.classId}:${sources.map(posKey).join(";")}`;
-  const hit = distanceCache.get(key);
+  const others = state.units.filter((u) => u.id !== unit.id && u.faction !== "player");
+  const key = `${unit.classId}:${sources.map(posKey).join(";")}:${others.map((u) => posKey(u.pos)).join(";")}`;
+  let cache = distanceCache.get(state.map);
+  if (!cache) distanceCache.set(state.map, (cache = new Map()));
+  const hit = cache.get(key);
   if (hit) return hit;
   const out = new Map<string, number>();
-  const others = state.units.filter((u) => u.id !== unit.id && u.faction !== "player");
   for (const src of sources) {
     const probe = { ...unit, pos: src };
     const r = computeMoveRange(content.data, { ...state, units: [...others.filter((u) => !samePos(u.pos, src)), probe] }, probe, 999);
     for (const [k, n] of r.nodes) out.set(k, Math.min(out.get(k) ?? Infinity, n.cost));
   }
-  if (distanceCache.size > 2000) distanceCache.clear();
-  distanceCache.set(key, out);
+  if (cache.size > 2000) cache.clear();
+  cache.set(key, out);
   return out;
 }
 
@@ -341,8 +345,8 @@ function carefulAction(
   const safest = () => tiles.reduce((best, t) => (exposure(content, state, unit, t, threats, undefined, worst) < exposure(content, state, unit, best, threats, undefined, worst) ? t : best), unit.pos);
   if (unit.hp <= unit.stats.hp * 0.45 && healSlot >= 0) return { type: "use-item", unitId: unit.id, path: pathTo(safest()), slot: healSlot };
 
-  // Villages within reach.
-  for (const v of state.villages) {
+  // Villages within reach (not for the unit holding a defended tile).
+  for (const v of hold ? [] : state.villages) {
     if (!v.visited && range.stoppable.has(posKey(v.at)) && exposure(content, state, unit, v.at, threats, undefined, worst) < unit.hp) {
       return { type: "visit", unitId: unit.id, path: pathTo(v.at) };
     }

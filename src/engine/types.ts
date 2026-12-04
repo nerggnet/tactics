@@ -365,7 +365,15 @@ export type GameState = {
   readonly escaped?: readonly UnitState[];
   /** Tidal flats (absent on maps without a tide). */
   readonly tide?: Tide;
+  /** Sandstorms that come and go (absent on maps without them). */
+  readonly storm?: Storm;
 };
+
+/**
+ * A sandstorm: calm for `every` turns, then blowing for as many, and so on. While it blows the
+ * player sees no further than STORM_VISION tiles from their units (fog of war, on any map).
+ */
+export type Storm = { readonly every: number; readonly blowing: boolean };
 
 /**
  * A tide over `tiles`: out (their own terrain, `low`) for `every` turns, then in for as many,

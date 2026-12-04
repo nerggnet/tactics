@@ -32,6 +32,9 @@
     "type": "arrive",
     "at": "ship"
   },
+  "music": {
+    "player": "coast"
+  },
   "hints": [
     {
       "on": "start",

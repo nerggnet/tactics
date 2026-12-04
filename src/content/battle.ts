@@ -69,6 +69,7 @@ export function createBattle(
     villages: chapter.villages.map((v) => ({ at: objectPos(v.at), item: v.item ?? null, ...(v.gold ? { gold: v.gold } : {}), lines: v.lines, visited: false })),
     chests: chapter.chests.map((c) => ({ at: objectPos(c.at), item: c.item })),
     ...(chapter.fog ? { fog: true } : {}),
+    ...(chapter.storm ? { storm: { every: chapter.storm.every, blowing: false } } : {}),
     ...(campaign.mode === "casual" ? { casual: true } : {}),
     ...(campaign.instantLevel ? { instantLevel: true } : {}),
     talks: chapter.talks.map((t) => {

@@ -31,6 +31,9 @@ export { CONVOY_SIZE, type ApplyResult };
 
 const PHASE_ORDER: readonly Faction[] = ["player", "enemy", "ally"];
 
+/** Tides and storms: whether `turn` falls in the second half of its 2×`every`-turn cycle (high, blowing). */
+export const secondHalf = (turn: number, every: number): boolean => Math.floor((turn - 1) / every) % 2 === 1;
+
 /** What the tide turns flats into: sea, or shallows under someone standing there. */
 export const TIDE_SEA = "sea";
 export const TIDE_WET = "shallows";
@@ -453,11 +456,17 @@ function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
     });
   }
 
-  // The tide turns at the start of a turn.
+  // The tide turns, and sandstorms rise and fall, at the start of a turn.
   let map = state.map;
   let tide = state.tide;
-  if (tide && phase === "player" && turn !== state.turn) {
-    const high = Math.floor((turn - 1) / tide.every) % 2 === 1;
+  let storm = state.storm;
+  const newTurn = phase === "player" && turn !== state.turn;
+  if (storm && newTurn && secondHalf(turn, storm.every) !== storm.blowing) {
+    storm = { ...storm, blowing: !storm.blowing };
+    events.push({ type: "storm", blowing: storm.blowing });
+  }
+  if (tide && newTurn) {
+    const high = secondHalf(turn, tide.every);
     if (high !== tide.high) {
       tide = { ...tide, high };
       const terrain = [...map.terrain];
@@ -476,7 +485,10 @@ function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
   if ((state.objective.type === "survive" || state.objective.type === "defend") && turn > state.objective.turns) {
     return done({ ...state, units, outcome: "victory" }, [{ type: "battle-ended", outcome: "victory" }]);
   }
-  return done({ ...state, units, phase, turn, reinforcements, map, ...(tide ? { tide } : {}) }, [{ type: "phase-started", phase, turn }, ...events]);
+  return done({ ...state, units, phase, turn, reinforcements, map, ...(tide ? { tide } : {}), ...(storm ? { storm } : {}) }, [
+    { type: "phase-started", phase, turn },
+    ...events,
+  ]);
 }
 
 /** True when every unit of the current phase's faction has acted. */

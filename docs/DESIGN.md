@@ -270,6 +270,10 @@ The forecast is computed by the same engine function as the resolution, so it ne
   −1). Enemy archers on ballistae use them too.
 - **Healing terrain** (`heal: <percent>` on a terrain, the oasis): units standing there
   regain that share of their max HP at the start of their own phase — enemies too.
+- **Sandstorms** (`"storm": { "every": 2 }` on a chapter): calm for `every` turns, then
+  blowing for as many, and so on (`GameState.storm`). While it blows the player sees only
+  the tiles next to their units (`STORM_VISION` = 1, fog of war on any map, drawn as a sandy
+  haze); the enemy sees everything, as in fog. The objective screen says when it turns.
 - **Tides** (`"tide": { "at": "flats", "every": 4 }` on a chapter): the rectangle `at` is
   out (the map's own terrain) for `every` turns, then in for as many, and so on, turning
   at the start of a turn. Coming in it becomes sea, or shallows (passable, slow) under

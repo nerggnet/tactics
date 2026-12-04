@@ -297,6 +297,8 @@ export const chapterFileSchema = z.strictObject({
   music: z.strictObject({ player: z.string().min(1).optional(), enemy: z.string().min(1).optional() }).optional(),
   /** Tidal flats: the map object `at` (a rectangle) floods for `every` turns, then drains for as many. */
   tide: z.strictObject({ at: z.string().min(1), every: z.int().min(1).max(9) }).optional(),
+  /** Sandstorms: calm for `every` turns, then blowing (the player sees one tile around their units) for as many. */
+  storm: z.strictObject({ every: z.int().min(1).max(9) }).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */
   fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */

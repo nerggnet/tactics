@@ -1,0 +1,221 @@
+{
+  "id": "ch11x",
+  "title": "The Singing Dunes",
+  "map": "ch11x",
+  "par": 5,
+  "world": {
+    "x": 206,
+    "y": 110
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "mend",
+    "door_key",
+    "chest_key",
+    "hammer",
+    "elixir",
+    "umbra",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
+  "road": "Rashid's people need help",
+  "side": {
+    "after": "ch11",
+    "unlock": {
+      "alive": "rashid"
+    }
+  },
+  "next": "ch12",
+  "storm": {
+    "every": 2
+  },
+  "objective": {
+    "type": "defend",
+    "at": "well",
+    "turns": 5
+  },
+  "music": {
+    "player": "desert"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Sandstorm: every few turns the wind rises, and then you see only the tiles next to your units. Keep enemies off the well until the last turn."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Rashid",
+      "side": "right",
+      "text": "Aren. My people's well, at the Singing Dunes. Varnhold's riders are coming to take it, for siding with you."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we stand with your people, as you stood with us."
+    },
+    {
+      "speaker": "Rashid",
+      "side": "right",
+      "text": "When the wind rises the sand sings, and you can't see your own hand. Stay close to the well."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Then we fight half blind. Hold the well until the riders give up.",
+      "fallback": [
+        "bryn",
+        "sela",
+        "aren"
+      ]
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Rashid",
+      "side": "right",
+      "text": "The riders are gone, and the well is ours. My people won't forget this."
+    },
+    {
+      "speaker": "Bakr",
+      "side": "right",
+      "text": "The Regent... will want to know who taught the desert to fight back..."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Let him wonder. Keep the well safe, Rashid. We march on Varn Keep."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "nomad_trooper",
+      "level": 4,
+      "items": [
+        "silver_bow",
+        "steel_sword"
+      ],
+      "name": "Bakr",
+      "boss": true,
+      "bonus": {
+        "hp": 4
+      },
+      "ai": "stationary"
+    },
+    {
+      "spawn": "n1",
+      "classId": "nomad",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "n2",
+      "classId": "archer",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "m1",
+      "classId": "mercenary",
+      "level": 9,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "m2",
+      "classId": "mercenary",
+      "level": 9,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "f1",
+      "classId": "fighter",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "reinforcements": [
+    {
+      "spawn": "r3a",
+      "classId": "fighter",
+      "level": 9,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r3b",
+      "classId": "fighter",
+      "level": 9,
+      "items": [
+        "iron_axe"
+      ],
+      "turn": 3
+    },
+    {
+      "spawn": "r5a",
+      "classId": "mercenary",
+      "level": 9,
+      "items": [
+        "steel_sword"
+      ],
+      "turn": 5
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "Water and medicine: that's all a desert has to give. Here, take the medicine."
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "gold": 800,
+      "lines": [
+        {
+          "speaker": "Farmer",
+          "side": "right",
+          "text": "The tax collectors never found this. Better you have it than the Regent."
+        }
+      ]
+    },
+    {
+      "at": "village3",
+      "item": "keen_blade",
+      "lines": [
+        {
+          "speaker": "Smith",
+          "side": "right",
+          "text": "My best blade. It sings louder than the dunes."
+        }
+      ]
+    }
+  ]
+}

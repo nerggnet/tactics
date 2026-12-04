@@ -5,16 +5,19 @@ import { getClass, inBounds, posKey } from "./grid";
 import type { GameData, GameState, Pos, UnitState } from "./types";
 
 export const DEFAULT_VISION = 3;
+/** How far anyone sees in a sandstorm. */
+export const STORM_VISION = 1;
 
 export const visionOf = (data: GameData, unit: UnitState): number => getClass(data, unit.classId).vision ?? DEFAULT_VISION;
 
 /** Keys of every tile the player side can see; null when the map has no fog (everything is visible). */
 export function visibleTiles(data: GameData, state: GameState): ReadonlySet<string> | null {
-  if (!state.fog) return null;
+  const storm = state.storm?.blowing === true;
+  if (!state.fog && !storm) return null;
   const seen = new Set<string>();
   for (const u of state.units) {
     if (u.faction === "enemy") continue;
-    const r = visionOf(data, u);
+    const r = storm ? Math.min(STORM_VISION, visionOf(data, u)) : visionOf(data, u);
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r + Math.abs(dy); dx <= r - Math.abs(dy); dx++) {
         const p = { x: u.pos.x + dx, y: u.pos.y + dy };

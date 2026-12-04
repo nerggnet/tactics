@@ -213,6 +213,9 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
         else if (unit && ev.stolen.length > 0) anims.push(...toastAnims(ctx, `${unit.name} got away with the ${getItem(data, ev.stolen[0]!).name}!`));
         break;
       }
+      case "storm":
+        anims.push(...toastAnims(ctx, ev.blowing ? "A sandstorm blows in!" : "The sandstorm dies down."));
+        break;
       case "tide":
         anims.push(...toastAnims(ctx, ev.rising ? "The tide is coming in!" : "The tide is going out."));
         break;

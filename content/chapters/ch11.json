@@ -32,6 +32,9 @@
     "type": "seize",
     "at": "throne"
   },
+  "music": {
+    "player": "desert"
+  },
   "intro": [
     {
       "speaker": "Halvard",

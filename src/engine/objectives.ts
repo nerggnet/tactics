@@ -47,9 +47,18 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
 export function tideTurn(state: GameState): { turn: number; rising: boolean } | null {
   const tide = state.tide;
   if (!tide) return null;
-  const turn = (Math.floor((state.turn - 1) / tide.every) + 1) * tide.every + 1;
-  return { turn, rising: !tide.high };
+  return { turn: nextChange(state.turn, tide.every), rising: !tide.high };
 }
+
+/** When a sandstorm blows in or dies down next; null on maps without them. */
+export function stormTurn(state: GameState): { turn: number; blowing: boolean } | null {
+  const storm = state.storm;
+  if (!storm) return null;
+  return { turn: nextChange(state.turn, storm.every), blowing: !storm.blowing };
+}
+
+/** The first turn after `turn` that starts a new half of an `every`-turn cycle. */
+const nextChange = (turn: number, every: number): number => (Math.floor((turn - 1) / every) + 1) * every + 1;
 
 /** No enemy on the map, and none still to arrive by the last turn of the objective. */
 const noEnemiesLeft = (state: GameState, lastTurn: number): boolean =>
