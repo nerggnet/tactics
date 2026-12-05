@@ -129,7 +129,8 @@
       "level": 4,
       "items": [
         "steel_axe",
-        "hand_axe"
+        "hand_axe",
+        "vulnerary"
       ],
       "name": "Ulfar",
       "ai": "stationary",
@@ -193,7 +194,8 @@
       "level": 7,
       "items": [
         "javelin"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "archer2",
@@ -217,7 +219,8 @@
       "level": 7,
       "items": [
         "fire"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "fighter2",

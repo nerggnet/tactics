@@ -217,7 +217,8 @@
       "level": 10,
       "items": [
         "iron_bow"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "nomad2",
@@ -233,7 +234,8 @@
       "level": 10,
       "items": [
         "iron_bow"
-      ]
+      ],
+      "group": "squad2"
     },
     {
       "spawn": "fighter1",
@@ -241,7 +243,8 @@
       "level": 10,
       "items": [
         "steel_axe"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "fighter2",
@@ -274,7 +277,8 @@
       "level": 10,
       "items": [
         "fire"
-      ]
+      ],
+      "group": "squad2"
     },
     {
       "spawn": "cleric1",

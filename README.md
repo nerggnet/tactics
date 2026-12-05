@@ -144,7 +144,7 @@ A new game starts with a choice of mode: **Classic** (fallen units are lost for 
 the stats they had before it; if Aren falls, the battle is still lost) or **Hard** (Classic
 against tougher enemies: one level higher in chapters 1–3 and for promoted enemies, two levels
 higher otherwise, and stronger named commanders; promoted enemies and bosses also fight with
-their class skills). The save slot shows "Casual" or "Hard"; the
+their class skills, and every enemy weighs the counter more carefully before it attacks). The save slot shows "Casual" or "Hard"; the
 mode can't be changed later. In Casual mode, **Rewind** in the map menu takes the battle back
 to the start of one of the last five turns (while it's running: a resumed battle starts without
 them). `SIM_MODE=hard npm run sim` simulates Hard mode; the CI balance
@@ -212,6 +212,12 @@ mine, the throne room and more.
 Snowblind Pass), sand streams across the map while a sandstorm blows, a tide washes in from
 the sea a row at a time and drains back the same way, and smoke rises from villages raiders
 have burned.
+
+**Enemies that think:** enemies who start together with different speeds march as a
+squad: their riders wait for the foot soldiers instead of arriving alone (until one of them
+is hurt). Some stand guard: they keep close to their commander and fight only what comes
+near. A hurt enemy with a Salve drinks it (bosses from chapter 4 on carry one) unless it can
+finish someone first, and a badly hurt one falls back toward its healers.
 
 **Thieves and escapes:** enemy thieves make for chests, open them without keys and run for
 their red-marked exit; defeat one before it gets away to take back what it stole. In an

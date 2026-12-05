@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAction } from "./ai";
+import { decideAction, scoreAttack } from "./ai";
 import { apply } from "./reducer";
 import { makeState, makeUnit, testData } from "./testUtils";
 import type { GameState } from "./types";
@@ -97,5 +97,69 @@ describe("smarter enemies", () => {
     const p = makeUnit("p", "walker", "player", 3, 0, { items: ["sword"], hp: 3 });
     const e = makeUnit("e", "walker", "enemy", 2, 0, { items: ["axe"], hp: 5, stats: { skl: 30 } });
     expect(decideAction(testData, enemyPhase(makeState(open, [p, e])), "e")).toMatchObject({ type: "attack", targetId: "p" });
+  });
+});
+
+describe("smarter enemies (3.2)", () => {
+  const wide = ["..............", "..............", "..............", ".............."];
+
+  it("drink a Salve when hurt and unable to finish anyone", () => {
+    const p = makeUnit("p", "walker", "player", 3, 0, { items: ["sword"] });
+    const e = makeUnit("e", "walker", "enemy", 2, 0, { items: ["axe", "vulnerary"], hp: 8 });
+    const s = enemyPhase(makeState(open, [p, e]));
+    const action = decideAction(testData, s, "e");
+    expect(action).toMatchObject({ type: "use-item", slot: 1 });
+    expect(apply(testData, s, action).ok).toBe(true);
+  });
+
+  it("still go for a likely kill instead of drinking", () => {
+    const p = makeUnit("p", "walker", "player", 3, 0, { items: ["sword"], hp: 3 });
+    const e = makeUnit("e", "walker", "enemy", 2, 0, { items: ["axe", "vulnerary"], hp: 8, stats: { skl: 30 } });
+    expect(decideAction(testData, enemyPhase(makeState(open, [p, e])), "e")).toMatchObject({ type: "attack" });
+  });
+
+  it("keep a squad together: one ahead of the rest waits for them", () => {
+    const p = makeUnit("p", "walker", "player", 13, 0, { items: ["sword"] });
+    const rear = makeUnit("rear", "walker", "enemy", 0, 0, { items: ["axe"], aiGroup: "g" });
+    const ahead = makeUnit("ahead", "walker", "enemy", 3, 0, { items: ["axe"], aiGroup: "g" });
+    // The rear is 13 tiles from the player, so the one ahead (already at 10) may not go nearer than 11.
+    expect(decideAction(testData, enemyPhase(makeState(wide, [p, rear, ahead])), "ahead")).toMatchObject({ type: "wait", path: [{ x: 3, y: 0 }] });
+    // Ungrouped, it goes its whole Mov.
+    const { aiGroup: _, ...loner } = ahead;
+    const alone = decideAction(testData, enemyPhase(makeState(wide, [p, rear, loner])), "ahead");
+    if (alone.type !== "wait") throw new Error("expected a move");
+    expect(alone.path.at(-1)!).toEqual({ x: 6, y: 0 });
+  });
+
+  it("let a squad loose once one of them is hurt", () => {
+    const p = makeUnit("p", "walker", "player", 13, 0, { items: ["sword"] });
+    const rear = makeUnit("rear", "walker", "enemy", 0, 0, { items: ["axe"], aiGroup: "g", hp: 10 });
+    const ahead = makeUnit("ahead", "walker", "enemy", 3, 0, { items: ["axe"], aiGroup: "g" });
+    const action = decideAction(testData, enemyPhase(makeState(wide, [p, rear, ahead])), "ahead");
+    if (action.type !== "wait") throw new Error("expected a move");
+    expect(action.path.at(-1)!).toEqual({ x: 6, y: 0 });
+  });
+
+  it("keep a guard near its ward: it fights only from there, and otherwise holds", () => {
+    const boss = makeUnit("boss", "walker", "enemy", 0, 0, { items: ["axe"], ai: "stationary" });
+    const guard = makeUnit("guard", "walker", "enemy", 1, 0, { items: ["axe"], ai: "guard", aiGuard: "boss" });
+    const far = makeUnit("p", "walker", "player", 6, 0, { items: ["sword"] });
+    const hold = decideAction(testData, enemyPhase(makeState(wide, [boss, guard, far])), "guard");
+    expect(hold).toMatchObject({ type: "wait", path: [{ x: 1, y: 0 }] });
+    const near = makeUnit("p", "walker", "player", 3, 0, { items: ["sword"] });
+    expect(decideAction(testData, enemyPhase(makeState(wide, [boss, guard, near])), "guard")).toMatchObject({ type: "attack", targetId: "p" });
+    // Without its ward it is an ordinary enemy.
+    const loose = decideAction(testData, enemyPhase(makeState(wide, [guard, far])), "guard");
+    if (loose.type !== "wait") throw new Error("expected a move");
+    expect(loose.path.at(-1)!).toEqual({ x: 4, y: 0 });
+  });
+
+  it("weigh the counter harder when cautious (Hard)", () => {
+    const f = {
+      attacker: { hp: 10, maxHp: 10, damage: 3, strikes: 1, hit: 70, crit: 0 },
+      defender: { hp: 20, maxHp: 20, damage: 10, strikes: 1, hit: 60, crit: 0 },
+    } as unknown as Parameters<typeof scoreAttack>[0];
+    expect(scoreAttack(f, true)).toBeLessThan(scoreAttack(f));
+    expect(scoreAttack(f, true)).toBeLessThan(0);
   });
 });

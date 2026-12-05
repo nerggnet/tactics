@@ -117,7 +117,8 @@
       "level": 4,
       "items": [
         "steel_axe",
-        "hand_axe"
+        "hand_axe",
+        "vulnerary"
       ],
       "name": "Ottla",
       "ai": "stationary",

@@ -250,6 +250,10 @@ function enemyUnit(content: GameContent, chapter: ChapterDef, e: EnemySpec, hard
     ...(e.ai ? { ai: e.ai } : {}),
     ...(e.zone ? { aiZone: parsed.objects.get(e.zone)!.rect } : {}),
     ...(e.exit ? { aiExit: rectTiles(parsed.objects.get(e.exit)!.rect) } : {}),
+    ...(e.group ? { aiGroup: e.group } : {}),
+    ...(e.guard ? { aiGuard: enemyId(e.guard) } : {}),
+    // Hard: every enemy weighs the counter before it attacks.
+    ...(hard ? { cautious: true } : {}),
     ...(e.boss ? { isBoss: true } : {}),
     ...(e.trait ? { trait: e.trait } : {}),
     // Hard: the elite (promoted enemies and bosses) fight with their class skills.

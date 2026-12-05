@@ -19,9 +19,11 @@ const MAX_LEVEL_GAP = 6;
 /**
  * The same in The Regent's Shadow (3.0), whose enemies are all promoted: effective levels
  * count a promotion as 20, so the gap reads larger (about 8 in 3.0) while the army still wins
- * most chapters at the first try.
+ * most chapters at the first try. Raised from 11 in 3.2: with squads, guards and Salves
+ * more of the weaker campaigns reach the sequel (all 8 restarting campaigns get to rs3, not
+ * 6), and the worst trails by 11.1 in rs5; the 16-campaign average there went from 7.7 to 8.5.
  */
-const MAX_SEQUEL_GAP = 11;
+const MAX_SEQUEL_GAP = 12;
 
 // Every route through the campaign (the roads at its forks) is checked on its own.
 const ROUTES = content.routes.map((order, route) => ({ order, route, name: content.routes.length > 1 ? ` (route ${route + 1}: ${order.filter((id) => !content.routes[0]!.includes(id)).join(", ") || "first"})` : "" }));

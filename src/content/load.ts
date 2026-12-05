@@ -254,6 +254,9 @@ export function loadContent(files: ContentFiles): GameContent {
       if (!ch.enemies.some((e) => e.spawn === target)) report(file, `objective: no enemy with spawn '${target}' to defeat`);
     }
     ch.reinforcements.forEach((e, i) => checkEnemy(e, `reinforcements[${i}]`));
+    [...ch.enemies, ...ch.reinforcements].forEach((e) => {
+      if (e.guard && !ch.enemies.some((w) => w.spawn === e.guard && w.spawn !== e.spawn)) report(file, `${e.spawn}: no enemy with spawn '${e.guard}' to guard`);
+    });
 
     ch.villages.forEach((v, i) => {
       object(`villages[${i}]`, v.at);

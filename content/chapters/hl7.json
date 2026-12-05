@@ -174,7 +174,8 @@
       "level": 2,
       "items": [
         "steel_sword",
-        "hand_axe"
+        "hand_axe",
+        "vulnerary"
       ],
       "name": "Brask",
       "ai": "zone",

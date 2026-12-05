@@ -140,7 +140,8 @@
       "level": 12,
       "items": [
         "spark",
-        "sleep"
+        "sleep",
+        "vulnerary"
       ],
       "name": "Mother Ilsabet",
       "ai": "stationary",

@@ -119,7 +119,8 @@
       "level": 6,
       "items": [
         "silver_lance",
-        "javelin"
+        "javelin",
+        "vulnerary"
       ],
       "name": "Hakon",
       "ai": "stationary",

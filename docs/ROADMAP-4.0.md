@@ -123,7 +123,7 @@ shows up as new lines in a later New Game.
 | Release | Contents |
 |---|---|
 | **3.1 Quicker hands** ✅ | Targets remember; several enemy ranges; turn and par on the HUD; battle log. |
-| **3.2 Smarter enemies** | Salves; squads; no suicide charges on Hard; guard behaviour. |
+| **3.2 Smarter enemies** ✅ | Salves; squads; no suicide charges on Hard; guard behaviour. |
 | **3.3 Sounds of the north** | Three songs for the Shadow; weather ambience. |
 | **3.4 The Forge** | Forged weapons in the preparations screen. |
 | **3.5 The Trials** | Endless generated floors for a finished army; Today's Trial. |

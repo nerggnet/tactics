@@ -120,7 +120,8 @@
       "level": 11,
       "items": [
         "silver_lance",
-        "steel_sword"
+        "steel_sword",
+        "vulnerary"
       ],
       "name": "Captain Ressa",
       "ai": "stationary",
@@ -146,7 +147,8 @@
       "level": 9,
       "items": [
         "silver_sword"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "pal3",
@@ -162,7 +164,8 @@
       "level": 9,
       "items": [
         "steel_axe"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "nt1",
@@ -224,7 +227,8 @@
       "items": [
         "fire",
         "heal"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "bishop1",
@@ -233,7 +237,8 @@
       "items": [
         "spark",
         "mend"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "dk1",

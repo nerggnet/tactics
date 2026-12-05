@@ -187,7 +187,8 @@
       "level": 8,
       "items": [
         "spark",
-        "heal"
+        "heal",
+        "vulnerary"
       ],
       "name": "Brother Dask",
       "ai": "stationary",
@@ -214,7 +215,9 @@
       "items": [
         "spark",
         "heal"
-      ]
+      ],
+      "ai": "guard",
+      "guard": "boss"
     },
     {
       "spawn": "hero1",

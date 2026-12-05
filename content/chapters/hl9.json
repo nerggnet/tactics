@@ -145,7 +145,8 @@
       "level": 6,
       "items": [
         "umbra",
-        "sleep"
+        "sleep",
+        "vulnerary"
       ],
       "name": "Vesna",
       "ai": "zone",

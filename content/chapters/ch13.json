@@ -294,7 +294,8 @@
       "level": 5,
       "items": [
         "silver_bow"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "sniper2",
@@ -302,7 +303,8 @@
       "level": 5,
       "items": [
         "silver_bow"
-      ]
+      ],
+      "group": "squad2"
     },
     {
       "spawn": "paladin1",
@@ -310,7 +312,8 @@
       "level": 5,
       "items": [
         "steel_lance"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "paladin2",
@@ -318,7 +321,8 @@
       "level": 5,
       "items": [
         "steel_sword"
-      ]
+      ],
+      "group": "squad2"
     },
     {
       "spawn": "hero2",

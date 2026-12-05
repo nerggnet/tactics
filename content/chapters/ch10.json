@@ -124,7 +124,8 @@
       "level": 7,
       "items": [
         "silver_lance",
-        "javelin"
+        "javelin",
+        "vulnerary"
       ],
       "ai": "stationary",
       "boss": true,
@@ -158,7 +159,8 @@
       "level": 10,
       "items": [
         "steel_lance"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "knight2",
@@ -166,7 +168,8 @@
       "level": 10,
       "items": [
         "steel_lance"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "merc1",
@@ -174,7 +177,8 @@
       "level": 10,
       "items": [
         "steel_sword"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "merc2",
@@ -182,7 +186,8 @@
       "level": 10,
       "items": [
         "steel_sword"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "druid1",
@@ -191,7 +196,9 @@
       "items": [
         "shade",
         "sleep"
-      ]
+      ],
+      "ai": "guard",
+      "guard": "boss"
     },
     {
       "spawn": "cleric1",
@@ -199,7 +206,9 @@
       "level": 10,
       "items": [
         "heal"
-      ]
+      ],
+      "ai": "guard",
+      "guard": "boss"
     },
     {
       "spawn": "pirate1",

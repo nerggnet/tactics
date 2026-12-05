@@ -209,10 +209,12 @@ export type ItemStack = { readonly itemId: string; readonly uses: number };
  * zone: waits until a hostile enters `aiZone` (or it is attacked), then aggressive.
  * thief: never fights; opens a chest, then runs for one of its `aiExit` tiles and escapes with it.
  * travel: never fights; walks to one of its `aiExit` tiles and waits there (escorted units).
+ * guard: stays within GUARD_REACH of the unit `aiGuard` (its boss), fighting only what comes
+ * near; aggressive once that unit is gone.
  */
 export type BossTrait = "rally" | "regenerate";
 
-export type AiProfile = "aggressive" | "stationary" | "zone" | "thief" | "travel";
+export type AiProfile = "aggressive" | "stationary" | "zone" | "thief" | "travel" | "guard";
 
 export type UnitState = {
   readonly id: string;
@@ -246,6 +248,15 @@ export type UnitState = {
   readonly aiTriggered?: boolean;
   /** Where a thief escapes from the map, or where a travelling unit is going. */
   readonly aiExit?: readonly Pos[];
+  /**
+   * A squad (3.2): enemies of the same group advance together. While none of them is hurt,
+   * none ends its move much nearer the player than the group's rearmost member.
+   */
+  readonly aiGroup?: string;
+  /** For ai "guard": the unit (usually the boss) it stays near. */
+  readonly aiGuard?: string;
+  /** Hard: avoids attacks the counter would likely kill it in, unless it can win first. */
+  readonly cautious?: boolean;
   /** What a thief took from chests: lost if it escapes, recovered by whoever defeats it. */
   readonly stolen?: readonly ItemStack[];
   /** An enemy (or ally) that uses its class skill, as the player's units do (Hard mode). */

@@ -227,7 +227,12 @@
       "spawn": "caius",
       "unit": "caius",
       "ai": "stationary",
-      "boss": true
+      "boss": true,
+      "items": [
+        "steel_lance",
+        "steel_sword",
+        "vulnerary"
+      ]
     },
     {
       "spawn": "general1",

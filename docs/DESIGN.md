@@ -515,6 +515,9 @@ Profiles (`ai` on a chapter enemy):
 5. **travel:** never fights; walks toward its `exit` tiles (an escorted unit: the
    objective's), as far as it can without stopping where an enemy could reach it next
    phase. If nowhere on the way is safe it waits, unless its own tile isn't safe either.
+6. **guard** (3.2): stays within 2 tiles (`GUARD_REACH`) of the enemy whose spawn is its
+   `guard` (usually the boss): it attacks only from there, and otherwise goes back to its
+   ward's side. Once the ward has fallen it is aggressive.
 
 Behaviour on top of the profiles:
 
@@ -522,6 +525,16 @@ Behaviour on top of the profiles:
   already wounded targets (focus fire), discounted by expected counter-damage and by the
   chance the counter kills the attacker; small bonus for targeting the lord; ties go to
   unit order. If every option scores below zero (a likely suicide), the unit holds position.
+  On Hard every enemy is `cautious`: the chance of dying to the counter weighs twice as
+  much, so it holds rather than throw itself away.
+- **Squads** (3.2): enemies with the same `group` advance together. While none of them is
+  hurt, a member that has nothing to attack doesn't end its move more than 2 tiles
+  (`SQUAD_LEAD`) nearer the player than the group's rearmost advancing member, so riders
+  wait for their foot soldiers. Once one is hurt, the squad fights at full speed. Starting
+  enemies within 3 tiles of each other whose Mov differs by 2 or more form squads.
+- **Salves** (3.2): a unit at half HP or less with a Salve or an Elixir, that can't likely
+  finish anyone this turn, moves to its safest tile and drinks it (a stationary one drinks
+  where it stands). Bosses from chapter 4 on carry a Salve, except those who regenerate.
 - **Retreating:** a unit at 35% HP or less that can't likely finish anyone this turn falls
   back to the reachable tile where it would take the least damage, near an allied healer.
 - **Healers:** a unit with a usable staff heals the ally missing the most HP (at least 30%
@@ -529,7 +542,6 @@ Behaviour on top of the profiles:
   on the safest tiles nearby.
 - Danger estimates (src/engine/danger.ts) are shared with the campaign simulation's
   careful player.
-- Later: item use.
 
 AI is deterministic given state (ties broken by unit order), so its turns are replayable.
 

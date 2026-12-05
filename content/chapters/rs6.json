@@ -105,7 +105,8 @@
       "level": 13,
       "items": [
         "brave_axe",
-        "iron_bow"
+        "iron_bow",
+        "vulnerary"
       ],
       "name": "Stair Warden",
       "ai": "stationary",

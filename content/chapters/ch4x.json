@@ -148,7 +148,8 @@
       "classId": "mercenary",
       "level": 5,
       "items": [
-        "iron_sword"
+        "iron_sword",
+        "vulnerary"
       ],
       "name": "Crow",
       "boss": true

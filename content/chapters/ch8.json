@@ -163,7 +163,8 @@
       "level": 7,
       "items": [
         "iron_sword"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "archer1",
@@ -239,7 +240,8 @@
       "level": 7,
       "items": [
         "javelin"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "edda",
@@ -263,7 +265,8 @@
       "level": 4,
       "items": [
         "silver_sword",
-        "hand_axe"
+        "hand_axe",
+        "vulnerary"
       ],
       "ai": "stationary",
       "boss": true,

@@ -141,7 +141,8 @@
       "level": 9,
       "items": [
         "silver_lance",
-        "javelin"
+        "javelin",
+        "vulnerary"
       ],
       "name": "Reeve Holt",
       "ai": "stationary",

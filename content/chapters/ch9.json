@@ -178,7 +178,8 @@
       "items": [
         "shade",
         "sleep"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "druid3",
@@ -187,7 +188,9 @@
       "items": [
         "shade",
         "heal"
-      ]
+      ],
+      "ai": "guard",
+      "guard": "boss"
     },
     {
       "spawn": "knight1",
@@ -195,7 +198,8 @@
       "level": 7,
       "items": [
         "steel_lance"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "knight2",
@@ -203,7 +207,8 @@
       "level": 7,
       "items": [
         "javelin"
-      ]
+      ],
+      "group": "squad1"
     },
     {
       "spawn": "cav1",
@@ -260,7 +265,8 @@
       "level": 5,
       "items": [
         "umbra",
-        "sleep"
+        "sleep",
+        "vulnerary"
       ],
       "ai": "stationary",
       "boss": true,

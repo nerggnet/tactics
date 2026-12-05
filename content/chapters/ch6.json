@@ -253,7 +253,8 @@
       "level": 3,
       "items": [
         "umbra",
-        "heal"
+        "heal",
+        "vulnerary"
       ],
       "ai": "stationary",
       "boss": true,

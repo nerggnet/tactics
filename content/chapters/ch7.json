@@ -185,7 +185,8 @@
       "level": 5,
       "items": [
         "steel_axe",
-        "hand_axe"
+        "hand_axe",
+        "vulnerary"
       ],
       "ai": "stationary",
       "boss": true,

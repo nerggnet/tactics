@@ -214,7 +214,8 @@
       "level": 4,
       "items": [
         "steel_lance",
-        "javelin"
+        "javelin",
+        "vulnerary"
       ],
       "ai": "stationary",
       "boss": true,
@@ -242,7 +243,9 @@
       "level": 2,
       "items": [
         "heal"
-      ]
+      ],
+      "ai": "guard",
+      "guard": "boss"
     }
   ],
   "reinforcements": [

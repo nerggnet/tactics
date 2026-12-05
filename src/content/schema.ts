@@ -227,7 +227,11 @@ const enemyShape = z.strictObject({
   /** Defaults to the class (or character) name. */
   name: z.string().min(1).optional(),
   items: inventorySchema.optional(),
-  ai: z.enum(["aggressive", "stationary", "zone", "thief", "travel"]).optional(),
+  ai: z.enum(["aggressive", "stationary", "zone", "thief", "travel", "guard"]).optional(),
+  /** For ai "guard": the spawn of the enemy (usually the boss) it stays near. */
+  guard: z.string().min(1).optional(),
+  /** A squad: enemies with the same group advance together (see UnitState.aiGroup). */
+  group: z.string().min(1).optional(),
   /** For ai "zone": a rectangle object in the map; the unit waits until a hostile enters it. */
   zone: z.string().min(1).optional(),
   /** For ai "thief": a map object (a rectangle of tiles) it escapes from with its loot. */
@@ -246,7 +250,8 @@ const enemyRules = <T extends z.ZodType<z.infer<typeof enemyShape>>>(schema: T) 
       message: "an enemy needs either `unit`, or `classId` and `level`",
     })
     .refine((e) => (e.ai === "zone") === (e.zone !== undefined), { message: 'ai "zone" and `zone` go together' })
-    .refine((e) => (e.ai === "thief") === (e.exit !== undefined), { message: 'ai "thief" and `exit` go together' });
+    .refine((e) => (e.ai === "thief") === (e.exit !== undefined), { message: 'ai "thief" and `exit` go together' })
+    .refine((e) => (e.ai === "guard") === (e.guard !== undefined), { message: 'ai "guard" and `guard` go together' });
 
 const enemySchema = enemyRules(enemyShape);
 const reinforcementSchema = enemyRules(enemyShape.extend({ turn: z.int().min(1) }));

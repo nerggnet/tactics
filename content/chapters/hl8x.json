@@ -108,7 +108,8 @@
       "level": 3,
       "items": [
         "steel_axe",
-        "hand_axe"
+        "hand_axe",
+        "vulnerary"
       ],
       "name": "Hrolf",
       "boss": true
