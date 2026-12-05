@@ -838,6 +838,9 @@ Each milestone ends with something runnable.
   eight-chapter follow-up campaign (3.0).
 - Not done: a translation (waiting for a language to be chosen) and code signing.
 
+### 4.0 — Fewer clicks, more road (proposed)
+- Planned in [ROADMAP-4.0.md](ROADMAP-4.0.md): releases 3.1 to 4.0.
+
 ## 11. Open decisions
 
 Proposed defaults are in **bold**; revisit before the milestone that needs them.
