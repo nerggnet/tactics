@@ -4,7 +4,7 @@
 //
 // The campaigns are played by the campaign simulation, so they hold what real play leaves:
 // - slot1: Classic on the coast road, gone on into The Regent's Shadow, after its chapter 15
-//   (Frostmere: Halla has joined)
+//   (Frostmere: Halla has joined), with Aren's first weapon forged once
 // - slot2: Casual, finished, with a chapter replayed for a better rank
 // - slot3: Hard New Game+ after chapter 2, Ironman and Frugal, with instant level-ups on (cheated)
 // - suspend: slot2 replaying chapter 7 (the Ashen Coast: villages whose lines have faces,
@@ -16,6 +16,7 @@ import { expect, it } from "vitest";
 import { content } from "../content";
 import { createBattle } from "../content/battle";
 import { finishReplay, prepareReplay, type CampaignMode, type CampaignState } from "../content/campaign";
+import { forgeItem } from "../content/forge";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
@@ -102,7 +103,10 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   const replayed = finishReplay(content, done, "ch2", { turns: content.chapters.ch2!.par, fallen: 0 }).campaign;
   const coast = prepareReplay(replayed, "ch7");
   const hard = campaignAfter(3, "hard", 2);
-  await saves.saveCampaign("slot1", classic.after);
+  // A weapon forged once (3.4), so a forged item stack is in a save.
+  const forged = forgeItem(content, { ...classic.after, gold: Math.max(classic.after.gold ?? 0, 10_000) }, "aren", 0, "might");
+  if (typeof forged === "string") throw new Error(forged);
+  await saves.saveCampaign("slot1", forged);
   await saves.saveCampaign("slot2", replayed);
   await saves.saveCampaign("slot3", { ...hard.after, plus: 1, rules: { ironman: true, frugal: true }, instantLevel: true, cheated: true });
   expect(classic.after).toMatchObject({ chapterId: "rs3", sequel: true });
