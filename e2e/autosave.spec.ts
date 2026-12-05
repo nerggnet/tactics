@@ -12,7 +12,7 @@ test("a battle is saved when the page is hidden, and can be resumed after a relo
   await openGame(page);
   const start = await startFirstBattle(page);
   const aren = start.battle!.units.find((u) => u.id === "aren")!;
-  await press(page, "x", "ArrowRight", "x", "ArrowUp", "x"); // move Aren one tile right, Wait
+  await press(page, "x", "ArrowRight", "x", "x"); // move Aren one tile right, Wait (the first option)
   await waitFor(page, "battle", "browse");
 
   await hidePage(page);

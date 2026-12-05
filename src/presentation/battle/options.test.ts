@@ -5,13 +5,13 @@ import { actionMenu, attackOptions, staffOptions, tradePartners } from "./option
 const rows = [".....", "....."];
 
 describe("action menu", () => {
-  it("offers Attack only with a target in reach, Trade next to an ally, and always Wait last", () => {
+  it("offers Attack only with a target in reach, Trade next to an ally, and Wait right after Attack, or first", () => {
     const me = makeUnit("me", "walker", "player", 0, 0, { items: ["sword"] });
     const foe = makeUnit("foe", "walker", "enemy", 2, 0, { items: ["axe"] });
     const friend = makeUnit("friend", "walker", "player", 1, 1, { items: ["lance"] });
     const s = makeState(rows, [me, foe, friend]);
-    expect(actionMenu(testData, s, null, me, { x: 0, y: 0 })).toEqual(["Item", "Wait"]);
-    expect(actionMenu(testData, s, null, me, { x: 1, y: 0 })).toEqual(["Attack", "Item", "Trade", "Wait"]);
+    expect(actionMenu(testData, s, null, me, { x: 0, y: 0 })).toEqual(["Wait", "Item"]);
+    expect(actionMenu(testData, s, null, me, { x: 1, y: 0 })).toEqual(["Attack", "Wait", "Item", "Trade"]);
     expect(attackOptions(testData, s, null, me, { x: 1, y: 0 })).toEqual([{ slot: 0, targets: [foe] }]);
     expect(tradePartners(s, me, { x: 1, y: 0 }).map((u) => u.id)).toEqual(["friend"]);
   });

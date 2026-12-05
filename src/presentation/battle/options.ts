@@ -72,13 +72,19 @@ export const ACTION_NAMES: Readonly<Record<ActionId, StringKey>> = {
   Wait: "action.wait",
 };
 
-/** The action menu for `unit` after moving to `from`, in menu order (always ending with Wait). */
+/**
+ * The action menu for `unit` after moving to `from`, in menu order. Attack and Wait are the
+ * usual picks, so they come first, Wait right after Attack (or first without a target).
+ * Only Seize, Escape and Talk go above them: they show on just the tile the unit was moved
+ * to for them.
+ */
 export function actionMenu(data: GameData, state: GameState, seen: Seen, unit: UnitState, from: Pos): ActionId[] {
   return [
     ...(canSeize(state.objective, unit, from) ? (["Seize"] as const) : []),
     ...(unit.faction === "player" && canEscape(state, unit, from) ? (["Escape"] as const) : []),
     ...(talksFrom(state, unit, from).length > 0 ? (["Talk"] as const) : []),
     ...(attackOptions(data, state, seen, unit, from).length > 0 ? (["Attack"] as const) : []),
+    "Wait",
     ...(staffOptions(data, state, seen, unit, from).length > 0 ? (["Staff"] as const) : []),
     ...(villageAt(state, from) ? (["Visit"] as const) : []),
     ...(unit.faction === "player" && shopAt(state, from) ? (["Shop"] as const) : []),
@@ -93,6 +99,5 @@ export function actionMenu(data: GameData, state: GameState, seen: Seen, unit: U
     ...(unit.inventory.length > 0 ? (["Item"] as const) : []),
     ...(tradePartners(state, unit, from).length > 0 ? (["Trade"] as const) : []),
     ...(canSupply(state, unit, from) ? (["Supply"] as const) : []),
-    "Wait",
   ];
 }

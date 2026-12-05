@@ -12,7 +12,7 @@ test("plays a turn with the keyboard: select, move, wait", async ({ page }) => {
   await waitFor(page, "battle", "move-select");
   await press(page, "ArrowRight", "x");
   await waitFor(page, "battle", "action-menu");
-  await press(page, "ArrowUp", "x"); // Wait is the last option
+  await press(page, "x"); // Wait is the first option (no target in reach)
   const after = await waitFor(page, "battle", "browse");
   const moved = after.battle!.units.find((u) => u.id === "aren")!;
   expect(moved).toMatchObject({ pos: { x: aren.pos.x + 1, y: aren.pos.y }, hasActed: true });
