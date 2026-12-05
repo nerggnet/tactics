@@ -16,6 +16,12 @@ describe("action menu", () => {
     expect(tradePartners(s, me, { x: 1, y: 0 }).map((u) => u.id)).toEqual(["friend"]);
   });
 
+  it("puts Staff above Wait for a healer with someone to heal", () => {
+    const me = makeUnit("me", "walker", "player", 0, 0, { items: ["heal"] });
+    const hurt = makeUnit("hurt", "walker", "player", 0, 1, { hp: 5 });
+    expect(actionMenu(testData, makeState(rows, [me, hurt]), null, me, { x: 0, y: 0 }).slice(0, 2)).toEqual(["Staff", "Wait"]);
+  });
+
   it("hides targets in the fog, and offers healing only for hurt allies", () => {
     const me = makeUnit("me", "walker", "player", 0, 0, { items: ["sword", "heal"] });
     const foe = makeUnit("foe", "walker", "enemy", 1, 0, { items: ["axe"] });

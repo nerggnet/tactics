@@ -73,10 +73,10 @@ export const ACTION_NAMES: Readonly<Record<ActionId, StringKey>> = {
 };
 
 /**
- * The action menu for `unit` after moving to `from`, in menu order. Attack and Wait are the
- * usual picks, so they come first, Wait right after Attack (or first without a target).
- * Only Seize, Escape and Talk go above them: they show on just the tile the unit was moved
- * to for them.
+ * The action menu for `unit` after moving to `from`, in menu order. Attack (or Staff, for a
+ * healer) and Wait are the usual picks, so they come first, Wait right after them (or first
+ * when there is nothing to attack or heal). Only Seize, Escape and Talk go above them: they
+ * show on just the tile the unit was moved to for them.
  */
 export function actionMenu(data: GameData, state: GameState, seen: Seen, unit: UnitState, from: Pos): ActionId[] {
   return [
@@ -84,8 +84,8 @@ export function actionMenu(data: GameData, state: GameState, seen: Seen, unit: U
     ...(unit.faction === "player" && canEscape(state, unit, from) ? (["Escape"] as const) : []),
     ...(talksFrom(state, unit, from).length > 0 ? (["Talk"] as const) : []),
     ...(attackOptions(data, state, seen, unit, from).length > 0 ? (["Attack"] as const) : []),
-    "Wait",
     ...(staffOptions(data, state, seen, unit, from).length > 0 ? (["Staff"] as const) : []),
+    "Wait",
     ...(villageAt(state, from) ? (["Visit"] as const) : []),
     ...(unit.faction === "player" && shopAt(state, from) ? (["Shop"] as const) : []),
     ...(openableFrom(data, state, unit, from).length > 0 ? (["Open"] as const) : []),
