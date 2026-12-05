@@ -5,7 +5,8 @@
 // The campaigns are played by the campaign simulation, so they hold what real play leaves:
 // - slot1: Classic on the coast road, gone on into The Regent's Shadow, after its chapter 15
 //   (Frostmere: Halla has joined), with Aren's first weapon forged once
-// - slot2: Casual, finished, with a chapter replayed for a better rank
+// - slot2: Casual, finished, with a chapter replayed for a better rank, and a Today's Trial
+//   (December 2026) on its second floor
 // - slot3: Hard New Game+ after chapter 2, Ironman and Frugal, with instant level-ups on (cheated)
 // - suspend: slot2 replaying chapter 7 (the Ashen Coast: villages whose lines have faces,
 //   raiders burning them), one round in, with a unit fallen (its items kept for later)
@@ -14,15 +15,16 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { content } from "../content";
-import { createBattle } from "../content/battle";
+import { createBattle, skirmishBattle } from "../content/battle";
 import { finishReplay, prepareReplay, type CampaignMode, type CampaignState } from "../content/campaign";
 import { forgeItem } from "../content/forge";
+import { prepareTrials, startTrials, trialsFloor, trialsFloorWon, TRIALS_SQUAD } from "../content/trials";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
 import type { GameState } from "../engine/types";
 import { MemoryStore, Saves } from "../platform/saves";
 import { DEFAULT_SETTINGS, saveSettings } from "../presentation/settings";
-import { simulateCampaign } from "./campaignSim";
+import { simulateBattle, simulateCampaign } from "./campaignSim";
 
 const version = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
 const out = `src/platform/fixtures/v${version}`;
@@ -107,7 +109,18 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   const forged = forgeItem(content, { ...classic.after, gold: Math.max(classic.after.gold ?? 0, 10_000) }, "aren", 0, "might");
   if (typeof forged === "string") throw new Error(forged);
   await saves.saveCampaign("slot1", forged);
-  await saves.saveCampaign("slot2", replayed);
+  // Today's Trial (3.5) under way: a floor cleared, the next one waiting.
+  const alive = replayed.roster.filter((u) => u.status === "alive");
+  const squad = [...alive.filter((u) => u.isLord), ...alive.filter((u) => !u.isLord).sort((a, b) => b.level - a.level)].slice(0, TRIALS_SQUAD).map((u) => u.id);
+  let climbed: CampaignState | null = null;
+  for (let day = 5; day < 15 && !climbed; day++) {
+    const climbing = startTrials(replayed, { ...prepareTrials(content, replayed, 0, `2026-12-${String(day).padStart(2, "0")}`), deployment: squad });
+    const floor1 = trialsFloor(climbing);
+    const cleared = simulateBattle(content, skirmishBattle(content, floor1));
+    if (cleared.outcome === "victory") climbed = trialsFloorWon(content, climbing, floor1, cleared);
+  }
+  if (!climbed) throw new Error("no Trials run cleared its first floor");
+  await saves.saveCampaign("slot2", climbed);
   await saves.saveCampaign("slot3", { ...hard.after, plus: 1, rules: { ironman: true, frugal: true }, instantLevel: true, cheated: true });
   expect(classic.after).toMatchObject({ chapterId: "rs3", sequel: true });
   expect(classic.after.roster.some((u) => u.id === "halla")).toBe(true);
