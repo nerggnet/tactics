@@ -88,7 +88,9 @@ export class PrepScene implements Scene {
     if (startOnSupports) this.view = { kind: "supports", index: 0 };
     const chapterId = prepared.chapterId!;
     const skirmish = prepared.skirmish ? content.chapters[prepared.skirmish.at] : undefined;
-    this.title.text = skirmish
+    this.title.text = prepared.skirmish?.floor !== undefined
+      ? t("prep.titleTrials", { floor: prepared.skirmish.floor })
+      : skirmish
       ? t("prep.titleSkirmish", { title: skirmish.title })
       : t(prepared.replay ? "prep.titleReplay" : "prep.title", { tag: chapterTag(content, chapterId), title: content.chapters[chapterId]!.title });
     fitText(this.title, SCREEN_W - 12, this.title.style.fontSize as number);

@@ -16,6 +16,7 @@ export function sellValue(content: GameContent, stack: ItemStack): number | null
 
 /** The items this chapter's shop sells. */
 export function shopStock(content: GameContent, campaign: CampaignState): string[] {
+  if (campaign.skirmish?.floor !== undefined) return [...(campaign.skirmish.shop ?? [])]; // the Trials
   return campaign.chapterId ? [...(content.chapters[campaign.chapterId]?.shop ?? [])] : [];
 }
 

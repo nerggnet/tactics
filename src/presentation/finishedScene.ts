@@ -1,10 +1,12 @@
 // A finished campaign (Continue on a completed slot): go on into The Regent's Shadow (3.0),
-// replay any of its chapters for a better rank (chapter select), or start New Game+.
+// climb the Trials (3.5), replay any of its chapters for a better rank (chapter select), or
+// start New Game+.
 
 import { Container, Graphics, type Text } from "pixi.js";
 import { canStartSequel, chapterTag, replayable, sequelFinished, type CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { rankOf } from "../content/records";
+import { today } from "../content/trials";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { t, type StringKey } from "./strings";
@@ -14,10 +16,13 @@ import { fitText, label } from "./ui";
 const ROW_H = 11;
 const LIST_TOP = 22;
 const VISIBLE = 11;
-type MenuId = "sequel" | "replay" | "plus" | "back";
+type MenuId = "sequel" | "trials" | "daily" | "giveUp" | "replay" | "plus" | "back";
 /** The menu: each option's name, and the line about it under the list. */
 const OPTIONS: Readonly<Record<MenuId, readonly [StringKey, StringKey]>> = {
   sequel: ["finished.menu.sequel", "finished.about.sequel"],
+  trials: ["finished.menu.trials", "finished.about.trials"],
+  daily: ["finished.menu.daily", "finished.about.daily"],
+  giveUp: ["finished.menu.giveUp", "finished.about.giveUp"],
   replay: ["finished.menu.replay", "finished.about.replay"],
   plus: ["finished.menu.plus", "finished.about.plus"],
   back: ["finished.menu.back", "finished.about.back"],
@@ -30,6 +35,12 @@ export type FinishedActions = {
   readonly newGamePlus: () => void;
   /** Go on into The Regent's Shadow (offered once the first campaign is won). */
   readonly sequel: () => void;
+  /** The Trials (3.5): a new run (or the floor the run in progress has reached). */
+  readonly trials: () => void;
+  /** Today's Trial: a new run seeded from the date. */
+  readonly daily: () => void;
+  /** End the Trials run in progress (its best floor is kept). */
+  readonly giveUp: () => void;
   readonly back: () => void;
 };
 
@@ -49,7 +60,8 @@ export class FinishedScene implements Scene {
     private view: FinishedView = { kind: "menu", index: 0 },
   ) {
     this.chapters = replayable(content, campaign);
-    this.menu = [...(canStartSequel(content, campaign) ? (["sequel"] as const) : []), "replay", "plus", "back"];
+    const trials: MenuId[] = campaign.trials?.run ? ["trials", "giveUp"] : ["trials", "daily"];
+    this.menu = [...(canStartSequel(content, campaign) ? (["sequel"] as const) : []), ...trials, "replay", "plus", "back"];
     const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430);
     for (let y = 0; y < SCREEN_H; y += 16) bg.rect(0, y, SCREEN_W, 1).fill({ color: 0x1c2c6c, alpha: 0.5 });
     this.heading.position.set(8, 6);
@@ -81,8 +93,14 @@ export class FinishedScene implements Scene {
     if (v.kind === "menu") {
       const plus = this.campaign.plus ? t("finished.plus", { n: this.campaign.plus > 1 ? this.campaign.plus : "" }) : "";
       this.heading.text = t(sequelFinished(this.content, this.campaign) ? "finished.headingSequel" : "finished.heading", { plus });
-      lines = this.menu.map((id) => t(OPTIONS[id][0]));
-      this.hint.text = t(OPTIONS[this.menu[v.index]!][1]);
+      const trials = this.campaign.trials;
+      const params = {
+        floor: trials?.run?.floor ?? 1,
+        best: trials?.best ?? 0,
+        today: trials?.daily?.date === today() ? trials.daily.best : 0,
+      };
+      lines = this.menu.map((id) => t(id === "trials" && trials?.run ? "finished.menu.trialsOn" : OPTIONS[id][0], params));
+      this.hint.text = t(OPTIONS[this.menu[v.index]!][1], params);
     } else {
       this.heading.text = t("finished.replayTitle");
       lines = this.chapters.map((id) => {
@@ -112,6 +130,9 @@ export class FinishedScene implements Scene {
     if (id === "replay" && this.chapters.length > 0) this.view = { kind: "chapters", index: 0 };
     else if (id === "plus") return this.actions.newGamePlus();
     else if (id === "sequel") return this.actions.sequel();
+    else if (id === "trials") return this.actions.trials();
+    else if (id === "daily") return this.actions.daily();
+    else if (id === "giveUp") return this.actions.giveUp();
     else if (id === "back") return this.actions.back();
     this.render();
   }

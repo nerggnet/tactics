@@ -268,6 +268,17 @@ over), bosses who rally and regenerate, map shops, snow, and its own ending, wit
 epilogue that tells what became of everyone who saw it through. `SIM_SEQUEL=1 npm run sim`
 simulates it after the first campaign.
 
+**The Trials (3.5):** a finished campaign also offers **The Trials**, an endless climb: take
+up to six units of the army as it ended (copies: nothing comes back, and Aren always goes)
+up floor after floor of generated maps. Enemies are a level higher every floor and one more
+every five floors; every fifth floor has a shop in its preparations, and every tenth a boss
+with a trait (a Warden). The squad keeps its levels, items and wounds from floor to floor,
+and each floor cleared pays gold into the run's own purse. After each floor the run is
+saved and you're back at the menu, where *The Trials: floor N* goes on; the run ends when
+Aren falls or you end it, and the best floor is kept. **Today's Trial** is the same climb for
+everyone on a given day (its maps and enemies are seeded by the date), with its own best.
+`npm run sim:trials` has the simulation climb ten floors.
+
 **After the ending:** Continue on a finished campaign offers **Replay a chapter**: fight any
 chapter it won again with the army as it ended, for a better rank (the list keeps each
 chapter's best). Nothing else from a replay is kept, so deaths there don't count, and

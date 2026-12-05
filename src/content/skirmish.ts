@@ -3,6 +3,7 @@
 // seed, enemy level), so it is the same fight however often it is looked at.
 
 import { nextFloat } from "../engine/rng";
+import type { BossTrait } from "../engine/types";
 import type { CampaignState } from "./campaign";
 import type { GameContent } from "./load";
 import { GROUND_RECIPES, type GroundRecipe } from "./mapgen";
@@ -16,6 +17,12 @@ export type Skirmish = {
   readonly level: number;
   /** A Proving Ground: fought on a map generated from this recipe (and the seed), not the chapter's. */
   readonly ground?: GroundRecipe;
+  /** The Trials (3.5): which floor this is (more enemies every few floors). */
+  readonly floor?: number;
+  /** The Trials: what the preparations' shop sells on this floor. */
+  readonly shop?: readonly string[];
+  /** The Trials: the floor's first enemy is a boss with this trait. */
+  readonly boss?: BossTrait;
 };
 
 /** A Proving Ground opens with every victory from this many chapters won on. */

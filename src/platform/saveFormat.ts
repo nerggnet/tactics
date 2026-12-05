@@ -61,7 +61,24 @@ const rosterUnit = z.strictObject({
   records: z.strictObject({ chapters: int.min(0), combats: int.min(0), kills: int.min(0) }).optional(),
 });
 
-const skirmish = z.strictObject({ at: z.string(), seed: int.min(0), level: int.min(1), ground: z.enum(GROUND_RECIPES).optional() });
+const skirmish = z.strictObject({
+  at: z.string(),
+  seed: int.min(0),
+  level: int.min(1),
+  ground: z.enum(GROUND_RECIPES).optional(),
+  floor: int.min(1).optional(),
+  shop: z.array(z.string()).optional(),
+  boss: z.enum(["rally", "regenerate"]).optional(),
+});
+const trialsRun = z.strictObject({
+  seed: int.min(0),
+  floor: int.min(1),
+  level: int.min(1),
+  daily: z.string().optional(),
+  roster: z.array(rosterUnit),
+  convoy: z.array(stack),
+  gold: int.min(0),
+});
 
 const campaign = z.strictObject({
   chapterId: z.string().nullable(),
@@ -83,6 +100,14 @@ const campaign = z.strictObject({
   rules: z.strictObject({ ironman: z.boolean().optional(), frugal: z.boolean().optional() }).optional(),
   lost: z.string().optional(),
   sequel: z.boolean().optional(),
+  trials: z
+    .strictObject({
+      run: trialsRun.optional(),
+      best: int.min(0).optional(),
+      daily: z.strictObject({ date: z.string(), best: int.min(0) }).optional(),
+    })
+    .optional(),
+  trialsStart: z.strictObject({ seed: int.min(0), level: int.min(1), daily: z.string().optional() }).optional(),
 });
 
 const rect = z.strictObject({ x: int, y: int, w: int, h: int });

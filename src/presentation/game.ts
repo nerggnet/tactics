@@ -18,6 +18,7 @@ import {
   newCampaign,
   newGamePlus,
   startSequel,
+  canStartSequel,
   loseCampaign,
   type CampaignRules,
   finishReplay,
@@ -31,6 +32,7 @@ import type { GameContent } from "../content/load";
 import { mostKills } from "../content/records";
 import { raiseBond } from "../content/supports";
 import { prepareSkirmish, skirmishReward, type Skirmish } from "../content/skirmish";
+import { endTrials, floorReward, prepareTrials, startTrials, today, trialsFloor, trialsFloorWon, TRIALS_SQUAD } from "../content/trials";
 import { WorldMapScene } from "./worldMapScene";
 import { ExtrasScene, type ExtrasView } from "./extrasScene";
 import { FinishedScene, type FinishedView } from "./finishedScene";
@@ -440,6 +442,8 @@ export class Game {
 
   /** The preparations screen for `prepared` (a chapter's or a skirmish's), with `slots` deploy slots. */
   private showPrep(prepared: CampaignState, slots: number, fight: (p: CampaignState) => void, onSupports = false): void {
+    // The Trials' squad is a copy of the army: its supports are watched in the campaign itself.
+    const supports = prepared.skirmish?.floor === undefined;
     this.show(
       new PrepScene(
         this.content,
@@ -447,7 +451,7 @@ export class Game {
         slots,
         prepared.deployment ?? deployedUnits(prepared, slots).map((u) => u.id),
         fight,
-        (edited, key) => this.run(() => this.watchSupport(edited, key, (raised) => this.showPrep(raised, slots, fight, true))),
+        supports ? (edited, key) => this.run(() => this.watchSupport(edited, key, (raised) => this.showPrep(raised, slots, fight, true))) : null,
         onSupports,
       ),
     );
@@ -471,6 +475,14 @@ export class Game {
               ),
             ),
           back: () => void this.showTitle(),
+          trials: () => (campaign.trials?.run ? this.playTrialsFloor(campaign) : this.chooseTrialsSquad(campaign)),
+          daily: () => this.chooseTrialsSquad(campaign, today()),
+          giveUp: () =>
+            void this.run(async () => {
+              const ended = endTrials(campaign);
+              if (this.slot) await this.saves.saveCampaign(this.slot, ended);
+              this.showFinished(ended);
+            }),
         },
         view,
       ),
@@ -483,6 +495,61 @@ export class Game {
     this.replayView = view;
     const prepared = prepareReplay(campaign, chapterId);
     this.showPrep(prepared, deploySlotCount(this.content, chapterId), (p) => this.showBattle(p, createBattle(this.content, p, this.options.seed)));
+  }
+
+  // --- The Trials (3.5) ---------------------------------------------------------------
+
+  /** A new Trials run (Today's Trial with `daily`): choose the squad, then floor 1. */
+  private chooseTrialsSquad(campaign: CampaignState, daily?: string): void {
+    this.campaign = campaign;
+    const prepared = prepareTrials(this.content, campaign, this.options.seed ?? Date.now(), daily);
+    this.showPrep(prepared, TRIALS_SQUAD, (p) =>
+      this.run(async () => {
+        const started = startTrials(campaign, p);
+        if (this.slot) await this.saves.saveCampaign(this.slot, started);
+        this.campaign = started;
+        const floor = trialsFloor(started);
+        this.showBattle(floor, skirmishBattle(this.content, floor));
+      }),
+    );
+  }
+
+  /** The run's next floor: preparations (a shop every fifth floor), then the battle. */
+  private playTrialsFloor(campaign: CampaignState): void {
+    this.campaign = campaign;
+    const floor = trialsFloor(campaign);
+    this.showPrep(floor, floor.deployment!.length, (p) => this.showBattle(p, skirmishBattle(this.content, p)));
+  }
+
+  /** A floor cleared: the run goes on (saved); back to the menu, where it continues. */
+  private async trialsWon(prepared: CampaignState, final: GameState): Promise<void> {
+    const floor = prepared.skirmish!.floor!;
+    const next = trialsFloorWon(this.content, this.campaign!, prepared, final);
+    this.campaign = next;
+    if (this.slot) await this.saves.saveCampaign(this.slot, next);
+    const fallen = fallenInBattle(this.content, prepared, final).map((u) => u.name);
+    const run = next.trials!.run!;
+    const body = [
+      t("message.trialsGold", { gold: floorReward(floor), total: run.gold }),
+      fallen.length > 0 ? t("message.trialsFallen", { names: fallen.join(", ") }) : t("message.trialsAllWell"),
+      t("message.trialsNext", { floor: run.floor }),
+    ].join("\n");
+    this.show(new MessageScene(t("message.trialsCleared", { floor }), body, () => this.showFinished(next, { kind: "menu", index: this.trialsIndex(next) })), "keep");
+  }
+
+  /** Aren fell: the run is over, and only its best floor is kept. */
+  private async trialsLost(): Promise<void> {
+    const reached = this.campaign!.trials!.run!.floor;
+    const ended = endTrials(this.campaign!);
+    this.campaign = ended;
+    if (this.slot) await this.saves.saveCampaign(this.slot, ended);
+    const body = t("message.trialsOverBody", { floor: reached, best: ended.trials?.best ?? 0 });
+    this.show(new MessageScene(t("message.trialsOver"), body, () => this.showFinished(ended, { kind: "menu", index: this.trialsIndex(ended) })));
+  }
+
+  /** Where The Trials are in the finished campaign's menu (after The Regent's Shadow, if offered). */
+  private trialsIndex(campaign: CampaignState): number {
+    return canStartSequel(this.content, campaign) ? 1 : 0;
   }
 
   /** New Game+ in the finished campaign's slot (it is replaced). */
@@ -561,12 +628,14 @@ export class Game {
 
   private showBattle(prepared: CampaignState, battle: GameState): void {
     const skirmish = prepared.skirmish;
+    const trial = skirmish?.floor !== undefined;
     const replay = prepared.replay === true;
     const chapterId = skirmish?.at ?? prepared.chapterId!;
     // A lost skirmish costs nothing: back to the world map as it was; a lost replay, back to the list.
     const ironman = this.campaign?.rules?.ironman === true && !skirmish && !replay;
     const defeated = () => {
       const campaign = withBattleCheats(this.campaign!, scene.currentState);
+      if (trial) return void this.run(() => this.trialsLost());
       if (replay) return this.showFinished(this.campaign!, this.replayView ?? { kind: "chapters", index: 0 });
       if (ironman) return void this.run(() => this.campaignLost(campaign, chapterId));
       return skirmish ? this.showWorldMap(campaign) : this.playChapter(campaign, false);
@@ -581,12 +650,15 @@ export class Game {
         onOptions: () => this.openOptions(),
         onVictory: (final) =>
           this.run(() =>
-            this.leaveBattle().then(() => (replay ? this.replayWon(prepared, final) : skirmish ? this.skirmishWon(prepared, final) : this.chapterWon(prepared, final))),
+            this.leaveBattle().then(() =>
+              trial ? this.trialsWon(prepared, final) : replay ? this.replayWon(prepared, final) : skirmish ? this.skirmishWon(prepared, final) : this.chapterWon(prepared, final),
+            ),
           ),
         onDefeat: () => this.run(() => this.leaveBattle().then(defeated)),
         ironman,
         weather: skirmish?.ground ? null : (this.content.chapters[chapterId]?.weather ?? null),
         ambience: skirmish?.ground ? null : (this.content.chapters[chapterId]?.ambience ?? null),
+        ...(trial ? { heading: { title: t("battle.trialsFloor", { floor: skirmish.floor }), over: t("battle.trials") } } : {}),
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {

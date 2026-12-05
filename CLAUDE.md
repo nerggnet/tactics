@@ -15,6 +15,7 @@ npm run typecheck      # tsc for src and e2e
 npm test               # Vitest: engine, content, presentation logic
 npm run balance        # simulated Classic and Hard campaigns (CI fails on dead ends)
 npm run sim            # full-campaign simulation report (SIM_MODE=hard for Hard)
+npm run sim:trials     # the simulation climbs ten floors of the Trials (Classic and Hard)
 npm run fixtures       # write this version's saves to src/platform/fixtures/ (releases)
 npm run e2e            # Playwright against the production build (about 1.5 min)
 npx playwright test e2e/fight.spec.ts   # a single e2e file

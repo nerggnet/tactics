@@ -7,6 +7,10 @@ import { campaignAt, chapterNumber, deployedUnits, prepareChapter, type Campaign
 import type { ChapterDef, GameContent } from "./load";
 import type { ParsedMap } from "./tiled";
 import { EXTRA_ENEMIES, pickEnemies } from "./skirmish";
+import { floorCrowd } from "./trials";
+
+/** A Trials boss (every tenth floor): stronger than the floor's level. */
+const TRIALS_BOSS_BONUS = { hp: 10, str: 3, mag: 3, skl: 3, spd: 2, def: 3, res: 2 } as const;
 import { generateGround, type GroundRecipe } from "./mapgen";
 import { battleBonds } from "./supports";
 import type { EnemySpec } from "./schema";
@@ -159,11 +163,14 @@ function groundBattle(content: GameContent, prepared: CampaignState, recipe: Gro
         .filter((e) => e.classId && !e.unit && !e.boss && !recruitable.has(e.spawn))
         .map((e) => ({ ch, e }));
     });
-  const count = Math.min(ground.spawns.length, party.length + EXTRA_ENEMIES);
+  // The Trials (3.5) field more enemies every few floors, and a boss on some.
+  const extra = s.floor !== undefined ? floorCrowd(s.floor) : EXTRA_ENEMIES;
+  const count = Math.min(ground.spawns.length, party.length + extra);
   const enemies = pickEnemies(pool.length, count, s.seed).map((k, i) => {
     const { ch, e } = pool[k]!;
     const { ai: _a, zone: _z, exit: _x, bonus: _b, name: _n, ...plain } = e;
-    return { ...enemyUnit(content, ch, { ...plain, level: s.level }), id: `enemy_ground${i}`, pos: ground.spawns[i]! };
+    const unit = { ...enemyUnit(content, ch, { ...plain, level: s.level, ...(s.boss && i === 0 ? { bonus: TRIALS_BOSS_BONUS } : {}) }), id: `enemy_ground${i}`, pos: ground.spawns[i]! };
+    return s.boss && i === 0 ? { ...unit, name: "Warden", isBoss: true, trait: s.boss } : unit;
   });
   const bonds = battleBonds(content, prepared, party.map((u) => u.id));
   return {

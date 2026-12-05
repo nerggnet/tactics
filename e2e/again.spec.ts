@@ -29,8 +29,8 @@ test("a finished campaign replays a chapter for a better rank, and keeps nothing
   await writeSave(page, "slot1", finished);
   await continueSlot1(page);
   const menu = (await waitFor(page, "finished")).finished!;
-  expect(menu.rows).toEqual(["The Regent's Shadow", "Replay a chapter", "New Game+", "Back"]);
-  await press(page, "ArrowDown", "x"); // Replay a chapter
+  expect(menu.rows).toEqual(["The Regent's Shadow", "The Trials", "Today's Trial", "Replay a chapter", "New Game+", "Back"]);
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "x"); // Replay a chapter
   const list = (await info(page)).finished!;
   expect(list.view).toBe("chapters");
   expect(list.rows[0]).toMatch(/^1\. Border Bridge/);
@@ -61,7 +61,7 @@ test("New Game+ starts again from chapter 1, with stronger enemies", async ({ pa
   await writeSave(page, "slot1", finished);
   await continueSlot1(page);
   await waitFor(page, "finished");
-  await press(page, "ArrowDown", "ArrowDown", "x"); // New Game+
+  await press(page, "ArrowUp", "ArrowUp", "x"); // New Game+ (second from the bottom)
   await waitFor(page, "mode");
   await press(page, "x"); // Classic
   await waitFor(page, "dialogue");
@@ -115,5 +115,41 @@ test("The Regent's Shadow goes on from a finished campaign, with the army as it 
   await press(page, "Enter"); // skip the intro
   const prep = await waitFor(page, "prep");
   expect(prep.prep).toBeDefined();
+  expect(errors).toEqual([]);
+});
+
+test("The Trials: a squad climbs a floor, the run is saved, and ending it keeps the best floor", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openGame(page);
+  await consoleOn(page);
+  await writeSave(page, "slot1", finished);
+  await continueSlot1(page);
+  await waitFor(page, "finished");
+  await press(page, "ArrowDown", "x"); // The Trials
+  const prep = (await waitFor(page, "prep")).prep!;
+  expect(prep.gold).toBe(500);
+  await press(page, "ArrowUp", "x"); // Fight! (the squad as offered)
+  const battle = (await waitFor(page, "battle", "browse")).battle!;
+  expect(battle.units.filter((u) => u.faction === "player").length).toBeLessThanOrEqual(6);
+  await page.keyboard.type(":");
+  await page.keyboard.type("win");
+  await press(page, "Enter", "Escape");
+  await waitFor(page, "battle", "ended");
+  await press(page, "x");
+  expect((await waitFor(page, "message")).title).toBe("Floor 1 cleared");
+  await press(page, "x");
+  const menu = (await waitFor(page, "finished")).finished!;
+  expect(menu.rows).toContain("The Trials: floor 2");
+  type Saved = { campaign: { roster: unknown[]; trials?: { run?: { floor: number; roster: unknown[] }; best?: number } } };
+  const saved = (await readSave(page, "slot1")) as unknown as Saved;
+  expect(saved.campaign.trials?.run?.floor).toBe(2);
+  expect(saved.campaign.roster.length).toBe((save.campaign as unknown as { roster: unknown[] }).roster.length);
+
+  expect(menu.index).toBe(1); // back on The Trials, to go on
+  await press(page, "ArrowDown", "x"); // End the Trials run
+  const after = (await waitFor(page, "finished")).finished!;
+  expect(after.rows).toContain("Today's Trial");
+  const ended = (await readSave(page, "slot1")) as unknown as Saved;
+  expect(ended.campaign.trials).toEqual({ best: 1 });
   expect(errors).toEqual([]);
 });

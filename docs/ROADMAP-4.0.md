@@ -84,12 +84,13 @@ An endless climb for a finished campaign (first or Shadow).
 
 - **Continue → The Trials**: pick up to six units from the army as it ended (copies: nothing
   comes back) and fight floor after floor of generated maps. Enemies grow a level every
-  floor; every fifth floor is a rest with a shop, and every tenth has a boss with a trait.
-- Units lost in the Trials are lost for the run only. The run ends when Aren's stand-in
-  (the first unit picked) falls or the player gives up. The best floor is kept per slot and
-  in Extras.
-- **Today's Trial**: the same generated maps and squad for everyone on a given day, seeded
-  from the date (offline: nothing is sent anywhere).
+  floor; every fifth floor has a shop in its preparations, and every tenth has a boss with
+  a trait.
+- Units lost in the Trials are lost for the run only. The run ends when Aren (always in the
+  squad) falls or the player ends it. The best floor is kept per slot. *(Shipped in the
+  slot's menu rather than in Extras, whose record is kept apart from the slots.)*
+- **Today's Trial**: the same generated maps and enemies for everyone on a given day, seeded
+  from the date (offline: nothing is sent anywhere). The squad is the player's own.
 - The simulation climbs ten floors on Classic and Hard in the nightly check.
 
 ### 3.6 Paths in the Shadow (3.6)
@@ -127,7 +128,7 @@ shows up as new lines in a later New Game.
 | **3.2 Smarter enemies** ✅ | Salves; squads; no suicide charges on Hard; guard behaviour. |
 | **3.3 Sounds of the north** ✅ | Three songs for the Shadow; weather ambience. |
 | **3.4 The Forge** ✅ | Forged weapons in the preparations screen. |
-| **3.5 The Trials** | Endless generated floors for a finished army; Today's Trial. |
+| **3.5 The Trials** ✅ | Endless generated floors for a finished army; Today's Trial. |
 | **3.6 Paths in the Shadow** | Four conditional side chapters for The Regent's Shadow. |
 | **4.0 Before the Throne** | A six-chapter prequel with its own army. |
 

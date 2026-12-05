@@ -72,6 +72,8 @@ export type BattleCallbacks = {
   readonly weather?: Weather | null;
   /** The chapter's own sound under the music (none on a Proving Ground). */
   readonly ambience?: Ambience | null;
+  /** The battle's name, in place of the chapter's (the Trials: "Floor 3", over "The Trials"). */
+  readonly heading?: { readonly title: string; readonly over: string };
 };
 
 export class BattleScene implements Scene {
@@ -194,8 +196,9 @@ export class BattleScene implements Scene {
     hud.banner.hide();
     if (mode.kind === "banner") hud.banner.show(mode.phase, this.state.turn);
     if (mode.kind === "title") {
-      const over = this.skirmish ? t("battle.skirmish") : t("battle.chapter", { tag: chapterTag(this.content, this.chapterId) });
-      hud.banner.showText(this.chapter.title, over, PALETTE.panelFill);
+      const heading = this.callbacks.heading;
+      const over = heading?.over ?? (this.skirmish ? t("battle.skirmish") : t("battle.chapter", { tag: chapterTag(this.content, this.chapterId) }));
+      hud.banner.showText(heading?.title ?? this.chapter.title, over, PALETTE.panelFill);
     }
     if (mode.kind === "browse" && this.state.phase === "player") this.showHint("start");
     if (mode.kind === "move-select") this.showHint("move");
@@ -217,7 +220,8 @@ export class BattleScene implements Scene {
         : storm
           ? t(storm.blowing ? "battle.stormOn" : "battle.calmOn", { turn: storm.turn })
           : "";
-      hud.objectivePanel.show(this.skirmish ? t("battle.skirmishTitle", { title: this.chapter.title }) : this.chapter.title, describeObjective(this.state), this.state.turn, note, this.par);
+      const title = this.callbacks.heading ? `${this.callbacks.heading.over}: ${this.callbacks.heading.title}` : this.skirmish ? t("battle.skirmishTitle", { title: this.chapter.title }) : this.chapter.title;
+      hud.objectivePanel.show(title, describeObjective(this.state), this.state.turn, note, this.par);
     }
     hud.logPanel.visible = mode.kind === "log";
     if (mode.kind === "log") hud.logPanel.show(this.log, mode.scroll);

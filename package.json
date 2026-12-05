@@ -10,6 +10,7 @@
     "map": "node tools/maps/plan.mjs",
     "audio": "node tools/audio/render.mjs",
     "sim": "vitest run --config vitest.sim.config.ts --silent=false src/sim/campaign.sim.ts",
+    "sim:trials": "vitest run --config vitest.sim.config.ts --silent=false src/sim/trials.sim.ts",
     "balance": "vitest run --config vitest.sim.config.ts --silent=false src/sim/balance.sim.ts src/sim/determinism.sim.ts",
     "fixtures": "WRITE_FIXTURES=1 vitest run --config vitest.sim.config.ts src/sim/fixtures.sim.ts",
     "e2e": "playwright test",

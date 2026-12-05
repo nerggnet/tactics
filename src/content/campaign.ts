@@ -15,6 +15,7 @@ import { newSkirmishes, skirmishReward, type Skirmish } from "./skirmish";
 import { chapterRank, RANKS, type ChapterRank } from "./records";
 import { GROUND_SLOTS } from "./mapgen";
 import { bondsAfterBattle, pairedEndings, type Bond } from "./supports";
+import type { Trials, TrialsRun } from "./trials";
 
 export type RosterUnit = {
   readonly id: string;
@@ -89,6 +90,10 @@ export type CampaignState = {
   readonly lost?: string;
   /** The Regent's Shadow (3.0): this campaign went on into the follow-up (act 2). */
   readonly sequel?: boolean;
+  /** The Trials (3.5) of a finished campaign: the run in progress and the best floors. */
+  readonly trials?: Trials;
+  /** Only while choosing a new Trials run's squad: the run's seed, first level and day. */
+  readonly trialsStart?: Pick<TrialsRun, "seed" | "level" | "daily">;
 };
 
 /** Challenge rules: Ironman (a chapter lost is the campaign lost; no Rewind), Frugal (no shop, no free Armory). */
@@ -224,7 +229,7 @@ export function deploySlotCount(content: GameContent, chapterId: string): number
 }
 
 /** What a finished battle leaves for the campaign. */
-type BattleEnd = Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds" | "gold" | "rng" | "escaped"> &
+export type BattleEnd = Pick<GameState, "units" | "convoy" | "cheated" | "fallenItems" | "instantLevel" | "turn" | "tally" | "bonds" | "gold" | "rng" | "escaped"> &
   Partial<Pick<GameState, "villages">>;
 
 /** Deploy slots of the battle `prepared` is for: a skirmish's place, or the chapter. */
@@ -239,7 +244,7 @@ export function battleSlots(content: GameContent, prepared: CampaignState): numb
  * the stats they had before it and their items), and everyone deployed adds the battle to
  * their records (a chapter only for chapters). Characters recruited in it join.
  */
-function rosterAfterBattle(
+export function rosterAfterBattle(
   content: GameContent,
   prepared: CampaignState,
   final: BattleEnd,

@@ -427,6 +427,29 @@ The forecast is computed by the same engine function as the resolution, so it ne
   The sim plays them with `SIM_SIDES=1` (those that open) or `SIM_SIDES=all` (every one),
   and the balance check makes sure each can be won.
 
+### 5.5i The Trials
+
+An endless climb for a finished campaign (3.5, `content/trials.ts`), offered in its menu next
+to Replay and New Game+.
+
+- **The squad:** up to `TRIALS_SQUAD` (6) units chosen in a preparations screen, Aren always
+  among them. They are copies: the run keeps its own roster, convoy and purse
+  (`TRIALS_GOLD` to start) in `campaign.trials.run`, and nothing comes back to the army.
+- **Floors:** each is a Proving Ground (a generated map, `floorSkirmish`) against ordinary
+  enemies of the chapters won, `LEVELS_BELOW` under the squad's level on floor 1 and a
+  level higher on every floor after it; `floorCrowd` adds an enemy every 5 floors. Every
+  5th floor's preparations have a shop (`TRIALS_SHOP`); every 10th floor's first enemy is a
+  Warden, a boss with Rally or Regenerate and extra stats. A floor pays `floorReward`.
+- **Between floors** the squad keeps levels, items and losses (Classic: the fallen stay
+  fallen for the run). The run is saved after each floor and the game goes back to the
+  menu, where *The Trials: floor N* goes on.
+- **The end:** Aren falling loses the battle and ends the run; *End the Trials run* ends it
+  by choice. `trials.best` keeps the highest floor cleared.
+- **Today's Trial:** the run's seed is `dailySeed(date)`, so every player meets the same
+  maps and enemies that day (their own army, though); `trials.daily` keeps that day's best.
+  Nothing is sent anywhere.
+- The nightly check climbs ten floors with simulated armies (`npm run sim:trials`).
+
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
