@@ -736,6 +736,15 @@ won the campaign is finished again (`sequelFinished`), and the epilogue uses eac
 `sequelEnding` (falling back to `ending`). Its lines use `fallback`, `if` and `unless` like
 the first campaign's, and a test plays it with Aren alone.
 
+**Before the Throne (4.0).** Chapters with `"act": 0` form the prequel (`content.prequel`),
+a campaign of its own: `newPrequel` starts it in a save slot (`prequel: true`) at its first
+chapter, which recruits its own lord (Ansa) and army (the Northwatch); nobody from the
+first campaign is in it. Its six chapters are numbered from 1, the world map shows only its
+own road, and its last chapter ends it with the epilogue of its own cast (their `ending`).
+Modes and challenge rules work as usual; a finished prequel offers the Trials and Replay,
+but not New Game+ or The Regent's Shadow. It opens in Extras once any slot holds a finished
+campaign (the first, the Shadow, or the prequel itself). The balance check plays it too.
+
 **Campaign state** (`src/content/campaign.ts`) is plain data: the chapter to play next,
 the **roster** (every recruited unit with level, EXP, stats, growths, items, weapon ranks
 and `alive`/`dead` status), the convoy, and the chapters completed.
@@ -895,8 +904,15 @@ Each milestone ends with something runnable.
   eight-chapter follow-up campaign (3.0).
 - Not done: a translation (waiting for a language to be chosen) and code signing.
 
-### 4.0 — Fewer clicks, more road (proposed)
-- Planned in [ROADMAP-4.0.md](ROADMAP-4.0.md): releases 3.1 to 4.0.
+### 4.0 — Fewer clicks, more road ✅
+- Planned in [ROADMAP-4.0.md](ROADMAP-4.0.md) and shipped as releases 3.1 to 4.0: Wait after
+  Attack, marked enemy ranges, turn and par on screen, a battle log and target memory (3.1);
+  squads, guards, Salves and caution on Hard (3.2); three songs for the Shadow and weather
+  ambience (3.3); the Forge (3.4); the Trials and Today's Trial (3.5); four side chapters for
+  the Shadow, with thin ice and two-child escorts (3.6); and Before the Throne, a six-chapter
+  prequel with its own army (4.0).
+- Not done: new support conversations for the Shadow's side chapters, and the prequel's
+  events echoing in a later New Game.
 
 ## 11. Open decisions
 

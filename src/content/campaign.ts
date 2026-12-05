@@ -91,6 +91,8 @@ export type CampaignState = {
   readonly lost?: string;
   /** The Regent's Shadow (3.0): this campaign went on into the follow-up (act 2). */
   readonly sequel?: boolean;
+  /** Before the Throne (4.0): this campaign is the prequel (act 0), with its own army. */
+  readonly prequel?: boolean;
   /** The Trials (3.5) of a finished campaign: the run in progress and the best floors. */
   readonly trials?: Trials;
   /** Only while choosing a new Trials run's squad: the run's seed, first level and day. */
@@ -110,6 +112,15 @@ export const START_GOLD = 1200;
 export function newCampaign(content: GameContent, mode: CampaignMode = "classic", rules: CampaignRules = {}): CampaignState {
   const chosen = rules.ironman || rules.frugal ? { rules } : {};
   return { chapterId: content.firstChapter, roster: [], convoy: [], completed: [], gold: START_GOLD, ...(mode !== "classic" ? { mode } : {}), ...chosen };
+}
+
+/**
+ * Before the Throne (4.0): a new campaign of the prequel, twenty years before the first. Its
+ * own army joins in its chapters; modes and challenge rules work as for the first campaign.
+ */
+export function newPrequel(content: GameContent, mode: CampaignMode = "classic", rules: CampaignRules = {}): CampaignState {
+  if (!content.prequel) throw new Error("No prequel in this content");
+  return { ...newCampaign(content, mode, rules), chapterId: content.prequel.first, prequel: true };
 }
 
 function recruit(content: GameContent, unitId: string): RosterUnit {
@@ -144,7 +155,7 @@ export const SEQUEL_GOLD = 5000;
 
 /** Whether a finished campaign can go on into The Regent's Shadow (not yet started, not lost). */
 export function canStartSequel(content: GameContent, campaign: CampaignState): boolean {
-  return content.sequel !== null && campaign.chapterId === null && !campaign.sequel && !campaign.lost && !campaign.replay;
+  return content.sequel !== null && campaign.chapterId === null && !campaign.sequel && !campaign.prequel && !campaign.lost && !campaign.replay;
 }
 
 /** Whether a campaign has finished The Regent's Shadow too. */
@@ -317,6 +328,7 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
     ...(prepared.plus ? { plus: prepared.plus } : {}),
     ...(prepared.rules ? { rules: prepared.rules } : {}),
     ...(prepared.sequel ? { sequel: true } : {}),
+    ...(prepared.prequel ? { prequel: true } : {}),
     ...(prepared.bestRanks ? { bestRanks: prepared.bestRanks } : {}),
     // The Trials' best floors outlast The Regent's Shadow, played after them.
     ...(prepared.trials ? { trials: prepared.trials } : {}),
@@ -377,10 +389,11 @@ export function fallenInBattle(content: GameContent, prepared: CampaignState, fi
 export function campaignAt(content: GameContent, chapterId: string): CampaignState {
   const via = content.chapters[chapterId]?.side?.after;
   const inSequel = content.sequel?.routes.find((r) => r.includes(via ?? chapterId));
-  const route = inSequel ?? content.routes.find((r) => r.includes(via ?? chapterId));
+  const inPrequel = content.prequel?.routes.find((r) => r.includes(via ?? chapterId));
+  const route = inSequel ?? inPrequel ?? content.routes.find((r) => r.includes(via ?? chapterId));
   if (!route) throw new Error(`Chapter '${chapterId}' is not part of the campaign`);
   // The sequel starts from a finished campaign (everyone recruited on the first road).
-  let c = inSequel ? startSequel(content, finishedCampaign(content)) : newCampaign(content);
+  let c = inSequel ? startSequel(content, finishedCampaign(content)) : inPrequel ? newPrequel(content) : newCampaign(content);
   for (const id of route.slice(0, route.indexOf(via ?? chapterId) + (via ? 1 : 0))) {
     const prepared = prepareChapter(content, { ...c, chapterId: id });
     c = { ...prepared, completed: [...c.completed, id] };
@@ -397,6 +410,8 @@ export function chapterNumber(content: GameContent, chapterId: string): number {
   for (const route of content.routes) if (route.includes(id)) return route.indexOf(id) + 1;
   // The Regent's Shadow numbers on from the first campaign's last chapter.
   for (const route of content.sequel?.routes ?? []) if (route.includes(id)) return content.routes[0]!.length + route.indexOf(id) + 1;
+  // Before the Throne numbers its own chapters from 1.
+  for (const route of content.prequel?.routes ?? []) if (route.includes(id)) return route.indexOf(id) + 1;
   return 1;
 }
 
@@ -535,6 +550,7 @@ export function finishedCampaign(content: GameContent, fallen: readonly string[]
 /** The last chapter of the campaign (of The Regent's Shadow, for a campaign that went on into it). */
 export function lastChapter(content: GameContent, campaign?: CampaignState): string {
   if (campaign?.sequel && content.sequel) return content.sequel.routes[0]!.at(-1)!;
+  if (campaign?.prequel && content.prequel) return content.prequel.routes[0]!.at(-1)!;
   return content.routes[0]!.at(-1)!;
 }
 

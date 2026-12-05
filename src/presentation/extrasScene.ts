@@ -1,5 +1,6 @@
 // Extras, from the title screen: the support conversations seen in any campaign (to watch
-// again), a sound room, a gallery of the characters met, and the credits.
+// again), a sound room, a gallery of the characters met, the credits, and (once the first
+// campaign has been finished) Before the Throne, the prequel.
 
 import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { conversationKey, galleryOrder, type Unlocked } from "../content/extras";
@@ -20,7 +21,7 @@ const ROW_H = 11;
 const LIST_TOP = 22;
 const VISIBLE = 11;
 /** The menu, in order: each option's name, and the line about it under the list. */
-const MENU = ["supports", "sound", "gallery", "credits"] as const;
+const MENU = ["supports", "sound", "gallery", "credits", "prequel"] as const;
 
 /** The sound room's name for a track, and where it plays. */
 const trackName = (track: Track): string => t(`extras.track.${track}`);
@@ -38,6 +39,8 @@ export type ExtrasActions = {
   readonly watch: (heading: string, lines: readonly DialogueLine[], allies: ReadonlySet<string>, view: ExtrasView) => void;
   readonly credits: () => void;
   readonly back: () => void;
+  /** Before the Throne (4.0): start the prequel in a save slot; null while it is still locked. */
+  readonly prequel: (() => void) | null;
 };
 
 export class ExtrasScene implements Scene {
@@ -50,6 +53,8 @@ export class ExtrasScene implements Scene {
   private readonly about = label("", { size: 7, color: PALETTE.text });
   private readonly gallery: readonly string[];
   private playing: Track | null = null;
+  /** The menu's entries: Before the Throne only once the first campaign has been finished. */
+  private readonly menu: readonly (typeof MENU)[number][];
 
   constructor(
     private readonly content: GameContent,
@@ -58,6 +63,7 @@ export class ExtrasScene implements Scene {
     private view: ExtrasView = { kind: "menu", index: 0 },
   ) {
     this.gallery = galleryOrder(content);
+    this.menu = MENU.filter((m) => m !== "prequel" || actions.prequel !== null);
     const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430);
     for (let y = 0; y < SCREEN_H; y += 16) bg.rect(0, y, SCREEN_W, 1).fill({ color: 0x1c2c6c, alpha: 0.5 });
     this.heading.position.set(8, 6);
@@ -94,7 +100,7 @@ export class ExtrasScene implements Scene {
     const v = this.view;
     switch (v.kind) {
       case "menu":
-        return MENU.length;
+        return this.menu.length;
       case "supports":
         return this.content.supports.length;
       case "ranks":
@@ -115,8 +121,8 @@ export class ExtrasScene implements Scene {
     this.about.text = "";
     switch (v.kind) {
       case "menu": {
-        lines = MENU.map((m) => t(`extras.menu.${m}`));
-        hint = t(`extras.about.${MENU[v.index]!}`);
+        lines = this.menu.map((m) => t(`extras.menu.${m}`));
+        hint = t(`extras.about.${this.menu[v.index]!}`);
         break;
       }
       case "supports": {
@@ -189,6 +195,7 @@ export class ExtrasScene implements Scene {
         if (v.index === 0) this.view = { kind: "supports", index: 0 };
         else if (v.index === 1) this.view = { kind: "sound", index: 0 };
         else if (v.index === 2) this.view = { kind: "gallery", index: 0 };
+        else if (this.menu[v.index] === "prequel") return this.actions.prequel?.();
         else return this.actions.credits();
         break;
       case "supports":

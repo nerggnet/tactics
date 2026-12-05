@@ -52,6 +52,8 @@ export type GameContent = {
   readonly routes: readonly (readonly string[])[];
   /** The Regent's Shadow (act 2 chapters): its first chapter and its routes; null without one. */
   readonly sequel: { readonly first: string; readonly routes: readonly (readonly string[])[] } | null;
+  /** Before the Throne (act 0 chapters, 4.0): its first chapter and its routes; null without one. */
+  readonly prequel: { readonly first: string; readonly routes: readonly (readonly string[])[] } | null;
   /** Support pairs (content/supports.json). */
   readonly supports: readonly SupportDef[];
 };
@@ -319,9 +321,11 @@ export function loadContent(files: ContentFiles): GameContent {
   const allStarts = Object.keys(chapters).filter((id) => !targets.has(id) && !chapters[id]!.side);
   const starts = allStarts.filter((id) => actOf(id) === 1);
   const sequelStarts = allStarts.filter((id) => actOf(id) === 2);
+  const prequelStarts = allStarts.filter((id) => actOf(id) === 0);
   if (Object.keys(chapters).length === 0) report("content/chapters", "no chapters found");
   else if (starts.length !== 1) report("content/chapters", `expected exactly one first chapter, found: ${starts.join(", ") || "none (cycle)"}`);
   if (sequelStarts.length > 1) report("content/chapters", `expected at most one first chapter of act 2, found: ${sequelStarts.join(", ")}`);
+  if (prequelStarts.length > 1) report("content/chapters", `expected at most one first chapter of act 0, found: ${prequelStarts.join(", ")}`);
   for (const ch of Object.values(chapters)) {
     for (const id of [...leadsTo(ch), ...(ch.side ? [ch.side.after] : [])]) {
       if (chapters[id] && actOf(id) !== actOf(ch.id)) report(`content/chapters/${ch.id}.json`, `leads across acts, to '${id}'`);
@@ -330,9 +334,10 @@ export function loadContent(files: ContentFiles): GameContent {
 
   const routes = starts.length === 1 ? campaignRoutes(chapters, starts[0]!, (m) => report("content/chapters", m)) : [];
   const sequelRoutes = sequelStarts.length === 1 ? campaignRoutes(chapters, sequelStarts[0]!, (m) => report("content/chapters", m)) : [];
+  const prequelRoutes = prequelStarts.length === 1 ? campaignRoutes(chapters, prequelStarts[0]!, (m) => report("content/chapters", m)) : [];
   // Every route keeps the chapter numbers: a chapter is as far along on every route through it.
   const depth = new Map<string, number>();
-  for (const route of [...routes, ...sequelRoutes]) {
+  for (const route of [...routes, ...sequelRoutes, ...prequelRoutes]) {
     route.forEach((id, i) => {
       if (depth.has(id) && depth.get(id) !== i) report(`content/chapters/${id}.json`, `chapter ${depth.get(id)! + 1} on one route but ${i + 1} on another`);
       depth.set(id, i);
@@ -354,7 +359,8 @@ export function loadContent(files: ContentFiles): GameContent {
   // present from the start.
   const sides = Object.values(chapters).filter((c) => c.side);
   // The sequel follows every road of the first campaign: nobody joins twice across both.
-  const walks = sequelRoutes.length > 0 ? routes.flatMap((r) => sequelRoutes.map((s) => [...r, ...s])) : routes;
+  // The prequel's army is its own.
+  const walks = [...(sequelRoutes.length > 0 ? routes.flatMap((r) => sequelRoutes.map((s) => [...r, ...s])) : routes), ...prequelRoutes];
   for (const route of walks) {
     const recruited = new Map<string, string>();
     for (const id of route.flatMap((r) => [r, ...sides.filter((c) => c.side!.after === r).map((c) => c.id)])) {
@@ -367,8 +373,8 @@ export function loadContent(files: ContentFiles): GameContent {
       }
     }
   }
-  if (starts.length === 1 && !chapters[starts[0]!]!.recruits.some((u) => units[u]?.isLord)) {
-    report(`content/chapters/${starts[0]}.json`, "recruits: the first chapter must recruit a lord");
+  for (const first of [...starts, ...prequelStarts].slice(0, starts.length === 1 ? 2 : 0)) {
+    if (!chapters[first]!.recruits.some((u) => units[u]?.isLord)) report(`content/chapters/${first}.json`, "recruits: the first chapter must recruit a lord");
   }
 
   // --- Supports ------------------------------------------------------------
@@ -388,7 +394,8 @@ export function loadContent(files: ContentFiles): GameContent {
 
   if (problems.length > 0) throw new ContentError(problems);
   const sequel = sequelStarts.length === 1 ? { first: sequelStarts[0]!, routes: sequelRoutes } : null;
-  return { data, units, chapters, maps, firstChapter: starts[0]!, routes, sequel, supports };
+  const prequel = prequelStarts.length === 1 ? { first: prequelStarts[0]!, routes: prequelRoutes } : null;
+  return { data, units, chapters, maps, firstChapter: starts[0]!, routes, sequel, prequel, supports };
 }
 
 /** Every path from `first` to a chapter with no `next`, `next` before `branches` (cycles are reported). */

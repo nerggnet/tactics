@@ -16,6 +16,7 @@ import {
   lastChapter,
   chapterLines,
   newCampaign,
+  newPrequel,
   newGamePlus,
   startSequel,
   canStartSequel,
@@ -348,6 +349,11 @@ export class Game {
   /** Extras: supports seen, the sound room, the gallery and the credits. */
   private async showExtras(view?: ExtrasView): Promise<void> {
     const unlocked = await this.saves.unlocked();
+    // Before the Throne opens once a slot holds a finished first campaign (or the Shadow, or the prequel itself).
+    const slots = await this.saves.slots();
+    const prequelOpen =
+      this.content.prequel !== null &&
+      slots.some((s) => s.state === "ok" && (s.save.campaign.prequel === true || s.save.campaign.sequel === true || (s.save.campaign.chapterId === null && !s.save.campaign.lost)));
     const again = (v: ExtrasView) => void this.run(() => this.showExtras(v));
     this.show(
       new ExtrasScene(
@@ -357,6 +363,7 @@ export class Game {
           watch: (heading, lines, allies, v) => this.show(new DialogueScene(heading, lines, allies, () => again(v))),
           credits: () => this.show(new CreditsScene(() => again({ kind: "menu", index: 3 })), "keep"),
           back: () => void this.showTitle(),
+          prequel: prequelOpen ? () => void this.pickSlot("new", true) : null,
         },
         view,
       ),
@@ -373,7 +380,8 @@ export class Game {
     });
   }
 
-  private async pickSlot(purpose: "new" | "continue"): Promise<void> {
+  /** `prequel`: a new game of Before the Throne (from Extras) rather than the first campaign. */
+  private async pickSlot(purpose: "new" | "continue", prequel = false): Promise<void> {
     const slots = await this.saves.slots();
     this.show(
       new SlotScene(
@@ -382,16 +390,16 @@ export class Game {
         slots,
         (slot) =>
           purpose === "new"
-            ? this.show(new ModeScene((mode, rules) => this.run(() => this.newGame(slot, mode, rules)), () => void this.pickSlot("new")))
+            ? this.show(new ModeScene((mode, rules) => this.run(() => this.newGame(slot, mode, rules, prequel)), () => void this.pickSlot("new", prequel)))
             : this.run(() => this.continueGame(slot)),
         () => void this.showTitle(),
       ),
     );
   }
 
-  private async newGame(slot: SlotId, mode: CampaignMode, rules: CampaignRules = {}): Promise<void> {
+  private async newGame(slot: SlotId, mode: CampaignMode, rules: CampaignRules = {}, prequel = false): Promise<void> {
     this.slot = slot;
-    const campaign = newCampaign(this.content, mode, rules);
+    const campaign = prequel ? newPrequel(this.content, mode, rules) : newCampaign(this.content, mode, rules);
     await this.saves.saveCampaign(slot, campaign);
     void requestPersistentStorage(); // ask the browser to keep the saves
     this.playChapter(campaign);
@@ -749,7 +757,7 @@ export class Game {
 
   /** The final chapter's outro, then the epilogue. */
   private showFinale(campaign: CampaignState): void {
-    const chapter = this.content.chapters[lastChapter(this.content)]!;
+    const chapter = this.content.chapters[lastChapter(this.content, campaign)]!;
     this.show(
       new DialogueScene(chapterHeading(this.content, chapter.id), chapterLines(this.content, chapter.id, "outro", campaign), this.allies(campaign), () => this.showEnding(campaign), chapter.backdrop ?? null),
       "ending",

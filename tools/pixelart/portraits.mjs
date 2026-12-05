@@ -465,6 +465,15 @@ const FOLK = {
   // The Lost Lanterns (3.6): a woodcutter's children, lost in the Lantern Wood.
   pim: { hair: "brown", style: "messy", outfit: { kind: "tunic", color: "green" }, mouth: "smile" },
   tilde: { female: true, skin: "fair", hair: "red", style: "braids", outfit: { kind: "tunic", color: "teal" } },
+  // Before the Throne (4.0): the Northwatch, twenty years before the first campaign.
+  ansa: { female: true, skin: "tan", hair: "black", style: "long", outfit: { kind: "armor", color: "blue" }, scar: true },
+  tobin: { hair: "auburn", style: "short", outfit: { kind: "armor", color: "green" }, mouth: "smile" },
+  mira: { female: true, skin: "fair", hair: "blond", style: "long", outfit: { kind: "leather", color: "green" } },
+  gunnar: { skin: "fair", hair: "red", style: "short", beard: "full", outfit: { kind: "armor", color: "brown" }, extra: ["helmet"] },
+  sefa: { female: true, skin: "tan", hair: "brown", style: "veil", hood: "white", outfit: { kind: "robe", color: "white", trim: "blue" }, mouth: "smile" },
+  kell: { hair: "black", style: "messy", outfit: { kind: "leather", color: "black" }, mouth: "smirk" },
+  oda: { female: true, skin: "fair", hair: "grey", style: "bun", outfit: { kind: "robe", color: "red", trim: "white" } },
+  brannoc: { skin: "tan", hair: "brown", style: "messy", beard: "full", outfit: { kind: "bare", color: "brown" } },
 };
 for (const [name, o] of Object.entries(FOLK)) CHARACTERS[name] = P(o);
 

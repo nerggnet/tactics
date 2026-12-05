@@ -1,0 +1,198 @@
+{
+  "id": "bt3",
+  "title": "Snow on the Wolfspine",
+  "map": "bt3",
+  "act": 0,
+  "backdrop": "pass",
+  "par": 8,
+  "world": {
+    "x": 208,
+    "y": 46
+  },
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "iron_bow",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "chest_key"
+  ],
+  "next": "bt4",
+  "objective": {
+    "type": "seize",
+    "at": "throne"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Seize: bring Ansa to the throne at the top of the pass and choose Seize."
+    }
+  ],
+  "recruits": [
+    "oda"
+  ],
+  "intro": [
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "A letter from the palace. The queen is ill, and the king calls Malachar home. The pass is the quickest way."
+    },
+    {
+      "speaker": "Oda",
+      "side": "right",
+      "text": "And the pass is held by Hrolf's bandits, who'd charge a king for the snow. I've been waiting a week to get across.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "A mage. Can you throw fire uphill?"
+    },
+    {
+      "speaker": "Oda",
+      "side": "right",
+      "text": "I can throw it anywhere you point. Point at Hrolf.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Gunnar",
+      "side": "right",
+      "text": "Watch the snow. Can't see the crags from down here.",
+      "if": "gunnar"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "The fort is ours. Signal the palace: the Wolfspine is open."
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "The physicians have failed the queen. But there is an herb, in the halls under this very mountain. If we go down tonight, I can save her.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Oda",
+      "side": "right",
+      "text": "Under the mountain? Nobody goes under the mountain.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Tonight, then."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "steel_axe",
+        "hand_axe",
+        "vulnerary"
+      ],
+      "name": "Hrolf",
+      "boss": true,
+      "ai": "stationary",
+      "bonus": {
+        "hp": 5,
+        "str": 2,
+        "def": 1
+      }
+    },
+    {
+      "spawn": "g1",
+      "classId": "knight",
+      "level": 4,
+      "items": [
+        "iron_lance"
+      ],
+      "ai": "guard",
+      "guard": "boss"
+    },
+    {
+      "spawn": "g2",
+      "classId": "knight",
+      "level": 4,
+      "items": [
+        "iron_lance"
+      ],
+      "ai": "guard",
+      "guard": "boss"
+    },
+    {
+      "spawn": "b1",
+      "classId": "brigand",
+      "level": 5,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "b2",
+      "classId": "brigand",
+      "level": 4,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "a1",
+      "classId": "archer",
+      "level": 4,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "a2",
+      "classId": "archer",
+      "level": 4,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "b3",
+      "classId": "mercenary",
+      "level": 4,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "b4",
+      "classId": "brigand",
+      "level": 4,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "b5",
+      "classId": "fighter",
+      "level": 5,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [],
+  "villages": [],
+  "chests": [],
+  "weather": "snow",
+  "music": {
+    "player": "highland"
+  }
+}

@@ -124,8 +124,10 @@ test("Snowblind Pass hisses with snow under the music", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-for (const [id, title] of [["rs2x", "The Ice Road"], ["rs3x", "The Lost Lanterns"], ["rs5x", "Corra's Choice"], ["rs6x", "The Old Path"]] as const) {
-  test(`The Regent's Shadow's side chapter ${title} starts`, async ({ page }) => {
+const SHADOW_SIDES = [["rs2x", "The Ice Road"], ["rs3x", "The Lost Lanterns"], ["rs5x", "Corra's Choice"], ["rs6x", "The Old Path"]] as const;
+const PREQUEL = [["bt1", "The Northwatch"], ["bt2", "A Scholar on the Road"], ["bt3", "Snow on the Wolfspine"], ["bt4", "The Queen's Fever"], ["bt5", "The Pale Altar"], ["bt6", "Before the Throne"]] as const;
+for (const [id, title] of [...SHADOW_SIDES, ...PREQUEL]) {
+  test(`${title} (${id}) starts`, async ({ page }) => {
     const errors = await openGame(page, `chapter=${id}`);
     expect((await waitFor(page, "dialogue")).dialogue).toBeDefined();
     await press(page, "Enter"); // skip the intro

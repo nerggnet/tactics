@@ -12,7 +12,8 @@
 // Deaths are permanent. Run it with `npm run sim`.
 
 import { createBattle, skirmishBattle } from "../content/battle";
-import { armoryFor, battleSlots, canStartSequel, deploySlotCount, marchOptions, finishChapter, finishSkirmish, newCampaign, prepareChapter, START_GOLD, startSequel, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
+import { armoryFor, battleSlots, canStartSequel, deploySlotCount, marchOptions, finishChapter, finishSkirmish, newCampaign,
+  newPrequel, prepareChapter, START_GOLD, startSequel, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { raiseBond, supportList } from "../content/supports";
 import { buyItem, shopStock } from "../content/shop";
@@ -503,12 +504,14 @@ export function simulateCampaign(
     sides = false as boolean | "all",
     /** Go on into The Regent's Shadow (3.0) once the first campaign is won. */
     sequel = false,
+    /** Play Before the Throne (4.0), the prequel, instead of the first campaign. */
+    prequel = false,
   } = {},
 ): CampaignReport {
-  let campaign = newCampaign(content, mode);
+  let campaign = prequel ? newPrequel(content, mode) : newCampaign(content, mode);
   const chapters: ChapterReport[] = [];
   const sk = { fought: 0, won: 0, deaths: [] as string[] };
-  const road = content.routes[route] ?? content.routes[0]!;
+  const road = prequel && content.prequel ? content.prequel.routes[0]! : (content.routes[route] ?? content.routes[0]!);
   while (campaign.chapterId || (sequel && canStartSequel(content, campaign))) {
     if (!campaign.chapterId) campaign = startSequel(content, campaign);
     // At a fork, take the road this run follows (or first a side chapter, if they are played).

@@ -264,6 +264,15 @@ can walk to every enemy tile).
 chapter lost is the campaign lost, and there's no Rewind; skirmishes can still be lost) and
 **Frugal** (no shop and no free Armory).
 
+**Before the Throne (4.0):** once any slot has finished the campaign, **Extras → Before the
+Throne** starts the prequel in a save slot of its own: twenty years before Aren's war,
+Captain Ansa's Northwatch holds Varnhold's northern border. Six chapters, with a new army of
+eight (Ansa, Tobin, Mira, Gunnar, Sefa, Kell, Oda and Brannoc): raiders at a ford, a young
+scholar named Malachar escorted to the Bell Tower, the Wolfspine pass, a fevered queen and
+the halls under the mountain, and what Malachar found at the pale altar. It has its own
+epilogue; modes, Ironman and Frugal work as usual, and a finished prequel offers the Trials
+and Replay.
+
 **The Regent's Shadow (3.0):** once the ending has played, Continue on that slot offers *The
 Regent's Shadow*, a second campaign of eight chapters set a year later, played with the army
 as it ended (levels, items and supports; whoever fell stays fallen) and a purse topped up by

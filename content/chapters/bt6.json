@@ -1,0 +1,205 @@
+{
+  "id": "bt6",
+  "title": "Before the Throne",
+  "map": "bt6",
+  "act": 0,
+  "backdrop": "palace",
+  "par": 8,
+  "world": {
+    "x": 186,
+    "y": 40
+  },
+  "gold": 0,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "iron_bow",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "chest_key",
+    "mend",
+    "door_key",
+    "hammer",
+    "elixir",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow"
+  ],
+  "objective": {
+    "type": "defend",
+    "at": "chamber",
+    "turns": 8
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Defend: no enemy may stand on the queen's chamber (the marked tile) for 8 turns. The grey pilgrims come in waves."
+    }
+  ],
+  "recruits": [],
+  "intro": [
+    {
+      "speaker": "King Edmar",
+      "side": "right",
+      "text": "She breathes easy. She sleeps. Malachar, I have no reward great enough.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "Your Majesty is kind. But the grey pilgrims want the relic back, and they are at the palace gates.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Then they'll have to come through the Northwatch. Everyone, hold the queen's chamber."
+    },
+    {
+      "speaker": "Gunnar",
+      "side": "right",
+      "text": "Eight turns till the city guard comes up from the river. We can hold eight turns.",
+      "if": "gunnar"
+    },
+    {
+      "speaker": "Tobin",
+      "side": "right",
+      "text": "We held the ford for less. Northwatch!",
+      "if": "tobin"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "King Edmar",
+      "side": "right",
+      "text": "The palace is safe. My queen is safe. Malachar, from this day you sit at my right hand, as my counsellor.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "I will serve Varnhold as long as it needs me, Your Majesty. And it will need me a long time."
+    },
+    {
+      "speaker": "Sefa",
+      "side": "right",
+      "text": "Captain... the queen sleeps, but she doesn't dream. I watched all night. Nothing behind her eyes.",
+      "face": "worried",
+      "if": "sefa"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "I know. We go back north, and we keep watching. If the day comes, somebody will have to wake them."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "c1",
+      "classId": "mercenary",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "c2",
+      "classId": "fighter",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "c3",
+      "classId": "shaman",
+      "level": 7,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "c4",
+      "classId": "thief",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "c5",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r2a",
+      "classId": "mercenary",
+      "level": 7,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "knight",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4a",
+      "classId": "brigand",
+      "level": 7,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "archer",
+      "level": 7,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "boss",
+      "classId": "hero",
+      "level": 3,
+      "items": [
+        "steel_sword",
+        "vulnerary"
+      ],
+      "name": "The Grey Abbot",
+      "boss": true,
+      "bonus": {
+        "hp": 6,
+        "str": 2,
+        "def": 2
+      }
+    }
+  ],
+  "villages": [],
+  "chests": [],
+  "music": {
+    "player": "finale",
+    "enemy": "boss"
+  }
+}

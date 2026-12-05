@@ -61,7 +61,8 @@ export class FinishedScene implements Scene {
   ) {
     this.chapters = replayable(content, campaign);
     const trials: MenuId[] = campaign.trials?.run ? ["trials", "giveUp"] : ["trials", "daily"];
-    this.menu = [...(canStartSequel(content, campaign) ? (["sequel"] as const) : []), ...trials, "replay", "plus", "back"];
+    // New Game+ starts the first campaign again: not for the prequel.
+    this.menu = [...(canStartSequel(content, campaign) ? (["sequel"] as const) : []), ...trials, "replay", ...(campaign.prequel ? [] : (["plus"] as const)), "back"];
     const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430);
     for (let y = 0; y < SCREEN_H; y += 16) bg.rect(0, y, SCREEN_W, 1).fill({ color: 0x1c2c6c, alpha: 0.5 });
     this.heading.position.set(8, 6);
@@ -92,7 +93,7 @@ export class FinishedScene implements Scene {
     let lines: string[];
     if (v.kind === "menu") {
       const plus = this.campaign.plus ? t("finished.plus", { n: this.campaign.plus > 1 ? this.campaign.plus : "" }) : "";
-      this.heading.text = t(sequelFinished(this.content, this.campaign) ? "finished.headingSequel" : "finished.heading", { plus });
+      this.heading.text = t(this.campaign.prequel ? "finished.headingPrequel" : sequelFinished(this.content, this.campaign) ? "finished.headingSequel" : "finished.heading", { plus });
       const trials = this.campaign.trials;
       const params = {
         floor: trials?.run?.floor ?? 1,

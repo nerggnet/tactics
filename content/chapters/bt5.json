@@ -1,0 +1,212 @@
+{
+  "id": "bt5",
+  "title": "The Pale Altar",
+  "map": "bt5",
+  "act": 0,
+  "backdrop": "temple",
+  "par": 9,
+  "world": {
+    "x": 220,
+    "y": 30
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "iron_bow",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "chest_key",
+    "mend",
+    "door_key",
+    "hammer",
+    "elixir"
+  ],
+  "next": "bt6",
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Defeat Warden Sael at the altar. Her guards won't leave her side."
+    }
+  ],
+  "recruits": [],
+  "intro": [
+    {
+      "speaker": "Orvel",
+      "side": "right",
+      "text": "Who walks in the serpent's house? Ah. A scholar. I have waited a long time for a scholar.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "Who are you? What is this place?",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Orvel",
+      "side": "right",
+      "text": "I am Orvel, and this is where sleep comes from. My wardens will deal with your soldiers. You and I will talk."
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Malachar, get back! Northwatch, cut through to the altar!"
+    },
+    {
+      "speaker": "Brannoc",
+      "side": "right",
+      "text": "There. My goats' bells, on the altar steps. I'll have that warden's head.",
+      "face": "angry",
+      "if": "brannoc"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "The warden's down. Where's Orvel? Where's Malachar?"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "Here, Captain. The old man is gone, into the dark. He left me this.",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "A crown, shaped like a serpent. It's warm. It... It says it can let the queen sleep without dying. All of Varnhold, sleeping safe.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Oda",
+      "side": "right",
+      "text": "Put it down, Malachar. Things that talk should be left where they're found.",
+      "face": "worried",
+      "if": "oda"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "It's a relic, nothing more. The king will want it. Come, the queen is waiting."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "bishop",
+      "level": 4,
+      "items": [
+        "shade",
+        "heal",
+        "vulnerary"
+      ],
+      "name": "Warden Sael",
+      "boss": true,
+      "ai": "stationary",
+      "bonus": {
+        "hp": 8,
+        "mag": 2,
+        "def": 2
+      }
+    },
+    {
+      "spawn": "w1",
+      "classId": "knight",
+      "level": 6,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "guard",
+      "guard": "boss"
+    },
+    {
+      "spawn": "w2",
+      "classId": "knight",
+      "level": 6,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "guard",
+      "guard": "boss"
+    },
+    {
+      "spawn": "m1",
+      "classId": "shaman",
+      "level": 6,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "m2",
+      "classId": "shaman",
+      "level": 6,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "m3",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "m4",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "m5",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "steel_sword"
+      ]
+    }
+  ],
+  "villages": [],
+  "chests": [],
+  "music": {
+    "player": "temple",
+    "enemy": "boss"
+  },
+  "ambience": "bells"
+}

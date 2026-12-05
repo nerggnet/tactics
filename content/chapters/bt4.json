@@ -1,0 +1,192 @@
+{
+  "id": "bt4",
+  "title": "The Queen's Fever",
+  "map": "bt4",
+  "act": 0,
+  "backdrop": "mine",
+  "par": 7,
+  "world": {
+    "x": 226,
+    "y": 62
+  },
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "iron_bow",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "slim_lance",
+    "chest_key"
+  ],
+  "next": "bt5",
+  "objective": {
+    "type": "survive",
+    "turns": 7
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Survive: hold out for 7 turns in the dark while Malachar searches. You see only what is near your units."
+    }
+  ],
+  "recruits": [
+    "brannoc"
+  ],
+  "intro": [
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "The herb grows deep in these halls. It takes time to find, and these halls are not empty. Hold them while I search.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Brannoc",
+      "side": "right",
+      "text": "You lot are lost. Nobody comes down here who isn't lost.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "We're guarding a scholar. Who are you?"
+    },
+    {
+      "speaker": "Brannoc",
+      "side": "right",
+      "text": "A goatherd. Something down here's been taking my goats, and I've come for it. I'll guard your scholar if you help me find it."
+    },
+    {
+      "speaker": "Sefa",
+      "side": "right",
+      "text": "Lanterns in the dark. Grey robes. The same singing as on the road.",
+      "face": "worried",
+      "if": "sefa"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "Here. A pale flower, growing from the stone. This will bring the queen out of her fever.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Brannoc",
+      "side": "right",
+      "text": "My goats were taken further down, past a door with a snake on it. A crowned snake.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "A crowned serpent? Here?... Captain, I must see it. Whatever it is, the king will want to know of it.",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "The queen first. Then your serpent."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "c1",
+      "classId": "shaman",
+      "level": 4,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "c2",
+      "classId": "monk",
+      "level": 4,
+      "items": [
+        "spark"
+      ]
+    },
+    {
+      "spawn": "c3",
+      "classId": "mercenary",
+      "level": 4,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "c4",
+      "classId": "fighter",
+      "level": 4,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "c5",
+      "classId": "thief",
+      "level": 4,
+      "items": [
+        "iron_sword"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r2a",
+      "classId": "shaman",
+      "level": 4,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "archer",
+      "level": 4,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4a",
+      "classId": "brigand",
+      "level": 4,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "shaman",
+      "level": 5,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6a",
+      "classId": "fighter",
+      "level": 5,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "villages": [],
+  "chests": [],
+  "fog": true,
+  "music": {
+    "enemy": "enemy"
+  }
+}

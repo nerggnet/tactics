@@ -1,7 +1,8 @@
 # Velden 4.0 Roadmap: "Fewer Clicks, More Road"
 
-*Status: proposal, written after 3.0.2 (2026-12-05). Releases 3.1 to 4.0 below; each is a
-working release that deploys from `main`.*
+*Status: shipped. Written after 3.0.2 and carried out as releases 3.1 to 4.0 (2026-12-05);
+each is a working release that deploys from `main`. Where a step changed on the way, its
+section says so.*
 
 ## 1. Where 3.0 stands
 
@@ -113,14 +114,18 @@ required to win the chapter before it.)*
 ### 3.7 4.0: Before the Throne
 
 A short prequel of six chapters, set twenty years before the first campaign, with its own
-army: the young Halvard, Ysolde and Torvald in the war that put the serpent's crown in
-Malachar's hands. Started from the title screen once the first campaign has been finished
-(*Extras → Before the Throne*); its own save, its own small cast, and what happens in it
-shows up as new lines in a later New Game.
+army. *(The owner chose the prequel for 4.0, with a new cast: the young Halvard, Ysolde and
+Torvald of the first sketch don't fit the game's text, where they are ordinary members of
+Aren's army.)*
 
-- Builds on everything above: squads and guards, the forge, the new weather sounds.
-- Its ending unlocks a gallery page and a song.
-- Story and cast need the owner's say before it is written (see §5).
+- **The Northwatch**, Varnhold's northern border company under Captain Ansa (a lord), with
+  Tobin, Mira, Gunnar and Sefa, and Kell, Oda and Brannoc who join on the way.
+- **The story**: raiders at a ford; escorting a young scholar, Malachar, to the Bell Tower;
+  the Wolfspine pass; halls under the mountain, where Malachar finds a cure for the
+  queen's fever; the pale altar, where Orvel gives him the crowned serpent; and the palace,
+  held against the grey pilgrims while the king makes Malachar his counsellor.
+- **Started from Extras** once a campaign has been finished, in a save slot of its own; its
+  own epilogue. *(Not done: its events showing up as new lines in a later New Game.)*
 
 ## 4. Release roadmap
 
@@ -132,12 +137,12 @@ shows up as new lines in a later New Game.
 | **3.4 The Forge** ✅ | Forged weapons in the preparations screen. |
 | **3.5 The Trials** ✅ | Endless generated floors for a finished army; Today's Trial. |
 | **3.6 Paths in the Shadow** ✅ | Four conditional side chapters for The Regent's Shadow. |
-| **4.0 Before the Throne** | A six-chapter prequel with its own army. |
+| **4.0 Before the Throne** ✅ | A six-chapter prequel with its own army. |
 
 ## 5. Decisions left to the owner
 
-- **The 4.0 headline.** The prequel above, or instead a **chapter editor** (build maps and
-  battles in the game and share them as files), or a translation once a language is chosen.
+- ~~**The 4.0 headline.**~~ Decided: the prequel, with a new cast. A chapter editor and a
+  translation remain ideas for later.
 - **Code signing** (Windows SmartScreen, macOS builds) costs money: still out of scope.
 
 ## 6. Risks

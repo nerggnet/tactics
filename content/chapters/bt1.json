@@ -1,0 +1,206 @@
+{
+  "id": "bt1",
+  "title": "The Northwatch",
+  "map": "bt1",
+  "act": 0,
+  "backdrop": "village",
+  "par": 7,
+  "world": {
+    "x": 196,
+    "y": 96
+  },
+  "gold": 800,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "iron_bow"
+  ],
+  "next": "bt2",
+  "objective": {
+    "type": "rout"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Before the Throne: twenty years before Aren's war, Varnhold's northern border is held by Captain Ansa's Northwatch. Defeat every enemy, and keep Ansa alive: if she falls, the battle is lost."
+    }
+  ],
+  "recruits": [
+    "ansa",
+    "tobin",
+    "mira",
+    "gunnar",
+    "sefa"
+  ],
+  "intro": [
+    {
+      "speaker": "Tobin",
+      "side": "right",
+      "text": "Captain! Smoke over the ford. Raiders, a dozen at least, and they've got the village.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Twenty years on this border and they still think the Northwatch sleeps in spring."
+    },
+    {
+      "speaker": "Gunnar",
+      "side": "right",
+      "text": "We don't. Mostly."
+    },
+    {
+      "speaker": "Sefa",
+      "side": "right",
+      "text": "There are people in those houses, Captain. Get to them before the raiders do.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Then we cross at the bridge and clear the far bank. Mira, keep their archers' heads down. Northwatch, with me!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Villager",
+      "side": "right",
+      "text": "The Northwatch! We'd heard you were all gone south to the king's wars.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Not all of us. Not while there's a ford to hold."
+    },
+    {
+      "speaker": "Tobin",
+      "side": "right",
+      "text": "A rider from the palace, Captain. The king's own seal."
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "‘Escort the scholar Malachar to the Bell Tower.’ A scholar. On the pilgrim road, in raiding season. Saddle up."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe",
+        "vulnerary"
+      ],
+      "name": "Skarn",
+      "boss": true,
+      "ai": "stationary",
+      "bonus": {
+        "hp": 4,
+        "str": 1
+      }
+    },
+    {
+      "spawn": "b1",
+      "classId": "brigand",
+      "level": 1,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "b2",
+      "classId": "brigand",
+      "level": 1,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "b3",
+      "classId": "fighter",
+      "level": 1,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "b4",
+      "classId": "brigand",
+      "level": 2,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "a1",
+      "classId": "archer",
+      "level": 1,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "b5",
+      "classId": "fighter",
+      "level": 2,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r2a",
+      "classId": "brigand",
+      "level": 1,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 2,
+      "spawn": "r2b",
+      "classId": "brigand",
+      "level": 1,
+      "items": [
+        "iron_axe"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "vulnerary",
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "You came! Take this, for your wounded.",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "gold": 300,
+      "lines": [
+        {
+          "speaker": "Farmer",
+          "side": "right",
+          "text": "They were after the tithe. Better you have it than them."
+        }
+      ]
+    }
+  ],
+  "chests": [],
+  "music": {
+    "player": "highland"
+  }
+}

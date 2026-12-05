@@ -1,0 +1,186 @@
+{
+  "id": "bt2",
+  "title": "A Scholar on the Road",
+  "map": "bt2",
+  "act": 0,
+  "backdrop": "forest",
+  "par": 8,
+  "world": {
+    "x": 214,
+    "y": 74
+  },
+  "gold": 1000,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "slim_sword",
+    "iron_bow"
+  ],
+  "next": "bt3",
+  "objective": {
+    "type": "escort",
+    "unit": "malachar",
+    "at": "gate"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Escort: Malachar walks to the Bell Tower's gate on his own, in the ally phase, and waits wherever enemies could reach him. If he falls, the chapter is lost."
+    }
+  ],
+  "recruits": [
+    "kell"
+  ],
+  "intro": [
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "Captain Ansa. Forgive the bother. The king wants my report from the Bell Tower's library, and he worries.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "He's right to. Pilgrims in grey have been seen on this road. They don't pray where anyone can see."
+    },
+    {
+      "speaker": "Kell",
+      "side": "right",
+      "text": "Pilgrims, she says. I've robbed pilgrims. These ones robbed me back, and took my partner while they were at it.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Then walk with us, thief, and you can ask them for him."
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "I'll keep to the road and keep my head down. Scholars are good at both."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "The Bell Tower. Thank you, all of you. I'll mention the Northwatch to the king.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Kell",
+      "side": "right",
+      "text": "No sign of my partner. Only those grey robes, singing as they died.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Malachar",
+      "side": "right",
+      "text": "Singing? How curious. The old books speak of a temple under the mountain where they sing like that."
+    },
+    {
+      "speaker": "Ansa",
+      "side": "left",
+      "text": "Then I hope your books are wrong."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "p1",
+      "classId": "shaman",
+      "level": 2,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "p2",
+      "classId": "monk",
+      "level": 2,
+      "items": [
+        "spark"
+      ]
+    },
+    {
+      "spawn": "p3",
+      "classId": "mercenary",
+      "level": 2,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "p4",
+      "classId": "fighter",
+      "level": 2,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "p5",
+      "classId": "archer",
+      "level": 2,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "p6",
+      "classId": "shaman",
+      "level": 2,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "p7",
+      "classId": "mercenary",
+      "level": 3,
+      "items": [
+        "iron_sword"
+      ]
+    }
+  ],
+  "allies": [
+    {
+      "spawn": "malachar",
+      "classId": "mage",
+      "level": 3,
+      "items": [],
+      "name": "Malachar",
+      "bonus": {
+        "hp": 18,
+        "def": 5,
+        "res": 6
+      }
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r2a",
+      "classId": "fighter",
+      "level": 2,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r2b",
+      "classId": "thief",
+      "level": 2,
+      "items": [
+        "iron_sword"
+      ]
+    }
+  ],
+  "villages": [],
+  "chests": [],
+  "music": {
+    "player": "highland"
+  }
+}

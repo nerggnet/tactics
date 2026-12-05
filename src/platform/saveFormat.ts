@@ -100,6 +100,7 @@ const campaign = z.strictObject({
   rules: z.strictObject({ ironman: z.boolean().optional(), frugal: z.boolean().optional() }).optional(),
   lost: z.string().optional(),
   sequel: z.boolean().optional(),
+  prequel: z.boolean().optional(),
   trials: z
     .strictObject({
       run: trialsRun.optional(),

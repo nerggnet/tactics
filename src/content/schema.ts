@@ -270,8 +270,10 @@ export const chapterFileSchema = z.strictObject({
   /**
    * 2: a chapter of The Regent's Shadow (3.0), the follow-up campaign played from a finished
    * one. Its chapters form their own road, numbered on from the first campaign's last chapter.
+   * 0: a chapter of Before the Throne (4.0), the prequel: a campaign of its own, with its own
+   * army, numbered from 1.
    */
-  act: z.literal(2).optional(),
+  act: z.union([z.literal(0), z.literal(2)]).optional(),
   /**
    * A fork in the road: chapters the army may march to instead of `next` (the world map
    * offers them all). Each route must rejoin the others, after as many chapters.
