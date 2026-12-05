@@ -324,6 +324,8 @@ export const chapterFileSchema = z.strictObject({
   backdrop: z.enum(BACKDROPS).optional(),
   /** Weather on the map, for show (2.6): heavy snow or a few flakes. */
   weather: z.enum(["snow", "flurries"]).optional(),
+  /** A sound under the music (3.3): bells. Weather, storms and tides bring their own. */
+  ambience: z.enum(["bells"]).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */
   fog: z.boolean().default(false),
   /** Units (from units.json) that join the army at the start of this chapter. */

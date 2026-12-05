@@ -308,4 +308,94 @@ export const SONGS = {
       ],
     };
   },
+  // The Regent's Shadow (3.3): the north of Varnhold in winter. B minor, flute and bells over
+  // harp and soft strings, a slow tread of drums in the snow.
+  north: () => {
+    const chords = parseChords("Bm G D A Bm G Em F# G D A Bm G Em F# F#");
+    const melody = parseMelody(`
+      F#5:3 E5:1 D5:2 B4:2 | D5:2 E5:2 G5:4 | F#5:3 A5:1 F#5:2 D5:2 | E5:6 r:2 |
+      B5:3 A5:1 F#5:2 D5:2 | G5:2 F#5:2 E5:2 D5:2 | E5:3 F#5:1 G5:2 B5:2 | A#5:6 r:2 |
+      B5:3 A5:1 G5:2 D5:2 | F#5:2 A5:2 D6:4 | C#6:3 B5:1 A5:2 E5:2 | F#5:6 D5:2 |
+      G5:3 F#5:1 E5:2 D5:2 | E5:2 G5:2 B5:4 | C#6:3 B5:1 A#5:2 F#5:2 | F#5:6 r:2`);
+    return {
+      bpm: 100,
+      bars: 16,
+      parts: [
+        { inst: "flute", notes: melody, gain: 0.46, pan: 0.15, send: 0.4 },
+        { inst: "bell", notes: melody, octave: 1, gain: 0.06, pan: -0.3, send: 0.6 },
+        { inst: "strings", notes: pads(chords, { center: 57 }), gain: 0.13, pan: -0.25, send: 0.45, opts: { attack: 0.3 } },
+        { inst: "pluck", notes: arpeggio(chords, { center: 62, steps: 2, shape: [0, 1, 2, 1, 3, 2, 1, 2] }), gain: 0.18, pan: 0.4, send: 0.35 },
+        { inst: "bass", notes: bassLine(chords, [[0, 2, 1], [2, 2, 5]], 35), gain: 0.32, send: 0.1 },
+      ],
+      drums: {
+        hits: drums(16, { k: "x.......x.......", h: "....x.......x..." }, {
+          7: { T: "x.......x...x.x." },
+          15: { T: "x...x...x.x.x.x.", c: "x..............." },
+        }),
+        gains: { k: 0.4, h: 0.07, T: 0.35, c: 0.16 },
+      },
+    };
+  },
+
+  // The Bell Tower and the Sunken Cloister: a slow chant in D phrygian, choir and organ,
+  // bells, timpani like a far-off door.
+  temple: () => {
+    const chords = parseChords("Dm Eb Dm C Dm Eb Gm A Bb Gm Dm Eb Dm C A A");
+    const melody = parseMelody(`
+      D5:4 F5:2 A5:2 | G5:4 Eb5:4 | F5:3 E5:1 D5:4 | E5:2 G5:2 C5:4 |
+      A5:4 F5:2 D5:2 | Bb5:4 G5:2 Eb5:2 | D5:2 G5:2 Bb5:4 | A5:6 r:2 |
+      D6:3 C6:1 Bb5:2 F5:2 | G5:4 D5:4 | F5:2 A5:2 D6:4 | Eb6:3 D6:1 Bb5:2 G5:2 |
+      A5:4 F5:4 | G5:2 E5:2 C5:4 | C#5:3 E5:1 A5:4 | A4:6 r:2`, { octave: -1 });
+    return {
+      bpm: 80,
+      bars: 16,
+      parts: [
+        { inst: "choir", notes: melody, gain: 0.3, pan: 0.05, send: 0.55 },
+        { inst: "bell", notes: melody, octave: 1, gain: 0.08, pan: 0.35, send: 0.6 },
+        { inst: "organ", notes: pads(chords, { center: 55, every: 2 }), gain: 0.12, pan: -0.3, send: 0.45 },
+        { inst: "pad", notes: pads(chords, { center: 62 }), gain: 0.09, pan: 0.3, send: 0.55 },
+        { inst: "bass", notes: bassLine(chords, [[0, 4, 1]], 33), gain: 0.34, send: 0.15 },
+      ],
+      drums: {
+        hits: drums(16, { T: "X..............." }, {
+          7: { T: "X.......x.x....." },
+          15: { T: "X...x...X...x.x." },
+        }),
+        gains: { T: 0.4 },
+      },
+    };
+  },
+
+  // Orvel the Pale, in the Temple Below: F# minor, brass and choir over a racing ostinato.
+  orvel: () => {
+    const chords = parseChords("F#m D E C#m F#m D B C# D E F#m C#m D B C# C#7");
+    const melody = parseMelody(`
+      F#5:2 C#5:2 F#5:1 G#5:1 A5:2 | F#5:3 D5:1 A4:4 | B4:2 E5:2 G#5:2 B5:2 | G#5:2 E5:2 C#5:4 |
+      F#5:2 A5:2 C#6:3 B5:1 | A5:2 F#5:2 D5:4 | D#5:2 F#5:2 B5:2 A5:2 | G#5:6 F5:2 |
+      A5:3 F#5:1 D5:2 A5:2 | B5:3 G#5:1 E5:2 B4:2 | C#6:2 A5:2 F#5:2 C#5:2 | E5:3 D#5:1 C#5:2 G#5:2 |
+      F#5:2 A5:2 D6:3 C#6:1 | B5:2 F#5:2 D#5:4 | F5:2 G#5:2 C#6:4 | B5:2 G#5:2 F5:2 C#5:2`, { octave: -1 });
+    return {
+      bpm: 152,
+      bars: 16,
+      parts: [
+        { inst: "brass", notes: melody, gain: 0.5, pan: 0, send: 0.25 },
+        { inst: "lead", notes: melody, gain: 0.12, pan: -0.15, send: 0.2, opts: { duty: 0.125, cutoff: 3200 }, octave: 1 },
+        { inst: "choir", notes: pads(chords, { center: 64 }), gain: 0.13, pan: 0.3, send: 0.45 },
+        { inst: "organ", notes: pads(chords, { center: 54, every: 2 }), gain: 0.11, pan: -0.3, send: 0.35 },
+        { inst: "staccato", notes: ostinato(chords, { pattern: [0, 12, 7, 12, 0, 12, 8, 12], low: 42 }), gain: 0.17, pan: 0.25, send: 0.15 },
+        { inst: "bass", notes: bassLine(chords, [[0, 0.5, 1], [0.5, 0.5, 1], [1, 0.5, 8], [1.5, 0.5, 1], [2, 0.5, 1], [2.5, 0.5, 5], [3, 0.5, 1], [3.5, 0.5, 8]], 34), gain: 0.4, send: 0.05 },
+      ],
+      drums: {
+        hits: drums(16, { k: "x.x...x.x.x...x.", s: "....x.......x...", h: "xxxxxxxxxxxxxxxx" }, {
+          0: { c: "x...............", T: "X..............." },
+          3: { t: "........x.x.x.x." },
+          7: { t: "x.x.x.x.x.x.xxxx", s: "................" },
+          8: { c: "x...............", T: "X..............." },
+          11: { t: "........x.x.x.x." },
+          15: { T: "x.x.x.x.X.X.X.X.", s: "............xxxx" },
+        }),
+        gains: { k: 0.6, s: 0.4, h: 0.08, c: 0.28, t: 0.38, T: 0.5 },
+      },
+    };
+  },
 };

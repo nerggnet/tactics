@@ -151,10 +151,17 @@ wrap around and the loop is seamless; its exact loop length goes into
 | `highland` | player phase on the mountain road (Wolfspine Abbey to Highgate): a march in D dorian |
 | `coast` | player phase on the coast road (chapters 7–10, Low Tide): a shanty in A minor |
 | `desert` | player phase in the Glass Desert and the Singing Dunes: E phrygian, flute and hand drums |
+| `north` | player phase on the roads of The Regent's Shadow (snow and the north): B minor, flute and bells |
+| `temple` | player phase in the Bell Tower and the Sunken Cloister: a chant in D phrygian, choir and organ |
+| `orvel` | enemy phase in the Temple Below, against Orvel: F# minor, brass and choir |
 | `finale` | player phase in the final chapter |
 | `ending` | the final outro, the epilogue and "The End" |
 
 A chapter picks its phase music with `"music": { "player": "finale", "enemy": "boss" }`.
+Under the music, battles play a quiet **ambience** (3.3), synthesized in `audio.ts` with no
+files: wind while a sandstorm blows, surf in a tide chapter, a hiss of snow in snowy chapters
+(`weather`), and far-off bells in chapters with `"ambience": "bells"`. It follows the sound
+volume.
 Music files are decoded once and looped gaplessly (an optional `<track>.json` with
 `{ "loop": seconds }` sets the loop end), with a short crossfade between tracks. Any track
 or effect without a file falls back to the built-in chiptune synthesizer

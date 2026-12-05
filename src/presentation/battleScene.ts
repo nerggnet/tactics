@@ -20,7 +20,8 @@ import type { Faction, GameData, GameState, Pos, StaffDef, UnitState } from "../
 import { chapterTag } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { MoveAlong } from "./animations";
-import { audio } from "./audio";
+import { audio, type Ambience } from "./audio";
+import { ambienceFor } from "./battle/ambience";
 import { isTrack, type Track } from "./songs";
 import type { BattleHandle } from "./commands";
 import { HOLD_B_FACTOR, SPEED_FACTOR, type AnimationSpeed, type BattleScenes } from "./settings";
@@ -69,6 +70,8 @@ export type BattleCallbacks = {
   readonly ironman?: boolean;
   /** Snow on the map (the chapter's weather; none on a Proving Ground). */
   readonly weather?: Weather | null;
+  /** The chapter's own sound under the music (none on a Proving Ground). */
+  readonly ambience?: Ambience | null;
 };
 
 export class BattleScene implements Scene {
@@ -163,6 +166,7 @@ export class BattleScene implements Scene {
     this.focusFirstReadyUnit(true);
     this.enterMode({ kind: "title", remaining: TITLE_MS });
     audio.music(this.phaseMusic(this.state.phase));
+    this.updateAmbience();
   }
 
   // -------------------------------------------------------------------------
@@ -607,6 +611,7 @@ export class BattleScene implements Scene {
 
     const finish = () => {
       this.map.syncUnits(this.state);
+      this.updateAmbience();
       const ended = result.events.find((e) => e.type === "battle-ended");
       const phase = result.events.find((e) => e.type === "phase-started");
       if (ended) this.enterMode({ kind: "ended", outcome: ended.outcome });
@@ -636,6 +641,11 @@ export class BattleScene implements Scene {
     );
     if (anims.length === 0) finish();
     else this.enterMode({ kind: "playback", anims, then: finish });
+  }
+
+  /** The weather sound for the battle as it stands (a storm comes and goes). */
+  private updateAmbience(): void {
+    audio.ambience(this.state.outcome === "ongoing" ? ambienceFor(this.state, this.callbacks.weather ?? null, this.callbacks.ambience ?? null) : null);
   }
 
   /** The chapter's music for a phase: enemy phases get the enemy track, the others the player's. */
@@ -737,6 +747,7 @@ export class BattleScene implements Scene {
       effects: { ...this.map.mapFx.debugInfo(), movingTiles: this.map.movingTiles },
       hint: this.hud.hint.current,
       log: [...this.log],
+      ambience: audio.currentAmbience,
       marked: [...this.marked],
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },

@@ -5,6 +5,9 @@
   "act": 2,
   "backdrop": "bridge",
   "par": 7,
+  "music": {
+    "player": "north"
+  },
   "world": {
     "x": 228,
     "y": 40

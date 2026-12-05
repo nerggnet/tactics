@@ -5,6 +5,9 @@
   "act": 2,
   "backdrop": "forest",
   "par": 8,
+  "music": {
+    "player": "north"
+  },
   "world": {
     "x": 212,
     "y": 28

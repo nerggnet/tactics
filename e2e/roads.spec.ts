@@ -113,3 +113,13 @@ test("in the Charcoal Road Hanne walks toward the road by herself in the ally ph
   expect(moved && moved.pos.x > hanne.pos.x).toBe(true); // on her way east
   expect(errors).toEqual([]);
 });
+
+test("Snowblind Pass hisses with snow under the music", async ({ page }) => {
+  const errors = await openGame(page, "chapter=hl8");
+  await waitFor(page, "dialogue");
+  await press(page, "Enter"); // skip the intro
+  await waitFor(page, "prep");
+  await press(page, "ArrowUp", "x"); // Fight!
+  expect((await waitFor(page, "battle", "browse")).battle!.ambience).toBe("snow");
+  expect(errors).toEqual([]);
+});

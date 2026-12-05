@@ -208,7 +208,9 @@ and gape on the lines that call for it), and every chapter's intro and outro pla
 painted scene of the place: the bridge, the fort, the pass, the palace, a ship's deck, the
 mine, the throne room and more.
 
-**Living maps:** rivers and the sea ripple, snow falls in the mountains (thickest in
+**Living maps:** you can hear the weather under the music (wind in a sandstorm, surf where a
+tide comes and goes, snow in the mountains, bells in the monastery), and The Regent's
+Shadow has three songs of its own. Rivers and the sea ripple, snow falls in the mountains (thickest in
 Snowblind Pass), sand streams across the map while a sandstorm blows, a tide washes in from
 the sea a row at a time and drains back the same way, and smoke rises from villages raiders
 have burned.

@@ -301,6 +301,7 @@ export class Game {
     }
     this.scene = scene;
     this.stage.addChild(scene.root);
+    if (!(scene instanceof BattleScene)) audio.ambience(null);
     if (scene instanceof BattleScene || music === "keep") return;
     audio.music(music ?? (scene instanceof DialogueScene ? "story" : scene instanceof PrepScene ? "prep" : "title"));
   }
@@ -585,6 +586,7 @@ export class Game {
         onDefeat: () => this.run(() => this.leaveBattle().then(defeated)),
         ironman,
         weather: skirmish?.ground ? null : (this.content.chapters[chapterId]?.weather ?? null),
+        ambience: skirmish?.ground ? null : (this.content.chapters[chapterId]?.ambience ?? null),
         onSuspend: this.slot
           ? (state) =>
               this.run(async () => {

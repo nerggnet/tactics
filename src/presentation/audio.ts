@@ -40,6 +40,12 @@ const MUSIC_LOOPS = new Map(
   ),
 );
 
+/**
+ * A quiet loop under the music for the weather (3.3), synthesized: wind in a sandstorm, a hiss
+ * of snow, surf where a tide comes and goes, and far-off bells. It follows the sound volume.
+ */
+export type Ambience = "wind" | "snow" | "surf" | "bells";
+
 type Tone = { wave: OscillatorType | "noise"; from: number; to?: number; at?: number; dur: number; gain?: number };
 
 /** Synthesized effects: each is a few short tones (frequencies in Hz, times in seconds). */
@@ -82,6 +88,8 @@ const FILE_MUSIC_LEVEL = 0.5; // rendered music files (mastered to about -14 LUF
 const SFX_LEVEL = 0.35; // synthesized effects
 const FILE_SFX_LEVEL = 1.6; // effect files (already levelled per effect; the sfx bus is at SFX_LEVEL)
 const CROSSFADE_S = 0.6;
+/** The ambience bus, relative to the effects bus. */
+const AMBIENCE_LEVEL = 0.55;
 const LOOKAHEAD_S = 0.15;
 
 class AudioEngine {
@@ -101,6 +109,12 @@ class AudioEngine {
   private fileMusic: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
   private readonly musicBuffers = new Map<string, Promise<AudioBuffer | null>>();
 
+  private ambienceWanted: Ambience | null = null;
+  /** The ambience playing, and how to fade it out. */
+  private ambiencePlaying: { kind: Ambience; stop: () => void } | null = null;
+  /** Four seconds of noise for the ambience loops (the effects' half second would flutter). */
+  private longNoise: AudioBuffer | null = null;
+
   /** Starts audio; call from a user gesture (any key press). Safe to call repeatedly. */
   unlock(): void {
     if (typeof AudioContext === "undefined") return;
@@ -116,6 +130,105 @@ class AudioEngine {
     }
     if (this.ctx.state === "suspended") void this.ctx.resume();
     if (this.wanted && this.playing !== this.wanted) this.startMusic(this.wanted);
+    if (this.ambienceWanted && this.ambiencePlaying?.kind !== this.ambienceWanted) this.startAmbience(this.ambienceWanted);
+  }
+
+  /** Switches the weather sound (null = none). Starts once audio is unlocked. */
+  ambience(kind: Ambience | null): void {
+    this.ambienceWanted = kind;
+    if (this.ambiencePlaying?.kind === kind) return;
+    this.ambiencePlaying?.stop();
+    this.ambiencePlaying = null;
+    if (kind && this.ctx) this.startAmbience(kind);
+  }
+
+  /** The ambience being played (for tests: null before audio is unlocked). */
+  get currentAmbience(): Ambience | null {
+    return this.ambienceWanted;
+  }
+
+  private startAmbience(kind: Ambience): void {
+    const ctx = this.ctx!;
+    this.ambiencePlaying?.stop();
+    const bus = ctx.createGain();
+    const now = ctx.currentTime;
+    bus.gain.setValueAtTime(0, now);
+    bus.gain.linearRampToValueAtTime(AMBIENCE_LEVEL, now + 1.5);
+    bus.connect(this.sfxGain!);
+    const sources: AudioScheduledSourceNode[] = [];
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    /** Looping noise through a filter, its level (and the filter) swaying with slow LFOs. */
+    const noise = (type: BiquadFilterType, freq: number, q: number, level: number, sway: number, rate: number, sweep = 0) => {
+      this.longNoise ??= this.makeNoise(ctx, 4);
+      const src = ctx.createBufferSource();
+      src.buffer = this.longNoise;
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+      const amp = ctx.createGain();
+      amp.gain.value = level;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = rate;
+      const depth = ctx.createGain();
+      depth.gain.value = sway;
+      lfo.connect(depth).connect(amp.gain);
+      if (sweep) {
+        const lfo2 = ctx.createOscillator();
+        lfo2.frequency.value = rate * 0.61;
+        const width = ctx.createGain();
+        width.gain.value = sweep;
+        lfo2.connect(width).connect(filter.frequency);
+        lfo2.start();
+        sources.push(lfo2);
+      }
+      src.connect(filter).connect(amp).connect(bus);
+      src.start();
+      lfo.start();
+      sources.push(src, lfo);
+    };
+
+    if (kind === "wind") {
+      noise("bandpass", 520, 0.8, 0.55, 0.35, 0.13, 320);
+      noise("highpass", 2600, 0.5, 0.08, 0.05, 0.21);
+    } else if (kind === "snow") {
+      noise("highpass", 3800, 0.5, 0.12, 0.04, 0.05);
+      noise("bandpass", 300, 0.6, 0.1, 0.06, 0.07, 80);
+    } else if (kind === "surf") {
+      noise("lowpass", 650, 0.6, 0.32, 0.3, 0.11, 250);
+    } else {
+      // A bell every few seconds: a struck tone with inharmonic partials, far away.
+      const notes = [392, 523.25, 440, 349.23];
+      let i = 0;
+      let next = now + 0.8;
+      const strike = () => {
+        while (next < ctx.currentTime + 1) {
+          const f = notes[i % notes.length]!;
+          for (const [ratio, gain, decay] of [[1, 0.22, 3.5], [2.76, 0.08, 2], [5.4, 0.04, 1.2]] as const) {
+            this.tone(ctx, bus, { wave: "sine", from: f * ratio, dur: decay, gain }, next);
+          }
+          i++;
+          next += i % 4 === 0 ? 7 : 3.2;
+        }
+      };
+      strike();
+      timer = setInterval(strike, 250);
+    }
+
+    this.ambiencePlaying = {
+      kind,
+      stop: () => {
+        if (timer) clearInterval(timer);
+        const t = ctx.currentTime;
+        bus.gain.cancelScheduledValues(t);
+        bus.gain.setValueAtTime(bus.gain.value, t);
+        bus.gain.linearRampToValueAtTime(0, t + 1);
+        for (const src of sources) src.stop(t + 1.05);
+        setTimeout(() => bus.disconnect(), 1500);
+      },
+    };
   }
 
   setVolumes(music: number, sfx: number): void {
@@ -291,8 +404,8 @@ class AudioEngine {
     src.stop(at + t.dur + 0.02);
   }
 
-  private makeNoise(ctx: AudioContext): AudioBuffer {
-    const buffer = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
+  private makeNoise(ctx: AudioContext, seconds = 0.5): AudioBuffer {
+    const buffer = ctx.createBuffer(1, Math.round(ctx.sampleRate * seconds), ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     return buffer;

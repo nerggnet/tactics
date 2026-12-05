@@ -40,8 +40,10 @@
   },
   "fog": true,
   "music": {
+    "player": "temple",
     "enemy": "boss"
   },
+  "ambience": "bells",
   "hints": [
     {
       "on": "start",

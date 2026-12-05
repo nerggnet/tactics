@@ -5,6 +5,10 @@
   "act": 2,
   "backdrop": "keep",
   "par": 9,
+  "music": {
+    "player": "temple"
+  },
+  "ambience": "bells",
   "world": {
     "x": 226,
     "y": 60
