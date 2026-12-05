@@ -1,10 +1,12 @@
 # Velden: The Serpent's Throne — Design Document
 
-*Status: 3.0 — the 2.0 and 3.0 roadmaps done: a 13-chapter campaign on two roads
-(21 chapters with the four side chapters) and The Regent's Shadow, an eight-chapter
-follow-up; supports, shop, branching promotions with class skills, a world map with
-skirmishes and Proving Grounds, New Game+ and challenge rules, Extras; Classic/Casual/Hard
-modes, on the web (also phones) and on Windows/Linux. Last updated 2026-12-04.*
+*Status: 4.0 — the 2.0, 3.0 and 4.0 roadmaps done: a 13-chapter campaign on two roads
+(21 chapters with the four side chapters); The Regent's Shadow, an eight-chapter follow-up
+with four side chapters of its own; Before the Throne, a six-chapter prequel with its own
+army; the Trials and Today's Trial; supports, shop and forge, branching promotions with class
+skills, a world map with skirmishes and Proving Grounds, New Game+ and challenge rules,
+Extras; Classic/Casual/Hard modes, on the web (also phones) and on Windows/Linux. Release
+notes for every version are in [releases/](releases/). Last updated 2026-12-05.*
 
 ## 1. Vision
 
@@ -723,7 +725,9 @@ Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
     (→ preparations → battle → summary → world map)
   → next chapter, or after the last one the epilogue: one page per surviving character
     (their `ending` in units.json), then "The End" naming the fallen
-  → Continue on a finished slot: The Regent's Shadow / Replay a chapter / New Game+
+  → Continue on a finished slot: The Regent's Shadow / The Trials / Today's Trial /
+    Replay a chapter / New Game+
+Extras → Before the Throne (once any slot has finished a campaign) → New Game in a slot
 ```
 
 **The Regent's Shadow (3.0).** Chapters with `"act": 2` form a second road

@@ -13,15 +13,17 @@ the rules and architecture, the [README](README.md) for features and commands, a
 npm run dev            # dev server, http://localhost:5173
 npm run typecheck      # tsc for src and e2e
 npm test               # Vitest: engine, content, presentation logic
-npm run balance        # simulated Classic and Hard campaigns (CI fails on dead ends)
+npm run balance        # simulated campaigns: every road, the Shadow, Hard, the prequel (CI fails on dead ends)
 npm run sim            # full-campaign simulation report (SIM_MODE=hard for Hard)
 npm run sim:trials     # the simulation climbs ten floors of the Trials (Classic and Hard)
 npm run fixtures       # write this version's saves to src/platform/fixtures/ (releases)
 npm run e2e            # Playwright against the production build (about 1.5 min)
 npx playwright test e2e/fight.spec.ts   # a single e2e file
 npm run art            # regenerate assets/ from tools/pixelart
-npm run map -- plan maps/ch1.json         # a map as an editable text plan (build: back to Tiled)
-node tools/audio/render.mjs <names>     # render sounds
+npm run audio          # render all music and sound effects into assets/ (needs lame)
+npm run map -- plan maps/ch1.json         # a map as an editable text plan
+npm run map -- build plan.txt maps/ch1.json   # a plan back into a Tiled map
+node tools/audio/render.mjs <names>     # render only these sounds
 ```
 
 Rust/Tauri: put the toolchain on PATH first:
@@ -36,7 +38,11 @@ Rust/Tauri: put the toolchain on PATH first:
   helpers in `presentation/battle/`: modes, HUD, unit actions, item menus, enemy turn,
   playback and the battle screen.
 - `src/content/` holds the Zod schemas and loaders for `content/*.json` and `maps/*.json`
-  (Tiled), plus battle setup and the campaign (`campaign.ts`: Classic, Casual and Hard).
+  (Tiled), plus battle setup and the campaign (`campaign.ts`: Classic, Casual and Hard; the
+  first campaign, The Regent's Shadow and the prequel), skirmishes and generated maps
+  (`skirmish.ts`, `mapgen.ts`), the Forge (`forge.ts`) and the Trials (`trials.ts`).
+- Chapters belong to a campaign by `act`: none for the first, `2` for The Regent's Shadow,
+  `0` for Before the Throne. A final chapter has `gold: 0`, and par must fit the turn limit.
 - `src/platform/` holds saves (versioned and validated), updates and storage. When the
   shape of a save changes, bump `SAVE_VERSION` and add a migration, or add optional fields.
   Settings (`presentation/settings.ts`) give newer fields defaults. Saves written by
@@ -65,8 +71,10 @@ When asked to "bump the version, tag and publish a release":
 1. Write `docs/releases/vX.Y.Z.md`: player-facing notes, in the style of earlier ones.
 2. Bump the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`
    and the `tactics` entry in `src-tauri/Cargo.lock`, then run `npm install --package-lock-only`.
-   If saves hold anything new since the last fixtures, run `npm run fixtures` too.
-3. Commit "Release X.Y.Z", tag `vX.Y.Z`, push the commit and the tag.
+   If saves hold anything new since the last fixtures, run `npm run fixtures` too, and add
+   the new folder to the list in `src/platform/saveFixtures.test.ts`.
+3. Commit "Release X.Y.Z" and push it. Wait for its CI run on `main` to pass (a later push
+   cancels it, so push nothing in between), then tag `vX.Y.Z` and push the tag. Only tag versions that are published.
 4. `release.yml` builds Windows (setup .exe) and Linux (AppImage). Then
    `scripts/publish-release.sh` renames the AppImage to `Velden-x86_64.AppImage`, checks
    the files and `latest.json`, and publishes. Watch the run; `release-retry.yml`

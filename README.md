@@ -1,11 +1,20 @@
 # Velden: The Serpent's Throne
 
-A turn-based tactics RPG in the spirit of classic handheld strategy games, written in TypeScript. Aren of Velden leads
-a small army through thirteen chapters, by the coast road or over the mountains, with four side chapters along the way,
-to win back the kingdom from the usurper on the Serpent's Throne; then, in *The Regent's Shadow*, eight more chapters
-with the same army a year later. Between battles: supports, a shop, branching
-promotions and class skills, a world map with skirmishes, and an Extras menu. See [docs/DESIGN.md](docs/DESIGN.md);
-[docs/ROADMAP-2.0.md](docs/ROADMAP-2.0.md) tells how 2.0 came about.
+A turn-based tactics RPG in the spirit of classic handheld strategy games, written in TypeScript.
+
+- **The Serpent's Throne:** Aren of Velden leads a small army through thirteen chapters, by
+  the coast road or over the mountains, with four side chapters along the way, to win back
+  the kingdom from the usurper on the throne.
+- **The Regent's Shadow:** eight more chapters with the same army a year later, and four side
+  chapters of its own.
+- **Before the Throne:** a six-chapter prequel set twenty years earlier, with its own army.
+- **The Trials:** an endless climb of generated floors for a finished army, and Today's
+  Trial, the same climb for everyone on a given day.
+
+Between battles: supports, a shop and a forge, branching promotions and class skills, a
+world map with skirmishes and Proving Grounds, New Game+ and an Extras menu. The rules and
+the architecture are in [docs/DESIGN.md](docs/DESIGN.md); what changed in each version is in
+[docs/releases/](docs/releases/).
 
 **Play it:** https://nerggnet.github.io/tactics/ (deployed automatically on every push to `main`)
 
@@ -29,7 +38,7 @@ The same game runs as a native desktop app via [Tauri](https://tauri.app/), with
 stored as JSON files in the app's data folder (on macOS:
 `~/Library/Application Support/io.github.nerggnet.tactics/saves/`).
 
-**Downloads:** pushing a version tag (`git tag v0.7.0 && git push origin v0.7.0`) builds
+**Downloads:** pushing a version tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) builds
 the Windows and Linux versions on GitHub Actions and publishes them as a release
 (`scripts/publish-release.sh`). On Linux the **AppImage** runs on any distribution
 (`chmod +x Velden-x86_64.AppImage && ./Velden-x86_64.AppImage`), with GStreamer bundled for
@@ -71,7 +80,7 @@ These are mGBA's default keys; change them under Options → Controls.
 | X | A | Select unit, confirm destination, choose menu option, confirm attack target; on an enemy: mark its move/attack range (several at once; B clears them) |
 | Z / Esc | B | Cancel / back |
 | A | L | Jump to next ready unit |
-| Enter | Start | Map menu (Objective, Log, Suspend, End Turn) |
+| Enter | Start | Map menu (Objective, Log, Rewind in Casual, Suspend, Options, End Turn) |
 | S | R | Stat screen for the unit under the cursor (↑↓ switches unit) |
 | Backspace | Select | Toggle enemy threat zone (everything enemies can reach and attack) |
 
@@ -125,13 +134,13 @@ and default to the unit under the cursor.
 | Command | |
 |---|---|
 | `units [player\|enemy\|ally]`, `stats [unit]`, `objective` | Inspect the battle: units, stats/items/growths, objective, turn and RNG |
-| `heal [unit\|all]`, `refresh [unit\|all]` | Full HP; let units act again |
+| `heal [unit\|all\|enemies]`, `refresh [unit\|all]` | Full HP; let units act again |
 | `level [unit] [n]`, `set [unit] <stat> <n>`, `give [unit] <item>` | Level up (rolling growths), set a stat (or `sleep` turns), give an item |
 | `items [kind\|text]` | List the items `give` takes, with their ids: all, one kind (`items swords`, `items staves`, `items weapons`) or matching text (`items silver`) |
 | `move [unit] <x> <y>`, `kill <unit\|enemies\|boss>`, `win`, `fog [on\|off]` | Teleport, remove units, win now, toggle fog of war |
 | `instantlevel [on\|off]` | Every action that gives EXP (fighting, healing, staffs) gives at least a full level, from now on in the campaign (until switched off) |
 | `restart` | Back to the chapter's preparations |
-| `chapter [n]`, `epilogue [fallen…]`, `speed <normal\|fast\|instant>` | Jump to a chapter or the ending (not saved); animation speed |
+| `chapter [id\|n]`, `epilogue [fallen…]`, `speed <normal\|fast\|instant>` | Jump to a chapter or the ending (not saved); animation speed |
 
 Cheats change the battle in progress. Any command that changes it (not `units`, `stats`
 or `objective`) marks the battle, and when the chapter is won the campaign is marked for
@@ -150,6 +159,18 @@ to the start of one of the last five turns (while it's running: a resumed battle
 them). `SIM_MODE=hard npm run sim` simulates Hard mode; the CI balance
 check also plays four Hard campaigns and fails if any chapter becomes a dead end.
 
+The title screen offers **New Game** and **Continue** with three save slots, plus
+**Resume Chapter** after a Suspend (map menu). The campaign is saved automatically after
+each victory. In Classic and Hard, fallen units are gone for good, and their items go to the
+convoy. In the browser, saves live in that browser's storage for the site.
+
+Before each battle, the **preparations** screen lets you choose who deploys and move
+items between units and the convoy.
+
+Unit commands appear when they apply, the likeliest first: Seize, Escape or Talk (recruit
+some enemies), then Attack, Staff and Wait, then Visit (villages), Shop (shops on the map),
+Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use, equip, discard;
+a Mentor Crest promotes at level 10+), Trade and Supply (convoy).
 
 **Battle scenes:** fights play on a close-up battle screen, drawn pixel for pixel: both
 fighters in scenery that matches the terrain (forest, mountains, desert, sea, castle halls),
@@ -172,7 +193,6 @@ New to the game? **How to Play** on the title screen explains the goal, the cont
 a turn, combat and the preparations in seven short pages, and the first chapters show tips
 the first time something new comes up (selecting and moving, the forecast, the enemy phase,
 and each new kind of objective).
-
 
 **World map and skirmishes:** after each chapter's summary (and on *Continue*) a map of
 Velden and Varnhold shows the road so far. Choose the next chapter (pulsing yellow) or a
@@ -264,15 +284,6 @@ can walk to every enemy tile).
 chapter lost is the campaign lost, and there's no Rewind; skirmishes can still be lost) and
 **Frugal** (no shop and no free Armory).
 
-**Before the Throne (4.0):** once any slot has finished the campaign, **Extras → Before the
-Throne** starts the prequel in a save slot of its own: twenty years before Aren's war,
-Captain Ansa's Northwatch holds Varnhold's northern border. Six chapters, with a new army of
-eight (Ansa, Tobin, Mira, Gunnar, Sefa, Kell, Oda and Brannoc): raiders at a ford, a young
-scholar named Malachar escorted to the Bell Tower, the Wolfspine pass, a fevered queen and
-the halls under the mountain, and what Malachar found at the pale altar. It has its own
-epilogue; modes, Ironman and Frugal work as usual, and a finished prequel offers the Trials
-and Replay.
-
 **The Regent's Shadow (3.0):** once the ending has played, Continue on that slot offers *The
 Regent's Shadow*, a second campaign of eight chapters set a year later, played with the army
 as it ended (levels, items and supports; whoever fell stays fallen) and a purse topped up by
@@ -295,6 +306,15 @@ Aren falls or you end it, and the best floor is kept. **Today's Trial** is the s
 everyone on a given day (its maps and enemies are seeded by the date), with its own best.
 `npm run sim:trials` has the simulation climb ten floors.
 
+**Before the Throne (4.0):** once any slot has finished the campaign, **Extras → Before the
+Throne** starts the prequel in a save slot of its own: twenty years before Aren's war,
+Captain Ansa's Northwatch holds Varnhold's northern border. Six chapters, with a new army of
+eight (Ansa, Tobin, Mira, Gunnar, Sefa, Kell, Oda and Brannoc): raiders at a ford, a young
+scholar named Malachar escorted to the Bell Tower, the Wolfspine pass, a fevered queen and
+the halls under the mountain, and what Malachar found at the pale altar. It has its own
+epilogue; modes, Ironman and Frugal work as usual, and a finished prequel offers the Trials
+and Replay.
+
 **After the ending:** Continue on a finished campaign offers **Replay a chapter**: fight any
 chapter it won again with the army as it ended, for a better rank (the list keeps each
 chapter's best). Nothing else from a replay is kept, so deaths there don't count, and
@@ -305,7 +325,7 @@ stronger), on top of the mode. The units themselves start fresh.
 
 **Extras** (title screen): replay any support conversation seen in any campaign, listen to
 the soundtrack in the sound room, and browse a gallery of the characters you have met; the
-credits are there too. What you have unlocked is remembered even after a campaign is
+credits are there too, and Before the Throne once a campaign is finished. What you have unlocked is remembered even after a campaign is
 deleted, and travels with a backup.
 
 **Ranks and records:** every chapter ends with a rank from S to D: S for winning within the
@@ -315,18 +335,6 @@ objective show the turn against par ("Turn 3/8"). The summary also names who
 defeated the most enemies. Each unit keeps records (chapters, fights, enemies defeated),
 shown in the preparations screen's unit list and on its page of the ending, which also sums
 up the campaign's turns and ranks.
-
-The title screen offers **New Game** and **Continue** with three save slots, plus
-**Resume Chapter** after a Suspend (map menu). The campaign is saved automatically after
-each victory. Fallen units are gone for good; their items go to the convoy. In the browser, saves live in that browser's
-storage for the site.
-
-Before each battle, the **preparations** screen lets you choose who deploys and move
-items between units and the convoy.
-
-Unit commands appear when they apply: Attack, Staff, Talk (recruit some enemies), Visit
-(villages), Shop (shops on the map), Open (doors and chests, with keys), Rescue/Drop (carry an ally), Item (use,
-equip, discard; a Mentor Crest promotes at level 10+), Trade, Supply (convoy), Seize, Wait.
 
 **Classes and skills:** every class of your army has a skill, shown on the stat screen (R)
 and named in the forecast when it takes effect; its numbers are already in the forecast.
@@ -350,8 +358,10 @@ it's in reach.
 In dialogue, A advances and Start skips the scene. **Hold B** to fast-forward animations
 and enemy turns.
 
-**Options** (title screen or map menu): animation speed (Normal / Fast / Instant), music
-and sound volume, and key bindings. Settings are saved with your games.
+**Options** (title screen or map menu): animation speed (Normal / Fast / Instant), battle
+scenes, music and sound volume, touch controls, the developer console, text size, screen size
+(whole pixels or fill the window), colours, and key bindings. Settings are saved with your
+games.
 
 ## Art and audio
 
@@ -369,9 +379,10 @@ those characters fall, to see the alternative lines).
 ## End-to-end tests
 
 `npm run e2e` builds the game, serves it with `vite preview` and plays it in a real browser
-with Playwright (e2e/): startup, a turn with the keyboard, the phone layout with on-screen
-controls and tap-to-move, the console and cheat marks, backup export/import and the
-ending. The tests read the game's state through a small hook that only exists with `?e2e`
+with Playwright (e2e/): startup, battles and battle scenes, the phone layout with on-screen
+controls and tap-to-move, the console and cheat marks, backup export/import, autosave and
+offline play, the shop and supports, the world map and both roads, Extras, How to Play,
+living maps, the ending and New Game+, and whole campaigns from New Game to The End. The tests read the game's state through a small hook that only exists with `?e2e`
 in the URL. They run in CI before every deploy; locally, run `npx playwright install
 chromium` once, or point `E2E_BROWSER` at an installed Chromium-based browser.
 
@@ -389,11 +400,18 @@ line, optional recruits are talked over, Mentor Crests are used and unarmed unit
 from the convoy. It is a heuristic player — weaker than a good human — so read it for
 trends (level curve, attrition, weapon supply), not exact difficulty.
 
-`npm run balance` is a quick, deterministic version (four campaigns, about ten seconds)
-that CI runs before every deploy: it fails if a chapter is never won, no campaign reaches
-the ending, the army trails the enemies by more than six levels, or a unit is deployed
-without a usable weapon. If a deliberate change trips it, check `npm run sim` and adjust
-the limits in src/sim/balance.sim.ts.
+Options, as environment variables: `SIM_RUNS` (campaigns), `SIM_MODE=hard`, `SIM_ROUTE=2`
+(the mountain road), `SIM_SIDES=1` (play the side chapters that open; `all`: every one),
+`SIM_SKIRMISH=1` (fight every skirmish) and `SIM_SEQUEL=1` (go on into The Regent's Shadow).
+`npm run sim:trials` has finished armies climb ten floors of the Trials, Classic and Hard.
+
+`npm run balance` is a quick, deterministic version that CI runs before every deploy: every
+road (the first going on into The Regent's Shadow), four Hard campaigns and Before the
+Throne. It fails if a chapter is never won, no campaign reaches the ending, the army trails
+the enemies by too many levels, or a unit is deployed without a usable weapon. If a
+deliberate change trips it, check `npm run sim` and adjust the limits in
+src/sim/balance.sim.ts. A nightly workflow runs the full simulation on both roads in
+Classic and Hard, with side chapters, and a climb of the Trials.
 
 ## Editing content
 
@@ -404,7 +422,10 @@ by `npm test`; mistakes are reported with file and path. See
 
 To add a chapter: draw a map in Tiled using `maps/terrain-tileset.json` (add `deploy` and
 `spawn` objects), save it as `maps/<name>.json`, add `content/chapters/<id>.json`, and point
-the previous chapter's `next` at it.
+the previous chapter's `next` at it. A chapter's `act` says which campaign it belongs to (0:
+Before the Throne, 2: The Regent's Shadow, none: the first campaign). Maps can also be
+written as text: `npm run map -- plan maps/ch1.json` prints a map as an editable plan, and
+`npm run map -- build plan.txt maps/ch1.json` turns a plan back into a Tiled map.
 
 ## Contributing
 
