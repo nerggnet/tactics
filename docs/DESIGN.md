@@ -1,6 +1,6 @@
 # Velden: The Serpent's Throne — Design Document
 
-*Status: 4.0 — the 2.0, 3.0 and 4.0 roadmaps done: a 13-chapter campaign on two roads
+*Status: 4.0 — a 13-chapter campaign on two roads
 (21 chapters with the four side chapters); The Regent's Shadow, an eight-chapter follow-up
 with four side chapters of its own; Before the Throne, a six-chapter prequel with its own
 army; the Trials and Today's Trial; supports, shop and forge, branching promotions with class
@@ -888,18 +888,18 @@ Each milestone ends with something runnable.
 - Not done: code signing (Windows SmartScreen warns), macOS builds (paused; they need paid signing).
 
 ### 2.0 — The road between battles ✅
-- Planned in [ROADMAP-2.0.md](ROADMAP-2.0.md) and shipped as releases 1.1 to 2.0: records
+- Shipped as releases 1.1 to 2.0: records
   and chapter ranks, Casual rewind; supports (20 pairs); gold and the shop; branching
   promotions and class skills; the world map and skirmishes; the fork after chapter 6 with
   the mountain road, four side chapters and the escape, escort, thief, tide and sandstorm
   rules; music for each road; the Extras menu.
 - A whole-campaign end-to-end test (`e2e/campaign.spec.ts`) plays both roads from New Game
   to The End.
-- Not done (see the roadmap): shops on maps, a separate camp screen, enemy skills (the
+- Not done: shops on maps, a separate camp screen, enemy skills (the
   first and last came in 2.5).
 
 ### 3.0 — After the Throne ✅
-- Planned in [ROADMAP-3.0.md](ROADMAP-3.0.md) and shipped as releases 2.1 to 3.0: battle
+- Shipped as releases 2.1 to 3.0: battle
   scenes at full resolution with an animation per weapon (2.1); map tools, a trustworthy
   simulation and a nightly deep check (2.2); chapter select and New Game+ (2.3); generated
   maps, Proving Grounds and the Ironman and Frugal rules (2.4); enemy skills on Hard, boss
@@ -909,7 +909,7 @@ Each milestone ends with something runnable.
 - Not done: a translation (waiting for a language to be chosen) and code signing.
 
 ### 4.0 — Fewer clicks, more road ✅
-- Planned in [ROADMAP-4.0.md](ROADMAP-4.0.md) and shipped as releases 3.1 to 4.0: Wait after
+- Shipped as releases 3.1 to 4.0: Wait after
   Attack, marked enemy ranges, turn and par on screen, a battle log and target memory (3.1);
   squads, guards, Salves and caution on Hard (3.2); three songs for the Shadow and weather
   ambience (3.3); the Forge (3.4); the Trials and Today's Trial (3.5); four side chapters for
