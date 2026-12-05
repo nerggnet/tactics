@@ -2,6 +2,7 @@
 
 import { getItem, isConsumable } from "../engine/items";
 import { MAX_LEVEL } from "../engine/progression";
+import { escortees } from "../engine/objectives";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type Pos, type RankType, type Rect, type Stats, type UnitState } from "../engine/types";
 import { campaignAt, chapterNumber, deployedUnits, prepareChapter, type CampaignState } from "./campaign";
 import type { ChapterDef, GameContent } from "./load";
@@ -56,7 +57,7 @@ export function createBattle(
   const objective = resolveObjective(chapter, content);
   // The unit to escort walks to the goal on its own.
   const escorted = (u: UnitState): UnitState =>
-    objective.type === "escort" && u.id === objective.unitId ? { ...u, ai: u.ai ?? "travel", aiExit: objective.at } : u;
+    objective.type === "escort" && escortees(objective).includes(u.id) ? { ...u, ai: u.ai ?? "travel", aiExit: objective.at } : u;
   const allies = chapter.allies.filter(present).map((e) => escorted({ ...enemyUnit(content, chapter, e), id: allyId(e.spawn), faction: "ally" as const }));
   const tide = chapter.tide ? rectTiles(parsed.objects.get(chapter.tide.at)!.rect) : null;
   const objectPos = (name: string) => parsed.objects.get(name)!.pos;
@@ -303,7 +304,12 @@ function resolveObjective(chapter: ChapterDef, content: GameContent): Objective 
     case "escape":
       return { type: "escape", at: rectTiles(content.maps[chapter.map]!.objects.get(o.at)!.rect) };
     case "escort":
-      return { type: "escort", unitId: allyId(o.unit), at: rectTiles(content.maps[chapter.map]!.objects.get(o.at)!.rect) };
+      return {
+        type: "escort",
+        unitId: allyId(o.unit),
+        at: rectTiles(content.maps[chapter.map]!.objects.get(o.at)!.rect),
+        ...(o.others ? { others: o.others.map(allyId) } : {}),
+      };
   }
 }
 

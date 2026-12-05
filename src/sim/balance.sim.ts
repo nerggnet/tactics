@@ -86,9 +86,10 @@ for (const { order: road, route, name } of ROUTES) it(`Hard mode has no dead end
 }, 600_000);
 
 // Side chapters: on every route, four campaigns play every side chapter (whether its condition
-// held or not, so each is tried); each one they reach must be won in at least one of them.
+// held or not, so each is tried); each one they reach must be won in at least one of them. The
+// first route goes on into The Regent's Shadow, for its side chapters (3.6).
 for (const { route, name } of ROUTES) it(`side chapters can be won${name}`, () => {
-  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, route, sides: "all" }));
+  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, route, sides: "all", sequel: route === 0 }));
   const problems: string[] = [];
   const sides = Object.values(content.chapters).filter((c) => c.side).map((c) => c.id);
   for (const id of sides) {

@@ -1,4 +1,4 @@
-import { actingUnit, CONVOY_SIZE, done, fail, giveItem, readyUnit, replaceUnits, type ApplyResult } from "./act";
+import { actingUnit, CONVOY_SIZE, done, fail, giveItem, readyUnit, replaceUnits, setTerrain, type ApplyResult } from "./act";
 import type { Action, GameEvent } from "./actions";
 import { bondsAfterFight, bondsAtPhaseEnd } from "./bonds";
 import { applyDrop, applyRescue } from "./carry";
@@ -6,7 +6,7 @@ import { resolveCombat, statusHitRate } from "./combat";
 import { armedAt, returnSiegeWeapon, weaponChoices } from "./siege";
 import { rollPercent } from "./rng";
 import { applyBuy, applyOpen, applyTalk, applyVisit } from "./field";
-import { areAllied, getClass, getUnit, manhattan, terrainAt, unitAt } from "./grid";
+import { areAllied, getClass, getUnit, manhattan, samePos, terrainAt, unitAt } from "./grid";
 import {
   canUseStaff,
   canWield,
@@ -41,7 +41,7 @@ export const TIDE_WET = "shallows";
 /** The single entry point for changing game state. Pure: never mutates `state`. */
 export function apply(data: GameData, state: GameState, action: Action): ApplyResult {
   if (state.outcome !== "ongoing") return fail("The battle is over");
-  const result = applyAction(data, state, action);
+  const result = crackIce(data, state, action, applyAction(data, state, action));
   // Defend is lost the moment an enemy stands on the tile; Arrive is won the moment a lord does.
   if (result.ok && result.state.outcome === "ongoing" && (state.objective.type === "defend" || state.objective.type === "arrive" || state.objective.type === "escort")) {
     const outcome = evaluateOutcome(result.state, []);
@@ -50,6 +50,20 @@ export function apply(data: GameData, state: GameState, action: Action): ApplyRe
     }
   }
   return result;
+}
+
+/**
+ * Thin ice (3.6): the tile a unit moved off breaks (its terrain's `cracksTo`, open water), as
+ * the unit leaves it: the change comes right after the move.
+ */
+function crackIce(data: GameData, before: GameState, action: Action, result: ApplyResult): ApplyResult {
+  if (!result.ok || !("path" in action) || action.path.length < 2) return result;
+  const from = action.path[0]!;
+  const to = terrainAt(data, before.map, from).cracksTo;
+  if (!to || result.state.units.some((u) => samePos(u.pos, from))) return result;
+  const changed: GameEvent = { type: "terrain-changed", at: from, terrain: to };
+  const at = result.events.findIndex((e) => e.type === "unit-moved") + 1;
+  return done(setTerrain(result.state, from, to), [...result.events.slice(0, at), changed, ...result.events.slice(at)]);
 }
 
 function applyAction(data: GameData, state: GameState, action: Action): ApplyResult {

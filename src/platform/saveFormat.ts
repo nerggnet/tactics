@@ -158,7 +158,7 @@ const gameState = z.strictObject({
     z.strictObject({ type: z.literal("defend"), at: pos, turns: int }),
     z.strictObject({ type: z.literal("arrive"), at: pos }),
     z.strictObject({ type: z.literal("escape"), at: z.array(pos).min(1) }),
-    z.strictObject({ type: z.literal("escort"), unitId: z.string(), at: z.array(pos).min(1) }),
+    z.strictObject({ type: z.literal("escort"), unitId: z.string(), at: z.array(pos).min(1), others: z.array(z.string()).optional() }),
   ]),
   outcome: z.enum(["ongoing", "victory", "defeat"]),
   rng: int,

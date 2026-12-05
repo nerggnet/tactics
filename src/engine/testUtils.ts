@@ -31,6 +31,7 @@ export const testData: GameData = {
     shallows: { id: "shallows", name: "Shallows", avoid: 0, def: 0, moveCost: { foot: 3, armor: 4, horse: 4, flier: 1, pirate: 1 } },
     oasis: { id: "oasis", name: "Oasis", avoid: 10, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, heal: 20 },
     chest: { id: "chest", name: "Chest", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, lock: "chest", opensTo: "plains" },
+    ice: { id: "ice", name: "Thin Ice", avoid: 0, def: 0, moveCost: { foot: 1, armor: 1, horse: 1, flier: 1, pirate: 1 }, cracksTo: "water" },
   },
   classes: {
     walker: {
@@ -74,7 +75,7 @@ export const testData: GameData = {
   skills: {},
 };
 
-const legend = { ".": "plains", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village", B: "ballista", d: "sand", o: "oasis" };
+const legend = { ".": "plains", i: "ice", f: "forest", "~": "water", "#": "wall", D: "door", C: "chest", v: "village", B: "ballista", d: "sand", o: "oasis" };
 
 export const baseStats: Stats = { hp: 20, str: 5, mag: 0, skl: 0, spd: 5, lck: 0, def: 0, res: 0, con: 10 };
 

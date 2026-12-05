@@ -55,6 +55,8 @@ export type TerrainDef = {
   readonly heal?: number;
   /** Terrain left behind when raiders raze this tile (villages). */
   readonly razesTo?: string;
+  /** Thin ice (3.6): the terrain this tile breaks into once a unit moves off it. */
+  readonly cracksTo?: string;
   /** A fixed siege weapon (item id) that units able to use it can fire from this tile. */
   readonly siege?: string;
 };
@@ -295,7 +297,8 @@ export type Objective =
   /** Every unit leaves the map from one of the tiles `at`; won when the last one is out (the lord among them). */
   | { readonly type: "escape"; readonly at: readonly Pos[] }
   /** Won when the unit `unitId` (an ally, usually) reaches one of the tiles `at`; lost if it falls. */
-  | { readonly type: "escort"; readonly unitId: string; readonly at: readonly Pos[] };
+  /** `others` (3.6): more units to bring, each one needed (Lost Lanterns: two children). */
+  | { readonly type: "escort"; readonly unitId: string; readonly at: readonly Pos[]; readonly others?: readonly string[] };
 
 export type Outcome = "ongoing" | "victory" | "defeat";
 

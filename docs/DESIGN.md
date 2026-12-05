@@ -300,6 +300,9 @@ The forecast is computed by the same engine function as the resolution, so it ne
   Proving Ground) drifts flakes over the map; sand streams across while `storm.blowing`;
   smoke rises from razed villages. A tide's `terrain-changed` tiles change in waves by
   distance from the open water (`tideWaves`), at most 1.2 s in all.
+- **Thin ice** (3.6, a terrain with `cracksTo`, the Ice Road): any unit can cross it, but
+  the tile it moves off breaks into `cracksTo` (lake water) right after the move, so every
+  step leaves a hole behind (`crackIce` in the reducer). Tiles crossed in passing hold.
 - **Class terrain costs** (`terrainCosts` on a class) override the move type's cost for
   specific terrain: nomads ride over sand at plains cost while other horses wade (3).
 - **Fog of war** (`"fog": true` on a chapter, a night map): the player only sees tiles
@@ -450,6 +453,17 @@ to Replay and New Game+.
   Nothing is sent anywhere.
 - The nightly check climbs ten floors with simulated armies (`npm run sim:trials`).
 
+### 5.5j Side chapters of The Regent's Shadow (3.6)
+
+Four side chapters hang off the Shadow's road (`side.after`, `act: 2`), opened as the first
+campaign's are: *The Ice Road* (after Frostmere, if Halla joined: thin ice, defeat the sledge
+captain), *The Lost Lanterns* (after the Lantern Wood, if no village burned: escort two
+children through a night wood), *Corra's Choice* (after the Bell Tower, if Corra joined:
+defend her old cell while she burns the order's records) and *The Old Path* (after the
+Serpent's Stair: rogues empty the temple's treasury). Each gives a unique weapon for winning
+(`reward`, to the convoy or the lord) and changes one character's ending in the epilogue
+(`sideEnding`). The balance check plays them (route 1 goes on into the Shadow).
+
 ### 5.6 Permadeath
 
 - A player unit reduced to 0 HP is **dead** for the rest of the campaign: removed from the
@@ -522,7 +536,8 @@ to Replay and New Game+.
 - **Defend** — keep enemies off a marked tile until N turns have passed; lost the moment an
   enemy stands on it. Enemies go for the tile whenever they can reach it.
 - **Escort** — `unit` is an ally's spawn; it walks to the rectangle `at` on its own in the
-  ally phase (AI `travel`). Won when it arrives, lost if it falls.
+  ally phase (AI `travel`). Won when it arrives, lost if it falls. `others` (3.6) names more
+  allies to bring: won once all of them stand on `at`, lost if any falls.
 - **Escape** — `at` names a rectangle of exit tiles. A player unit on one can **Escape**: it
   leaves the map (`GameState.escaped`, carried units with it) and stays with the army. Won
   when no player unit is left on the map and the lord got out; lost if the lord falls.

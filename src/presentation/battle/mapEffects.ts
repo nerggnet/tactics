@@ -144,7 +144,7 @@ export function tideWaves(map: MapState, tiles: readonly Pos[]): Pos[][] {
   const tidal = new Set(tiles.map(key));
   const dist = new Map<number, number>();
   let frontier: Pos[] = [];
-  const wet = new Set(["sea", "water", "shallows"]);
+  const wet = new Set(["sea", "water", "shallows", "lake"]);
   for (let y = 0; y < map.height; y++)
     for (let x = 0; x < map.width; x++) {
       const i = y * map.width + x;

@@ -462,6 +462,9 @@ const FOLK = {
   ferryman: { hair: "black", style: "messy", age: "old", beard: "mustache", outfit: { kind: "stripes", color: "teal" } },
   novice: { female: true, skin: "fair", hair: "brown", style: "veil", hood: "grey", outfit: { kind: "robe", color: "grey", trim: "white" } },
   "old hunter": { hair: "grey", style: "short", age: "old", beard: "full", outfit: { kind: "leather", color: "brown" }, scar: true },
+  // The Lost Lanterns (3.6): a woodcutter's children, lost in the Lantern Wood.
+  pim: { hair: "brown", style: "messy", outfit: { kind: "tunic", color: "green" }, mouth: "smile" },
+  tilde: { female: true, skin: "fair", hair: "red", style: "braids", outfit: { kind: "tunic", color: "teal" } },
 };
 for (const [name, o] of Object.entries(FOLK)) CHARACTERS[name] = P(o);
 

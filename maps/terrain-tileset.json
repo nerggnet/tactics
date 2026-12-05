@@ -5,12 +5,12 @@
   "name": "terrain",
   "tilewidth": 16,
   "tileheight": 16,
-  "tilecount": 23,
-  "columns": 23,
+  "tilecount": 25,
+  "columns": 25,
   "margin": 0,
   "spacing": 0,
   "image": "terrain.png",
-  "imagewidth": 368,
+  "imagewidth": 400,
   "imageheight": 16,
   "tiles": [
     {
@@ -240,6 +240,26 @@
           "name": "terrain",
           "type": "string",
           "value": "shop"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "ice"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "lake"
         }
       ]
     }

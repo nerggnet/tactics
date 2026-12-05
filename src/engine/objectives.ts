@@ -35,10 +35,11 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
     case "seize":
       return "ongoing"; // won by the Seize action, not by kills
     case "escort": {
-      const { unitId, at } = state.objective;
-      if (died.some((u) => u.id === unitId)) return "defeat";
-      const unit = state.units.find((u) => u.id === unitId);
-      return unit && at.some((p) => samePos(p, unit.pos)) ? "victory" : "ongoing";
+      const { at } = state.objective;
+      const ids = escortees(state.objective);
+      if (died.some((u) => ids.includes(u.id))) return "defeat";
+      const arrived = (id: string) => state.units.some((u) => u.id === id && at.some((p) => samePos(p, u.pos)));
+      return ids.every(arrived) ? "victory" : "ongoing";
     }
   }
 }
@@ -63,6 +64,9 @@ const nextChange = (turn: number, every: number): number => (Math.floor((turn - 
 /** No enemy on the map, and none still to arrive by the last turn of the objective. */
 const noEnemiesLeft = (state: GameState, lastTurn: number): boolean =>
   !state.units.some((u) => u.faction === "enemy") && !state.reinforcements.some((r) => r.turn <= lastTurn && r.unit.faction === "enemy");
+
+/** Everyone an escort objective must bring to the goal: its unit and any others. */
+export const escortees = (objective: Extract<Objective, { type: "escort" }>): readonly string[] => [objective.unitId, ...(objective.others ?? [])];
 
 /** Whether `unit` may seize when standing on `at`. */
 export function canSeize(objective: Objective, unit: UnitState, at: Pos): boolean {
@@ -92,8 +96,9 @@ export function describeObjective(state: GameState): string {
       return `Escape by the marked tiles${out > 0 ? ` (${out} out)` : ""}`;
     }
     case "escort": {
-      const unit = state.units.find((u) => u.id === objective.unitId);
-      return `Bring ${unit?.name ?? "them"} safely to the marked tiles`;
+      const names = escortees(objective).map((id) => state.units.find((u) => u.id === id)?.name ?? "them");
+      const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+      return `Bring ${who} safely to the marked tiles`;
     }
     case "defend": {
       const left = Math.max(0, objective.turns - turn + 1);

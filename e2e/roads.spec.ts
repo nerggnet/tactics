@@ -123,3 +123,17 @@ test("Snowblind Pass hisses with snow under the music", async ({ page }) => {
   expect((await waitFor(page, "battle", "browse")).battle!.ambience).toBe("snow");
   expect(errors).toEqual([]);
 });
+
+for (const [id, title] of [["rs2x", "The Ice Road"], ["rs3x", "The Lost Lanterns"], ["rs5x", "Corra's Choice"], ["rs6x", "The Old Path"]] as const) {
+  test(`The Regent's Shadow's side chapter ${title} starts`, async ({ page }) => {
+    const errors = await openGame(page, `chapter=${id}`);
+    expect((await waitFor(page, "dialogue")).dialogue).toBeDefined();
+    await press(page, "Enter"); // skip the intro
+    await waitFor(page, "prep");
+    await press(page, "ArrowUp", "x"); // Fight!
+    const battle = (await waitFor(page, "battle", "browse")).battle!;
+    expect(battle.units.some((u) => u.faction === "enemy")).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+

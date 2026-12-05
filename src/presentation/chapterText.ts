@@ -24,6 +24,8 @@ export type ChapterSummary = {
   readonly cheated: boolean;
   /** Gold paid for the victory, and what the army has now. */
   readonly gold?: { readonly reward: number; readonly total: number };
+  /** An item given for the victory (its name). */
+  readonly item?: string;
 };
 
 /** The message after a won chapter: turns and rank, who did best, who fell, where it was saved. */
@@ -46,6 +48,7 @@ function summaryLines(s: Omit<ChapterSummary, "turns" | "par">, rejoin: "chapter
   return [
     ...(s.best ? [t("chapter.best", { name: s.best.name, kills: s.best.kills })] : []),
     ...(s.gold && s.gold.reward > 0 ? [t("chapter.reward", { reward: s.gold.reward, total: s.gold.total })] : []),
+    ...(s.item ? [t("chapter.rewardItem", { item: s.item })] : []),
     s.fallen.length === 0 ? t("chapter.everyone") : s.casual ? t(rejoin, { names }) : t("chapter.fallen", { names }),
     s.slot ? t("chapter.saved", { n: s.slot.slice(-1) }) : t("chapter.notSaved"),
     ...(s.cheated ? [t("chapter.cheated")] : []),

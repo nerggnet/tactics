@@ -1,0 +1,260 @@
+{
+  "id": "rs5x",
+  "title": "Corra's Choice",
+  "map": "rs5x",
+  "act": 2,
+  "backdrop": "keep",
+  "par": 7,
+  "music": {
+    "player": "temple"
+  },
+  "ambience": "bells",
+  "world": {
+    "x": 212,
+    "y": 64
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "road": "Corra goes back for the order's records",
+  "side": {
+    "after": "rs5",
+    "unlock": {
+      "alive": "corra"
+    }
+  },
+  "next": "rs6",
+  "objective": {
+    "type": "defend",
+    "at": "cell",
+    "turns": 7
+  },
+  "reward": "pale_codex",
+  "sideEnding": {
+    "unit": "corra",
+    "text": "Corra never taught the sleep-craft to anyone, though many asked. She learned healing at last from the brothers of the Bell Tower, who forgave her slowly and then all at once. The ashes of the order's records were scattered on the lake at Frostmere."
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Defend: hold Corra's old cell (the marked tile) for 7 turns while she burns the order's records. If an enemy stands on it, the chapter is lost."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "The order kept everything. Every name they took, every song, how to make a town sleep. It's all in my old cell.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "If we leave those records, someone will find them and start again. I need time to burn them. Seven turns, perhaps."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then you'll have them. Everyone, hold the cell."
+    },
+    {
+      "speaker": "Hilde",
+      "side": "right",
+      "text": "Wardens at both doors. They know what she's doing.",
+      "if": "hilde"
+    },
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "They'd rather see me dead than see that paper burn. Good. Let them come to us.",
+      "face": "angry"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "It's done. Thirty years of it, gone up the chimney.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Corra",
+      "side": "right",
+      "text": "This codex was the first thing they gave me. It's the only thing I'm keeping. It can learn to do some good."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "It's in good hands. Come on. The temple is still waiting."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "w1",
+      "classId": "bishop",
+      "level": 10,
+      "items": [
+        "spark",
+        "heal"
+      ]
+    },
+    {
+      "spawn": "w2",
+      "classId": "sage",
+      "level": 10,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "w3",
+      "classId": "druid",
+      "level": 10,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "w4",
+      "classId": "hero",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "w5",
+      "classId": "general",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "w6",
+      "classId": "sniper",
+      "level": 10,
+      "items": [
+        "silver_bow"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r2a",
+      "classId": "hero",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "turn": 2,
+      "spawn": "r2b",
+      "classId": "warrior",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "nightblade",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "druid",
+      "level": 10,
+      "items": [
+        "umbra"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4a",
+      "classId": "general",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4b",
+      "classId": "sage",
+      "level": 10,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "warrior",
+      "level": 10,
+      "items": [
+        "iron_bow",
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "hero",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6a",
+      "classId": "nightblade",
+      "level": 10,
+      "items": [
+        "silver_sword"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6b",
+      "classId": "druid",
+      "level": 10,
+      "items": [
+        "shade"
+      ]
+    }
+  ],
+  "villages": [],
+  "chests": []
+}

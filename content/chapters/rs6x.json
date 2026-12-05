@@ -1,0 +1,270 @@
+{
+  "id": "rs6x",
+  "title": "The Old Path",
+  "map": "rs6x",
+  "act": 2,
+  "backdrop": "pass",
+  "par": 8,
+  "music": {
+    "player": "north"
+  },
+  "world": {
+    "x": 226,
+    "y": 22
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "road": "The abbot's secret way to the treasury",
+  "side": {
+    "after": "rs6"
+  },
+  "next": "rs7",
+  "objective": {
+    "type": "rout"
+  },
+  "reward": "temple_edge",
+  "sideEnding": {
+    "unit": "aren",
+    "text": "Aren went home to Velden and kept his oath to the abbot: he never told anyone where the old path runs. When the temple's treasure came down the mountain, it went to rebuild every village the grey robes had emptied."
+  },
+  "weather": "snow",
+  "hints": [
+    {
+      "on": "start",
+      "text": "Thieves are after the treasury's chests. Once one has its loot it runs for the red-marked stair. Defeat it first to take back what it stole."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Abbot Fenn",
+      "side": "right",
+      "text": "There's an older path up the mountain than the stair. It leads to the temple's treasury, and the cult has found it.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Abbot Fenn",
+      "side": "right",
+      "text": "The treasure of a thousand years. If they carry it down, they can buy every reeve in the north.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then they won't carry it down."
+    },
+    {
+      "speaker": "Wren",
+      "side": "right",
+      "text": "Thieves, by the look of them. Good ones. Leave them to me.",
+      "if": "wren"
+    },
+    {
+      "speaker": "Abbot Fenn",
+      "side": "right",
+      "text": "Stop them before they reach the stair. Whatever they take past it is gone for good."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Abbot Fenn",
+      "side": "right",
+      "text": "All of it, saved. The temple will remember this, Aren, even if no one else does.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Abbot Fenn",
+      "side": "right",
+      "text": "Take the blade that hung above the treasury door. It was made for the temple's defenders. You're the only ones it has."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Then we'll carry it down to the cloister, and further."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "nightblade",
+      "level": 12,
+      "items": [
+        "silver_sword",
+        "vulnerary"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "name": "Brother Varn",
+      "bonus": {
+        "hp": 6,
+        "spd": 2
+      }
+    },
+    {
+      "spawn": "thief1",
+      "classId": "rogue",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "thief",
+      "exit": "stair"
+    },
+    {
+      "spawn": "thief2",
+      "classId": "rogue",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "thief",
+      "exit": "stair"
+    },
+    {
+      "spawn": "thief3",
+      "classId": "rogue",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "thief",
+      "exit": "stair"
+    },
+    {
+      "spawn": "thief4",
+      "classId": "rogue",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ],
+      "ai": "thief",
+      "exit": "stair"
+    },
+    {
+      "spawn": "k1",
+      "classId": "hero",
+      "level": 11,
+      "items": [
+        "silver_sword"
+      ]
+    },
+    {
+      "spawn": "k2",
+      "classId": "warrior",
+      "level": 11,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "k3",
+      "classId": "druid",
+      "level": 11,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "k4",
+      "classId": "sniper",
+      "level": 11,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "k5",
+      "classId": "general",
+      "level": 11,
+      "items": [
+        "steel_lance"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "falcon_knight",
+      "level": 11,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "drake_knight",
+      "level": 11,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "hero",
+      "level": 11,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "warrior",
+      "level": 11,
+      "items": [
+        "iron_bow",
+        "steel_axe"
+      ]
+    }
+  ],
+  "villages": [],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "elixir"
+    },
+    {
+      "at": "chest2",
+      "item": "silver_lance"
+    },
+    {
+      "at": "chest3",
+      "item": "brave_sword"
+    },
+    {
+      "at": "chest4",
+      "item": "master_seal"
+    },
+    {
+      "at": "chest5",
+      "item": "silver_bow"
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "id": "rs2x",
+  "title": "The Ice Road",
+  "map": "rs2x",
+  "act": 2,
+  "backdrop": "village",
+  "par": 8,
+  "music": {
+    "player": "north"
+  },
+  "world": {
+    "x": 190,
+    "y": 36
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "road": "Halla's hunting road, across the ice",
+  "side": {
+    "after": "rs2",
+    "unlock": {
+      "alive": "halla"
+    }
+  },
+  "next": "rs3",
+  "objective": {
+    "type": "defeat",
+    "target": "captain"
+  },
+  "reward": "frost_bow",
+  "sideEnding": {
+    "unit": "halla",
+    "text": "Halla went back to the lake and never sold another pelt to a stranger. She taught Frostmere's children to read the ice, and to read the people who cross it. The Frost Bow hung over her door, and twice more it came down."
+  },
+  "weather": "flurries",
+  "hints": [
+    {
+      "on": "start",
+      "text": "Thin ice: anyone can cross it, but it breaks into open water as soon as a unit moves off it. Every step leaves a hole behind. Defeat the sledge captain on the island to win."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "The pilgrims' sledges don't go round the lake. They go across it, on the old ice road my father cut."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Carrying what?"
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "Casks of the sleep-draught, bound for the Lantern Wood. Break the road and the wood stays awake.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "Mind the ice. It's thin this late in the winter. It holds you once, and then it's gone.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "Then we cross once, and we don't come back the same way.",
+      "if": "bryn"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "The captain is on the island. Every step counts. Let's go."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "The casks are in the lake. Let the fish sleep through the spring.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Old hunter",
+      "side": "right",
+      "text": "Halla Torsdotter. Your father carved that road and your father's bow should keep it. Take it, girl.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Halla",
+      "side": "right",
+      "text": "...Thank you. I'll bring it home when this is over."
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "On to the Lantern Wood, then. They'll be waiting for casks that never come."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "captain",
+      "classId": "paladin",
+      "level": 10,
+      "items": [
+        "silver_lance",
+        "javelin",
+        "vulnerary"
+      ],
+      "ai": "stationary",
+      "boss": true,
+      "name": "Sledgemaster Orn",
+      "bonus": {
+        "hp": 6,
+        "def": 2
+      }
+    },
+    {
+      "spawn": "guard1",
+      "classId": "general",
+      "level": 8,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "guard",
+      "guard": "captain"
+    },
+    {
+      "spawn": "guard2",
+      "classId": "general",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ],
+      "ai": "guard",
+      "guard": "captain"
+    },
+    {
+      "spawn": "falcon1",
+      "classId": "falcon_knight",
+      "level": 8,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "falcon2",
+      "classId": "falcon_knight",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "sniper1",
+      "classId": "sniper",
+      "level": 8,
+      "items": [
+        "silver_bow"
+      ]
+    },
+    {
+      "spawn": "sniper2",
+      "classId": "sniper",
+      "level": 8,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "warrior1",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "hero1",
+      "classId": "hero",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "hero2",
+      "classId": "hero",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "druid1",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "nomad1",
+      "classId": "nomad_trooper",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "nomad2",
+      "classId": "nomad_trooper",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r3a",
+      "classId": "falcon_knight",
+      "level": 8,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3b",
+      "classId": "drake_knight",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5a",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "iron_bow",
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r5b",
+      "classId": "hero",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Old hunter",
+          "side": "right",
+          "text": "The sledges came past my door all winter. Here, for whoever falls through.",
+          "face": "worried"
+        }
+      ]
+    },
+    {
+      "at": "village2",
+      "gold": 1000,
+      "lines": [
+        {
+          "speaker": "Villager",
+          "side": "right",
+          "text": "They paid the toll in silver. It's yours now. Spend it on them.",
+          "face": "angry"
+        }
+      ]
+    }
+  ],
+  "chests": []
+}

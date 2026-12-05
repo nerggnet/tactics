@@ -31,6 +31,8 @@ export const terrainFileSchema = z.array(
     opensTo: idSchema.optional(),
     /** Terrain left behind when raiders raze this tile. */
     razesTo: idSchema.optional(),
+    /** Thin ice: the terrain it breaks into once a unit moves off it. */
+    cracksTo: idSchema.optional(),
     /** A fixed siege weapon (item id) units able to use it can fire from this tile. */
     siege: idSchema.optional(),
     /** Units standing here regain this % of max HP at the start of their phase. */
@@ -292,6 +294,8 @@ export const chapterFileSchema = z.strictObject({
   par: z.int().min(1),
   /** Where the chapter is on the world map (screen pixels; clear of the title line and the info panel). */
   world: z.strictObject({ x: z.int().min(8).max(231), y: z.int().min(16).max(118) }),
+  /** An item for winning the chapter (3.6): it goes to the convoy (or the lord, if the convoy is full). */
+  reward: idSchema.optional(),
   /** Gold paid to the army for winning the chapter. */
   gold: z.int().min(0).default(0),
   /** What the shop in this chapter's preparations sells. */
@@ -310,7 +314,7 @@ export const chapterFileSchema = z.strictObject({
     /** `at` names a map object (a rectangle of exit tiles); won when the whole army is out, the lord among them. */
     z.strictObject({ type: z.literal("escape"), at: z.string().min(1) }),
     /** `unit` is the spawn name of an ally, who walks to `at` (a map object, a rectangle); won when it arrives, lost if it falls. */
-    z.strictObject({ type: z.literal("escort"), unit: z.string().min(1), at: z.string().min(1) }),
+    z.strictObject({ type: z.literal("escort"), unit: z.string().min(1), at: z.string().min(1), others: z.array(z.string().min(1)).optional() }),
   ]),
   /** Music for the phases (track names from assets/music, e.g. "boss"); defaults to "player" / "enemy". */
   music: z.strictObject({ player: z.string().min(1).optional(), enemy: z.string().min(1).optional() }).optional(),
@@ -324,6 +328,11 @@ export const chapterFileSchema = z.strictObject({
   backdrop: z.enum(BACKDROPS).optional(),
   /** Weather on the map, for show (2.6): heavy snow or a few flakes. */
   weather: z.enum(["snow", "flurries"]).optional(),
+  /**
+   * A side chapter of The Regent's Shadow (3.6): once it is won, this character's ending in
+   * the epilogue becomes `text` (it tells what came of it).
+   */
+  sideEnding: z.strictObject({ unit: idSchema, text: z.string().min(1) }).optional(),
   /** A sound under the music (3.3): bells. Weather, storms and tides bring their own. */
   ambience: z.enum(["bells"]).optional(),
   /** Fog of war (a night map): the player only sees what their units can see. */

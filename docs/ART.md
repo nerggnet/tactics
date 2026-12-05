@@ -25,11 +25,12 @@ file to a new folder.
 
 `plains`, `forest`, `mountain`, `peak`, `water`, `bridge`, `wall`, `fort`, `village`,
 `throne`, `floor`, `pillar`, `gate`, `door`, `chest`, `chest_empty`, `sea`, `ruins`,
-`ballista`, `sand`, `oasis`, `shallows`, `shop`
+`ballista`, `sand`, `oasis`, `shallows`, `shop`, `ice`, `lake`
 
 (the list in `content/terrain.json` is authoritative). Terrain that moves has a strip of
 frames as well, `assets/tiles/<terrainId>_anim.png` (4 frames of 16×16, each shown for 0.32 s;
-the generated `water`, `sea` and `shallows` sway their wave crests). The still tile is what
+the generated `water`, `sea`, `shallows` and `lake` sway their wave crests). Thin `ice`
+breaks into `lake` when a unit moves off it, so draw them as a pair too. The still tile is what
 Tiled and the previews use. `chest` / `chest_empty` and `door`
 / `floor` are swapped when opened, so draw them as matching pairs. A rising tide turns flats
 into `sea`, or `shallows` (sandbars showing through the water) where someone stands.

@@ -304,5 +304,32 @@
       "flier": 1,
       "pirate": 1
     }
+  },
+  {
+    "id": "ice",
+    "name": "Thin Ice",
+    "avoid": -10,
+    "def": 0,
+    "moveCost": {
+      "foot": 2,
+      "armor": 3,
+      "horse": 3,
+      "flier": 1,
+      "pirate": 2
+    },
+    "cracksTo": "lake"
+  },
+  {
+    "id": "lake",
+    "name": "Lake",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": 1,
+      "pirate": 2
+    }
   }
 ]

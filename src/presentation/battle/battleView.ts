@@ -251,6 +251,7 @@ const SCENERY: Readonly<Record<string, Scenery>> = {
   sea: "sea",
   shallows: "sea",
   water: "sea",
+  lake: "sea",
   bridge: "sea",
 };
 function sceneryOf(left: string, right: string): Scenery {

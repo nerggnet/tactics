@@ -1,0 +1,293 @@
+{
+  "id": "rs3x",
+  "title": "The Lost Lanterns",
+  "map": "rs3x",
+  "act": 2,
+  "backdrop": "forest",
+  "par": 9,
+  "music": {
+    "player": "north"
+  },
+  "world": {
+    "x": 204,
+    "y": 42
+  },
+  "gold": 1500,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "hand_axe",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "silver_sword",
+    "silver_lance",
+    "silver_bow",
+    "hammer",
+    "mend",
+    "door_key",
+    "chest_key",
+    "fire",
+    "umbra",
+    "spark",
+    "sleep",
+    "brave_sword",
+    "brave_lance",
+    "brave_axe"
+  ],
+  "road": "Two children are lost in the wood",
+  "side": {
+    "after": "rs3",
+    "unlock": {
+      "villagesSaved": "rs3"
+    }
+  },
+  "next": "rs4",
+  "objective": {
+    "type": "escort",
+    "unit": "pim",
+    "others": [
+      "tilde"
+    ],
+    "at": "road"
+  },
+  "reward": "vigil_lance",
+  "sideEnding": {
+    "unit": "aren",
+    "text": "Aren went home to Velden and slept without dreaming, most nights. Every winter a lantern came by the north road, carried by two children growing taller each year, and every winter he lit it at his own hearth before he sent it back."
+  },
+  "fog": true,
+  "hints": [
+    {
+      "on": "start",
+      "text": "Escort: Pim and Tilde walk to the road on their own, in the ally phase, and wait wherever enemies could reach them. Both must get there; if either falls, the chapter is lost."
+    }
+  ],
+  "intro": [
+    {
+      "speaker": "Woodcutter",
+      "side": "right",
+      "text": "My two went after the singing last night. The lanterns, they said. Pretty lanterns, deep in the wood.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "We'll bring them back."
+    },
+    {
+      "speaker": "Pim",
+      "side": "right",
+      "text": "We found the camp! But the lantern people are coming back. Tilde says we should run.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Tilde",
+      "side": "right",
+      "text": "I said we should run quietly.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "Walk, both of you. Keep to the path, and we'll keep the lanterns off you."
+    },
+    {
+      "speaker": "Liv",
+      "side": "right",
+      "text": "Their lanterns show us where they are, too. Watch for the lights.",
+      "if": "liv"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Woodcutter",
+      "side": "right",
+      "text": "Pim! Tilde! You little fools. You blessed little fools.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Tilde",
+      "side": "right",
+      "text": "The lady with the lance kept the lantern people away. Can she have Grandfather's?"
+    },
+    {
+      "speaker": "Woodcutter",
+      "side": "right",
+      "text": "He'd have liked that. It stood watch over this wood for forty years. Let it stand over you now.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Aren",
+      "side": "left",
+      "text": "We'll take good care of it. Now get them home."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "b1",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "b2",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "s1",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "shade",
+        "sleep"
+      ]
+    },
+    {
+      "spawn": "s2",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "umbra"
+      ]
+    },
+    {
+      "spawn": "w1",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "w2",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "iron_bow",
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "n1",
+      "classId": "nightblade",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "n2",
+      "classId": "nightblade",
+      "level": 8,
+      "items": [
+        "silver_sword"
+      ]
+    }
+  ],
+  "allies": [
+    {
+      "spawn": "pim",
+      "classId": "cleric",
+      "level": 1,
+      "items": [],
+      "name": "Pim",
+      "bonus": {
+        "hp": 12,
+        "def": 4,
+        "res": 4
+      }
+    },
+    {
+      "spawn": "tilde",
+      "classId": "cleric",
+      "level": 1,
+      "items": [],
+      "name": "Tilde",
+      "bonus": {
+        "hp": 12,
+        "def": 4,
+        "res": 4
+      }
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r2a",
+      "classId": "brigand",
+      "level": 18,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 2,
+      "spawn": "r2b",
+      "classId": "nightblade",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4a",
+      "classId": "druid",
+      "level": 8,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4b",
+      "classId": "hero",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6a",
+      "classId": "warrior",
+      "level": 8,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r6b",
+      "classId": "nightblade",
+      "level": 8,
+      "items": [
+        "steel_sword"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "village1",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Villager",
+          "side": "right",
+          "text": "Lanterns at the window every night. Take this, and take those children home.",
+          "face": "worried"
+        }
+      ]
+    }
+  ],
+  "chests": []
+}

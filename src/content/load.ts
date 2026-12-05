@@ -132,6 +132,7 @@ export function loadContent(files: ContentFiles): GameContent {
     if (t.opensTo && !terrain[t.opensTo]) report("content/terrain.json", `${t.id}: opensTo unknown terrain '${t.opensTo}'`);
     if (t.lock && !t.opensTo) report("content/terrain.json", `${t.id}: a locked terrain needs opensTo`);
     if (t.razesTo && !terrain[t.razesTo]) report("content/terrain.json", `${t.id}: razesTo unknown terrain '${t.razesTo}'`);
+    if (t.cracksTo && !terrain[t.cracksTo]) report("content/terrain.json", `${t.id}: cracksTo unknown terrain '${t.cracksTo}'`);
     if (t.siege) {
       const w = items[t.siege];
       if (!w || w.kind === "staff" || w.kind === "consumable") report("content/terrain.json", `${t.id}: siege '${t.siege}' is not a weapon in items.json`);
@@ -247,8 +248,11 @@ export function loadContent(files: ContentFiles): GameContent {
     if (ch.objective.type === "escort") {
       const unit = ch.objective.unit;
       if (!ch.allies.some((e) => e.spawn === unit)) report(file, `objective: no ally with spawn '${unit}' to escort`);
+      for (const other of ch.objective.others ?? []) if (!ch.allies.some((e) => e.spawn === other)) report(file, `objective: no ally with spawn '${other}' to escort`);
     }
     if (ch.tide) object("tide", ch.tide.at);
+    if (ch.sideEnding && !units[ch.sideEnding.unit]) report(file, `sideEnding: unknown unit '${ch.sideEnding.unit}'`);
+    if (ch.reward) checkItems(file, "reward", [ch.reward]);
     if (ch.objective.type === "defeat") {
       const target = ch.objective.target;
       if (!ch.enemies.some((e) => e.spawn === target)) report(file, `objective: no enemy with spawn '${target}' to defeat`);

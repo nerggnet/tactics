@@ -103,3 +103,24 @@ describe("sandstorms", () => {
     expect(visibleTiles(testData, t5)).toBeNull();
   });
 });
+
+describe("escorting two at once (3.6)", () => {
+  const map = [".......", ".......", "......."];
+  const goal = [{ x: 6, y: 1 }, { x: 6, y: 2 }];
+  const lord = makeUnit("lord", "walker", "player", 0, 0, { isLord: true, items: ["sword"] });
+  const a = makeUnit("a", "walker", "ally", 5, 1, { ai: "travel", aiExit: goal, name: "Pim" });
+  const b = makeUnit("b", "walker", "ally", 1, 2, { ai: "travel", aiExit: goal, name: "Tilde" });
+  const start: GameState = { ...makeState(map, [lord, a, b]), phase: "ally", objective: { type: "escort", unitId: "a", others: ["b"], at: goal } };
+
+  it("is won only once both stand on the goal", () => {
+    const one = run(start, { type: "wait", unitId: "a", path: [{ x: 5, y: 1 }, { x: 6, y: 1 }] });
+    expect(one.outcome).toBe("ongoing");
+    const both = run({ ...one, units: one.units.map((u) => (u.id === "b" ? { ...u, pos: { x: 5, y: 2 } } : u)) }, { type: "wait", unitId: "b", path: [{ x: 5, y: 2 }, { x: 6, y: 2 }] });
+    expect(both.outcome).toBe("victory");
+  });
+
+  it("names them both in the objective", () => {
+    expect(describeObjective(start)).toBe("Bring Pim and Tilde safely to the marked tiles");
+  });
+});
+

@@ -25,6 +25,7 @@ import { armedAt, weaponChoices } from "../engine/siege";
 import { computeMoveRange, shortestPath } from "../engine/movement";
 import { canPromote, isPromotionItem, promote, promotionOptions } from "../engine/promotion";
 import { apply } from "../engine/reducer";
+import { escortees } from "../engine/objectives";
 import { exposure as dangerAt, threatMap } from "../engine/danger";
 import type { Action } from "../engine/actions";
 import type { GameState, ItemStack, Pos, UnitState } from "../engine/types";
@@ -245,8 +246,13 @@ function lordAction(content: GameContent, state: GameState, lord: UnitState): Ac
 }
 
 /** Escort maps: the unit to bring through (the army keeps near it). */
-const escortee = (state: GameState): UnitState | undefined =>
-  state.objective.type === "escort" ? state.units.find((u) => u.id === (state.objective as { unitId: string }).unitId) : undefined;
+/** The escorted unit still on its way (the first, if several are). */
+const escortee = (state: GameState): UnitState | undefined => {
+  const o = state.objective;
+  if (o.type !== "escort") return undefined;
+  const walking = escortees(o).map((id) => state.units.find((u) => u.id === id)).filter((u): u is UnitState => u !== undefined);
+  return walking.find((u) => !o.at.some((p) => p.x === u.pos.x && p.y === u.pos.y)) ?? walking[0];
+};
 
 /** Escape maps: the exit tile nearest to `unit` (as the crow flies). */
 function nearestExit(state: GameState, unit: UnitState): Pos | null {

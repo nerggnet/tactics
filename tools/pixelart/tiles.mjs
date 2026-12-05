@@ -63,6 +63,15 @@ function water(seed, base, light, dark, frame = 0) {
   return c;
 }
 
+/** Thin ice on a lake (3.6): pale and glassy, with cracks that say it won't hold for long. */
+function ice() {
+  const c = speckle(new Canvas(T, T), 223, ["#cfe6f4", "#bcd9ee", "#e6f3fa", "#a8c8e2"], [8, 5, 3, 1]);
+  const crack = "#6a94b8";
+  for (const [x, y] of [[2, 3], [3, 4], [4, 4], [5, 5], [6, 5], [7, 6], [5, 6], [4, 7], [10, 9], [11, 10], [12, 10], [11, 11], [13, 11], [9, 12], [8, 13]]) c.set(x, y, crack);
+  c.set(12, 3, "#ffffff").set(13, 3, "#ffffff").set(3, 12, "#ffffff");
+  return c;
+}
+
 /** Tidal shallows: sea washing over sand, the sandbars still showing. */
 function shallows(frame = 0) {
   const c = water(221, "#4a8ac8", "#c4e0f8", "#3a74b0", frame);
@@ -83,6 +92,7 @@ export function animatedTiles() {
     water_anim: strip((f) => water(201, "#3a78d0", "#9cc4f0", "#2e62b0", f)),
     sea_anim: strip((f) => water(211, "#2a5aa8", "#7aa8e0", "#204a90", f)),
     shallows_anim: strip((f) => shallows(f)),
+    lake_anim: strip((f) => water(229, "#2c6aa8", "#b4d8f0", "#1e4e86", f)),
   };
 }
 
@@ -441,5 +451,7 @@ export function tiles() {
     oasis: oasis(),
     shallows: shallows(),
     shop: shop(),
+    ice: ice(),
+    lake: water(229, "#2c6aa8", "#b4d8f0", "#1e4e86"),
   };
 }

@@ -200,7 +200,14 @@ fought across **tidal flats** that flood every four turns (the objective screen 
 *Kettlegard* (after Snowblind Pass, if Eskil joined) saves Eskil's village and brings his
 sister Signe. *The Singing Dunes* (after chapter 11, if Rashid joined) defends his people's
 well through **sandstorms**: every few turns the wind rises and you see only the tiles next to
-your units. Skip one and it is gone; the next chapter waits either way.
+your units. Skip one and it is gone; the next chapter waits either way. The Regent's Shadow
+has four of its own (3.6): *The Ice Road* (after Frostmere, if Halla joined) crosses a frozen
+lake whose **thin ice** breaks behind every unit that moves off it; *The Lost Lanterns*
+(after the Lantern Wood, if no village burned) escorts two lost children through the night
+wood; *Corra's Choice* (after the Bell Tower, if Corra joined) holds her old cell while she
+burns the order's records; and *The Old Path* (after the Serpent's Stair) stops rogues from
+emptying the temple's treasury. Each gives a weapon found nowhere else, and changes an
+ending in the epilogue.
 `SIM_SIDES=1` (or `all`) has the simulated player play them.
 
 **Faces and places:** portraits change expression with the story (they smile, scowl, worry

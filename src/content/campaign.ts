@@ -10,6 +10,7 @@
 
 import type { DialogueLine, GameState, ItemStack, RankType, Stats, Tally, UnitState } from "../engine/types";
 import { getItem, isStaff, isWeapon, MAX_INVENTORY, meetsRank } from "../engine/items";
+import { CONVOY_SIZE } from "../engine/act";
 import type { GameContent } from "./load";
 import { newSkirmishes, skirmishReward, type Skirmish } from "./skirmish";
 import { chapterRank, RANKS, type ChapterRank } from "./records";
@@ -158,8 +159,10 @@ export function sequelFinished(content: GameContent, campaign: CampaignState): b
  */
 export function startSequel(content: GameContent, finished: CampaignState): CampaignState {
   if (!content.sequel) throw new Error("No sequel in this content");
-  const { skirmishes: _s, skirmish: _k, deployment: _d, replay: _r, ...rest } = finished;
-  return { ...rest, chapterId: content.sequel.first, sequel: true, gold: (finished.gold ?? 0) + SEQUEL_GOLD };
+  const { skirmishes: _s, skirmish: _k, deployment: _d, replay: _r, trials, ...rest } = finished;
+  // A Trials run doesn't go on into the Shadow; its best floors do.
+  const { run: _run, ...kept } = trials ?? {};
+  return { ...rest, ...(trials ? { trials: kept } : {}), chapterId: content.sequel.first, sequel: true, gold: (finished.gold ?? 0) + SEQUEL_GOLD };
 }
 
 /** Ironman: the campaign once a chapter is lost — over, remembering where. */
@@ -295,10 +298,15 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
   // The battle carries the purse (villages add to it); winning adds the chapter's reward.
   const gold = (final.gold ?? prepared.gold ?? 0) + content.chapters[chapterId]!.gold;
 
+  // A chapter's reward item goes to the convoy, or to the lord if the convoy is full.
+  const reward = content.chapters[chapterId]!.reward;
+  const prize = reward ? stack(content, reward) : null;
+  const toConvoy = prize !== null && final.convoy.length < CONVOY_SIZE;
+  const toLord = prize !== null && !toConvoy;
   const next: CampaignState = {
     chapterId: content.chapters[chapterId]!.next ?? null,
-    roster,
-    convoy: final.convoy,
+    roster: toLord ? roster.map((u) => (u.isLord && u.status === "alive" && u.inventory.length < MAX_INVENTORY ? { ...u, inventory: [...u.inventory, prize] } : u)) : roster,
+    convoy: toConvoy ? [...final.convoy, prize] : final.convoy,
     completed: [...prepared.completed, chapterId],
     history: [...(prepared.history ?? []), { chapterId, turns: final.turn, fallen, razed: (final.villages ?? []).filter((v) => v.razed).length }],
     ...(bonds ? { bonds } : {}),
@@ -310,6 +318,8 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
     ...(prepared.rules ? { rules: prepared.rules } : {}),
     ...(prepared.sequel ? { sequel: true } : {}),
     ...(prepared.bestRanks ? { bestRanks: prepared.bestRanks } : {}),
+    // The Trials' best floors outlast The Regent's Shadow, played after them.
+    ...(prepared.trials ? { trials: prepared.trials } : {}),
     ...(final.instantLevel ? { instantLevel: true } : {}),
   };
   const skirmishes = newSkirmishes(content, next, final.rng);
@@ -490,7 +500,9 @@ export function epilogue(
     if (pair) return [{ name: `${name(pair.units[0])} and ${name(pair.units[1])}`, text: pair.ending, unitIds: [...pair.units] }];
     // After The Regent's Shadow, everyone who saw it through gets that ending instead.
     const def = content.units[u.id];
-    const own = sequelFinished(content, campaign) ? (def?.sequelEnding ?? def?.ending) : def?.ending;
+    // A side chapter of the Shadow that this campaign won may tell this character's ending.
+    const side = Object.values(content.chapters).find((c) => c.sideEnding?.unit === u.id && campaign.completed.includes(c.id))?.sideEnding?.text;
+    const own = sequelFinished(content, campaign) ? (side ?? def?.sequelEnding ?? def?.ending) : def?.ending;
     const text = inPair.has(u.id) ? undefined : own;
     return text ? [{ name: u.name, text, unitIds: [u.id] }] : [];
   });

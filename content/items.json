@@ -528,5 +528,68 @@
       "amount": 7
     },
     "uses": 1
+  },
+  {
+    "id": "frost_bow",
+    "name": "Frost Bow",
+    "kind": "bow",
+    "might": 12,
+    "hit": 85,
+    "crit": 10,
+    "weight": 5,
+    "range": [
+      2,
+      2
+    ],
+    "uses": 25,
+    "rank": "B",
+    "effective": [
+      "flier"
+    ]
+  },
+  {
+    "id": "vigil_lance",
+    "name": "Vigil Lance",
+    "kind": "lance",
+    "might": 11,
+    "hit": 85,
+    "crit": 5,
+    "weight": 9,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 25,
+    "rank": "B"
+  },
+  {
+    "id": "pale_codex",
+    "name": "Pale Codex",
+    "kind": "dark",
+    "might": 12,
+    "hit": 80,
+    "crit": 10,
+    "weight": 10,
+    "range": [
+      1,
+      2
+    ],
+    "uses": 20,
+    "rank": "B"
+  },
+  {
+    "id": "temple_edge",
+    "name": "Temple Edge",
+    "kind": "sword",
+    "might": 12,
+    "hit": 90,
+    "crit": 10,
+    "weight": 7,
+    "range": [
+      1,
+      1
+    ],
+    "uses": 25,
+    "rank": "B"
   }
 ]

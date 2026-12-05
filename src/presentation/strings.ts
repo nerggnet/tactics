@@ -387,6 +387,7 @@ const EN = {
   "chapter.rankTurns": "Rank {rank} · {turns} turns (par {par})",
   "chapter.best": "Best: {name}, {kills} defeated",
   "chapter.reward": "Reward: {reward} gold ({total} in all)",
+  "chapter.rewardItem": "Reward: {item} (to the convoy).",
   "chapter.everyone": "Everyone made it through.",
   "chapter.rejoinChapter": "{names} fell, and will rejoin for the next chapter.",
   "chapter.rejoinBattle": "{names} fell, and will rejoin for the next battle.",

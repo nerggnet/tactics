@@ -712,6 +712,7 @@ export class Game {
       casual: next.mode === "casual",
       cheated: final.cheated === true,
       gold: { reward: chapter.gold, total: next.gold ?? 0 },
+      ...(chapter.reward ? { item: this.content.data.items[chapter.reward]!.name } : {}),
     });
 
     const afterSummary = () => {

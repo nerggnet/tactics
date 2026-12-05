@@ -100,13 +100,15 @@ right:
 
 | After | Side chapter | Opens if | What is new |
 |---|---|---|---|
-| 15 Frostmere | The Ice Road | Halla joined | Cracking ice: tiles that break after a unit crosses |
-| 16 The Lantern Wood | The Lost Lanterns | every villager was reached | Escort two children out at once |
+| 15 Frostmere | The Ice Road | Halla joined | Thin ice: a tile breaks into water once a unit moves off it |
+| 16 The Lantern Wood | The Lost Lanterns | no village burned | Escort two children out at once |
 | 18 The Bell Tower | Corra's Choice | Corra joined | Defend her old cell while she burns the order's records |
-| 19 The Serpent's Stair | The Old Path | Abbot Fenn lived | A thief chapter: the cult empties the temple's treasury |
+| 19 The Serpent's Stair | The Old Path | always | A thief chapter: rogues empty the temple's treasury |
 
-Each gives a reward (a unique weapon or a forged one) and a support conversation, and the
-epilogue mentions it.
+Each gives a unique weapon (Frost Bow, Vigil Lance, Pale Codex, Temple Edge) and changes an
+ending in the epilogue. *(Shipped without new support conversations: writing four new pairs
+was more than this step needed. The Old Path opens always: Abbot Fenn surviving was already
+required to win the chapter before it.)*
 
 ### 3.7 4.0: Before the Throne
 
@@ -129,7 +131,7 @@ shows up as new lines in a later New Game.
 | **3.3 Sounds of the north** ✅ | Three songs for the Shadow; weather ambience. |
 | **3.4 The Forge** ✅ | Forged weapons in the preparations screen. |
 | **3.5 The Trials** ✅ | Endless generated floors for a finished army; Today's Trial. |
-| **3.6 Paths in the Shadow** | Four conditional side chapters for The Regent's Shadow. |
+| **3.6 Paths in the Shadow** ✅ | Four conditional side chapters for The Regent's Shadow. |
 | **4.0 Before the Throne** | A six-chapter prequel with its own army. |
 
 ## 5. Decisions left to the owner
