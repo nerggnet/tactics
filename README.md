@@ -34,41 +34,51 @@ npm run build
 
 ## Desktop app
 
-The same game runs as a native desktop app via [Tauri](https://tauri.app/), with saves
-stored as JSON files in the app's data folder (on macOS:
-`~/Library/Application Support/io.github.nerggnet.tactics/saves/`).
+The same game runs as a native desktop app for **Windows** and **Linux** via
+[Tauri](https://tauri.app/), with saves stored as JSON files in the app's data folder:
+`%APPDATA%\io.github.nerggnet.tactics\saves\` on Windows,
+`~/.local/share/io.github.nerggnet.tactics/saves/` on Linux.
 
-**Downloads:** pushing a version tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) builds
-the Windows and Linux versions on GitHub Actions and publishes them as a release
-(`scripts/publish-release.sh`). On Linux the **AppImage** runs on any distribution
-(`chmod +x Velden-x86_64.AppImage && ./Velden-x86_64.AppImage`), with GStreamer bundled for
-sound, and updates itself in place; the latest is always at
-https://github.com/nerggnet/tactics/releases/latest/download/Velden-x86_64.AppImage (up to 0.39 the game was called
-"Tactics" and the file `Tactics-x86_64.AppImage`). **No macOS downloads for now:** current macOS won't run an
-app without a paid Apple Developer ID signature. Mac players can use the web version (it
-also works offline), or build the app themselves (below). The macOS build can be restored
-in `.github/workflows/release.yml` once the app is signed.
+**Downloads:** [the latest release](https://github.com/nerggnet/tactics/releases/latest) has
+a Windows installer (`Velden_x.y.z_x64-setup.exe`) and a Linux **AppImage** that runs on any
+distribution (`chmod +x Velden-x86_64.AppImage && ./Velden-x86_64.AppImage`), with GStreamer
+bundled for sound; the AppImage is always at
+https://github.com/nerggnet/tactics/releases/latest/download/Velden-x86_64.AppImage (up to
+0.39 the game was called "Tactics" and the file `Tactics-x86_64.AppImage`). Pushing a
+version tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) builds both on GitHub Actions and
+publishes them as a release (`scripts/publish-release.sh`).
 
 **Updates:** the app checks the latest GitHub release when it starts and, if there's a
-newer version, offers *Update to x.y.z* on the title screen (download, install, restart).
-The update files are signed with the updater key: the private half is the repository secret
-`TAURI_SIGNING_PRIVATE_KEY` (kept outside the repo, in `~/.tauri/tactics-updater.key`; without
-it no installed app can be updated again), the public half is in `src-tauri/tauri.conf.json`.
+newer version, offers *Update to x.y.z* on the title screen (download, install, restart);
+the AppImage updates itself in place. The update files are signed with the updater key: the
+private half is the repository secret `TAURI_SIGNING_PRIVATE_KEY` (kept outside the repo, in
+`~/.tauri/tactics-updater.key`; without it no installed app can be updated again), the
+public half is in `src-tauri/tauri.conf.json`.
 
 The builds are **not code-signed** (that needs a paid certificate). They work, but on
 Windows the first launch needs one extra step: *More info → Run anyway* in the
 SmartScreen dialog.
 
-Building it yourself needs a Rust toolchain:
+**Building it yourself** needs Node.js 24 and a Rust toolchain from
+[rustup](https://rustup.rs/), plus:
+
+- **Windows:** the [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+  ("Desktop development with C++"). WebView2 is already part of Windows 10 and 11.
+- **Linux** (Debian or Ubuntu; the release is built on Ubuntu 24.04):
+  ```sh
+  sudo apt install build-essential curl file libwebkit2gtk-4.1-dev \
+    libappindicator3-dev librsvg2-dev patchelf xdg-utils
+  ```
 
 ```sh
-brew install rustup && rustup default stable   # Homebrew's rustup is keg-only:
-export PATH="$(brew --prefix rustup)/bin:$PATH" # add this line to your shell profile
-
+npm install
 npm run desktop         # run in a window with hot reload
 TAURI_SIGNING_PRIVATE_KEY=~/.tauri/tactics-updater.key \
-  npm run desktop:build # build Velden.app and a .dmg in src-tauri/target/release/bundle/
+  npm run desktop:build # the installer or AppImage, in src-tauri/target/release/bundle/
 ```
+
+Without the updater key, build without the update files (in bash; on Windows, Git Bash):
+`npm run desktop:build -- --config '{"bundle":{"createUpdaterArtifacts":false}}'`.
 
 ## Controls
 
