@@ -26,7 +26,7 @@ export type TargetOption = { readonly slot: number; readonly targets: readonly U
 export type Mode =
   | { kind: "title"; remaining: number }
   | { kind: "banner"; remaining: number; phase: Faction }
-  | { kind: "browse"; inspect: Threat | null; inspectId: string | null }
+  | { kind: "browse" }
   | { kind: "move-select"; move: PendingMove }
   /** `actions`: what each option of the menu does, in order. */
   | { kind: "action-menu"; move: PendingMove; menu: Menu; actions: readonly ActionId[] }
@@ -47,6 +47,8 @@ export type Mode =
   /** Casual mode: back to the start of one of the last player phases (`targets`, as the menu lists them). */
   | { kind: "rewind-menu"; menu: Menu; targets: readonly GameState[] }
   | { kind: "objective" }
+  /** The battle log, `scroll` lines back from the latest. */
+  | { kind: "log"; scroll: number }
   | { kind: "stats"; unitIds: readonly string[]; index: number; returnTo: Mode }
   | { kind: "playback"; anims: Anim[]; then: () => void }
   | { kind: "ai"; pending: string[]; delay: number; queued: Action | null }
@@ -56,7 +58,7 @@ export type Mode =
 export type ItemActionId = "use" | "equip" | "discard";
 
 /** The map menu's options (Start), in the order they can appear. */
-export type MapMenuChoice = "objective" | "rewind" | "suspend" | "options" | "end-turn";
+export type MapMenuChoice = "objective" | "log" | "rewind" | "suspend" | "options" | "end-turn";
 
 export const BANNER_MS = 1100;
 /** Casual mode: how many player-phase starts Rewind can go back to. */
@@ -74,7 +76,7 @@ export const DIRS: Partial<Record<Button, Pos>> = {
   right: { x: 1, y: 0 },
 };
 
-export const BROWSE: Mode = { kind: "browse", inspect: null, inspectId: null };
+export const BROWSE: Mode = { kind: "browse" };
 
 /** Modes in which the player only watches (animations, enemy turns, banners). */
 export const WATCHING: ReadonlySet<Mode["kind"]> = new Set(["title", "banner", "playback", "ai"]);

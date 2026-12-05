@@ -68,10 +68,10 @@ These are mGBA's default keys; change them under Options → Controls.
 | Key | GBA | Action |
 |---|---|---|
 | Arrow keys | D-pad | Move cursor / menu selection |
-| X | A | Select unit, confirm destination, choose menu option, confirm attack target; on an enemy: show its move/attack range |
+| X | A | Select unit, confirm destination, choose menu option, confirm attack target; on an enemy: mark its move/attack range (several at once; B clears them) |
 | Z / Esc | B | Cancel / back |
 | A | L | Jump to next ready unit |
-| Enter | Start | Map menu (Objective, Suspend, End Turn) |
+| Enter | Start | Map menu (Objective, Log, Suspend, End Turn) |
 | S | R | Stat screen for the unit under the cursor (↑↓ switches unit) |
 | Backspace | Select | Toggle enemy threat zone (everything enemies can reach and attack) |
 
@@ -273,7 +273,8 @@ deleted, and travels with a backup.
 
 **Ranks and records:** every chapter ends with a rank from S to D: S for winning within the
 chapter's par (a number of turns) with nobody fallen, one rank lower for each fallen unit and for
-going over par (two for taking more than half as long again). The summary also names who
+going over par (two for taking more than half as long again); the terrain window and the
+objective show the turn against par ("Turn 3/8"). The summary also names who
 defeated the most enemies. Each unit keeps records (chapters, fights, enemies defeated),
 shown in the preparations screen's unit list and on its page of the ending, which also sums
 up the campaign's turns and ranks.
@@ -303,6 +304,11 @@ forecast) or *Regenerate* (a fifth of its HP back at the start of its phase). Pr
 each described with its weapons, Mov and skill: a Cavalier becomes a Paladin or a Great
 Knight, a Thief a Rogue (who keeps Lockpick) or a Nightblade (who strikes harder but can't
 open locks), and so on.
+
+**Log** in the map menu lists the last 30 things that happened in the battle (each strike
+with its damage, who fell, level-ups, arrivals, villages, the tide), so a fast enemy phase
+can be read back; ↑/↓ scroll it. Target selection starts on the enemy last attacked, while
+it's in reach.
 
 In dialogue, A advances and Start skips the scene. **Hold B** to fast-forward animations
 and enemy turns.

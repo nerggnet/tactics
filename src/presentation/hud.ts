@@ -51,19 +51,24 @@ export class TerrainInfoWindow extends Panel {
   private readonly title = label("", { bold: true });
   private readonly def = label("");
   private readonly avo = label("");
+  /** The turn, and the chapter's par if it has one. */
+  private readonly turn = label("", { color: PALETTE.textDim });
 
   constructor() {
-    super(50, 34);
+    super(50, 43);
     this.title.position.set(5, 3);
     this.def.position.set(5, 12);
     this.avo.position.set(5, 21);
-    this.addChild(this.title, this.def, this.avo);
+    this.turn.position.set(5, 31);
+    this.addChild(this.title, this.def, this.avo, this.turn);
   }
 
-  show(terrain: TerrainDef): void {
+  show(terrain: TerrainDef, turn: number, par: number | null): void {
     this.title.text = terrain.name;
     this.def.text = t("battle.def", { n: terrain.def });
     this.avo.text = t("battle.avo", { n: terrain.avoid });
+    this.turn.text = par ? t("battle.turnShortPar", { turn, par }) : t("battle.turnShort", { turn });
+    fitText(this.turn, 50 - 8, 8, 6);
   }
 }
 
@@ -305,12 +310,14 @@ export class ObjectivePanel extends Panel {
     this.visible = false;
   }
 
-  show(chapterTitle: string, goal: string, turn: number, note = ""): void {
+  /** `par`: the chapter's par in turns (none in a skirmish). */
+  show(chapterTitle: string, goal: string, turn: number, note = "", par: number | null = null): void {
     this.title.text = chapterTitle;
     fitText(this.title, 170 - 12, 8);
     this.goal.text = goal;
     fitText(this.goal, 170 - 12, 8, 6);
-    this.turn.text = note ? t("battle.turnNote", { turn, note }) : t("battle.turn", { turn });
+    const turnText = par ? t("battle.turnPar", { turn, par }) : t("battle.turn", { turn });
+    this.turn.text = note ? t("battle.turnNote", { turn: turnText, note }) : turnText;
     fitText(this.turn, 170 - 12, 8, 6);
     this.visible = true;
   }

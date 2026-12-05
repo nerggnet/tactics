@@ -32,7 +32,15 @@ export type UnitActionHost = {
 };
 
 export class UnitActions {
+  /** The enemy last chosen as a target: target selection starts on it while it's in reach. */
+  private lastTargetId: string | null = null;
+
   constructor(private readonly host: UnitActionHost) {}
+
+  /** Remembers the enemy just attacked, for the next target selection. */
+  attacked(targetId: string): void {
+    this.lastTargetId = targetId;
+  }
 
   private get state(): GameState {
     return this.host.state();
@@ -62,8 +70,9 @@ export class UnitActions {
   }
 
   selectTarget(move: PendingMove, option: TargetOption, viaWeaponMenu: boolean): void {
-    this.host.cursor.setTile(option.targets[0]!.pos);
-    this.host.enterMode({ kind: "target-select", move, option, index: 0, viaWeaponMenu });
+    const index = Math.max(0, option.targets.findIndex((u) => u.id === this.lastTargetId));
+    this.host.cursor.setTile(option.targets[index]!.pos);
+    this.host.enterMode({ kind: "target-select", move, option, index, viaWeaponMenu });
   }
 
   selectStaffTarget(move: PendingMove, option: TargetOption, viaStaffMenu: boolean): void {

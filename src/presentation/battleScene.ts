@@ -15,7 +15,7 @@ import { getUnit, posKey, samePos, unitAt } from "../engine/grid";
 import { getItem, tilesInRange } from "../engine/items";
 import { computeMoveRange, extendPath, shortestPath } from "../engine/movement";
 import { apply, isPhaseComplete } from "../engine/reducer";
-import { unitThreat } from "../engine/threat";
+import { unitThreat, type Threat } from "../engine/threat";
 import type { Faction, GameData, GameState, Pos, StaffDef, UnitState } from "../engine/types";
 import { chapterTag } from "../content/campaign";
 import type { GameContent } from "../content/load";
@@ -38,12 +38,14 @@ import { eventAnimations } from "./battle/playback";
 import { weaponFor } from "./battle/options";
 import { ItemMenus } from "./battle/itemMenus";
 import { BattleHud } from "./battle/battleHud";
+import { appendLog, logLines, LogPanel } from "./battle/battleLog";
 import { UnitActions } from "./battle/unitActions";
 import { tickEnemyTurn, type EnemyTurnHost } from "./battle/enemyTurn";
 
 /** The map menu's options by name in the strings table. */
 const MAP_MENU_NAMES: Readonly<Record<MapMenuChoice, StringKey>> = {
   objective: "mapMenu.objective",
+  log: "mapMenu.log",
   rewind: "mapMenu.rewind",
   suspend: "mapMenu.suspend",
   options: "mapMenu.options",
@@ -93,6 +95,10 @@ export class BattleScene implements Scene {
   private turnStarts: GameState[] = [];
   private mode: Mode = BROWSE;
   private showThreat = false;
+  /** Units whose ranges stay marked on the map (A on a unit that can't be moved toggles it; B clears all). */
+  private marked: string[] = [];
+  /** What happened in this battle, latest last (map menu → Log). */
+  private log: string[] = [];
 
   constructor(
     private readonly content: GameContent,
@@ -127,6 +133,11 @@ export class BattleScene implements Scene {
     return this.content.chapters[this.chapterId]!;
   }
 
+  /** The chapter's par in turns, shown with the turn; none in a skirmish (no rank). */
+  private get par(): number | null {
+    return this.skirmish ? null : this.chapter.par;
+  }
+
   update(dtMs: number, buttons: readonly Button[], held: (b: Button) => boolean): void {
     if (buttons.length > 0) this.hud.hint.hide();
     for (const button of buttons) {
@@ -141,12 +152,13 @@ export class BattleScene implements Scene {
     this.cursor.update(dtMs);
     this.map.animate(dtMs);
     this.camera.follow(this.cursor.tile, this.state.map, dtMs, onMap(this.mode));
-    this.hud.showCursorInfo(this.state, this.mode, this.cursor.tile, this.visibleUnitAt(this.cursor.tile));
+    this.hud.showCursorInfo(this.state, this.mode, this.cursor.tile, this.visibleUnitAt(this.cursor.tile), this.par);
   }
 
   private startBattle(): void {
     this.rememberTurnStart();
     this.showThreat = false;
+    this.marked = [];
     this.map.reset(this.state, this.callbacks.weather ?? null);
     this.focusFirstReadyUnit(true);
     this.enterMode({ kind: "title", remaining: TITLE_MS });
@@ -201,8 +213,10 @@ export class BattleScene implements Scene {
         : storm
           ? t(storm.blowing ? "battle.stormOn" : "battle.calmOn", { turn: storm.turn })
           : "";
-      hud.objectivePanel.show(this.skirmish ? t("battle.skirmishTitle", { title: this.chapter.title }) : this.chapter.title, describeObjective(this.state), this.state.turn, note);
+      hud.objectivePanel.show(this.skirmish ? t("battle.skirmishTitle", { title: this.chapter.title }) : this.chapter.title, describeObjective(this.state), this.state.turn, note, this.par);
     }
+    hud.logPanel.visible = mode.kind === "log";
+    if (mode.kind === "log") hud.logPanel.show(this.log, mode.scroll);
     hud.statScreen.visible = mode.kind === "stats";
     if (mode.kind === "stats") hud.statScreen.show(this.data, getUnit(this.state, mode.unitIds[mode.index]!)!);
     hud.forecastWindow.visible = mode.kind === "target-select";
@@ -249,8 +263,11 @@ export class BattleScene implements Scene {
     switch (mode.kind) {
       case "browse":
         if (dir) this.moveCursor(dir);
-        else if (button === "a") this.browseConfirm(mode);
-        else if (button === "b" && mode.inspect) this.enterMode(BROWSE);
+        else if (button === "a") this.browseConfirm();
+        else if (button === "b" && this.marked.length > 0) {
+          this.marked = [];
+          this.redrawOverlay();
+        }
         else if (button === "start") this.openMapMenu();
         else if (button === "l") this.cycleReadyUnit();
         else if (button === "r") this.openStats(mode);
@@ -297,6 +314,7 @@ export class BattleScene implements Scene {
           const target = mode.option.targets[mode.index]!;
           const { unit, path } = mode.move;
           this.cursor.setTile(destination(mode.move));
+          this.actions.attacked(target.id);
           this.perform(
             { type: "attack", unitId: unit.id, path, weaponSlot: mode.option.slot, targetId: target.id },
             unit.id,
@@ -394,6 +412,7 @@ export class BattleScene implements Scene {
           const choice = mode.choices[mode.menu.selectedIndex];
           if (choice === "end-turn") this.perform({ type: "end-phase" }, null, () => {});
           else if (choice === "objective") this.enterMode({ kind: "objective" });
+          else if (choice === "log") this.enterMode({ kind: "log", scroll: 0 });
           else if (choice === "suspend") this.callbacks.onSuspend?.(this.state);
           else if (choice === "options") this.callbacks.onOptions();
           else if (choice === "rewind") this.openRewindMenu();
@@ -408,6 +427,13 @@ export class BattleScene implements Scene {
 
       case "objective":
         if (button === "a" || button === "b") this.openMapMenu();
+        return;
+
+      case "log":
+        if (button === "up" || button === "down") {
+          const scroll = Math.max(0, Math.min(LogPanel.maxScroll(this.log), mode.scroll + (button === "up" ? 1 : -1)));
+          this.enterMode({ kind: "log", scroll });
+        } else if (button === "a" || button === "b") this.openMapMenu();
         return;
 
       case "stats":
@@ -474,7 +500,7 @@ export class BattleScene implements Scene {
     }
   }
 
-  private browseConfirm(mode: Extract<Mode, { kind: "browse" }>): void {
+  private browseConfirm(): void {
     const unit = this.visibleUnitAt(this.cursor.tile);
     if (!unit) {
       this.openMapMenu();
@@ -482,11 +508,10 @@ export class BattleScene implements Scene {
       const range = computeMoveRange(this.data, this.state, unit, unit.hasMoved ? 0 : undefined);
       const threat = unitThreat(this.data, this.state, unit, range);
       this.enterMode({ kind: "move-select", move: { unit, range, threat, path: [unit.pos], locked: unit.hasMoved } });
-    } else if (mode.inspectId === unit.id) {
-      this.enterMode(BROWSE);
     } else {
-      // Show any other unit's movement and attack range.
-      this.enterMode({ kind: "browse", inspect: unitThreat(this.data, this.state, unit), inspectId: unit.id });
+      // Mark (or unmark) any other unit's movement and attack range; several can be marked.
+      this.marked = this.marked.includes(unit.id) ? this.marked.filter((id) => id !== unit.id) : [...this.marked, unit.id];
+      this.redrawOverlay();
     }
   }
 
@@ -508,7 +533,7 @@ export class BattleScene implements Scene {
   private openMapMenu(): void {
     const rewind: MapMenuChoice[] = this.rewindTargets().length > 0 ? ["rewind"] : [];
     const suspend: MapMenuChoice[] = this.callbacks.onSuspend ? ["suspend"] : [];
-    const choices: MapMenuChoice[] = ["objective", ...rewind, ...suspend, "options", "end-turn"];
+    const choices: MapMenuChoice[] = ["objective", "log", ...rewind, ...suspend, "options", "end-turn"];
     this.enterMode({ kind: "map-menu", menu: new Menu(choices.map((c) => t(MAP_MENU_NAMES[c]))), choices });
   }
 
@@ -578,6 +603,7 @@ export class BattleScene implements Scene {
     const result = apply(this.data, before, action);
     if (!result.ok) throw new Error(`Illegal action ${action.type}: ${result.error}`);
     this.state = result.state;
+    this.log = appendLog(this.log, logLines(this.data, before, this.state, result.events));
 
     const finish = () => {
       this.map.syncUnits(this.state);
@@ -639,6 +665,25 @@ export class BattleScene implements Scene {
     return this.map.visibleUnitAt(this.state, p);
   }
 
+  /**
+   * Everything the marked units can reach (move) and further attack, together; null when
+   * none is marked. Units gone from the map, or hidden in the fog, drop out.
+   */
+  private markedThreat(): Threat | null {
+    this.marked = this.marked.filter((id) => getUnit(this.state, id));
+    const units = this.marked.map((id) => getUnit(this.state, id)!).filter((u) => canSee(this.map.seen, u.pos));
+    if (units.length === 0) return null;
+    const move = new Set<string>();
+    const attack = new Set<string>();
+    for (const u of units) {
+      const threat = unitThreat(this.data, this.state, u);
+      for (const key of threat.move) move.add(key);
+      for (const key of threat.attack) attack.add(key);
+    }
+    for (const key of move) attack.delete(key);
+    return { move, attack };
+  }
+
   /** Highlights for the current mode: ranges, danger zone, targets and the move path. */
   private redrawOverlay(): void {
     const mode = this.mode;
@@ -651,8 +696,10 @@ export class BattleScene implements Scene {
       }
       h.danger = danger;
     }
-    if (mode.kind === "browse") h.threat = mode.inspect;
+    const marked = this.markedThreat();
+    if (mode.kind === "browse") h.threat = marked;
     if (mode.kind === "move-select") {
+      if (marked) h.danger = new Set([...(h.danger ?? []), ...marked.move, ...marked.attack]);
       h.threat = mode.move.threat;
       h.path = mode.move.path;
     }
@@ -689,6 +736,8 @@ export class BattleScene implements Scene {
       gold: this.state.gold ?? 0,
       effects: { ...this.map.mapFx.debugInfo(), movingTiles: this.map.movingTiles },
       hint: this.hud.hint.current,
+      log: [...this.log],
+      marked: [...this.marked],
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },
       units: this.state.units.map((u) => ({ id: u.id, name: u.name, classId: u.classId, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed, items: u.inventory.map((s) => s.itemId) })),
@@ -697,7 +746,7 @@ export class BattleScene implements Scene {
 
   /** The battle as the ":" console sees it (see commands.ts). */
   consoleHandle(): BattleHandle {
-    const idle = ["browse", "move-select", "map-menu", "rewind-menu", "objective", "stats"].includes(this.mode.kind);
+    const idle = ["browse", "move-select", "map-menu", "rewind-menu", "objective", "log", "stats"].includes(this.mode.kind);
     return {
       state: this.state,
       cursorUnitId: unitAt(this.state, this.cursor.tile)?.id ?? null,
@@ -773,6 +822,7 @@ export class BattleScene implements Scene {
         return hit ? this.items.handleTransfer(mode, "a", hit) : this.items.handleTransfer(mode, "b");
       }
       case "objective":
+      case "log":
       case "ended":
       case "playback":
         return press("a");

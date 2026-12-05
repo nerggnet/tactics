@@ -158,7 +158,7 @@ under Options → Controls.
 | B | Z / Esc | Cancel / back; hold to speed up |
 | L | A | Cycle to next ready unit |
 | R | S | Unit stat screen |
-| Start | Enter | Map menu (end turn, objectives, unit list, suspend, options) |
+| Start | Enter | Map menu (objective, log, rewind, suspend, options, end turn) |
 | Select | Backspace | Toggle enemy threat zone |
 
 **Mouse and touch:** a tap moves the cursor to a tile, and a tap on the cursor's tile

@@ -18,6 +18,7 @@ import { TransferScreen } from "../transferScreen";
 import { BATTLE_SCREEN } from "./battleView";
 import type { Camera } from "./camera";
 import { HintPanel } from "./hint";
+import { LogPanel } from "./battleLog";
 import { destination, SIDE_MARGIN, type Mode } from "./modes";
 
 export class BattleHud extends Container {
@@ -35,6 +36,7 @@ export class BattleHud extends Container {
   readonly transferScreen = new TransferScreen();
   readonly toast = new Toast();
   readonly hint = new HintPanel();
+  readonly logPanel = new LogPanel();
 
   constructor(
     private readonly data: GameData,
@@ -52,6 +54,7 @@ export class BattleHud extends Container {
       this.expPanel,
       this.levelUpWindow,
       this.objectivePanel,
+      this.logPanel,
       this.statScreen,
       this.transferScreen,
       this.toast,
@@ -96,7 +99,7 @@ export class BattleHud extends Container {
   }
 
   /** Unit and terrain info for the tile under the cursor, while looking around the map. */
-  showCursorInfo(state: GameState, mode: Mode, cursor: Pos, hovered: UnitState | undefined): void {
+  showCursorInfo(state: GameState, mode: Mode, cursor: Pos, hovered: UnitState | undefined, par: number | null): void {
     const mapHud = mode.kind === "browse" || mode.kind === "move-select";
     const onLeft = this.camera.onLeft(cursor);
     const unit = mapHud ? hovered : undefined;
@@ -107,7 +110,7 @@ export class BattleHud extends Container {
     }
     this.terrainWindow.visible = mapHud;
     if (mapHud) {
-      this.terrainWindow.show(terrainAt(this.data, state.map, cursor));
+      this.terrainWindow.show(terrainAt(this.data, state.map, cursor), state.turn, par);
       const { panelWidth: w, panelHeight: h } = this.terrainWindow;
       this.terrainWindow.position.set(onLeft ? SCREEN_W - w - SIDE_MARGIN : SIDE_MARGIN, SCREEN_H - h - SIDE_MARGIN);
     }

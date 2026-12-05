@@ -12,8 +12,8 @@ backdrops, a colour-blind mode, and The Regent's Shadow, eight chapters after th
 What is still thin:
 
 - **Too many button presses.** The commonest moves take care: Wait sat at the bottom of the
-  action menu until 3.0.2, the phase has to be ended by hand once every unit has acted, and
-  the menus forget what was picked last time.
+  action menu until 3.0.2, target selection always starts on the first enemy, and only one
+  enemy's range can be shown at a time.
 - **Enemies fight one at a time.** They never use Salves, fast riders arrive alone ahead of
   their foot soldiers, and they attack into counters that kill them. Hard has skills now,
   but not better judgement.
@@ -33,15 +33,13 @@ short turns; no online features; old saves keep working (`saveFixtures.test.ts`)
 
 ### 3.1 Quicker hands (3.1)
 
-- **Auto end turn** (*Options*, On by default for new settings): once every unit has acted,
-  the player phase ends by itself after a short pause (B during the pause cancels it and
-  opens the map). Off keeps today's behaviour.
-- **Menus remember.** The weapon list opens on the weapon last used; target selection
-  starts on the enemy last attacked if it's still in reach; the map menu opens on End Turn
-  when every unit has acted.
-- **Several enemy ranges at once.** A on an enemy toggles its range on and keeps it shown
-  (each in its own outline), so two or three threats can be compared; Select still shows
-  them all.
+- *(The player phase already ends by itself once every unit has acted, and the weapon
+  menu already opens on the weapon last used: attacking equips it.)*
+- **Targets remember.** Target selection starts on the enemy last attacked, if it's still
+  in reach.
+- **Several enemy ranges at once.** A on an enemy toggles its range on and keeps it shown,
+  so two or three threats can be compared (together, in the move and attack colours; while
+  moving a unit, as the danger zone); B clears them. Select still shows them all.
 - **Turn and par** shown in the objective window and as a small counter on the HUD, so an
   S rank can be planned.
 - **A battle log** (*Map menu → Log*): the last 30 things that happened (attacks with
@@ -124,7 +122,7 @@ shows up as new lines in a later New Game.
 
 | Release | Contents |
 |---|---|
-| **3.1 Quicker hands** | Auto end turn; menus remember; several enemy ranges; turn and par on the HUD; battle log. |
+| **3.1 Quicker hands** ✅ | Targets remember; several enemy ranges; turn and par on the HUD; battle log. |
 | **3.2 Smarter enemies** | Salves; squads; no suicide charges on Hard; guard behaviour. |
 | **3.3 Sounds of the north** | Three songs for the Shadow; weather ambience. |
 | **3.4 The Forge** | Forged weapons in the preparations screen. |
@@ -136,7 +134,6 @@ shows up as new lines in a later New Game.
 
 - **The 4.0 headline.** The prequel above, or instead a **chapter editor** (build maps and
   battles in the game and share them as files), or a translation once a language is chosen.
-- **Auto end turn on by default?** Proposed: On for new settings, Off for existing ones.
 - **Code signing** (Windows SmartScreen, macOS builds) costs money: still out of scope.
 
 ## 6. Risks
