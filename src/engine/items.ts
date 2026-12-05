@@ -3,6 +3,7 @@ import {
   RANK_THRESHOLDS,
   RANKS,
   type ConsumableDef,
+  type Forge,
   type GameData,
   type ItemDef,
   type ItemStack,
@@ -65,7 +66,23 @@ export function weaponInSlot(data: GameData, unit: UnitState, slot: number): Wea
   const stack = unit.inventory[slot];
   const item = stack ? getItem(data, stack.itemId) : undefined;
   if (!item || !isWeapon(item)) throw new Error(`${unit.name} has no weapon in slot ${slot}`);
-  return item;
+  return forged(item, stack!);
+}
+
+/** How many steps of forging a weapon has had (Mt +1, Hit +5 and Crit +5 are a step each). */
+export const forgeSteps = (forge: Forge | undefined): number => (forge ? forge.might + forge.hit / 5 + forge.crit / 5 : 0);
+
+/** A weapon as forged in `stack`: its numbers raised, and "+n" after its name for n steps. */
+export function forged(item: WeaponDef, stack: ItemStack): WeaponDef {
+  const f = stack.forge;
+  if (!f || forgeSteps(f) === 0) return item;
+  return { ...item, name: `${item.name}+${forgeSteps(f)}`, might: item.might + f.might, hit: item.hit + f.hit, crit: item.crit + f.crit };
+}
+
+/** The name an item shows in lists: a forged weapon's with its "+n". */
+export function stackName(data: GameData, stack: ItemStack): string {
+  const item = getItem(data, stack.itemId);
+  return isWeapon(item) ? forged(item, stack).name : item.name;
 }
 
 export type Equipped = { readonly slot: number; readonly stack: ItemStack; readonly item: WeaponDef };
@@ -75,7 +92,7 @@ export function equippedWeapon(data: GameData, unit: UnitState): Equipped | null
   const slot = usableWeaponSlots(data, unit)[0];
   if (slot === undefined) return null;
   const stack = unit.inventory[slot]!;
-  return { slot, stack, item: getItem(data, stack.itemId) as WeaponDef };
+  return { slot, stack, item: forged(getItem(data, stack.itemId) as WeaponDef, stack) };
 }
 
 /** Moves the item in `slot` to the top of the inventory, making it the equipped weapon. */

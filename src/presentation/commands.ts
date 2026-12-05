@@ -5,7 +5,7 @@
 
 import { chapterNumber, chapterOrder } from "../content/campaign";
 import type { GameContent } from "../content/load";
-import { getItem, MAX_INVENTORY } from "../engine/items";
+import { getItem, MAX_INVENTORY, stackName } from "../engine/items";
 import { evaluateOutcome, describeObjective } from "../engine/objectives";
 import { EXP_PER_LEVEL, gainExp, MAX_LEVEL, STAT_KEYS } from "../engine/progression";
 import type { Faction, GameState, ItemDef, Stats, UnitState } from "../engine/types";
@@ -88,7 +88,7 @@ const replaceUnits = (state: GameState, changed: readonly UnitState[]): GameStat
 const describe = (host: ConsoleHost, u: UnitState): string[] => {
   const cls = host.content.data.classes[u.classId]?.name ?? u.classId;
   const s = u.stats;
-  const items = u.inventory.map((i) => `${getItem(host.content.data, i.itemId).name} (${i.uses})`).join(", ") || "—";
+  const items = u.inventory.map((i) => `${stackName(host.content.data, i)} (${i.uses})`).join(", ") || "—";
   const ranks = Object.entries(u.weaponRanks).map(([k, v]) => `${k} ${v}`).join(", ");
   return [
     `${u.name} [${u.id}] · ${cls} Lv ${u.level}${u.growths ? ` · EXP ${u.exp}` : ""} · ${u.faction} at (${u.pos.x},${u.pos.y})${u.isBoss ? " · boss" : ""}`,

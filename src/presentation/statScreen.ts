@@ -5,7 +5,7 @@ import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { art } from "./art";
 import { battleStats } from "../engine/combat";
 import { getClass } from "../engine/grid";
-import { equippedWeapon, getItem, rankFor } from "../engine/items";
+import { equippedWeapon, getItem, rankFor, stackName } from "../engine/items";
 import type { GameData, RankType, Stats, UnitState } from "../engine/types";
 import { factionColor } from "./sprites";
 import { t, type StringKey } from "./strings";
@@ -138,7 +138,7 @@ export class StatScreen extends Container {
         continue;
       }
       const marker = equipped?.slot === i ? "E" : " ";
-      row.text = `${marker} ${getItem(data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
+      row.text = `${marker} ${stackName(data, stack).padEnd(11)} ${String(stack.uses).padStart(2)}`;
       row.style.fill = equipped?.slot === i ? PALETTE.text : PALETTE.textDim;
     }
 

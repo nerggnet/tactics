@@ -232,7 +232,9 @@ that chapter's stock, which grows through the campaign (Salves, steel and later 
 weapons, staves, keys, Elixirs), to a unit or the convoy, and buys back anything with a price
 for half of it, less for worn items (A twice to sell). The **Armory** stays free, for basic
 weapons and the Heal staff, so the army is never left unarmed. Mentor Crests and tonics can't
-be bought or sold. Brenn, Saltmere and the Glass Desert also have a **shop on the map**: a unit
+be bought or sold. **Forge** (under Shop) spends gold to make a weapon stronger: +1 Mt,
++5 Hit or +5 Crit a step, up to five steps, each dearer than the last; the weapon shows its
+steps ("Steel Lance+3"), keeps its uses, and can no longer be sold. Brenn, Saltmere and the Glass Desert also have a **shop on the map**: a unit
 standing on it chooses **Shop** to buy from its stock in the middle of the battle (as often as
 the purse allows; it can still act afterwards, but no longer move). Frugal shuts these too.
 

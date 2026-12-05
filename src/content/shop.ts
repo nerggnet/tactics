@@ -10,7 +10,7 @@ import type { GameContent } from "./load";
 /** What the shop pays for `stack`: half its price, in proportion to the uses left; null if it has no price. */
 export function sellValue(content: GameContent, stack: ItemStack): number | null {
   const item = getItem(content.data, stack.itemId);
-  if (!item.price) return null;
+  if (!item.price || stack.forge) return null; // forged weapons aren't for sale
   return Math.floor((item.price * stack.uses) / item.uses / 2);
 }
 

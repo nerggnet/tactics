@@ -11,7 +11,7 @@ test("the shop in preparations: buy for a unit, then sell it back with a second 
   const before = start.inventories.aren!;
 
   await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "x"); // Shop
-  expect((await info(page)).prep).toMatchObject({ view: "shop", rows: ["Buy", "Sell"] });
+  expect((await info(page)).prep).toMatchObject({ view: "shop", rows: ["Buy", "Sell", "Forge"] });
   await press(page, "x"); // Buy
   const stock = (await info(page)).prep!;
   expect(stock.view).toBe("buy-item");
@@ -34,6 +34,30 @@ test("the shop in preparations: buy for a unit, then sell it back with a second 
   const sold = (await info(page)).prep!;
   expect(sold.gold).toBe(1050);
   expect(sold.inventories.aren).toEqual(before);
+  expect(errors).toEqual([]);
+});
+
+test("the forge in preparations: Aren's sword gets +1 Mt for gold, A twice", async ({ page }) => {
+  const errors = await openGame(page);
+  await press(page, "x", "x", "x"); // New Game → slot 1 → Classic
+  await waitFor(page, "dialogue");
+  await press(page, "Enter");
+  await waitFor(page, "prep");
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "x"); // Shop
+  await press(page, "ArrowUp", "x"); // Forge (the last of Buy, Sell, Forge)
+  expect((await info(page)).prep!.view).toBe("forge-from");
+  await press(page, "ArrowDown", "x"); // Aren
+  const weapons = (await info(page)).prep!;
+  expect(weapons.view).toBe("forge-item");
+  const cost = Number(/(\d+)$/.exec(weapons.rows[0]!)![1]);
+  await press(page, "x"); // his first weapon → Mt, Hit, Crit
+  expect((await info(page)).prep!.view).toBe("forge-kind");
+  await press(page, "x");
+  expect((await info(page)).prep!.hint).toContain(`Forge for ${cost} gold? A: yes`);
+  await press(page, "x");
+  const done = (await info(page)).prep!;
+  expect(done.gold).toBe(1200 - cost);
+  expect(done.hint).toMatch(/Forged: .+\+1/);
   expect(errors).toEqual([]);
 });
 

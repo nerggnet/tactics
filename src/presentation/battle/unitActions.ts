@@ -5,7 +5,7 @@
 import type { Action } from "../../engine/actions";
 import { dropTiles, rescueTargets } from "../../engine/carry";
 import { keySlots, openableFrom, picksLocks, talksFrom } from "../../engine/field";
-import { getItem } from "../../engine/items";
+import { getItem, stackName } from "../../engine/items";
 import { getUnit, samePos, terrainAt } from "../../engine/grid";
 import { SIEGE_SLOT } from "../../engine/siege";
 import type { GameData, GameState, Pos } from "../../engine/types";
@@ -58,7 +58,7 @@ export class UnitActions {
     const labels = options.map(({ slot }) => {
       if (slot === SIEGE_SLOT) return t("battle.ballista");
       const stack = move.unit.inventory[slot]!;
-      return `${getItem(this.host.data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
+      return `${stackName(this.host.data, stack).padEnd(11)} ${String(stack.uses).padStart(2)}`;
     });
     this.host.enterMode({ kind: "weapon-menu", move, menu: new Menu(labels), options });
   }

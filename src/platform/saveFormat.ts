@@ -39,7 +39,8 @@ export class SaveError extends Error {
 
 const int = z.int();
 const stats = z.strictObject({ hp: int, str: int, mag: int, skl: int, spd: int, lck: int, def: int, res: int, con: int });
-const stack = z.strictObject({ itemId: z.string(), uses: int.min(1) });
+const forge = z.strictObject({ might: int.min(0), hit: int.min(0), crit: int.min(0) });
+const stack = z.strictObject({ itemId: z.string(), uses: int.min(1), forge: forge.optional() });
 const pos = z.strictObject({ x: int, y: int });
 const ranks = z.partialRecord(z.enum(RANK_TYPES), int);
 const faction = z.enum(["player", "enemy", "ally"]);

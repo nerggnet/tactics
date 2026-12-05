@@ -71,9 +71,10 @@ Tested with the simulation on every push, like any balance change.
 
 A use for gold once the army is promoted.
 
-- **Forging** in the preparations screen: pay to give a weapon +1 Mt, +5 Hit or +5 Crit, up
-  to five steps, and name it (12 characters). A forged weapon can't be sold and keeps its
-  uses. Prices grow per step; silver weapons cost more.
+- **Forging** in the preparations screen (Shop → Forge): pay to give a weapon +1 Mt, +5 Hit
+  or +5 Crit, up to five steps. A forged weapon can't be sold and keeps its uses. Prices grow
+  per step; dearer weapons cost more. *(Shipped with "+n" after the name, such as "Iron
+  Sword+2", instead of a name typed in: no text entry was needed.)*
 - Saves store forged weapons as an optional `forge` field on the item; the forecast and
   stat screen show the forged numbers. Frugal shuts the forge too.
 
@@ -125,7 +126,7 @@ shows up as new lines in a later New Game.
 | **3.1 Quicker hands** ✅ | Targets remember; several enemy ranges; turn and par on the HUD; battle log. |
 | **3.2 Smarter enemies** ✅ | Salves; squads; no suicide charges on Hard; guard behaviour. |
 | **3.3 Sounds of the north** ✅ | Three songs for the Shadow; weather ambience. |
-| **3.4 The Forge** | Forged weapons in the preparations screen. |
+| **3.4 The Forge** ✅ | Forged weapons in the preparations screen. |
 | **3.5 The Trials** | Endless generated floors for a finished army; Today's Trial. |
 | **3.6 Paths in the Shadow** | Four conditional side chapters for The Regent's Shadow. |
 | **4.0 Before the Throne** | A six-chapter prequel with its own army. |

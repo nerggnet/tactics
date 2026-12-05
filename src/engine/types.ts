@@ -201,7 +201,10 @@ export type GameData = {
 // Dynamic state
 // ---------------------------------------------------------------------------
 
-export type ItemStack = { readonly itemId: string; readonly uses: number };
+/** What the Forge (3.4) added to a weapon: Mt one point a step, Hit and Crit five. */
+export type Forge = { readonly might: number; readonly hit: number; readonly crit: number };
+
+export type ItemStack = { readonly itemId: string; readonly uses: number; readonly forge?: Forge };
 
 /** How a computer-controlled unit behaves. */
 /**

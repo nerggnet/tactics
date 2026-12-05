@@ -6,9 +6,10 @@ import { armoryFor, chapterTag, takeFromArmory, type CampaignState, type RosterU
 import type { GameContent } from "../content/load";
 import { BOND_POINTS, nextRank, supportList } from "../content/supports";
 import { buyItem, sellItem, sellValue, shopStock } from "../content/shop";
+import { forgeable, forgeCost, forgeItem, FORGE_GAIN, FORGE_KINDS, type ForgeKind } from "../content/forge";
 import { CONVOY_SIZE } from "../engine/act";
-import { getItem, MAX_INVENTORY, partitionItems } from "../engine/items";
-import type { ItemStack } from "../engine/types";
+import { forged, getItem, MAX_INVENTORY, partitionItems, stackName } from "../engine/items";
+import type { ItemStack, WeaponDef } from "../engine/types";
 import type { Button } from "./input";
 import type { Scene } from "./scene";
 import { t, type StringKey } from "./strings";
@@ -20,6 +21,8 @@ import { fitText, label, Menu } from "./ui";
 const ROW_H = 11;
 /** The preparations menu's options: what each does, and its name in the strings table. */
 type MenuChoice = "units" | "items" | "armory" | "shop" | "supports" | "fight";
+const FORGE_NAMES: Readonly<Record<ForgeKind, StringKey>> = { might: "stat.mt", hit: "stat.hit", crit: "stat.crt" };
+
 const MENU_NAMES: Readonly<Record<MenuChoice, StringKey>> = {
   units: "prep.menu.units",
   items: "prep.menu.items",
@@ -43,6 +46,10 @@ type View =
   | { kind: "buy-item"; index: number; message: string }
   | { kind: "buy-to"; itemId: string; index: number }
   | { kind: "sell-from"; index: number }
+  | { kind: "forge-from"; index: number }
+  | { kind: "forge-item"; unitId: string | null; index: number; message: string }
+  /** Which step to forge for item `slot`: Mt, Hit or Crit (A twice: `confirm` is the row chosen once). */
+  | { kind: "forge-kind"; unitId: string | null; slot: number; index: number; confirm: number | null; message: string }
   /** `confirm`: the item index waiting for a second A. */
   | { kind: "sell-item"; unitId: string | null; index: number; confirm: number | null; message: string }
   | { kind: "transfer"; unitId: string; partnerId: string | null; session: TransferSession };
@@ -210,10 +217,61 @@ export class PrepScene implements Scene {
       }
 
       case "shop":
-        if (b === "up" || b === "down") v.index = 1 - v.index;
-        else if (b === "a") this.view = v.index === 0 ? { kind: "buy-item", index: 0, message: "" } : { kind: "sell-from", index: 0 };
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + 3) % 3;
+        else if (b === "a")
+          this.view = v.index === 0 ? { kind: "buy-item", index: 0, message: "" } : v.index === 1 ? { kind: "sell-from", index: 0 } : { kind: "forge-from", index: 0 };
         else if (b === "b") this.view = { kind: "menu" };
         break;
+
+      case "forge-from": {
+        const owners = this.owners();
+        if (b === "up" || b === "down") v.index = (v.index + (b === "up" ? -1 : 1) + owners.length) % owners.length;
+        else if (b === "a") this.view = { kind: "forge-item", unitId: owners[v.index]!.id, index: 0, message: "" };
+        else if (b === "b") this.view = { kind: "shop", index: 2 };
+        break;
+      }
+
+      case "forge-item": {
+        const items = this.itemsOf(v.unitId);
+        if ((b === "up" || b === "down") && items.length > 0) {
+          v.index = (v.index + (b === "up" ? -1 : 1) + items.length) % items.length;
+          v.message = "";
+        } else if (b === "a" && items[v.index]) {
+          const stack = items[v.index]!;
+          if (!forgeable(this.content, stack)) v.message = t("prep.forgeOnlyWeapons");
+          else if (forgeCost(this.content, stack) === null) v.message = t("prep.forgeMax");
+          else this.view = { kind: "forge-kind", unitId: v.unitId, slot: v.index, index: 0, confirm: null, message: "" };
+        } else if (b === "b") this.view = { kind: "forge-from", index: Math.max(0, this.owners().findIndex((o) => o.id === v.unitId)) };
+        break;
+      }
+
+      case "forge-kind": {
+        const back = (message = ""): View => ({ kind: "forge-item", unitId: v.unitId, index: v.slot, message });
+        if (b === "up" || b === "down") {
+          v.index = (v.index + (b === "up" ? -1 : 1) + FORGE_KINDS.length) % FORGE_KINDS.length;
+          v.confirm = null;
+          v.message = "";
+        } else if (b === "a") {
+          const stack = this.itemsOf(v.unitId)[v.slot]!;
+          const cost = forgeCost(this.content, stack) ?? 0;
+          if (cost > (this.campaign.gold ?? 0)) v.message = t("prep.notEnoughGold");
+          else if (v.confirm !== v.index) {
+            v.confirm = v.index;
+            v.message = t("prep.forgeFor", { cost });
+          } else {
+            const r = forgeItem(this.content, this.campaign, v.unitId, v.slot, FORGE_KINDS[v.index]!);
+            if (typeof r === "string") v.message = r;
+            else {
+              this.campaign = r;
+              const forged = this.itemsOf(v.unitId)[v.slot]!;
+              if (forgeCost(this.content, forged) === null) this.view = back(t("prep.forged", { item: stackName(this.content.data, forged) }));
+              else v.message = t("prep.forged", { item: stackName(this.content.data, forged) });
+            }
+            v.confirm = null;
+          }
+        } else if (b === "b") this.view = back();
+        break;
+      }
 
       case "buy-item": {
         const stock = shopStock(this.content, this.campaign);
@@ -269,7 +327,7 @@ export class PrepScene implements Scene {
             if (typeof r === "string") v.message = r;
             else {
               this.campaign = r;
-              v.message = t("prep.sold", { item: getItem(this.content.data, items[v.index]!.itemId).name, value });
+              v.message = t("prep.sold", { item: stackName(this.content.data, items[v.index]!), value });
               v.index = Math.max(0, Math.min(v.index, this.itemsOf(v.unitId).length - 1));
             }
             v.confirm = null;
@@ -317,12 +375,14 @@ export class PrepScene implements Scene {
           : v.kind === "supports"
             ? supportList(this.content, this.campaign).length
             : v.kind === "shop"
-              ? 2
+              ? 3
+              : v.kind === "forge-kind"
+                ? FORGE_KINDS.length
               : v.kind === "buy-item"
                 ? shopStock(this.content, this.campaign).length
-                : v.kind === "buy-to" || v.kind === "sell-from"
+                : v.kind === "buy-to" || v.kind === "sell-from" || v.kind === "forge-from"
                   ? this.owners().length
-                  : v.kind === "sell-item"
+                  : v.kind === "sell-item" || v.kind === "forge-item"
                     ? this.itemsOf(v.unitId).length
                     : this.alive().length;
     const r = Math.floor((y - LIST_TOP) / ROW_H);
@@ -390,7 +450,7 @@ export class PrepScene implements Scene {
 
   private gold = (): string => t("prep.gold", { n: this.campaign.gold ?? 0 });
 
-  private itemLabel = (s: ItemStack) => `${getItem(this.content.data, s.itemId).name.padEnd(11)} ${String(s.uses).padStart(2)}`;
+  private itemLabel = (s: ItemStack) => `${stackName(this.content.data, s).padEnd(11)} ${String(s.uses).padStart(2)}`;
 
   private render(): void {
     const v = this.view;
@@ -420,11 +480,11 @@ export class PrepScene implements Scene {
       const deploy = t("prep.deploy", { deployed: this.deployment.length, slots: this.slots });
       hint = `${deploy}  ·  ${records ? t("prep.unitRecords", { name: this.alive()[v.index]!.name, records }) : t("prep.toggleHint")}`;
     } else if (v.kind === "item-unit") {
-      lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
+      lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.map((s) => stackName(this.content.data, s)).join(", ")}`);
       index = v.index;
       hint = t("prep.whoseItems");
     } else if (v.kind === "armory-unit") {
-      lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.length}/${MAX_INVENTORY}  ${u.inventory.map((s) => getItem(this.content.data, s.itemId).name).join(", ")}`);
+      lines = this.alive().map((u) => `${u.name.padEnd(7)} ${u.inventory.length}/${MAX_INVENTORY}  ${u.inventory.map((s) => stackName(this.content.data, s)).join(", ")}`);
       index = v.index;
       hint = t("prep.armoryWho");
     } else if (v.kind === "armory-item") {
@@ -436,7 +496,7 @@ export class PrepScene implements Scene {
       index = v.index;
       hint = `${unit.name} ${unit.inventory.length}/${MAX_INVENTORY}${v.message ? `  ·  ${v.message}` : ""}  ·  ${t("prep.armoryHint")}`;
     } else if (v.kind === "shop") {
-      lines = [t("prep.buy"), t("prep.sell")];
+      lines = [t("prep.buy"), t("prep.sell"), t("prep.forge")];
       index = v.index;
       hint = `${this.gold()}  ·  ${t("prep.back")}`;
     } else if (v.kind === "buy-item") {
@@ -463,6 +523,28 @@ export class PrepScene implements Scene {
       });
       index = items.length > 0 ? v.index : -1;
       hint = items.length === 0 ? t("prep.nothingToSell") : `${this.gold()}  ·  ${v.message || t("prep.sellHint")}`;
+    } else if (v.kind === "forge-from") {
+      lines = this.owners().map((o) => {
+        const weapons = this.itemsOf(o.id).filter((s) => forgeable(this.content, s)).length;
+        return o.id ? `${o.name.padEnd(8)} ${t("prep.weapons", { n: weapons })}` : `${t("prep.convoy").padEnd(8)} ${t("prep.weapons", { n: weapons })}`;
+      });
+      index = v.index;
+      hint = t("prep.forgeWhose", { gold: this.gold() });
+    } else if (v.kind === "forge-item") {
+      const items = this.itemsOf(v.unitId);
+      lines = items.map((s) => {
+        const cost = forgeable(this.content, s) ? forgeCost(this.content, s) : undefined;
+        return `${stackName(this.content.data, s).padEnd(14)} ${cost === undefined ? "     -" : cost === null ? t("prep.forgeDone") : String(cost).padStart(6)}`;
+      });
+      index = items.length > 0 ? v.index : -1;
+      hint = items.length === 0 ? t("prep.nothingToForge") : `${this.gold()}  ·  ${v.message || t("prep.forgeHint")}`;
+    } else if (v.kind === "forge-kind") {
+      const stack = this.itemsOf(v.unitId)[v.slot]!;
+      const weapon = forged(getItem(this.content.data, stack.itemId) as WeaponDef, stack);
+      const now: Record<ForgeKind, number> = { might: weapon.might, hit: weapon.hit, crit: weapon.crit };
+      lines = FORGE_KINDS.map((k) => `${t(FORGE_NAMES[k]).padEnd(4)} +${FORGE_GAIN[k]}   ${String(now[k]).padStart(3)} → ${String(now[k] + FORGE_GAIN[k]).padStart(3)}`);
+      index = v.index;
+      hint = `${weapon.name}  ·  ${t("prep.gold", { n: this.campaign.gold ?? 0 })}  ·  ${v.message || t("prep.forgeCost", { cost: forgeCost(this.content, stack) ?? 0 })}`;
     } else if (v.kind === "supports") {
       const list = supportList(this.content, this.campaign);
       const name = (id: string) => this.unitById(id).name;

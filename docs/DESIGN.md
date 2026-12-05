@@ -347,6 +347,13 @@ The forecast is computed by the same engine function as the resolution, so it ne
   rewards. With the simulation's player shopping like a careful human (two healing items per
   deployed unit, weapons it can swing at full speed), 16-campaign runs finish as often as 1.2's.
   Without the starting gold, chapter 2 became a wall (one Salve for the whole army).
+- **The Forge** (3.4, `content/forge.ts`), under Shop in the preparations screen: gold buys
+  a weapon one step, +1 Mt, +5 Hit or +5 Crit, up to `FORGE_STEPS` (5). Step n costs n ×
+  (200 + a fifth of the weapon's price), rounded to 10 (2,000 for a weapon without a price).
+  The bonus lives on the item stack (`forge`), so it travels with the weapon through trades,
+  battles and the convoy; `weaponInSlot` and `equippedWeapon` apply it, and the name gains
+  "+n". Forging keeps the uses. A forged weapon can't be sold; Frugal shuts the forge with
+  the shop. The simulation doesn't forge.
 
 ### 5.5f Skills and promotion choices
 

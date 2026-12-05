@@ -5,7 +5,7 @@
 import type { Action } from "../../engine/actions";
 import { shopAt } from "../../engine/field";
 import { getClass, getUnit } from "../../engine/grid";
-import { canWield, equippedWeapon, getItem, isConsumable, MAX_INVENTORY } from "../../engine/items";
+import { canWield, equippedWeapon, getItem, isConsumable, MAX_INVENTORY, stackName } from "../../engine/items";
 import { computeMoveRange } from "../../engine/movement";
 import { canPromote, promotionOptions } from "../../engine/promotion";
 import { classSkill } from "../../engine/skills";
@@ -47,7 +47,7 @@ export function classDescription(data: GameData, classId: string): string {
 
 /** An inventory line: name and uses, with "E" marking the equipped weapon. */
 export const itemLabel = (data: GameData, stack: ItemStack, equipped = false): string =>
-  `${equipped ? "E" : " "} ${getItem(data, stack.itemId).name.padEnd(11)} ${String(stack.uses).padStart(2)}`;
+  `${equipped ? "E" : " "} ${stackName(data, stack).padEnd(11)} ${String(stack.uses).padStart(2)}`;
 
 export class ItemMenus {
   constructor(private readonly host: ItemMenuHost) {}
