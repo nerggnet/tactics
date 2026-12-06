@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "supports": [
+  "aren+bryn:C",
+  "aren+liv:C",
+  "halvard+maren:C",
+  "ilse+tove:C",
+  "ilse+wren:C",
+  "liv+edda:C",
+  "liv+sela:C"
+ ],
+ "met": [
+  "ansa",
+  "aren",
+  "bryn",
+  "caius",
+  "dagny",
+  "edda",
+  "gunnar",
+  "halla",
+  "halvard",
+  "hilde",
+  "ilse",
+  "kell",
+  "liv",
+  "maren",
+  "mira",
+  "rashid",
+  "rook",
+  "sefa",
+  "sela",
+  "sigrun",
+  "tobin",
+  "tove",
+  "wren",
+  "ysolde"
+ ],
+ "puzzles": [
+  "1-3",
+  "2-2"
+ ]
+}

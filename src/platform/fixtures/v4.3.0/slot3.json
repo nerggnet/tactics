@@ -1,0 +1,362 @@
+{
+ "version": 2,
+ "kind": "campaign",
+ "savedAt": "2026-12-06T08:31:21.715Z",
+ "campaign": {
+  "chapterId": "bt3",
+  "roster": [
+   {
+    "id": "ansa",
+    "name": "Ansa",
+    "classId": "lord",
+    "level": 1,
+    "exp": 87,
+    "stats": {
+     "hp": 21,
+     "str": 5,
+     "mag": 0,
+     "skl": 7,
+     "spd": 8,
+     "lck": 5,
+     "def": 5,
+     "res": 2,
+     "con": 6
+    },
+    "growths": {
+     "hp": 85,
+     "str": 45,
+     "mag": 5,
+     "skl": 55,
+     "spd": 55,
+     "lck": 45,
+     "def": 30,
+     "res": 30,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 41
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "sword": 35
+    },
+    "isLord": true,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 6,
+     "kills": 1
+    }
+   },
+   {
+    "id": "tobin",
+    "name": "Tobin",
+    "classId": "cavalier",
+    "level": 5,
+    "exp": 13,
+    "stats": {
+     "hp": 23,
+     "str": 7,
+     "mag": 0,
+     "skl": 5,
+     "spd": 7,
+     "lck": 3,
+     "def": 8,
+     "res": 1,
+     "con": 9
+    },
+    "growths": {
+     "hp": 85,
+     "str": 45,
+     "mag": 0,
+     "skl": 35,
+     "spd": 40,
+     "lck": 25,
+     "def": 35,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 34
+     },
+     {
+      "itemId": "iron_lance",
+      "uses": 40
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "lance": 36,
+     "sword": 11
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 21,
+     "kills": 5
+    }
+   },
+   {
+    "id": "mira",
+    "name": "Mira",
+    "classId": "archer",
+    "level": 1,
+    "exp": 0,
+    "stats": {
+     "hp": 17,
+     "str": 5,
+     "mag": 0,
+     "skl": 7,
+     "spd": 6,
+     "lck": 5,
+     "def": 4,
+     "res": 1,
+     "con": 6
+    },
+    "growths": {
+     "hp": 70,
+     "str": 45,
+     "mag": 0,
+     "skl": 60,
+     "spd": 45,
+     "lck": 40,
+     "def": 20,
+     "res": 15,
+     "con": 0
+    },
+    "inventory": [],
+    "weaponRanks": {
+     "bow": 31
+    },
+    "isLord": false,
+    "status": "dead",
+    "records": {
+     "chapters": 1,
+     "combats": 2,
+     "kills": 0
+    },
+    "diedIn": "bt1"
+   },
+   {
+    "id": "gunnar",
+    "name": "Gunnar",
+    "classId": "knight",
+    "level": 6,
+    "exp": 87,
+    "stats": {
+     "hp": 27,
+     "str": 8,
+     "mag": 0,
+     "skl": 4,
+     "spd": 3,
+     "lck": 2,
+     "def": 11,
+     "res": 1,
+     "con": 12
+    },
+    "growths": {
+     "hp": 90,
+     "str": 45,
+     "mag": 0,
+     "skl": 35,
+     "spd": 20,
+     "lck": 25,
+     "def": 45,
+     "res": 10,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_lance",
+      "uses": 31
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 3
+     }
+    ],
+    "weaponRanks": {
+     "lance": 45
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 2,
+     "combats": 16,
+     "kills": 8
+    }
+   },
+   {
+    "id": "sefa",
+    "name": "Sefa",
+    "classId": "cleric",
+    "level": 1,
+    "exp": 0,
+    "stats": {
+     "hp": 18,
+     "str": 0,
+     "mag": 4,
+     "skl": 3,
+     "spd": 5,
+     "lck": 6,
+     "def": 2,
+     "res": 7,
+     "con": 4
+    },
+    "growths": {
+     "hp": 65,
+     "str": 5,
+     "mag": 55,
+     "skl": 35,
+     "spd": 45,
+     "lck": 55,
+     "def": 20,
+     "res": 50,
+     "con": 0
+    },
+    "inventory": [],
+    "weaponRanks": {
+     "staff": 31
+    },
+    "isLord": false,
+    "status": "dead",
+    "records": {
+     "chapters": 1,
+     "combats": 2,
+     "kills": 0
+    },
+    "diedIn": "bt1"
+   },
+   {
+    "id": "kell",
+    "name": "Kell",
+    "classId": "thief",
+    "level": 3,
+    "exp": 5,
+    "stats": {
+     "hp": 17,
+     "str": 3,
+     "mag": 0,
+     "skl": 6,
+     "spd": 11,
+     "lck": 6,
+     "def": 2,
+     "res": 1,
+     "con": 5
+    },
+    "growths": {
+     "hp": 65,
+     "str": 30,
+     "mag": 0,
+     "skl": 45,
+     "spd": 65,
+     "lck": 50,
+     "def": 15,
+     "res": 20,
+     "con": 0
+    },
+    "inventory": [
+     {
+      "itemId": "iron_sword",
+      "uses": 38
+     },
+     {
+      "itemId": "chest_key",
+      "uses": 1
+     },
+     {
+      "itemId": "vulnerary",
+      "uses": 1
+     }
+    ],
+    "weaponRanks": {
+     "sword": 37
+    },
+    "isLord": false,
+    "status": "alive",
+    "records": {
+     "chapters": 1,
+     "combats": 11,
+     "kills": 1
+    }
+   }
+  ],
+  "convoy": [
+   {
+    "itemId": "iron_bow",
+    "uses": 43
+   },
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   },
+   {
+    "itemId": "heal",
+    "uses": 27
+   },
+   {
+    "itemId": "vulnerary",
+    "uses": 3
+   }
+  ],
+  "completed": [
+   "bt1",
+   "bt2"
+  ],
+  "history": [
+   {
+    "chapterId": "bt1",
+    "turns": 13,
+    "fallen": 2,
+    "razed": 2
+   },
+   {
+    "chapterId": "bt2",
+    "turns": 5,
+    "fallen": 0,
+    "razed": 0
+   }
+  ],
+  "gold": 1200,
+  "mode": "hard",
+  "prequel": true,
+  "skirmishes": [
+   {
+    "at": "bt1",
+    "seed": 3033580346,
+    "level": 3
+   }
+  ],
+  "plus": 1,
+  "rules": {
+   "ironman": true,
+   "frugal": true
+  },
+  "instantLevel": true,
+  "cheated": true
+ }
+}
