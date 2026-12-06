@@ -13,7 +13,7 @@ the rules and architecture, the [README](README.md) for features and commands, a
 npm run dev            # dev server, http://localhost:5173
 npm run typecheck      # tsc for src and e2e
 npm test               # Vitest: engine, content, presentation logic
-npm run balance        # simulated campaigns: every road, the Shadow, Hard, the prequel (CI fails on dead ends)
+npm run balance        # simulated campaigns: every road, the Shadow, Hard, the prequel, the Seal (CI fails on dead ends)
 npm run sim            # full-campaign simulation report (SIM_MODE=hard for Hard)
 npm run sim:trials     # the simulation climbs ten floors of the Trials (Classic and Hard)
 npm run fixtures       # write this version's saves to src/platform/fixtures/ (releases)
@@ -40,11 +40,12 @@ Rust/Tauri: put the toolchain on PATH first:
   playback and the battle screen.
 - `src/content/` holds the Zod schemas and loaders for `content/*.json` and `maps/*.json`
   (Tiled), plus battle setup and the campaign (`campaign.ts`: Classic, Casual and Hard; the
-  first campaign, The Regent's Shadow and the prequel), skirmishes and generated maps
+  first campaign, The Regent's Shadow, the prequel and The Serpent Seal), skirmishes and generated maps
   (`skirmish.ts`, `mapgen.ts`), the Forge (`forge.ts`), the Trials (`trials.ts`) and puzzles
   (`puzzles.ts`; the ones on offer are `content/puzzles.json`, picked by `npm run puzzles`).
 - Chapters belong to a campaign by `act`: none for the first, `2` for The Regent's Shadow,
-  `0` for Before the Throne. A final chapter has `gold: 0`, and par must fit the turn limit.
+  `0` for Before the Throne, `3` for The Serpent Seal. A final chapter has `gold: 0`, and par
+  must fit the turn limit.
 - `src/platform/` holds saves (versioned and validated), updates and storage. When the
   shape of a save changes, bump `SAVE_VERSION` and add a migration, or add optional fields.
   Settings (`presentation/settings.ts`) give newer fields defaults. Saves written by

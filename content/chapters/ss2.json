@@ -1,0 +1,284 @@
+{
+  "id": "ss2",
+  "title": "Smoke over Harrowdale",
+  "map": "ss2",
+  "act": 3,
+  "backdrop": "forest",
+  "par": 9,
+  "world": {
+    "x": 172,
+    "y": 88
+  },
+  "gold": 1000,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "iron_bow",
+    "steel_sword",
+    "fire"
+  ],
+  "next": "ss3",
+  "objective": {
+    "type": "defeat",
+    "target": "boss"
+  },
+  "fire": {
+    "start": [
+      "fire1",
+      "fire2",
+      "fire3"
+    ]
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Defeat Brother Cindel. The wood is burning: each turn the fire spreads to the forest beside it, and anyone standing in it loses 5 HP. Fire tomes set more of it alight."
+    }
+  ],
+  "recruits": [
+    "oren"
+  ],
+  "intro": [
+    {
+      "speaker": "Oren",
+      "side": "right",
+      "text": "Highness. Oren, court mage. The Regent sends me, with his compliments and a box of fire tomes."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Harrowdale is a farming valley, mage. Why would I need fire?"
+    },
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "Highness, look. The wood is already burning. On purpose: there are men in grey on the ridge, lighting it.",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Oren",
+      "side": "right",
+      "text": "The grey order. The Regent's acolytes. They said they'd smoke out Velden spies.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Ilka",
+      "side": "right",
+      "text": "There are no spies in those houses. There are families.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Then we put a stop to it. Find the one giving the orders.",
+      "face": "angry"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Brother Cindel",
+      "side": "right",
+      "text": "You... strike the order? We carry the seal, boy. Your own father's seal...",
+      "face": "angry"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "My father never ordered a valley burned. Who gave you the seal?"
+    },
+    {
+      "speaker": "Brother Cindel",
+      "side": "right",
+      "text": "Ask... your uncle..."
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "He's gone, highness. And the fire with him, soon enough."
+    },
+    {
+      "speaker": "Oren",
+      "side": "right",
+      "text": "I brought those tomes. I didn't know what for.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Neither did I. Stay with us, Oren. I'd rather have you where I can see you than where my uncle can."
+    },
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "Word from the north. Velden's army is marching for the river at Weir, and the Regent wants the old bridges down."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "mage",
+      "level": 8,
+      "items": [
+        "fire",
+        "vulnerary"
+      ],
+      "name": "Brother Cindel",
+      "boss": true,
+      "ai": "stationary",
+      "bonus": {
+        "hp": 8,
+        "mag": 2,
+        "def": 2,
+        "res": 2
+      }
+    },
+    {
+      "spawn": "m1",
+      "classId": "mage",
+      "level": 5,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "m2",
+      "classId": "mage",
+      "level": 6,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "m3",
+      "classId": "mage",
+      "level": 5,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "s1",
+      "classId": "soldier",
+      "level": 5,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "s2",
+      "classId": "soldier",
+      "level": 6,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "s3",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "f1",
+      "classId": "fighter",
+      "level": 5,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "f2",
+      "classId": "brigand",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "a1",
+      "classId": "archer",
+      "level": 5,
+      "items": [
+        "iron_bow"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r1",
+      "classId": "mage",
+      "level": 6,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r2",
+      "classId": "soldier",
+      "level": 6,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r1_2",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "v1",
+      "item": "vulnerary",
+      "lines": [
+        {
+          "speaker": "Woodcutter",
+          "side": "right",
+          "text": "The men in grey told us to stay indoors. Then they lit the trees.",
+          "face": "worried"
+        }
+      ]
+    },
+    {
+      "at": "v2",
+      "item": "power_tonic",
+      "lines": [
+        {
+          "speaker": "Old man",
+          "side": "right",
+          "text": "I served your grandfather, boy. He'd never have allowed this.",
+          "face": "angry"
+        }
+      ]
+    },
+    {
+      "at": "v3",
+      "gold": 600,
+      "lines": [
+        {
+          "speaker": "Healer",
+          "side": "right",
+          "text": "Take what we have. Just keep the fire off the houses.",
+          "face": "worried"
+        }
+      ]
+    }
+  ],
+  "chests": [],
+  "talks": [],
+  "music": {
+    "player": "player",
+    "enemy": "enemy"
+  }
+}

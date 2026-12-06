@@ -7,7 +7,7 @@
 //   (Frostmere: Halla has joined), with Aren's first weapon forged once
 // - slot2: Casual, finished, with a chapter replayed for a better rank, and a Today's Trial
 //   (December 2026) on its second floor
-// - slot3: Before the Throne (the prequel) on Hard after its chapter 2, marked New Game+,
+// - slot3: The Serpent Seal (Before the Throne up to 4.3) on Hard after its chapter 2, marked New Game+,
 //   Ironman and Frugal, with instant level-ups on (cheated)
 // - suspend: slot2 replaying chapter 7 (the Ashen Coast: villages whose lines have faces,
 //   raiders burning them), one round in, with a unit fallen (its items kept for later), and
@@ -39,8 +39,12 @@ const out = `src/platform/fixtures/v${version}`;
  * into content.routes). Which seeds do changes as the game is tuned, so a fixed seed alone
  * would break this script.
  */
-function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, sides: boolean | "all" = false, sequel = false, prequel = false) {
-  const order = prequel ? [...(content.prequel?.routes[0] ?? [])] : [...content.routes[route]!, ...(sequel ? (content.sequel?.routes[0] ?? []) : [])];
+function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, sides: boolean | "all" = false, sequel = false, prequel = false, seal = false) {
+  const order = seal
+    ? [...(content.seal?.routes[0] ?? [])]
+    : prequel
+      ? [...(content.prequel?.routes[0] ?? [])]
+      : [...content.routes[route]!, ...(sequel ? (content.sequel?.routes[0] ?? []) : [])];
   for (let s = seed; s < seed + 50; s++) {
     let after: CampaignState | null = null;
     let prepared: CampaignState | null = null;
@@ -50,6 +54,7 @@ function campaignAfter(seed: number, mode: CampaignMode, n: number, route = 0, s
       sides,
       sequel,
       prequel,
+      seal,
       onChapter: (chapter, _final, next) => {
         const i = order.indexOf(chapter.chapterId!);
         if (i === n - 1) after = next;
@@ -117,8 +122,8 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   const done = finishedCampaign(2, "casual");
   const replayed = finishReplay(content, done, "ch2", { turns: content.chapters.ch2!.par, fallen: 0 }).campaign;
   const coast = prepareReplay(replayed, "ch7");
-  // Before the Throne (4.0), the prequel, on Hard.
-  const hard = campaignAfter(3, "hard", 2, 0, false, false, true);
+  // The Serpent Seal (5.0), on Hard (Before the Throne held this slot up to 4.3).
+  const hard = campaignAfter(3, "hard", 2, 0, false, false, false, true);
   // A weapon forged once (3.4), so a forged item stack is in a save.
   const forged = forgeItem(content, { ...classic.after, gold: Math.max(classic.after.gold ?? 0, 10_000) }, "aren", 0, "might");
   if (typeof forged === "string") throw new Error(forged);

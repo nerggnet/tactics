@@ -1,0 +1,243 @@
+{
+  "id": "ss3",
+  "title": "The Old Bridges at Weir",
+  "map": "ss3",
+  "act": 3,
+  "backdrop": "bridge",
+  "par": 8,
+  "world": {
+    "x": 158,
+    "y": 74
+  },
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "steel_axe",
+    "steel_lance",
+    "iron_bow"
+  ],
+  "next": "ss4",
+  "objective": {
+    "type": "survive",
+    "turns": 8
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Survive 8 turns. Velden's vanguard crosses the river by two old bridges and one of stone. A unit with an axe can Break an old bridge from the bank beside it: Doran has one."
+    }
+  ],
+  "recruits": [],
+  "intro": [
+    {
+      "speaker": "Doran",
+      "side": "right",
+      "text": "Two old bridges and one good one. The old ones I can bring down with an axe. The stone one, not even with three."
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "Velden's vanguard is on the far bank. Cavalry, foot, archers. More than us.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "We don't have to beat them. We only have to hold until the reserve comes up from Varn. Eight turns."
+    },
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "And then what, highness? We fight them at the next river, and the next?"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Then we fight them at the next river. They came across the sea to us, Hessa. Not the other way round."
+    },
+    {
+      "speaker": "Tamsin",
+      "side": "right",
+      "text": "Did they? The traders say Varnhold's warships sailed first.",
+      "if": "tamsin"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "...Doran. The bridges.",
+      "face": "angry"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "They're pulling back. The reserve's banners are on the hill.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "We held. Good. ...Their soldiers fought like ours. Like people defending their homes."
+    },
+    {
+      "speaker": "Oren",
+      "side": "right",
+      "text": "Highness, I found this on one of their officers. Orders, sealed with a serpent.",
+      "face": "surprised",
+      "if": "oren"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Our seal? On a Velden officer?"
+    },
+    {
+      "speaker": "Oren",
+      "side": "right",
+      "text": "Paying a Velden chancellor named Veyra. In our king's name.",
+      "face": "worried",
+      "if": "oren"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "That's not possible. ...Keep it. Show no one. We go to Saltreach: the Regent says smugglers there are selling to the enemy."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "e1",
+      "classId": "cavalier",
+      "level": 6,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "e2",
+      "classId": "soldier",
+      "level": 6,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "e3",
+      "classId": "archer",
+      "level": 6,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "e4",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "e5",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "e6",
+      "classId": "soldier",
+      "level": 5,
+      "items": [
+        "javelin"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 1,
+      "spawn": "w1",
+      "classId": "soldier",
+      "level": 5,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 1,
+      "spawn": "w2",
+      "classId": "fighter",
+      "level": 5,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 2,
+      "spawn": "w3",
+      "classId": "cavalier",
+      "level": 6,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "w5",
+      "classId": "pegasus",
+      "level": 5,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "w1_2",
+      "classId": "mercenary",
+      "level": 6,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "w2_2",
+      "classId": "soldier",
+      "level": 6,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "w3_2",
+      "classId": "fighter",
+      "level": 6,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "w1_3",
+      "classId": "cavalier",
+      "level": 7,
+      "items": [
+        "steel_lance"
+      ]
+    }
+  ],
+  "villages": [],
+  "chests": [],
+  "talks": [],
+  "music": {
+    "player": "player",
+    "enemy": "enemy"
+  }
+}

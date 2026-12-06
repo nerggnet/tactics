@@ -101,6 +101,7 @@ const campaign = z.strictObject({
   lost: z.string().optional(),
   sequel: z.boolean().optional(),
   prequel: z.boolean().optional(),
+  seal: z.boolean().optional(),
   trials: z
     .strictObject({
       run: trialsRun.optional(),

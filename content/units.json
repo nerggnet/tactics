@@ -710,7 +710,8 @@
       "sword": "B"
     },
     "ending": "Caius ruled at his father's side until the old king passed, then alone. His first act as king was a treaty with Aren's people, signed without any seal at all.",
-    "sequelEnding": "Caius walked out of the temple and straight to his father's bedside, and woke him himself, with Orvel's own words. Then he burned every serpent seal in Varnhold."
+    "sequelEnding": "Caius walked out of the temple and straight to his father's bedside, and woke him himself, with Orvel's own words. Then he burned every serpent seal in Varnhold.",
+    "sealEnding": "Caius held Varn Keep for the father he hadn't heard in three years. On the fourth day a lord from across the sea asked him who signed his orders, and he found he had no answer. His story goes on in The Serpent's Throne."
   },
   {
     "id": "runa",
@@ -1227,5 +1228,261 @@
       "axe": "C"
     },
     "ending": "Brannoc went back to the mountains and the goats, and every winter he lit a fire on the Wolfspine's shoulder so the Northwatch would know the pass was clear."
+  },
+  {
+    "id": "maelis",
+    "name": "Maelis",
+    "classId": "knight",
+    "level": 6,
+    "stats": {
+      "hp": 27,
+      "str": 9,
+      "mag": 0,
+      "skl": 7,
+      "spd": 4,
+      "lck": 4,
+      "def": 13,
+      "res": 2,
+      "con": 13
+    },
+    "growths": {
+      "hp": 85,
+      "str": 45,
+      "mag": 0,
+      "skl": 40,
+      "spd": 25,
+      "lck": 30,
+      "def": 45,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "iron_lance",
+      "javelin"
+    ],
+    "ranks": {
+      "lance": "C"
+    },
+    "ending": "Maelis carried Caius's banner through Aren's war and the peace after it. When the old king finally woke, she asked for one thing: to be the one who told him what his son had done.",
+    "sealEnding": "Maelis stood at the keep's gate the morning the Velden army came, and told her prince to listen to whatever their lord had to say. It was the first order she ever gave him."
+  },
+  {
+    "id": "doran",
+    "name": "Doran",
+    "classId": "fighter",
+    "level": 5,
+    "stats": {
+      "hp": 31,
+      "str": 10,
+      "mag": 0,
+      "skl": 6,
+      "spd": 7,
+      "lck": 3,
+      "def": 5,
+      "res": 0,
+      "con": 12
+    },
+    "growths": {
+      "hp": 90,
+      "str": 55,
+      "mag": 0,
+      "skl": 35,
+      "spd": 35,
+      "lck": 25,
+      "def": 25,
+      "res": 10,
+      "con": 0
+    },
+    "items": [
+      "iron_axe",
+      "hand_axe"
+    ],
+    "ranks": {
+      "axe": "C"
+    },
+    "ending": "Doran went back to the river at Weir and built a new bridge where he had broken the old one. He carved one line into its first plank: 'Mind the axes.'",
+    "sealEnding": "Doran kept his axe by the keep's gate and his opinions to himself, until the day the gate opened for the Velden lord. Then he said, loudly, that he'd seen it coming since Harrowdale."
+  },
+  {
+    "id": "hessa",
+    "name": "Hessa",
+    "classId": "pegasus",
+    "level": 4,
+    "stats": {
+      "hp": 21,
+      "str": 6,
+      "mag": 2,
+      "skl": 8,
+      "spd": 11,
+      "lck": 7,
+      "def": 4,
+      "res": 8,
+      "con": 5
+    },
+    "growths": {
+      "hp": 65,
+      "str": 40,
+      "mag": 10,
+      "skl": 50,
+      "spd": 60,
+      "lck": 50,
+      "def": 15,
+      "res": 45,
+      "con": 0
+    },
+    "items": [
+      "slim_lance",
+      "javelin"
+    ],
+    "ranks": {
+      "lance": "C"
+    },
+    "ending": "Hessa flew the treaty between the two kingdoms, and every letter after it. She claimed she could find either palace in her sleep, and twice proved it.",
+    "sealEnding": "Hessa flew the last letter Caius ever sent to his father, and brought back the Regent's answer, as always. She read it on the way. She never said what it made her think."
+  },
+  {
+    "id": "ilka",
+    "name": "Ilka",
+    "classId": "cleric",
+    "level": 4,
+    "stats": {
+      "hp": 21,
+      "str": 0,
+      "mag": 6,
+      "skl": 5,
+      "spd": 7,
+      "lck": 8,
+      "def": 3,
+      "res": 8,
+      "con": 4
+    },
+    "growths": {
+      "hp": 65,
+      "str": 5,
+      "mag": 55,
+      "skl": 40,
+      "spd": 45,
+      "lck": 55,
+      "def": 15,
+      "res": 50,
+      "con": 0
+    },
+    "items": [
+      "heal",
+      "vulnerary"
+    ],
+    "ranks": {
+      "staff": "C"
+    },
+    "ending": "Ilka nursed the sleeping king of Varnhold until the bells broke the spell, and then stayed on as the palace healer. She kept a staff by every bed, just in case.",
+    "sealEnding": "Ilka spent the night before the Velden army came sitting with the acolytes in the keep's courtyard, listening to their prayers. In the morning she told Caius they never once said his father's name."
+  },
+  {
+    "id": "tamsin",
+    "name": "Tamsin",
+    "classId": "nomad",
+    "level": 5,
+    "stats": {
+      "hp": 22,
+      "str": 7,
+      "mag": 0,
+      "skl": 9,
+      "spd": 10,
+      "lck": 6,
+      "def": 5,
+      "res": 2,
+      "con": 7
+    },
+    "growths": {
+      "hp": 70,
+      "str": 45,
+      "mag": 0,
+      "skl": 55,
+      "spd": 55,
+      "lck": 40,
+      "def": 20,
+      "res": 15,
+      "con": 0
+    },
+    "items": [
+      "iron_bow"
+    ],
+    "ranks": {
+      "bow": "C"
+    },
+    "ending": "Tamsin rode home to the Glass Desert with a royal charter giving her people their well forever. Rashid, who knew her as a girl, said the desert had never had a better quarrel with a prince.",
+    "sealEnding": "Tamsin rode to Varn Keep with the prince who had saved her people's well, and stayed, though the walls made her restless. 'A debt is a debt,' she said, and kept her bow strung."
+  },
+  {
+    "id": "oren",
+    "name": "Oren",
+    "classId": "mage",
+    "level": 6,
+    "stats": {
+      "hp": 21,
+      "str": 0,
+      "mag": 9,
+      "skl": 8,
+      "spd": 8,
+      "lck": 4,
+      "def": 3,
+      "res": 7,
+      "con": 5
+    },
+    "growths": {
+      "hp": 60,
+      "str": 5,
+      "mag": 60,
+      "skl": 45,
+      "spd": 45,
+      "lck": 30,
+      "def": 15,
+      "res": 40,
+      "con": 0
+    },
+    "items": [
+      "fire"
+    ],
+    "ranks": {
+      "anima": "C"
+    },
+    "ending": "Oren left the court and wrote a long book about the grey order's sleep spells, in the hope that nobody would ever need it. Three kingdoms asked for copies.",
+    "sealEnding": "Oren burned his court robes the night after Harrowdale and wore a soldier's coat instead. In Varn Keep he went through the Regent's acolytes' books, one by one, and slept very little."
+  },
+  {
+    "id": "vash",
+    "name": "Vash",
+    "classId": "shaman",
+    "level": 7,
+    "stats": {
+      "hp": 23,
+      "str": 0,
+      "mag": 9,
+      "skl": 7,
+      "spd": 7,
+      "lck": 2,
+      "def": 5,
+      "res": 8,
+      "con": 6
+    },
+    "growths": {
+      "hp": 65,
+      "str": 5,
+      "mag": 55,
+      "skl": 40,
+      "spd": 40,
+      "lck": 20,
+      "def": 20,
+      "res": 45,
+      "con": 0
+    },
+    "items": [
+      "shade"
+    ],
+    "ranks": {
+      "dark": "C"
+    },
+    "ending": "Vash told everything he knew about the grey order to anyone who would listen, and to some who would rather not. Then he went to the Temple Below with a lantern, and came back.",
+    "sealEnding": "Vash stayed out of sight when the Regent's acolytes came to Varn Keep. He told Caius only this: 'They'll smile at you. Don't drink anything they pour.'"
   }
 ]

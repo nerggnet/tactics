@@ -1,0 +1,301 @@
+{
+  "id": "ss1",
+  "title": "The Well at Qasr",
+  "map": "ss1",
+  "act": 3,
+  "lord": "caius",
+  "backdrop": "desert",
+  "par": 10,
+  "world": {
+    "x": 204,
+    "y": 112
+  },
+  "gold": 900,
+  "shop": [
+    "vulnerary",
+    "javelin",
+    "hand_axe",
+    "iron_bow",
+    "steel_lance"
+  ],
+  "next": "ss2",
+  "objective": {
+    "type": "rout"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "The Serpent Seal: the war seen from Varnhold. Prince Caius leads; if he falls, the battle is lost. Defeat every bandit. Tamsin, by the well, is no bandit: Caius can talk to her."
+    }
+  ],
+  "recruits": [
+    "caius",
+    "maelis",
+    "doran",
+    "hessa",
+    "ilka"
+  ],
+  "intro": [
+    {
+      "speaker": "Herald",
+      "side": "right",
+      "text": "By the seal of King Edmar: the nomads at the well of Qasr have refused the king's tax. The prince will disperse them."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "My father wrote that? In his own hand?",
+      "face": "worried"
+    },
+    {
+      "speaker": "Herald",
+      "side": "right",
+      "text": "The Regent read it aloud to the court, Highness. The seal is the king's."
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "Three years of orders read aloud, and the king's voice never once.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Careful, Maelis. ...Hessa, what's at the well?"
+    },
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "Tents, highness. Old folk and children, mostly. And riders coming in from the east. Those aren't nomads, they're Sabr's bandits.",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Doran",
+      "side": "right",
+      "text": "So the tax collectors got there first."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Then the order can wait. Nobody burns those tents while I'm watching. Forward!",
+      "face": "angry"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Tamsin",
+      "side": "right",
+      "text": "You're the prince. They said you'd come to drive us off the well.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "They said a great many things. Your people keep the well. I'll answer for it."
+    },
+    {
+      "speaker": "Ilka",
+      "side": "right",
+      "text": "The Regent won't like that, highness.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "The Regent serves my father, as I do. If my father wants these people gone, he can tell me so himself."
+    },
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "A rider from the palace. Another seal. The Velden army has crossed the sea, and the Regent asks you north to Harrowdale."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Velden. So the war comes to us now. Mount up."
+    }
+  ],
+  "convoy": [
+    "vulnerary"
+  ],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "brigand",
+      "level": 5,
+      "items": [
+        "steel_axe",
+        "vulnerary"
+      ],
+      "name": "Sabr",
+      "boss": true,
+      "ai": "stationary",
+      "bonus": {
+        "hp": 6,
+        "str": 2,
+        "def": 1
+      }
+    },
+    {
+      "spawn": "tamsin",
+      "unit": "tamsin",
+      "ai": "zone",
+      "zone": "oasis"
+    },
+    {
+      "spawn": "b1",
+      "classId": "brigand",
+      "level": 2,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "b2",
+      "classId": "brigand",
+      "level": 2,
+      "items": [
+        "iron_axe"
+      ],
+      "ai": "zone",
+      "zone": "mid"
+    },
+    {
+      "spawn": "b3",
+      "classId": "thief",
+      "level": 3,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "b4",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ],
+      "ai": "zone",
+      "zone": "mid"
+    },
+    {
+      "spawn": "n1",
+      "classId": "soldier",
+      "level": 3,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "n2",
+      "classId": "thief",
+      "level": 2,
+      "items": [
+        "iron_sword"
+      ],
+      "ai": "zone",
+      "zone": "mid"
+    },
+    {
+      "spawn": "a1",
+      "classId": "soldier",
+      "level": 2,
+      "items": [
+        "iron_lance"
+      ],
+      "ai": "zone",
+      "zone": "mid"
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r1",
+      "classId": "brigand",
+      "level": 3,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r2",
+      "classId": "soldier",
+      "level": 3,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r3",
+      "classId": "fighter",
+      "level": 3,
+      "items": [
+        "hand_axe"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "well",
+      "item": "elixir",
+      "lines": [
+        {
+          "speaker": "Old woman",
+          "side": "right",
+          "text": "You kept them off our well, young lord. Take this. Water is life; so is this.",
+          "face": "smile"
+        }
+      ]
+    },
+    {
+      "at": "camp",
+      "item": "iron_tonic",
+      "gold": 400,
+      "lines": [
+        {
+          "speaker": "Farmer",
+          "side": "right",
+          "text": "The bandits said the king sent them. Did he?",
+          "face": "worried"
+        },
+        {
+          "speaker": "Caius",
+          "side": "left",
+          "text": "No. I don't think anyone did."
+        }
+      ]
+    }
+  ],
+  "chests": [],
+  "talks": [
+    {
+      "from": "caius",
+      "to": "tamsin",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Tamsin",
+          "side": "right",
+          "text": "Another soldier with a serpent on his shield. Come to take the well?",
+          "face": "angry"
+        },
+        {
+          "speaker": "Caius",
+          "side": "left",
+          "text": "I came because I was told to. I'm staying because of those riders. Help me drive them off, and the well is yours."
+        },
+        {
+          "speaker": "Tamsin",
+          "side": "right",
+          "text": "A prince who keeps his word. I'll believe it when the bandits are gone. My bow is yours until then."
+        }
+      ]
+    }
+  ],
+  "music": {
+    "player": "desert"
+  }
+}

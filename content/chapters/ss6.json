@@ -1,0 +1,275 @@
+{
+  "id": "ss6",
+  "title": "The Road to Varn Keep",
+  "map": "ss6",
+  "act": 3,
+  "backdrop": "keep",
+  "par": 11,
+  "world": {
+    "x": 186,
+    "y": 84
+  },
+  "gold": 0,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "javelin"
+  ],
+  "objective": {
+    "type": "escape",
+    "at": "keep"
+  },
+  "daylight": {
+    "every": 3,
+    "from": "day"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Escape: get everyone through Varn Keep's gate on the right, Caius among them, and choose Escape. Velden's army comes from behind. An old bridge can be broken after you cross it. Night falls on turn 4."
+    }
+  ],
+  "recruits": [],
+  "intro": [
+    {
+      "speaker": "Aren",
+      "side": "right",
+      "text": "There, by the river: Varnhold's prince, and his company. Cut them off before they reach the keep."
+    },
+    {
+      "speaker": "Bryn",
+      "side": "right",
+      "text": "They're fast. And they fight well. Whoever leads them has trained them hard."
+    },
+    {
+      "speaker": "Aren",
+      "side": "right",
+      "text": "Then make it costly, but don't throw anyone away. We want the keep, not a massacre."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "So that's the Velden lord. Younger than I thought."
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "They're between us and nowhere, highness. Behind us and closing.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Doran",
+      "side": "right",
+      "text": "Two old bridges between us and the keep. I can bring them down once we're over."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Then over we go, and through the gate. Nobody stays behind. Varn Keep!"
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "The gate's shut behind us. Everyone's in.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Good. ...Maelis, who are those in the courtyard?"
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "Grey robes, highness. The Regent sent them this morning, to 'help hold the keep'.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Vash",
+      "side": "right",
+      "text": "Don't drink anything they pour.",
+      "if": "vash"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "My father's orders were clear. We hold Varn Keep. Whatever comes through that gate, we hold it."
+    },
+    {
+      "speaker": "Ilka",
+      "side": "right",
+      "text": "And if the Velden lord asks who gives those orders, highness? What will you tell him?"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "...I'll tell him the truth. Whatever it turns out to be."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "paladin",
+      "level": 4,
+      "items": [
+        "steel_lance",
+        "steel_sword",
+        "vulnerary"
+      ],
+      "name": "Captain Lorne",
+      "boss": true,
+      "bonus": {
+        "hp": 4,
+        "str": 1
+      }
+    },
+    {
+      "spawn": "c1",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "c2",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "c3",
+      "classId": "cavalier",
+      "level": 9,
+      "items": [
+        "iron_lance"
+      ]
+    },
+    {
+      "spawn": "k1",
+      "classId": "knight",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ],
+      "ai": "zone",
+      "zone": "ford"
+    },
+    {
+      "spawn": "k2",
+      "classId": "knight",
+      "level": 10,
+      "items": [
+        "iron_lance"
+      ],
+      "ai": "zone",
+      "zone": "ford"
+    },
+    {
+      "spawn": "a1",
+      "classId": "archer",
+      "level": 10,
+      "items": [
+        "iron_bow"
+      ],
+      "ai": "zone",
+      "zone": "ford"
+    },
+    {
+      "spawn": "m1",
+      "classId": "mage",
+      "level": 9,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "s1",
+      "classId": "soldier",
+      "level": 10,
+      "items": [
+        "javelin"
+      ]
+    },
+    {
+      "spawn": "p1",
+      "classId": "pegasus",
+      "level": 9,
+      "items": [
+        "javelin"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 2,
+      "spawn": "r1",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 2,
+      "spawn": "r2",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "turn": 3,
+      "spawn": "r3",
+      "classId": "archer",
+      "level": 10,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r4",
+      "classId": "mercenary",
+      "level": 11,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "turn": 5,
+      "spawn": "r1_2",
+      "classId": "cavalier",
+      "level": 11,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r2_2",
+      "classId": "paladin",
+      "level": 2,
+      "items": [
+        "steel_lance"
+      ]
+    }
+  ],
+  "villages": [],
+  "chests": [],
+  "talks": [],
+  "music": {
+    "player": "finale",
+    "enemy": "boss"
+  }
+}

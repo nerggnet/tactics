@@ -162,8 +162,8 @@ test("Before the Throne opens in Extras once a campaign is finished, and starts 
   await page.waitForFunction(() => "__tactics" in window);
   await waitFor(page, "title");
   await press(page, "ArrowUp", "ArrowUp", "x"); // Extras
-  expect((await waitFor(page, "extras")).extras!.rows).toEqual(["Puzzles", "Supports", "Sound Room", "Gallery", "Credits", "Before the Throne"]);
-  await press(page, "ArrowUp", "x"); // Before the Throne, the last of the extras
+  expect((await waitFor(page, "extras")).extras!.rows).toEqual(["Puzzles", "Supports", "Sound Room", "Gallery", "Credits", "Before the Throne", "The Serpent Seal"]);
+  await press(page, "ArrowUp", "ArrowUp", "x"); // Before the Throne, just above The Serpent Seal
   await waitFor(page, "slots");
   await press(page, "ArrowDown", "x"); // slot 2 (empty)
   await waitFor(page, "mode");
@@ -178,3 +178,27 @@ test("Before the Throne opens in Extras once a campaign is finished, and starts 
   expect(errors).toEqual([]);
 });
 
+
+test("The Serpent Seal opens in Extras once a campaign is finished: Caius leads, in a slot of his own", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openGame(page);
+  await writeSave(page, "slot1", finished);
+  await page.reload();
+  await page.waitForFunction(() => "__tactics" in window);
+  await waitFor(page, "title");
+  await press(page, "ArrowUp", "ArrowUp", "x"); // Extras
+  await waitFor(page, "extras");
+  await press(page, "ArrowUp", "x"); // The Serpent Seal, the last of the extras
+  await waitFor(page, "slots");
+  await press(page, "ArrowDown", "x"); // slot 2 (empty)
+  await waitFor(page, "mode");
+  await press(page, "x"); // Classic
+  const intro = (await waitFor(page, "dialogue")).dialogue!;
+  expect(intro.speaker).toBe("Herald");
+  const started = (await readSave(page, "slot2")) as unknown as { campaign: { chapterId: string; seal: boolean } };
+  expect(started.campaign).toMatchObject({ chapterId: "ss1", seal: true });
+  await press(page, "Enter"); // skip the intro
+  const prep = (await waitFor(page, "prep")).prep!;
+  expect(Object.keys(prep.inventories)).toEqual(expect.arrayContaining(["caius", "maelis", "doran", "hessa", "ilka"]));
+  expect(errors).toEqual([]);
+});

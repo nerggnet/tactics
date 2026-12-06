@@ -13,7 +13,7 @@
 
 import { createBattle, skirmishBattle } from "../content/battle";
 import { armoryFor, battleSlots, canStartSequel, deploySlotCount, marchOptions, finishChapter, finishSkirmish, newCampaign,
-  newPrequel, prepareChapter, START_GOLD, startSequel, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
+  newPrequel, newSeal, prepareChapter, START_GOLD, startSequel, type CampaignMode, type CampaignState, type RosterUnit } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { raiseBond, supportList } from "../content/supports";
 import { buyItem, shopStock } from "../content/shop";
@@ -288,12 +288,14 @@ export function simulateCampaign(
     sequel = false,
     /** Play Before the Throne (4.0), the prequel, instead of the first campaign. */
     prequel = false,
+    /** Play The Serpent Seal (5.0) instead of the first campaign. */
+    seal = false,
   } = {},
 ): CampaignReport {
-  let campaign = prequel ? newPrequel(content, mode) : newCampaign(content, mode);
+  let campaign = seal ? newSeal(content, mode) : prequel ? newPrequel(content, mode) : newCampaign(content, mode);
   const chapters: ChapterReport[] = [];
   const sk = { fought: 0, won: 0, deaths: [] as string[] };
-  const road = prequel && content.prequel ? content.prequel.routes[0]! : (content.routes[route] ?? content.routes[0]!);
+  const road = seal && content.seal ? content.seal.routes[0]! : prequel && content.prequel ? content.prequel.routes[0]! : (content.routes[route] ?? content.routes[0]!);
   while (campaign.chapterId || (sequel && canStartSequel(content, campaign))) {
     if (!campaign.chapterId) campaign = startSequel(content, campaign);
     // At a fork, take the road this run follows (or first a side chapter, if they are played).

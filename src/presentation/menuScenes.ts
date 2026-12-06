@@ -157,6 +157,7 @@ export class SlotScene implements Scene {
             ? t("slots.lost", { tag: chapterTag(this.content, camp.lost) })
             : t("slots.complete");
         if (camp.prequel) b.text += `  · ${t("slots.prequel")}`;
+        if (camp.seal) b.text += `  · ${t("slots.seal")}`;
         if (camp.mode) b.text += `  · ${t(camp.mode === "casual" ? "slots.casual" : "slots.hard")}`;
         if (camp.plus) b.text += `  · ${t("slots.plus", { n: camp.plus > 1 ? camp.plus : "" })}`;
         if (camp.rules?.ironman) b.text += `  · ${t("slots.ironman")}`;

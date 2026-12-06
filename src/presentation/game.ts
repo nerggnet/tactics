@@ -16,7 +16,7 @@ import {
   lastChapter,
   chapterLines,
   newCampaign,
-  newPrequel,
+  newPrequel, newSeal,
   newGamePlus,
   startSequel,
   canStartSequel,
@@ -356,9 +356,12 @@ export class Game {
     const unlocked = await this.saves.unlocked();
     // Before the Throne opens once a slot holds a finished first campaign (or the Shadow, or the prequel itself).
     const slots = await this.saves.slots();
-    const prequelOpen =
-      this.content.prequel !== null &&
-      slots.some((s) => s.state === "ok" && (s.save.campaign.prequel === true || s.save.campaign.sequel === true || (s.save.campaign.chapterId === null && !s.save.campaign.lost)));
+    const finishedOne = slots.some(
+      (s) => s.state === "ok" && (s.save.campaign.prequel === true || s.save.campaign.seal === true || s.save.campaign.sequel === true || (s.save.campaign.chapterId === null && !s.save.campaign.lost)),
+    );
+    const prequelOpen = this.content.prequel !== null && finishedOne;
+    // The Serpent Seal (5.0) opens the same way: it tells the first campaign's war from the other side.
+    const sealOpen = this.content.seal !== null && finishedOne;
     const again = (v: ExtrasView) => void this.run(() => this.showExtras(v));
     this.show(
       new ExtrasScene(
@@ -368,7 +371,8 @@ export class Game {
           watch: (heading, lines, allies, v) => this.show(new DialogueScene(heading, lines, allies, () => again(v))),
           credits: () => this.show(new CreditsScene(() => again({ kind: "menu", index: 4 })), "keep"),
           back: () => void this.showTitle(),
-          prequel: prequelOpen ? () => void this.pickSlot("new", true) : null,
+          prequel: prequelOpen ? () => void this.pickSlot("new", "prequel") : null,
+          seal: sealOpen ? () => void this.pickSlot("new", "seal") : null,
           puzzles: { file: PUZZLES, today: new Date(), play: (def, title, v) => this.playPuzzle(def, title, v) },
         },
         view,
@@ -421,8 +425,8 @@ export class Game {
     });
   }
 
-  /** `prequel`: a new game of Before the Throne (from Extras) rather than the first campaign. */
-  private async pickSlot(purpose: "new" | "continue", prequel = false): Promise<void> {
+  /** `story`: a new game of Before the Throne or The Serpent Seal (from Extras) rather than the first campaign. */
+  private async pickSlot(purpose: "new" | "continue", story: "main" | "prequel" | "seal" = "main"): Promise<void> {
     const slots = await this.saves.slots();
     this.show(
       new SlotScene(
@@ -431,16 +435,16 @@ export class Game {
         slots,
         (slot) =>
           purpose === "new"
-            ? this.show(new ModeScene((mode, rules) => this.run(() => this.newGame(slot, mode, rules, prequel)), () => void this.pickSlot("new", prequel)))
+            ? this.show(new ModeScene((mode, rules) => this.run(() => this.newGame(slot, mode, rules, story)), () => void this.pickSlot("new", story)))
             : this.run(() => this.continueGame(slot)),
         () => void this.showTitle(),
       ),
     );
   }
 
-  private async newGame(slot: SlotId, mode: CampaignMode, rules: CampaignRules = {}, prequel = false): Promise<void> {
+  private async newGame(slot: SlotId, mode: CampaignMode, rules: CampaignRules = {}, story: "main" | "prequel" | "seal" = "main"): Promise<void> {
     this.slot = slot;
-    const campaign = prequel ? newPrequel(this.content, mode, rules) : newCampaign(this.content, mode, rules);
+    const campaign = story === "seal" ? newSeal(this.content, mode, rules) : story === "prequel" ? newPrequel(this.content, mode, rules) : newCampaign(this.content, mode, rules);
     await this.saves.saveCampaign(slot, campaign);
     void requestPersistentStorage(); // ask the browser to keep the saves
     this.playChapter(campaign);

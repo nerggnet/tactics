@@ -93,6 +93,8 @@ export type CampaignState = {
   readonly sequel?: boolean;
   /** Before the Throne (4.0): this campaign is the prequel (act 0), with its own army. */
   readonly prequel?: boolean;
+  /** The Serpent Seal (5.0): this campaign is Varnhold's side of the war (act 3), with its own army. */
+  readonly seal?: boolean;
   /** The Trials (3.5) of a finished campaign: the run in progress and the best floors. */
   readonly trials?: Trials;
   /** Only while choosing a new Trials run's squad: the run's seed, first level and day. */
@@ -122,6 +124,18 @@ export function newPrequel(content: GameContent, mode: CampaignMode = "classic",
   if (!content.prequel) throw new Error("No prequel in this content");
   return { ...newCampaign(content, mode, rules), chapterId: content.prequel.first, prequel: true };
 }
+
+/**
+ * The Serpent Seal (5.0): a new campaign of Varnhold's side of the war, led by Prince Caius.
+ * Like the prequel, its army is its own; modes and challenge rules work as usual.
+ */
+export function newSeal(content: GameContent, mode: CampaignMode = "classic", rules: CampaignRules = {}): CampaignState {
+  if (!content.seal) throw new Error("No Serpent Seal in this content");
+  return { ...newCampaign(content, mode, rules), chapterId: content.seal.first, seal: true };
+}
+
+/** Which campaign this is: the first (perhaps gone on into the Shadow), the prequel, or the Seal. */
+export const storyOf = (campaign: CampaignState): "main" | "prequel" | "seal" => (campaign.seal ? "seal" : campaign.prequel ? "prequel" : "main");
 
 function recruit(content: GameContent, unitId: string): RosterUnit {
   const def = content.units[unitId];
@@ -155,7 +169,7 @@ export const SEQUEL_GOLD = 5000;
 
 /** Whether a finished campaign can go on into The Regent's Shadow (not yet started, not lost). */
 export function canStartSequel(content: GameContent, campaign: CampaignState): boolean {
-  return content.sequel !== null && campaign.chapterId === null && !campaign.sequel && !campaign.prequel && !campaign.lost && !campaign.replay;
+  return content.sequel !== null && campaign.chapterId === null && !campaign.sequel && !campaign.prequel && !campaign.seal && !campaign.lost && !campaign.replay;
 }
 
 /** Whether a campaign has finished The Regent's Shadow too. */
@@ -220,7 +234,8 @@ export function prepareChapter(content: GameContent, campaign: CampaignState): C
     ...campaign,
     // A campaign from before gold (1.3) gets the starting purse once; from then on it always has `gold`.
     gold: campaign.gold ?? START_GOLD,
-    roster: [...campaign.roster, ...chapter.recruits.filter((id) => !known.has(id)).map((id) => recruit(content, id))],
+    // A chapter's `lord` leads this campaign, even if they're no lord elsewhere (Caius).
+    roster: [...campaign.roster, ...chapter.recruits.filter((id) => !known.has(id)).map((id) => ({ ...recruit(content, id), ...(chapter.lord === id ? { isLord: true } : {}) }))],
     convoy: [...campaign.convoy, ...chapter.convoy.map((id) => stack(content, id))],
   };
 }
@@ -329,6 +344,7 @@ export function finishChapter(content: GameContent, prepared: CampaignState, fin
     ...(prepared.rules ? { rules: prepared.rules } : {}),
     ...(prepared.sequel ? { sequel: true } : {}),
     ...(prepared.prequel ? { prequel: true } : {}),
+    ...(prepared.seal ? { seal: true } : {}),
     ...(prepared.bestRanks ? { bestRanks: prepared.bestRanks } : {}),
     // The Trials' best floors outlast The Regent's Shadow, played after them.
     ...(prepared.trials ? { trials: prepared.trials } : {}),
@@ -390,10 +406,11 @@ export function campaignAt(content: GameContent, chapterId: string): CampaignSta
   const via = content.chapters[chapterId]?.side?.after;
   const inSequel = content.sequel?.routes.find((r) => r.includes(via ?? chapterId));
   const inPrequel = content.prequel?.routes.find((r) => r.includes(via ?? chapterId));
-  const route = inSequel ?? inPrequel ?? content.routes.find((r) => r.includes(via ?? chapterId));
+  const inSeal = content.seal?.routes.find((r) => r.includes(via ?? chapterId));
+  const route = inSequel ?? inPrequel ?? inSeal ?? content.routes.find((r) => r.includes(via ?? chapterId));
   if (!route) throw new Error(`Chapter '${chapterId}' is not part of the campaign`);
   // The sequel starts from a finished campaign (everyone recruited on the first road).
-  let c = inSequel ? startSequel(content, finishedCampaign(content)) : inPrequel ? newPrequel(content) : newCampaign(content);
+  let c = inSequel ? startSequel(content, finishedCampaign(content)) : inPrequel ? newPrequel(content) : inSeal ? newSeal(content) : newCampaign(content);
   for (const id of route.slice(0, route.indexOf(via ?? chapterId) + (via ? 1 : 0))) {
     const prepared = prepareChapter(content, { ...c, chapterId: id });
     c = { ...prepared, completed: [...c.completed, id] };
@@ -410,8 +427,8 @@ export function chapterNumber(content: GameContent, chapterId: string): number {
   for (const route of content.routes) if (route.includes(id)) return route.indexOf(id) + 1;
   // The Regent's Shadow numbers on from the first campaign's last chapter.
   for (const route of content.sequel?.routes ?? []) if (route.includes(id)) return content.routes[0]!.length + route.indexOf(id) + 1;
-  // Before the Throne numbers its own chapters from 1.
-  for (const route of content.prequel?.routes ?? []) if (route.includes(id)) return route.indexOf(id) + 1;
+  // Before the Throne and the Serpent Seal number their own chapters from 1.
+  for (const route of [...(content.prequel?.routes ?? []), ...(content.seal?.routes ?? [])]) if (route.includes(id)) return route.indexOf(id) + 1;
   return 1;
 }
 
@@ -517,7 +534,7 @@ export function epilogue(
     const def = content.units[u.id];
     // A side chapter of the Shadow that this campaign won may tell this character's ending.
     const side = Object.values(content.chapters).find((c) => c.sideEnding?.unit === u.id && campaign.completed.includes(c.id))?.sideEnding?.text;
-    const own = sequelFinished(content, campaign) ? (side ?? def?.sequelEnding ?? def?.ending) : def?.ending;
+    const own = campaign.seal ? (def?.sealEnding ?? def?.ending) : sequelFinished(content, campaign) ? (side ?? def?.sequelEnding ?? def?.ending) : def?.ending;
     const text = inPair.has(u.id) ? undefined : own;
     return text ? [{ name: u.name, text, unitIds: [u.id] }] : [];
   });
@@ -551,6 +568,7 @@ export function finishedCampaign(content: GameContent, fallen: readonly string[]
 export function lastChapter(content: GameContent, campaign?: CampaignState): string {
   if (campaign?.sequel && content.sequel) return content.sequel.routes[0]!.at(-1)!;
   if (campaign?.prequel && content.prequel) return content.prequel.routes[0]!.at(-1)!;
+  if (campaign?.seal && content.seal) return content.seal.routes[0]!.at(-1)!;
   return content.routes[0]!.at(-1)!;
 }
 

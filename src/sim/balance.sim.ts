@@ -115,6 +115,36 @@ it("Before the Throne stays winnable and the army keeps up", () => {
   expect(problems).toEqual([]);
 }, 600_000);
 
+// The Serpent Seal (5.0): Varnhold's side of the war, with its own army and six chapters. As
+// for the prequel: at least MIN_FINISHED of four finish, every chapter reached is won by one of
+// them, and the army keeps within MAX_LEVEL_GAP of the enemies (the finale excepted).
+it("The Serpent Seal stays winnable and the army keeps up", () => {
+  const order = content.seal?.routes[0] ?? [];
+  if (order.length === 0) return;
+  const runs = SEEDS.map((seed) => simulateCampaign(content, seed, { resetOnDeath: true, seal: true }));
+  const problems: string[] = [];
+  const finished = runs.filter((r) => r.finished).length;
+  if (finished < MIN_FINISHED) problems.push(`only ${finished}/${SEEDS.length} Serpent Seal campaigns finished (need ${MIN_FINISHED})`);
+  order.forEach((id, i) => {
+    const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
+    if (played.length === 0) return;
+    if (!played.some((c) => c.won)) problems.push(`${id} was never won (${played.length} runs reached it)`);
+    const gap = Math.max(...played.map((c) => c.enemyLevel - c.playerLevel));
+    if (i < order.length - 1 && gap > MAX_LEVEL_GAP) problems.push(`${id}: the army trails the enemies by ${gap.toFixed(1)} levels`);
+  });
+  console.log(
+    `The Serpent Seal: ${finished}/${SEEDS.length} finished; ` +
+      order
+        .map((id) => {
+          const played = runs.flatMap((r) => r.chapters.filter((c) => c.chapterId === id));
+          if (!played.length) return `${id} –`;
+          return `${id} ${played.filter((c) => c.won).length}/${played.length} gap ${Math.max(...played.map((c) => c.enemyLevel - c.playerLevel)).toFixed(1)}`;
+        })
+        .join(", "),
+  );
+  expect(problems).toEqual([]);
+}, 600_000);
+
 // Side chapters: on every route, four campaigns play every side chapter (whether its condition
 // held or not, so each is tried); each one they reach must be won in at least one of them. The
 // first route goes on into The Regent's Shadow, for its side chapters (3.6).

@@ -1,0 +1,268 @@
+{
+  "id": "ss5",
+  "title": "Hollowmere Abbey",
+  "map": "ss5",
+  "act": 3,
+  "backdrop": "temple",
+  "par": 9,
+  "world": {
+    "x": 182,
+    "y": 56
+  },
+  "gold": 1400,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe",
+    "door_key"
+  ],
+  "next": "ss6",
+  "objective": {
+    "type": "rout"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Defeat every enemy. Thieves are after the abbey's chests and will run for the corners of the map. The abbey's walls are cracked in places: an axe can Break them, and open a shorter way in."
+    }
+  ],
+  "recruits": [],
+  "intro": [
+    {
+      "speaker": "Vash",
+      "side": "right",
+      "text": "Hollowmere. The order kept its oldest records here, before the Temple Below.",
+      "if": "vash"
+    },
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "Someone's there before us. Velden spies, by the cloaks. And thieves going for the chests.",
+      "face": "surprised"
+    },
+    {
+      "speaker": "Doran",
+      "side": "right",
+      "text": "The gate's guarded. But those walls have seen better centuries. Give me a minute with them."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Whatever they came for, they don't leave with it."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Fenn",
+      "side": "right",
+      "text": "Spare me the speech, prince. I came for the same thing you did."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Which is?"
+    },
+    {
+      "speaker": "Fenn",
+      "side": "right",
+      "text": "The truth about your seal. Velden's lord wants to know who's been paying his chancellor. Here."
+    },
+    {
+      "speaker": "Oren",
+      "side": "right",
+      "text": "It's a ledger. Sleep staves, made by the order... paid for by the Regent, year after year. Since before the king fell ill.",
+      "face": "surprised",
+      "if": "oren"
+    },
+    {
+      "speaker": "Ilka",
+      "side": "right",
+      "text": "Since before...",
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "It proves nothing. Ledgers can be forged."
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "So can seals, highness."
+    },
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "Highness. The Velden army is through the pass. Their lord marches on Varn Keep.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Then we ride for the keep. Whatever my uncle has done, that army doesn't take my father's city."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "rogue",
+      "level": 3,
+      "items": [
+        "steel_sword",
+        "vulnerary"
+      ],
+      "name": "Fenn",
+      "boss": true,
+      "ai": "stationary",
+      "bonus": {
+        "hp": 6,
+        "skl": 2
+      }
+    },
+    {
+      "spawn": "t1",
+      "classId": "thief",
+      "level": 9,
+      "items": [
+        "iron_sword"
+      ],
+      "ai": "thief",
+      "exit": "exitw"
+    },
+    {
+      "spawn": "t2",
+      "classId": "thief",
+      "level": 10,
+      "items": [
+        "iron_sword"
+      ],
+      "ai": "thief",
+      "exit": "exite"
+    },
+    {
+      "spawn": "k1",
+      "classId": "mercenary",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "k2",
+      "classId": "mercenary",
+      "level": 10,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "m1",
+      "classId": "mage",
+      "level": 10,
+      "items": [
+        "fire"
+      ]
+    },
+    {
+      "spawn": "s1",
+      "classId": "soldier",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "spawn": "a1",
+      "classId": "archer",
+      "level": 10,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "a2",
+      "classId": "archer",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "f1",
+      "classId": "fighter",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "f2",
+      "classId": "fighter",
+      "level": 9,
+      "items": [
+        "hand_axe"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 4,
+      "spawn": "r1",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "steel_lance"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r2",
+      "classId": "cavalier",
+      "level": 10,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r1_2",
+      "classId": "mercenary",
+      "level": 11,
+      "items": [
+        "steel_sword"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "v1",
+      "item": "master_seal",
+      "lines": [
+        {
+          "speaker": "Novice",
+          "side": "right",
+          "text": "The abbot hid this when the spies came. A crest, for one who has earned it."
+        }
+      ]
+    }
+  ],
+  "chests": [
+    {
+      "at": "chest1",
+      "item": "master_seal"
+    },
+    {
+      "at": "chest2",
+      "item": "brave_lance"
+    }
+  ],
+  "talks": [],
+  "music": {
+    "player": "temple",
+    "enemy": "enemy"
+  }
+}

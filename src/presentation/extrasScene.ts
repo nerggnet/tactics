@@ -22,7 +22,7 @@ const ROW_H = 11;
 const LIST_TOP = 22;
 const VISIBLE = 11;
 /** The menu, in order: each option's name, and the line about it under the list. */
-const MENU = ["puzzles", "supports", "sound", "gallery", "credits", "prequel"] as const;
+const MENU = ["puzzles", "supports", "sound", "gallery", "credits", "prequel", "seal"] as const;
 
 /** The sound room's name for a track, and where it plays. */
 const trackName = (track: Track): string => t(`extras.track.${track}`);
@@ -44,6 +44,8 @@ export type ExtrasActions = {
   readonly back: () => void;
   /** Before the Throne (4.0): start the prequel in a save slot; null while it is still locked. */
   readonly prequel: (() => void) | null;
+  /** The Serpent Seal (5.0): start it in a save slot; null while it is still locked. */
+  readonly seal: (() => void) | null;
   /** Puzzles (4.3): the ones on offer, and playing one (its title), coming back to `view`. */
   readonly puzzles: { readonly file: PuzzleFile; readonly today: Date; readonly play: (def: PuzzleDef, title: string, view: ExtrasView) => void };
 };
@@ -68,7 +70,7 @@ export class ExtrasScene implements Scene {
     private view: ExtrasView = { kind: "menu", index: 0 },
   ) {
     this.gallery = galleryOrder(content);
-    this.menu = MENU.filter((m) => m !== "prequel" || actions.prequel !== null);
+    this.menu = MENU.filter((m) => (m !== "prequel" || actions.prequel !== null) && (m !== "seal" || actions.seal !== null));
     const bg = new Graphics().rect(0, 0, SCREEN_W, SCREEN_H).fill(0x0c1430);
     for (let y = 0; y < SCREEN_H; y += 16) bg.rect(0, y, SCREEN_W, 1).fill({ color: 0x1c2c6c, alpha: 0.5 });
     this.heading.position.set(8, 6);
@@ -224,6 +226,7 @@ export class ExtrasScene implements Scene {
         else if (entry === "sound") this.view = { kind: "sound", index: 0 };
         else if (entry === "gallery") this.view = { kind: "gallery", index: 0 };
         else if (entry === "prequel") return this.actions.prequel?.();
+        else if (entry === "seal") return this.actions.seal?.();
         else return this.actions.credits();
         break;
       }

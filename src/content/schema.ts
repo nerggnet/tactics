@@ -184,6 +184,8 @@ export const unitFileSchema = z.array(
     ending: z.string().min(1).optional(),
     /** The epilogue after The Regent's Shadow (3.0), in place of `ending`. */
     sequelEnding: z.string().min(1).optional(),
+    /** The epilogue after The Serpent Seal (5.0), in place of `ending`. */
+    sealEnding: z.string().min(1).optional(),
   }),
 );
 
@@ -276,9 +278,15 @@ export const chapterFileSchema = z.strictObject({
    * 2: a chapter of The Regent's Shadow (3.0), the follow-up campaign played from a finished
    * one. Its chapters form their own road, numbered on from the first campaign's last chapter.
    * 0: a chapter of Before the Throne (4.0), the prequel: a campaign of its own, with its own
-   * army, numbered from 1.
+   * army, numbered from 1. 3: a chapter of The Serpent Seal (5.0), the war seen from
+   * Varnhold's side: a campaign of its own too.
    */
-  act: z.union([z.literal(0), z.literal(2)]).optional(),
+  act: z.union([z.literal(0), z.literal(2), z.literal(3)]).optional(),
+  /**
+   * The campaign's lord, on its first chapter, when that character isn't a lord elsewhere
+   * (The Serpent Seal: Caius, who joins Aren's army as anyone else would).
+   */
+  lord: idSchema.optional(),
   /**
    * A fork in the road: chapters the army may march to instead of `next` (the world map
    * offers them all). Each route must rejoin the others, after as many chapters.

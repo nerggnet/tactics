@@ -474,6 +474,20 @@ const FOLK = {
   kell: { hair: "black", style: "messy", outfit: { kind: "leather", color: "black" }, mouth: "smirk" },
   oda: { female: true, skin: "fair", hair: "grey", style: "bun", outfit: { kind: "robe", color: "red", trim: "white" } },
   brannoc: { skin: "tan", hair: "brown", style: "messy", beard: "full", outfit: { kind: "bare", color: "brown" } },
+  // The Serpent Seal (5.0): Prince Caius's company, and those they meet.
+  maelis: { female: true, skin: "fair", hair: "grey", style: "short", outfit: { kind: "armor", color: "purple" }, scar: true, brows: "stern" },
+  doran: { skin: "tan", hair: "black", style: "bald", beard: "full", outfit: { kind: "leather", color: "brown" }, mouth: "smirk" },
+  hessa: { female: true, skin: "light", hair: "blond", style: "ponytail", outfit: { kind: "tunic", color: "purple" }, mouth: "smile" },
+  ilka: { female: true, skin: "brown", hair: "black", style: "veil", hood: "white", outfit: { kind: "robe", color: "white", trim: "purple" } },
+  tamsin: { female: true, skin: "brown", hair: "black", style: "braids", outfit: { kind: "robe", color: "sand", trim: "teal" }, extra: ["headband"], bandColor: "teal", brows: "stern" },
+  oren: { skin: "fair", hair: "auburn", style: "neat", outfit: { kind: "robe", color: "red", trim: "gold" }, beard: "goatee" },
+  vash: { skin: "pale", hair: "dark", style: "hood", hood: "grey", outfit: { kind: "hooded", color: "grey", trim: "purple" }, brows: "stern" },
+  sabr: { skin: "tan", hair: "black", style: "short", beard: "full", outfit: { kind: "leather", color: "red" }, extra: ["bandana"], bandColor: "red", scar: true, mouth: "smirk" },
+  "brother cindel": { hair: "red", style: "hood", hood: "grey", outfit: { kind: "hooded", color: "grey", trim: "red" }, mouth: "smirk", brows: "stern" },
+  mott: { skin: "tan", hair: "grey", style: "messy", beard: "stubble", eyepatch: true, outfit: { kind: "stripes", color: "black" }, extra: ["captain_hat"], hatColor: "black" },
+  fenn: { female: true, skin: "light", hair: "auburn", style: "hood", hood: "black", outfit: { kind: "leather", color: "black" }, mouth: "smirk" },
+  "captain lorne": { hair: "brown", style: "short", beard: "mustache", outfit: { kind: "armor", color: "blue" }, extra: ["helmet"], brows: "stern" },
+  herald: { skin: "pale", hair: "grey", style: "hood", hood: "black", outfit: { kind: "hooded", color: "black", trim: "purple" } },
 };
 for (const [name, o] of Object.entries(FOLK)) CHARACTERS[name] = P(o);
 

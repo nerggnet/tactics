@@ -8,8 +8,11 @@ A turn-based tactics RPG in the spirit of classic handheld strategy games, writt
 - **The Regent's Shadow:** eight more chapters with the same army a year later, and four side
   chapters of its own.
 - **Before the Throne:** a six-chapter prequel set twenty years earlier, with its own army.
+- **The Serpent Seal:** the same war seen from Varnhold, six chapters with Prince Caius and
+  his own company.
 - **The Trials:** an endless climb of generated floors for a finished army, and Today's
   Trial, the same climb for everyone on a given day.
+- **Puzzles:** small battles with no luck, where the map shows what the enemy will do.
 
 Between battles: supports, a shop and a forge, branching promotions and class skills, a
 world map with skirmishes and Proving Grounds, New Game+ and an Extras menu. The rules and
@@ -335,6 +338,16 @@ scholar named Malachar escorted to the Bell Tower, the Wolfspine pass, a fevered
 the halls under the mountain, and what Malachar found at the pale altar. It has its own
 epilogue; modes, Ironman and Frugal work as usual, and a finished prequel offers the Trials
 and Replay.
+
+**The Serpent Seal (5.0):** once any slot has finished the campaign, **Extras → The Serpent
+Seal** starts Varnhold's side of the war in a save slot of its own: Prince Caius obeys orders
+sealed with his father's serpent, and begins to wonder who really writes them. Six chapters
+with his company (Maelis, Doran, Hessa and Ilka; Tamsin, Oren and Vash join along the way),
+each built on the living terrain: a desert well, a burning wood, the old bridges at Weir, a
+harbour at night, an abbey with cracked walls, and a flight from Aren's army to Varn Keep,
+where the first campaign's chapter 12 begins. Caius leads (if he falls, the battle is lost);
+in the first campaign he is still an ordinary recruit. It has its own epilogue; modes,
+Ironman and Frugal work as usual.
 
 **After the ending:** Continue on a finished campaign offers **Replay a chapter**: fight any
 chapter it won again with the army as it ended, for a better rank (the list keeps each

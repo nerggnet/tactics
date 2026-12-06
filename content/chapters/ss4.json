@@ -1,0 +1,323 @@
+{
+  "id": "ss4",
+  "title": "Night in Saltreach",
+  "map": "ss4",
+  "act": 3,
+  "backdrop": "harbour",
+  "par": 9,
+  "world": {
+    "x": 164,
+    "y": 104
+  },
+  "gold": 1200,
+  "shop": [
+    "vulnerary",
+    "elixir",
+    "javelin",
+    "steel_sword",
+    "steel_lance",
+    "steel_axe"
+  ],
+  "next": "ss5",
+  "objective": {
+    "type": "seize",
+    "at": "office"
+  },
+  "daylight": {
+    "every": 4,
+    "from": "night"
+  },
+  "hints": [
+    {
+      "on": "start",
+      "text": "Seize the harbour office with Caius. It is night: fog hides the town, and dark magic hits 2 harder until day breaks on turn 5. Caius can talk to Vash, the grey acolyte in the square."
+    }
+  ],
+  "recruits": [],
+  "intro": [
+    {
+      "speaker": "Hessa",
+      "side": "right",
+      "text": "Saltreach, highness. The smugglers' captain holds the harbour office."
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "And not alone. There are grey robes in the streets. The order again.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Ilka",
+      "side": "right",
+      "text": "At night their shadow-magic is worse. I've seen what it does.",
+      "face": "worried"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Why would the Regent's acolytes guard a smuggler?"
+    },
+    {
+      "speaker": "Doran",
+      "side": "right",
+      "text": "Because the smuggler works for somebody. Wager you a week's pay it's somebody with a seal."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Take the office. Then we ask the captain who pays him."
+    }
+  ],
+  "outro": [
+    {
+      "speaker": "Mott",
+      "side": "right",
+      "text": "Don't look at me like that, princeling. I carry what I'm paid to carry."
+    },
+    {
+      "speaker": "Mott",
+      "side": "right",
+      "text": "Sleep staves, mostly. North, to the Wolfspine, and south, across the sea."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "Sleep staves. Across the sea... to Velden?"
+    },
+    {
+      "speaker": "Mott",
+      "side": "right",
+      "text": "To a palace in Velden. Their king's been napping for months, I hear. Funny, that. Just like yours.",
+      "face": "smile"
+    },
+    {
+      "speaker": "Vash",
+      "side": "right",
+      "text": "He's telling the truth, highness. The order makes them. The Regent buys them.",
+      "face": "worried",
+      "if": "vash"
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "My father has a fever. The Regent said so. The healers said so.",
+      "face": "angry"
+    },
+    {
+      "speaker": "Maelis",
+      "side": "right",
+      "text": "The healers the Regent chose."
+    },
+    {
+      "speaker": "Caius",
+      "side": "left",
+      "text": "...Enough. There's an abbey at Hollowmere, with the grey order's old records. If there's an answer, it's there."
+    }
+  ],
+  "convoy": [],
+  "enemies": [
+    {
+      "spawn": "boss",
+      "classId": "corsair",
+      "level": 4,
+      "items": [
+        "steel_axe",
+        "iron_sword",
+        "vulnerary"
+      ],
+      "name": "Mott",
+      "boss": true,
+      "ai": "stationary",
+      "bonus": {
+        "hp": 6,
+        "def": 2
+      }
+    },
+    {
+      "spawn": "vash",
+      "unit": "vash",
+      "ai": "zone",
+      "zone": "square"
+    },
+    {
+      "spawn": "p1",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "spawn": "p2",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "steel_axe"
+      ]
+    },
+    {
+      "spawn": "p3",
+      "classId": "pirate",
+      "level": 8,
+      "items": [
+        "hand_axe"
+      ]
+    },
+    {
+      "spawn": "s1",
+      "classId": "shaman",
+      "level": 9,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "s2",
+      "classId": "shaman",
+      "level": 9,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "spawn": "t1",
+      "classId": "thief",
+      "level": 8,
+      "items": [
+        "iron_sword"
+      ]
+    },
+    {
+      "spawn": "t2",
+      "classId": "mercenary",
+      "level": 9,
+      "items": [
+        "steel_sword"
+      ]
+    },
+    {
+      "spawn": "a1",
+      "classId": "archer",
+      "level": 9,
+      "items": [
+        "iron_bow"
+      ]
+    },
+    {
+      "spawn": "k1",
+      "classId": "knight",
+      "level": 9,
+      "items": [
+        "iron_lance"
+      ]
+    }
+  ],
+  "allies": [],
+  "reinforcements": [
+    {
+      "turn": 3,
+      "spawn": "r1",
+      "classId": "pirate",
+      "level": 9,
+      "items": [
+        "iron_axe"
+      ]
+    },
+    {
+      "turn": 4,
+      "spawn": "r2",
+      "classId": "shaman",
+      "level": 9,
+      "items": [
+        "shade"
+      ]
+    },
+    {
+      "turn": 6,
+      "spawn": "r1_2",
+      "classId": "pirate",
+      "level": 10,
+      "items": [
+        "steel_axe"
+      ]
+    }
+  ],
+  "villages": [
+    {
+      "at": "v1",
+      "item": "swift_tonic",
+      "lines": [
+        {
+          "speaker": "Fishwife",
+          "side": "right",
+          "text": "Mott's men came in at dusk with the grey robes. Nobody's slept since.",
+          "face": "worried"
+        }
+      ]
+    },
+    {
+      "at": "v2",
+      "item": "door_key",
+      "gold": 500,
+      "lines": [
+        {
+          "speaker": "Harbour clerk",
+          "side": "right",
+          "text": "The office has a back door. This opens it. Don't tell Mott I said so."
+        }
+      ]
+    }
+  ],
+  "mapShops": [
+    {
+      "at": "shop",
+      "items": [
+        "vulnerary",
+        "elixir",
+        "javelin",
+        "hand_axe"
+      ]
+    }
+  ],
+  "chests": [],
+  "talks": [
+    {
+      "from": "caius",
+      "to": "vash",
+      "recruit": true,
+      "lines": [
+        {
+          "speaker": "Vash",
+          "side": "right",
+          "text": "A prince. In the square. At night. You're braver than the order says."
+        },
+        {
+          "speaker": "Caius",
+          "side": "left",
+          "text": "You were at Harrowdale. I remember the robe."
+        },
+        {
+          "speaker": "Vash",
+          "side": "right",
+          "text": "I lit nothing. I watched, and I've watched every night since.",
+          "face": "worried"
+        },
+        {
+          "speaker": "Vash",
+          "side": "right",
+          "text": "I'm done with the order, highness. Let me help you, and I'll tell you what I know.",
+          "face": "worried"
+        },
+        {
+          "speaker": "Caius",
+          "side": "left",
+          "text": "Then help. We'll talk after."
+        }
+      ]
+    }
+  ],
+  "music": {
+    "player": "coast",
+    "enemy": "enemy"
+  }
+}

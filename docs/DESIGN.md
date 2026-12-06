@@ -1,12 +1,14 @@
 # Velden: The Serpent's Throne — Design Document
 
-*Status: 4.0 — a 13-chapter campaign on two roads
+*Status: 5.0 — a 13-chapter campaign on two roads
 (21 chapters with the four side chapters); The Regent's Shadow, an eight-chapter follow-up
 with four side chapters of its own; Before the Throne, a six-chapter prequel with its own
-army; the Trials and Today's Trial; supports, shop and forge, branching promotions with class
+army; The Serpent Seal, the war from Varnhold's side, six chapters with Prince Caius; the
+Trials and Today's Trial; puzzles with foresight; living terrain (fire, breaking, day and
+night); Advice from the tactician; supports, shop and forge, branching promotions with class
 skills, a world map with skirmishes and Proving Grounds, New Game+ and challenge rules,
 Extras; Classic/Casual/Hard modes, on the web (also phones) and on Windows/Linux. Release
-notes for every version are in [releases/](releases/). Last updated 2026-12-05.*
+notes for every version are in [releases/](releases/). Last updated 2026-12-06.*
 
 ## 1. Vision
 
@@ -785,6 +787,8 @@ Title → New Game (pick slot) / Continue (pick slot) / Resume Chapter (suspend)
   → Continue on a finished slot: The Regent's Shadow / The Trials / Today's Trial /
     Replay a chapter / New Game+
 Extras → Before the Throne (once any slot has finished a campaign) → New Game in a slot
+Extras → The Serpent Seal (the same) → New Game in a slot
+Extras → Puzzles → Today / a numbered puzzle → back to the list
 ```
 
 **The Regent's Shadow (3.0).** Chapters with `"act": 2` form a second road
@@ -805,6 +809,17 @@ own road, and its last chapter ends it with the epilogue of its own cast (their 
 Modes and challenge rules work as usual; a finished prequel offers the Trials and Replay,
 but not New Game+ or The Regent's Shadow. It opens in Extras once any slot holds a finished
 campaign (the first, the Shadow, or the prequel itself). The balance check plays it too.
+
+**The Serpent Seal (5.0).** Chapters with `"act": 3` form a campaign of its own
+(`content.seal`), started by `newSeal` (`seal: true`), exactly like the prequel: its own
+army, chapters numbered from 1, its own road on the world map, the Trials and Replay when
+finished but not New Game+ or the Shadow, and it opens in Extras on the same condition. Its
+lord is Caius, who isn't one in the first campaign: the first chapter's `lord` field makes
+that recruit the lord in this campaign only (the loader checks the field names one of the
+chapter's recruits). Its epilogue uses each unit's `sealEnding` (falling back to `ending`).
+It runs alongside the first campaign's war and ends where chapter 12 begins, so Aren's army
+only appears in dialogue: the soldiers fought are generic. Each chapter leans on a piece of
+living terrain (fire, old bridges, night, cracked walls). The balance check plays it too.
 
 **Campaign state** (`src/content/campaign.ts`) is plain data: the chapter to play next,
 the **roster** (every recruited unit with level, EXP, stats, growths, items, weapon ranks
@@ -975,7 +990,7 @@ Each milestone ends with something runnable.
 - Not done: new support conversations for the Shadow's side chapters, and the prequel's
   events echoing in a later New Game.
 
-### 5.0 — The other side 🚧
+### 5.0 — The other side ✅
 - Planned as releases 4.1 to 5.0:
   - **4.1 The Tactician** ✅: Advice in the map menu, from the simulation's careful player,
     with its reason in words.
@@ -983,7 +998,8 @@ Each milestone ends with something runnable.
     walls an axe can break, and day and night; on generated maps for now.
   - **4.3 Puzzles** ✅: short battles with no luck, where every enemy shows its next move;
     each one solved by the solver before it is offered.
-  - **5.0 The other side:** a campaign played from the other side of the war.
+  - **5.0 The other side** ✅: The Serpent Seal, a six-chapter campaign of Varnhold's side
+    of the war (act 3), led by Prince Caius, each chapter built on the living terrain.
 
 ## 11. Open decisions
 
