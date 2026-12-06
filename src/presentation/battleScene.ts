@@ -42,11 +42,14 @@ import { BattleHud } from "./battle/battleHud";
 import { appendLog, logLines, LogPanel } from "./battle/battleLog";
 import { UnitActions } from "./battle/unitActions";
 import { tickEnemyTurn, type EnemyTurnHost } from "./battle/enemyTurn";
+import { adviceFor, adviceText } from "./battle/advice";
+import { newTacticianMemory } from "../engine/tactician";
 
 /** The map menu's options by name in the strings table. */
 const MAP_MENU_NAMES: Readonly<Record<MapMenuChoice, StringKey>> = {
   objective: "mapMenu.objective",
   log: "mapMenu.log",
+  advice: "mapMenu.advice",
   rewind: "mapMenu.rewind",
   suspend: "mapMenu.suspend",
   options: "mapMenu.options",
@@ -104,6 +107,8 @@ export class BattleScene implements Scene {
   private marked: string[] = [];
   /** What happened in this battle, latest last (map menu → Log). */
   private log: string[] = [];
+  /** What the tactician remembers in this battle (map menu → Advice). */
+  private readonly tactician = newTacticianMemory();
 
   constructor(
     private readonly content: GameContent,
@@ -144,7 +149,7 @@ export class BattleScene implements Scene {
   }
 
   update(dtMs: number, buttons: readonly Button[], held: (b: Button) => boolean): void {
-    if (buttons.length > 0) this.hud.hint.hide();
+    if (buttons.length > 0 && this.mode.kind !== "advice") this.hud.hint.hide();
     for (const button of buttons) {
       if (!WATCHING.has(this.mode.kind) && this.mode.kind !== "ended") audio.play(inputSound(button));
       this.handleButton(button);
@@ -188,9 +193,10 @@ export class BattleScene implements Scene {
   private enterMode(mode: Mode): void {
     const previousMenu = this.menuOf(this.mode);
     if (previousMenu && previousMenu !== this.menuOf(mode)) previousMenu.destroy({ children: true });
+    if (this.mode.kind === "advice") this.hud.hint.hide();
     this.mode = mode;
 
-    const cursorModes: readonly Mode["kind"][] = ["browse", "move-select", "target-select", "staff-select", "trade-select", "pick"];
+    const cursorModes: readonly Mode["kind"][] = ["browse", "move-select", "target-select", "staff-select", "trade-select", "pick", "advice"];
     this.cursor.visible = cursorModes.includes(mode.kind);
     const hud = this.hud;
     hud.banner.hide();
@@ -205,6 +211,7 @@ export class BattleScene implements Scene {
     if (mode.kind === "target-select") this.showHint("target");
     if (mode.kind === "ai" && this.state.phase === "enemy") this.showHint("enemy-phase");
     if (mode.kind === "ended") hud.hint.hide();
+    if (mode.kind === "advice") hud.hint.show(mode.text, this.camera.screenY(this.cursor.tile) < 0.5, t("advice.tag"));
     hud.endScreen.visible = mode.kind === "ended";
     if (mode.kind === "ended") {
       hud.endScreen.show(mode.outcome, this.endHint(mode.outcome));
@@ -421,10 +428,17 @@ export class BattleScene implements Scene {
           if (choice === "end-turn") this.perform({ type: "end-phase" }, null, () => {});
           else if (choice === "objective") this.enterMode({ kind: "objective" });
           else if (choice === "log") this.enterMode({ kind: "log", scroll: 0 });
+          else if (choice === "advice") this.openAdvice(null);
           else if (choice === "suspend") this.callbacks.onSuspend?.(this.state);
           else if (choice === "options") this.callbacks.onOptions();
           else if (choice === "rewind") this.openRewindMenu();
         }
+        return;
+
+      case "advice":
+        if (button === "a") this.perform(mode.advice.action, null, () => this.afterPlayerAction());
+        else if (button === "b") this.enterMode(BROWSE);
+        else if (button === "l") this.openAdvice(mode.unitId);
         return;
 
       case "rewind-menu":
@@ -541,8 +555,29 @@ export class BattleScene implements Scene {
   private openMapMenu(): void {
     const rewind: MapMenuChoice[] = this.rewindTargets().length > 0 ? ["rewind"] : [];
     const suspend: MapMenuChoice[] = this.callbacks.onSuspend ? ["suspend"] : [];
-    const choices: MapMenuChoice[] = ["objective", "log", ...rewind, ...suspend, "options", "end-turn"];
+    const advice: MapMenuChoice[] = this.readyUnits().length > 0 ? ["advice"] : [];
+    const choices: MapMenuChoice[] = ["objective", "log", ...advice, ...rewind, ...suspend, "options", "end-turn"];
     this.enterMode({ kind: "map-menu", menu: new Menu(choices.map((c) => t(MAP_MENU_NAMES[c]))), choices });
+  }
+
+  /** Player units that can still act this phase. */
+  private readyUnits(): UnitState[] {
+    return this.state.phase === "player" && this.state.outcome === "ongoing" ? this.state.units.filter((u) => u.faction === "player" && !u.hasActed) : [];
+  }
+
+  /**
+   * The tactician's advice: for the ready unit under the cursor, or (with `after`, from the
+   * advice for that unit) the next ready unit.
+   */
+  private openAdvice(after: string | null): void {
+    const ready = this.readyUnits();
+    if (ready.length === 0) return this.enterMode(BROWSE);
+    const under = unitAt(this.state, this.cursor.tile);
+    const i = after ? ready.findIndex((u) => u.id === after) : -1;
+    const unit = after ? ready[(i + 1) % ready.length]! : ready.find((u) => u.id === under?.id) ?? ready.find((u) => u.isLord) ?? ready[0]!;
+    const advice = adviceFor(this.data, this.state, this.map.seen, unit.id, this.tactician);
+    this.cursor.setTile(unit.pos);
+    this.enterMode({ kind: "advice", unitId: unit.id, advice, text: adviceText(this.state, unit.id, advice) });
   }
 
   // -------------------------------------------------------------------------
@@ -722,6 +757,12 @@ export class BattleScene implements Scene {
       h.tiles = { at: tilesInRange(this.state.map, destination(mode.move), item.range), color: PALETTE.attackRange };
     }
     if (mode.kind === "pick") h.tiles = { at: mode.tiles, color: PALETTE.crit };
+    if (mode.kind === "advice") {
+      const a = mode.advice.action;
+      if ("path" in a) h.path = [...a.path];
+      const target = a.type === "attack" || a.type === "staff" ? getUnit(this.state, a.targetId) : undefined;
+      if (target) h.tiles = { at: [target.pos], color: a.type === "staff" ? PALETTE.staffRange : PALETTE.attackRange };
+    }
     if (mode.kind === "staff-select") {
       const staff = getItem(this.data, mode.move.unit.inventory[mode.option.slot]!.itemId) as StaffDef;
       h.tiles = { at: tilesInRange(this.state.map, destination(mode.move), staff.range), color: PALETTE.staffRange };
@@ -831,6 +872,12 @@ export class BattleScene implements Scene {
       }
       case "stats":
         return press("b");
+      case "advice": {
+        // A tap on the unit, its path or its target does it; anywhere else goes back.
+        const a = mode.advice.action;
+        const spots = [...("path" in a ? a.path : []), ...(a.type === "attack" || a.type === "staff" ? [getUnit(this.state, a.targetId)!.pos] : [])];
+        return press(tile && spots.some((p) => samePos(p, tile)) ? "a" : "b");
+      }
       case "transfer": {
         const hit = this.hud.transferScreen.rowAt(x, y);
         audio.play(inputSound(hit ? "a" : "b"));

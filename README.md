@@ -90,7 +90,7 @@ These are mGBA's default keys; change them under Options → Controls.
 | X | A | Select unit, confirm destination, choose menu option, confirm attack target; on an enemy: mark its move/attack range (several at once; B clears them) |
 | Z / Esc | B | Cancel / back |
 | A | L | Jump to next ready unit |
-| Enter | Start | Map menu (Objective, Log, Rewind in Casual, Suspend, Options, End Turn) |
+| Enter | Start | Map menu (Objective, Log, Advice, Rewind in Casual, Suspend, Options, End Turn) |
 | S | R | Stat screen for the unit under the cursor (↑↓ switches unit) |
 | Backspace | Select | Toggle enemy threat zone (everything enemies can reach and attack) |
 
@@ -359,6 +359,12 @@ forecast) or *Regenerate* (a fifth of its HP back at the start of its phase). Pr
 each described with its weapons, Mov and skill: a Cavalier becomes a Paladin or a Great
 Knight, a Thief a Rogue (who keeps Lockpick) or a Nightblade (who strikes harder but can't
 open locks), and so on.
+
+**Advice** in the map menu asks the tactician (4.1): it suggests a move for the ready unit
+under the cursor (or the lord), draws its path and target on the map and says why ("Attack
+Brigand: 70% to defeat it. It can't strike back."). A does it, B goes back, L asks about the
+next ready unit. It's the same careful player the campaign simulation plays with, and in
+fog it knows only what you can see.
 
 **Log** in the map menu lists the last 30 things that happened in the battle (each strike
 with its damage, who fell, level-ups, arrivals, villages, the tide), so a fast enemy phase

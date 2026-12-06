@@ -118,7 +118,7 @@ const EN = {
     "Arrows: move the cursor (or tap a tile)\n" +
     "L (A key): next ready unit\n" +
     "R (S key): unit info\n" +
-    "Start (Enter): map menu\n" +
+    "Start (Enter): map menu, with Advice\n" +
     "Select (Backspace): enemy danger zone\n" +
     "Gamepads and the on-screen pad work too.",
   "help.turn.title": "Your turn",
@@ -485,10 +485,31 @@ const EN = {
   // Map menu
   "mapMenu.objective": "Objective",
   "mapMenu.log": "Log",
+  "mapMenu.advice": "Advice",
   "mapMenu.rewind": "Rewind",
   "mapMenu.suspend": "Suspend",
   "mapMenu.options": "Options",
   "mapMenu.endTurn": "End Turn",
+
+  // The tactician's advice (map menu → Advice)
+  "advice.tag": "Advice",
+  "advice.keys": "A do it   B back   L next unit",
+  "advice.seize": "Seize the goal now.",
+  "advice.arrive": "Make for the goal now.",
+  "advice.escape": "Leave by the exit.",
+  "advice.staff": "Use the staff on {target}.",
+  "advice.drink": "Badly hurt: fall back and drink.",
+  "advice.visit": "Visit the village while it stands.",
+  "advice.attackKill": "Attack {target}: {kill}% to defeat it.",
+  "advice.attack": "Attack {target} to wear it down.",
+  "advice.noCounter": "It can't strike back.",
+  "advice.safe": "No other enemy can reach you there.",
+  "advice.shelter": "Stay out of enemy reach.",
+  "advice.retreat": "Fall back to safer ground.",
+  "advice.advanceGoal": "Move toward the goal, only as far as is safe.",
+  "advice.advanceEnemy": "Move toward the enemy, only as far as is safe.",
+  "advice.hold": "Hold this position.",
+  "advice.rest": "Wait here.",
 
   // A unit's actions and items
   "action.seize": "Seize",

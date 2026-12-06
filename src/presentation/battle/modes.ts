@@ -2,6 +2,7 @@
 
 import type { Action } from "../../engine/actions";
 import type { MoveRange } from "../../engine/movement";
+import type { Advice } from "../../engine/tactician";
 import type { Threat } from "../../engine/threat";
 import type { Faction, GameState, Pos, UnitState } from "../../engine/types";
 import type { Anim } from "../animations";
@@ -42,6 +43,8 @@ export type Mode =
   /** Choose one of several tiles (talk partner, rescue target, drop tile, door/chest). */
   | { kind: "pick"; move: PendingMove; tiles: readonly Pos[]; index: number; onPick: (p: Pos) => void }
   | { kind: "map-menu"; menu: Menu; choices: readonly MapMenuChoice[] }
+  /** The tactician's advice for `unitId` (4.1): shown on the map; A does it. */
+  | { kind: "advice"; unitId: string; advice: Advice; text: string }
   /** A Mentor Crest on a class with two promotions: which class (`options`, as listed). */
   | { kind: "promote-menu"; move: PendingMove; slot: number; menu: Menu; options: readonly string[] }
   /** Casual mode: back to the start of one of the last player phases (`targets`, as the menu lists them). */
@@ -58,7 +61,7 @@ export type Mode =
 export type ItemActionId = "use" | "equip" | "discard";
 
 /** The map menu's options (Start), in the order they can appear. */
-export type MapMenuChoice = "objective" | "log" | "rewind" | "suspend" | "options" | "end-turn";
+export type MapMenuChoice = "objective" | "log" | "advice" | "rewind" | "suspend" | "options" | "end-turn";
 
 export const BANNER_MS = 1100;
 /** Casual mode: how many player-phase starts Rewind can go back to. */

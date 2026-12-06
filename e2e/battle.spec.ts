@@ -69,7 +69,7 @@ test("Casual mode can rewind to the start of an earlier turn", async ({ page }) 
 
   // Nothing to go back to yet.
   await press(page, "Enter");
-  expect((await waitFor(page, "battle", "map-menu")).battle!.menu).toEqual(["Objective", "Log", "Suspend", "Options", "End Turn"]);
+  expect((await waitFor(page, "battle", "map-menu")).battle!.menu).toEqual(["Objective", "Log", "Advice", "Suspend", "Options", "End Turn"]);
   await press(page, "ArrowUp", "x"); // End Turn
   await expect.poll(async () => (await info(page)).battle?.turn, { timeout: 60_000 }).toBe(2);
   const turn2 = await waitFor(page, "battle", "browse", 60_000);
@@ -86,13 +86,33 @@ test("Casual mode can rewind to the start of an earlier turn", async ({ page }) 
   await waitFor(page, "battle", "browse");
 
   await press(page, "Enter");
-  expect((await waitFor(page, "battle", "map-menu")).battle!.menu).toEqual(["Objective", "Log", "Rewind", "Suspend", "Options", "End Turn"]);
-  await press(page, "ArrowDown", "ArrowDown", "x"); // Rewind
+  expect((await waitFor(page, "battle", "map-menu")).battle!.menu).toEqual(["Objective", "Log", "Advice", "Rewind", "Suspend", "Options", "End Turn"]);
+  await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "x"); // Rewind
   expect((await waitFor(page, "battle", "rewind-menu")).battle!.menu).toEqual(["Turn 1"]);
   await press(page, "x");
   const back = (await waitFor(page, "battle", "browse")).battle!;
   expect(back.turn).toBe(1);
   expect(back.units).toEqual(start.units);
+  expect(errors).toEqual([]);
+});
+
+test("Advice shows the tactician's move for a unit, L the next one's, and A does it", async ({ page }) => {
+  const errors = await openGame(page);
+  const start = (await startFirstBattle(page)).battle!;
+  await press(page, "Enter", "ArrowDown", "ArrowDown", "x"); // map menu: Objective, Log, Advice
+  const first = (await waitFor(page, "battle", "advice")).battle!;
+  expect(first.hint).toMatch(/^Aren: /); // the cursor starts on the lord
+  expect(first.hint).toContain("A do it");
+  await press(page, "a"); // L: the next ready unit
+  await expect.poll(async () => (await info(page)).battle!.hint).not.toMatch(/^Aren: /);
+  const next = (await info(page)).battle!;
+  const unit = next.units.find((u) => u.pos.x === next.cursor.x && u.pos.y === next.cursor.y)!;
+  expect(next.hint).toMatch(new RegExp(`^${unit.name}: `));
+  await press(page, "z"); // B: back to the map, nothing done
+  expect((await waitFor(page, "battle", "browse")).battle!.units).toEqual(start.units);
+
+  await press(page, "Enter", "ArrowDown", "ArrowDown", "x", "x"); // Advice for the unit under the cursor, then do it
+  await expect.poll(async () => (await info(page)).battle!.units.find((u) => u.id === unit.id)?.hasActed ?? true, { timeout: 30_000 }).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -108,7 +128,7 @@ test("a Hard game is marked on its save slot", async ({ page }) => {
 test("Options from the map menu returns to the battle when Back is chosen", async ({ page }) => {
   const errors = await openGame(page);
   await startFirstBattle(page);
-  await press(page, "Enter", "ArrowDown", "ArrowDown", "ArrowDown", "x"); // map menu: Objective, Log, Suspend, Options
+  await press(page, "Enter", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "x"); // map menu: Objective, Log, Advice, Suspend, Options
   await waitFor(page, "options");
   await press(page, "ArrowUp", "x"); // Back is the last row
   await waitFor(page, "battle", "map-menu");

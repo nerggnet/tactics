@@ -102,6 +102,7 @@ The single most important rule: **the engine is pure and knows nothing about ren
     rng.ts          seeded PRNG, 1RN/2RN rolls
     objectives.ts   win/lose evaluation
     ai.ts           enemy behaviors (aggressive, stationary)
+    tactician.ts    a careful player's move and why (Advice, and the simulation's player)
   /content        Zod schemas, content loader, Tiled map reader, battle setup, campaign
   /presentation   Pixi app, Game flow, scenes (title, slots, dialogue, battle), menus, sprites
   /platform       save format (versioned, validated) and storage
@@ -590,6 +591,17 @@ Behaviour on top of the profiles:
 - Danger estimates (src/engine/danger.ts) are shared with the campaign simulation's
   careful player.
 
+### 5.9b The tactician (4.1)
+
+The careful player the campaign simulation plays with lives in `src/engine/tactician.ts`:
+`advise(data, state, unitId, memory)` returns an action for one player unit and a reason
+(`AdviceReason`: seize, attack with its kill chance, drink, retreat, advance, hold …). The
+simulation plays every player unit with it; the battle scene offers it as **Advice** in the
+map menu: the suggested path and target are drawn on the map with the reason in words, A does
+it, B goes back and L shows the next ready unit's. In fog of war the advice only knows the
+enemies the player can see (if a hidden one blocks the move, the advice is to wait). Advice
+changes nothing by itself and isn't counted as a cheat: the player still chooses.
+
 AI is deterministic given state (ties broken by unit order), so its turns are replayable.
 
 ## 6. Content
@@ -917,6 +929,16 @@ Each milestone ends with something runnable.
   prequel with its own army (4.0).
 - Not done: new support conversations for the Shadow's side chapters, and the prequel's
   events echoing in a later New Game.
+
+### 5.0 — The other side 🚧
+- Planned as releases 4.1 to 5.0:
+  - **4.1 The Tactician** ✅: Advice in the map menu, from the simulation's careful player,
+    with its reason in words.
+  - **4.2 Living terrain:** fire that spreads through forests, bridges that can be broken,
+    walls that can be breached, and day and night.
+  - **4.3 Puzzles:** short battles with no luck, where every enemy shows its next move;
+    each one checked to be solvable by a solver.
+  - **5.0 The other side:** a campaign played from the other side of the war.
 
 ## 11. Open decisions
 

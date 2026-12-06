@@ -26,8 +26,7 @@ import { armedAt, weaponChoices } from "../engine/siege";
 import { computeMoveRange, shortestPath } from "../engine/movement";
 import { canPromote, isPromotionItem, promote, promotionOptions } from "../engine/promotion";
 import { apply } from "../engine/reducer";
-import { escortees } from "../engine/objectives";
-import { exposure as dangerAt, threatMap } from "../engine/danger";
+import { advise, newTacticianMemory } from "../engine/tactician";
 import type { Action } from "../engine/actions";
 import type { GameState, ItemStack, Pos, UnitState } from "../engine/types";
 
@@ -218,216 +217,6 @@ function recruitByTalk(state: GameState): { state: GameState; recruited: string[
   return { state: { ...state, units, talks: [] }, recruited };
 }
 
-/**
- * The lord: takes a seize/arrive goal when reachable, otherwise plays very carefully; on
- * defend and survive maps it stays back (by the defended tile, or where it started).
- */
-const lordHome = new Map<string, Pos>();
-function lordAction(content: GameContent, state: GameState, lord: UnitState): Action {
-  const obj = state.objective;
-  if (state.turn === 1 && !lordHome.has(lord.id)) lordHome.set(lord.id, lord.pos);
-  const out = escapeAction(content, state, lord);
-  if (out) return out;
-  const goal = obj.type === "seize" || obj.type === "arrive" ? obj.at : obj.type === "escape" ? nearestExit(state, lord) : escortee(state)?.pos ?? null;
-  if (goal) {
-    const range = computeMoveRange(content.data, state, lord);
-    const path = range.stoppable.has(posKey(goal)) ? shortestPath(range, goal) : null;
-    if (path) return obj.type === "seize" ? { type: "seize", unitId: lord.id, path } : { type: "wait", unitId: lord.id, path };
-  }
-  const home = lordHome.get(lord.id) ?? lord.pos;
-  const holding = obj.type === "defend" || obj.type === "survive";
-  return carefulAction(content, state, lord, {
-    reserve: lord.stats.hp * 0.3,
-    goal: goal ?? home,
-    worst: true,
-    turtle: !goal,
-    leash: holding ? { at: home, radius: 2 } : null,
-    tolerance: 0.35,
-  });
-}
-
-/** Escort maps: the unit to bring through (the army keeps near it). */
-/** The escorted unit still on its way (the first, if several are). */
-const escortee = (state: GameState): UnitState | undefined => {
-  const o = state.objective;
-  if (o.type !== "escort") return undefined;
-  const walking = escortees(o).map((id) => state.units.find((u) => u.id === id)).filter((u): u is UnitState => u !== undefined);
-  return walking.find((u) => !o.at.some((p) => p.x === u.pos.x && p.y === u.pos.y)) ?? walking[0];
-};
-
-/** Escape maps: the exit tile nearest to `unit` (as the crow flies). */
-function nearestExit(state: GameState, unit: UnitState): Pos | null {
-  if (state.objective.type !== "escape") return null;
-  return [...state.objective.at].sort((a, b) => manhattan(a, unit.pos) - manhattan(b, unit.pos))[0] ?? null;
-}
-
-/** Escape maps: leave by an exit the unit can reach this turn. */
-function escapeAction(content: GameContent, state: GameState, unit: UnitState): Action | null {
-  if (state.objective.type !== "escape") return null;
-  const range = computeMoveRange(content.data, state, unit);
-  for (const exit of state.objective.at) {
-    const path = range.stoppable.has(posKey(exit)) ? shortestPath(range, exit) : null;
-    if (path) return { type: "escape", unitId: unit.id, path };
-  }
-  return null;
-}
-
-/**
- * Walking distance (move cost, around walls and enemies) from every tile to the nearest of
- * `sources`, for `unit`'s way of moving. Cached per map, class, sources and the other sides'
- * positions (a key without the map and the enemies let one battle's distances leak into
- * another, so results depended on what had been simulated before).
- */
-let distanceCache = new WeakMap<GameState["map"], Map<string, Map<string, number>>>();
-function walkDistance(content: GameContent, state: GameState, unit: UnitState, sources: readonly Pos[]): Map<string, number> {
-  const others = state.units.filter((u) => u.id !== unit.id && u.faction !== "player");
-  const key = `${unit.classId}:${sources.map(posKey).join(";")}:${others.map((u) => posKey(u.pos)).join(";")}`;
-  let cache = distanceCache.get(state.map);
-  if (!cache) distanceCache.set(state.map, (cache = new Map()));
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const out = new Map<string, number>();
-  for (const src of sources) {
-    const probe = { ...unit, pos: src };
-    const r = computeMoveRange(content.data, { ...state, units: [...others.filter((u) => !samePos(u.pos, src)), probe] }, probe, 999);
-    for (const [k, n] of r.nodes) out.set(k, Math.min(out.get(k) ?? Infinity, n.cost));
-  }
-  if (cache.size > 2000) cache.clear();
-  cache.set(key, out);
-  return out;
-}
-
-const enemyThreats = (content: GameContent, state: GameState, unit: UnitState) => threatMap(content.data, state, unit);
-
-/**
- * A careful player's move for a non-lord unit: survivable attacks only (scored by damage,
- * kills and risk), wounded units retreat and drink, healers heal, villages get visited,
- * and otherwise advance only as far as the unit can survive.
- */
-/** The engine's danger estimate, with the simulation's argument order. */
-const exposure = (content: GameContent, state: GameState, unit: UnitState, tile: Pos, threats: ReadonlyMap<string, Set<string>>, ignore?: string, worst = false) =>
-  dangerAt(content.data, state, unit, tile, threats, { ignore, worst });
-
-function carefulAction(
-  content: GameContent,
-  state: GameState,
-  unit: UnitState,
-  {
-    reserve = 0,
-    goal = null as Pos | null,
-    worst = false,
-    hold = null as Pos | null,
-    turtle = false,
-    leash = null as { at: Pos; radius: number } | null,
-    /** Share of its HP a unit may risk on the tile it moves to. */
-    tolerance = 0.6,
-  } = {},
-): Action {
-  const data = content.data;
-  const range = computeMoveRange(data, state, unit);
-  // Only the lord may stop on the objective tile (others would block the seize).
-  const obj = state.objective;
-  const reserved =
-    (!unit.isLord && (obj.type === "seize" || obj.type === "arrive")) || (obj.type === "defend" && !hold) ? posKey(obj.at) : null;
-  const holding = hold !== null && range.stoppable.has(posKey(hold));
-  const tiles = [...range.stoppable]
-    .filter((k) => k !== reserved && (!holding || k === posKey(hold!)))
-    .map((k) => {
-      const [x, y] = k.split(",").map(Number) as [number, number];
-      return { x, y };
-    })
-    .filter((t) => !leash || manhattan(t, leash.at) <= leash.radius || samePos(t, unit.pos));
-  const threats = enemyThreats(content, state, unit);
-  const pathTo = (p: Pos) => shortestPath(range, p) ?? [unit.pos];
-
-  // Staff users: the AI's healing is fine.
-  const ai = decideAction(data, state, unit.id);
-  if (ai.type === "staff") return ai;
-
-  // Wounded: retreat to the safest tile and drink if possible.
-  const healSlot = unit.inventory.findIndex((s) => {
-    const it = getItem(data, s.itemId);
-    return isConsumable(it) && it.heal !== undefined && s.uses > 0;
-  });
-  const safest = () => tiles.reduce((best, t) => (exposure(content, state, unit, t, threats, undefined, worst) < exposure(content, state, unit, best, threats, undefined, worst) ? t : best), unit.pos);
-  if (unit.hp <= unit.stats.hp * 0.45 && healSlot >= 0) return { type: "use-item", unitId: unit.id, path: pathTo(safest()), slot: healSlot };
-
-  // Villages within reach (not for the unit holding a defended tile).
-  for (const v of hold ? [] : state.villages) {
-    if (!v.visited && range.stoppable.has(posKey(v.at)) && exposure(content, state, unit, v.at, threats, undefined, worst) < unit.hp) {
-      return { type: "visit", unitId: unit.id, path: pathTo(v.at) };
-    }
-  }
-
-  // Attacks the unit survives.
-  let best: { score: number; action: Action } | null = null;
-  for (const origin of tiles) {
-    for (const { slot, weapon } of weaponChoices(data, state.map, unit, origin)) {
-      for (const target of state.units) {
-        if (target.faction !== "enemy" || !weaponReaches(weapon, origin, target.pos)) continue;
-        const me = armedAt(data, state.map, unit, origin, slot);
-        const f = forecast(data, state, me, target);
-        const dealt = Math.min(target.hp, f.attacker.damage * f.attacker.strikes);
-        const expDealt = dealt * (f.attacker.hit / 100);
-        const killChance = dealt >= target.hp ? (f.attacker.hit / 100) ** Math.max(1, Math.ceil(target.hp / Math.max(1, f.attacker.damage))) : 0;
-        const counter = f.defender.canStrike ? f.defender.damage * f.defender.strikes : 0;
-        const expTaken = counter * (f.defender.hit / 100) * (1 - killChance);
-        if (counter >= unit.hp && f.defender.hit > 15 && killChance < 0.9) continue; // could die on the counter
-        const after = exposure(content, state, unit, origin, threats, killChance > 0.5 ? target.id : undefined, worst);
-        if (unit.hp - expTaken - after <= reserve) continue; // would not survive the enemy phase
-        if (dealt === 0) continue;
-        const score = expDealt + killChance * 25 + (target.isBoss ? 5 : 0) - expTaken * 0.8 - after * 0.5;
-        if (!best || score > best.score) best = { score, action: { type: "attack", unitId: unit.id, path: pathTo(origin), weaponSlot: slot, targetId: target.id } };
-      }
-    }
-  }
-  // Any attack the unit survives beats waiting (chip damage adds up; healers patch it up).
-  if (best) return best.action;
-  if (turtle) {
-    const risk = (t: Pos) => exposure(content, state, unit, t, threats, undefined, worst) * 100 + (goal ? manhattan(t, goal) : 0);
-    return { type: "wait", unitId: unit.id, path: pathTo(tiles.reduce((a, b) => (risk(b) < risk(a) ? b : a), tiles[0] ?? unit.pos)) };
-  }
-
-  // Otherwise: wounded units fall back; the rest advance as far as they can survive.
-  const hereRisk = exposure(content, state, unit, unit.pos, threats, undefined, worst);
-  if ((unit.hp < unit.stats.hp * 0.5 && hereRisk > 0) || hereRisk > unit.hp - reserve) {
-    return { type: "wait", unitId: unit.id, path: pathTo(safest()) };
-  }
-  const enemies = state.units.filter((u) => u.faction === "enemy");
-  if (enemies.length === 0 && !goal) return { type: "wait", unitId: unit.id, path: [unit.pos] };
-  const walk = walkDistance(content, state, unit, goal ? [goal] : enemies.map((e) => e.pos));
-  const distance = (p: Pos) => walk.get(posKey(p)) ?? 1000 + manhattan(p, goal ?? enemies[0]!.pos);
-  const ok = tiles.filter((t) => exposure(content, state, unit, t, threats, undefined, worst) < Math.min(unit.hp * tolerance, unit.hp - reserve));
-  const dest = (ok.length ? ok : [unit.pos]).reduce((a, b) => (distance(b) < distance(a) ? b : a));
-  return { type: "wait", unitId: unit.id, path: pathTo(dest) };
-}
-
-/** Defend maps: the sturdiest non-lord unit holds the defended tile, the others guard near it. */
-function defendPolicy(content: GameContent, state: GameState, unit: UnitState): { goal?: Pos; hold?: Pos } {
-  const obj = state.objective;
-  if (obj.type !== "defend") return {};
-  const sturdiness = (u: UnitState) => u.stats.hp + u.stats.def * 2;
-  const guards = state.units.filter((u) => u.faction === "player" && !u.isLord && usableWeaponOf(content, u));
-  const holder = guards.sort((a, b) => sturdiness(b) - sturdiness(a))[0];
-  if (holder?.id === unit.id) return { hold: obj.at, goal: obj.at };
-  return { goal: obj.at };
-}
-
-const usableWeaponOf = (content: GameContent, u: UnitState) => u.inventory.some((s) => canWield(content.data, u, s));
-
-/** Defend/survive maps: hold the line — attack whatever comes into reach, never advance. */
-function holdAction(content: GameContent, state: GameState, unit: UnitState): Action {
-  const held = { ...state, units: state.units.map((u) => (u.id === unit.id ? { ...u, ai: "stationary" as const } : u)) };
-  const a = decideAction(content.data, held, unit.id);
-  // Drink when badly hurt rather than trading blows.
-  const slot = unit.inventory.findIndex((s) => {
-    const it = getItem(content.data, s.itemId);
-    return isConsumable(it) && it.heal !== undefined && s.uses > 0;
-  });
-  if (unit.hp <= unit.stats.hp * 0.4 && slot >= 0 && a.type !== "staff") return { type: "use-item", unitId: unit.id, path: [unit.pos], slot };
-  return a;
-}
-
 /** One battle played to the end by the simulation (the careful player against the AI). */
 export function simulateBattle(content: GameContent, start: GameState, maxTurns = 40): GameState {
   return playBattle(content, start, maxTurns);
@@ -438,8 +227,7 @@ function playBattle(content: GameContent, start: GameState, maxTurns: number): G
   let s: GameState = start;
   // Every battle starts from scratch: nothing the simulation remembers may carry over from
   // another battle (determinism.sim.ts).
-  lordHome.clear();
-  distanceCache = new WeakMap();
+  const memory = newTacticianMemory();
   const step = (a: Action) => {
     const before = s;
     const r = apply(content.data, s, a);
@@ -465,13 +253,7 @@ function playBattle(content: GameContent, start: GameState, maxTurns: number): G
     for (const id of s.units.filter((u) => u.faction === s.phase).map((u) => u.id)) {
       const u = s.units.find((x) => x.id === id);
       if (s.outcome !== "ongoing" || !u || u.hasActed) continue;
-      if (u.faction !== "player") step(decideAction(content.data, s, id));
-      else if (u.isLord) step(lordAction(content, s, u));
-      else if (s.objective.type === "escape") step(escapeAction(content, s, u) ?? carefulAction(content, s, u, { goal: nearestExit(s, u) }));
-      else if (s.objective.type === "escort") step(carefulAction(content, s, u, { goal: escortee(s)?.pos ?? null }));
-      else if (s.objective.type === "defend" && defendPolicy(content, s, u).hold) step(carefulAction(content, s, u, defendPolicy(content, s, u)));
-      else if (s.objective.type === "defend" || s.objective.type === "survive") step(holdAction(content, s, u));
-      else step(carefulAction(content, s, u, defendPolicy(content, s, u)));
+      step(u.faction !== "player" ? decideAction(content.data, s, id) : advise(content.data, s, id, memory).action);
     }
     if (s.outcome === "ongoing") step({ type: "end-phase" });
   }
