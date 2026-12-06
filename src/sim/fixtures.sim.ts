@@ -10,7 +10,8 @@
 // - slot3: Before the Throne (the prequel) on Hard after its chapter 2, marked New Game+,
 //   Ironman and Frugal, with instant level-ups on (cheated)
 // - suspend: slot2 replaying chapter 7 (the Ashen Coast: villages whose lines have faces,
-//   raiders burning them), one round in, with a unit fallen (its items kept for later)
+//   raiders burning them), one round in, with a unit fallen (its items kept for later), and
+//   since 4.2 a forest burning and night fallen (living terrain, as the console leaves them)
 // - settings: none of them the default
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,6 +23,7 @@ import { forgeItem } from "../content/forge";
 import { prepareTrials, startTrials, trialsFloor, trialsFloorWon, TRIALS_SQUAD } from "../content/trials";
 import { decideAction } from "../engine/ai";
 import { apply } from "../engine/reducer";
+import { ignite, spreadFire } from "../engine/terrainFx";
 import type { GameState } from "../engine/types";
 import { MemoryStore, Saves } from "../platform/saves";
 import { DEFAULT_SETTINGS, saveSettings } from "../presentation/settings";
@@ -98,6 +100,14 @@ function withFallen(state: GameState): GameState {
   };
 }
 
+/** Living terrain (4.2): a forest set alight (spread once) and night on a day-and-night cycle. */
+function withLivingTerrain(state: GameState): GameState {
+  const i = state.map.terrain.findIndex((t, k) => t === "forest" && !state.units.some((u) => u.pos.y * state.map.width + u.pos.x === k));
+  if (i < 0) throw new Error("no forest to set alight");
+  const lit = ignite(content.data, { ...state, fire: { burning: [] } }, [{ x: i % state.map.width, y: Math.floor(i / state.map.width) }]).state;
+  return { ...spreadFire(content.data, lit).state, daylight: { every: 3, from: "night", night: true } };
+}
+
 it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async () => {
   if (existsSync(out)) throw new Error(`${out} exists already: saves of a released version are never changed`);
   const store = new MemoryStore();
@@ -127,7 +137,7 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   await saves.saveCampaign("slot3", { ...hard.after, plus: 1, rules: { ironman: true, frugal: true }, instantLevel: true, cheated: true });
   expect(classic.after).toMatchObject({ chapterId: "rs3", sequel: true });
   expect(classic.after.roster.some((u) => u.id === "halla")).toBe(true);
-  const battle = withFallen(roundsIn(coast));
+  const battle = withLivingTerrain(withFallen(roundsIn(coast)));
   expect(battle.outcome).toBe("ongoing");
   expect(battle.villages.some((v) => v.lines.some((l) => l.face))).toBe(true);
   await saves.suspend("slot2", replayed, coast, battle);
