@@ -40,6 +40,8 @@ export class Panel extends Container {
   private readonly frame = new Graphics();
   panelWidth = 0;
   panelHeight = 0;
+  /** How opaque the window's fill is (1: solid; the title screen lets its picture show through). */
+  private fillAlpha = 1;
 
   constructor(width: number, height: number) {
     super();
@@ -50,14 +52,25 @@ export class Panel extends Container {
   resize(width: number, height: number): void {
     this.panelWidth = width;
     this.panelHeight = height;
+    // Shadow and border as edges only, so a see-through fill shows the picture, not them.
     this.frame
       .clear()
-      .rect(1, 1, width, height)
+      .rect(width, 1, 1, height)
+      .rect(1, height, width - 1, 1)
       .fill({ color: PALETTE.panelShadow, alpha: 0.6 })
-      .rect(0, 0, width, height)
+      .rect(0, 0, width, 1)
+      .rect(0, height - 1, width, 1)
+      .rect(0, 1, 1, height - 2)
+      .rect(width - 1, 1, 1, height - 2)
       .fill(PALETTE.panelBorder)
       .rect(1, 1, width - 2, height - 2)
-      .fill(PALETTE.panelFill);
+      .fill({ color: PALETTE.panelFill, alpha: this.fillAlpha });
+  }
+
+  /** Lets what is behind the window show through its fill (`alpha` below 1). */
+  seeThrough(alpha: number): void {
+    this.fillAlpha = alpha;
+    this.resize(this.panelWidth, this.panelHeight);
   }
 }
 

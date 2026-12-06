@@ -408,6 +408,11 @@ it's in reach.
 In dialogue, A advances and Start skips the scene. **Hold B** to fast-forward animations
 and enemy turns.
 
+**The title screen** (5.1) is a painted scene: dusk over the palace of Varnhold, a stone
+serpent coiled round its tallest tower, and a lone figure with Velden's banner on a cliff,
+under the name in gold. Stars twinkle, mist drifts down the valley, embers rise from the
+palace windows and the serpent's eye smoulders.
+
 **Options** (title screen or map menu): animation speed (Normal / Fast / Instant), battle
 scenes, music and sound volume, touch controls, the developer console, text size, screen size
 (whole pixels or fill the window), colours, and key bindings. Settings are saved with your

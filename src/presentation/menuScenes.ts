@@ -1,6 +1,7 @@
 // Title screen, save-slot picker and a simple message screen.
 
 import { Container, Graphics, type Text } from "pixi.js";
+import { LOGO_IN_MS, TitleBackdrop, TitleLogo } from "./titleArt";
 import { chapterTag, type CampaignMode, type CampaignRules } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { SlotId } from "../platform/saveFormat";
@@ -24,6 +25,10 @@ export class TitleScene implements Scene {
   readonly root = new Container();
   private readonly menu: Menu;
   private readonly choices: TitleChoice[];
+  /** The painted scene and the gold logo (5.1), when the art is there. */
+  private readonly backdrop = new TitleBackdrop();
+  private readonly logo = TitleLogo.create();
+  private time = 0;
 
   constructor(
     opts: { canResume: boolean; canContinue: boolean; notice?: string; update?: string },
@@ -51,16 +56,28 @@ export class TitleScene implements Scene {
     };
     this.menu = new Menu(this.choices.map((c) => names[c]));
 
-    const title = label(t("title.logo"), { size: 28, bold: true, color: PALETTE.crit });
-    title.anchor.set(0.5);
-    // With every option shown (an update too) the menu needs the room: move the title up.
-    const crowded = this.choices.length > 6;
-    title.position.set(SCREEN_W / 2, crowded ? 24 : 38);
-    const subtitle = label(t("title.subtitle"), { size: 9, color: PALETTE.textDim });
-    subtitle.anchor.set(0.5);
-    subtitle.position.set(SCREEN_W / 2, crowded ? 44 : 60);
-    this.menu.position.set((SCREEN_W - this.menu.panelWidth) / 2, crowded ? 56 : 82);
-    this.root.addChild(backdrop(), title, subtitle, this.menu);
+    if (this.logo) {
+      // The painted title: the logo over the sky, the menu low between the watcher on the
+      // cliff and the serpent on the tower, coming in after the logo.
+      this.logo.position.set(0, 4);
+      const top = 4 + this.logo.logoHeight + 4;
+      const height = this.menu.height;
+      this.menu.position.set(Math.max(4, Math.round(98 - this.menu.panelWidth / 2)), Math.max(top, SCREEN_H - 6 - height));
+      this.menu.alpha = 0;
+      this.menu.seeThrough(0.78);
+      this.root.addChild(this.backdrop, this.logo, this.menu);
+    } else {
+      const title = label(t("title.logo"), { size: 28, bold: true, color: PALETTE.crit });
+      title.anchor.set(0.5);
+      // With every option shown (an update too) the menu needs the room: move the title up.
+      const crowded = this.choices.length > 6;
+      title.position.set(SCREEN_W / 2, crowded ? 24 : 38);
+      const subtitle = label(t("title.subtitle"), { size: 9, color: PALETTE.textDim });
+      subtitle.anchor.set(0.5);
+      subtitle.position.set(SCREEN_W / 2, crowded ? 44 : 60);
+      this.menu.position.set((SCREEN_W - this.menu.panelWidth) / 2, crowded ? 56 : 82);
+      this.root.addChild(this.backdrop, title, subtitle, this.menu);
+    }
 
     if (opts.notice) {
       const notice = label(opts.notice, { size: 7, color: PALETTE.disadvantage });
@@ -73,7 +90,16 @@ export class TitleScene implements Scene {
     }
   }
 
-  update(_dt: number, buttons: readonly Button[]): void {
+  update(dt: number, buttons: readonly Button[]): void {
+    this.time += dt;
+    this.backdrop.update(dt);
+    this.logo?.update(dt);
+    // The menu fades in once the logo is nearly there; any button brings everything at once.
+    if (buttons.length > 0 && this.logo) {
+      this.logo.finish();
+      this.time = Math.max(this.time, LOGO_IN_MS * 2);
+    }
+    if (this.logo) this.menu.alpha = Math.min(1, Math.max(0, (this.time - LOGO_IN_MS * 0.6) / 400));
     for (const b of buttons) {
       if (b === "up" || b === "down") this.menu.move(b === "up" ? -1 : 1);
       else if (b === "a" || b === "start") {
@@ -85,6 +111,8 @@ export class TitleScene implements Scene {
 
   /** Tapping an option chooses it. */
   tap(x: number, y: number): void {
+    this.logo?.finish();
+    this.time = Math.max(this.time, LOGO_IN_MS * 2);
     const i = this.menu.indexAt(x, y);
     if (i < 0) return;
     this.menu.select(i);
