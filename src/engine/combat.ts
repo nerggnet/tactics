@@ -2,6 +2,7 @@
 // The forecast and the resolution use the same numbers, so the forecast never lies.
 
 import { bondBonus } from "./bonds";
+import { NIGHT_MIGHT } from "./terrainFx";
 import { alwaysMods, combatMods, type SkillMods } from "./skills";
 import { getClass, manhattan, terrainAt } from "./grid";
 import { equippedWeapon, inWeaponRange, spendUse } from "./items";
@@ -122,7 +123,8 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
     const brave = initiator && weapon?.brave === true;
 
     const might = (weapon?.might ?? 0) * (effective ? EFFECTIVE_MULTIPLIER : 1);
-    const atk = (magic ? me.stats.mag : me.stats.str) + might + tri + mine.damage;
+    const night = weapon?.kind === "dark" && state.daylight?.night === true ? NIGHT_MIGHT : 0;
+    const atk = (magic ? me.stats.mag : me.stats.str) + might + night + tri + mine.damage;
     const defense = (magic ? opp.stats.res + theirs.res : opp.stats.def + theirs.def) + oppTerrain.def;
     const bond = bondBonus(state, me);
     const hitRate = (weapon?.hit ?? 0) + me.stats.skl * 2 + Math.floor(me.stats.lck / 2) + tri * 15 + bond + mine.hit;
@@ -145,7 +147,7 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
       triangle: tri,
       effective,
       bond,
-      skills: mine.names,
+      skills: night ? [...mine.names, "Night"] : mine.names,
     };
   };
 

@@ -22,6 +22,7 @@ import {
 } from "./items";
 import { canSeize, evaluateOutcome } from "./objectives";
 import { applyEscape } from "./escape";
+import { applyBreak, burnUnits, igniteAfterFight, nightOn, spreadFire } from "./terrainFx";
 import { combatExp, EXP_PER_LEVEL, gainExp, gainWeaponExp } from "./progression";
 import { canPromote, promote, promotionOptions } from "./promotion";
 import { REGENERATE_PERCENT, staffHeal } from "./skills";
@@ -100,6 +101,8 @@ function applyAction(data: GameData, state: GameState, action: Action): ApplyRes
       return applySeize(data, state, action);
     case "escape":
       return applyEscape(data, state, action);
+    case "break":
+      return applyBreak(data, state, action);
     case "end-phase":
       return applyEndPhase(data, state);
   }
@@ -206,6 +209,16 @@ function applyAttack(data: GameData, state: GameState, action: Extract<Action, {
     ]),
   };
   next = { ...next, ...bondsAfterFight(next, [a.id, d.id]) };
+  // Fire (4.2): a hit with an igniting weapon sets the struck unit's tile alight.
+  const lit = igniteAfterFight(data, next, {
+    strikes: result.strikes,
+    sides: [
+      { unit: a, weaponId: weapon.id, pos: end, opponentPos: target.pos },
+      { unit: d, weaponId: targetWeapon?.id ?? null, pos: target.pos, opponentPos: end },
+    ],
+  });
+  next = lit.state;
+  events.push(...lit.events);
   const outcome = evaluateOutcome(next, died);
   if (outcome !== "ongoing") {
     next = { ...next, outcome };
@@ -447,6 +460,10 @@ function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
     events.push({ type: "healed", unitId: u.id, byId: u.id, amount, hpAfter: u.hp + amount });
     return { ...u, hp: u.hp + amount };
   });
+  // Fire (4.2) burns units of the faction whose phase begins.
+  const burned = burnUnits(data, state, units, phase);
+  units = burned.units;
+  events.push(...burned.events);
   // Sleepers of the faction whose phase begins spend it asleep.
   units = units.map((u) => {
     if (u.faction !== phase || !u.sleep) return u;
@@ -503,14 +520,28 @@ function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
     }
   }
 
+  // Night falls or day breaks (4.2), and fires spread and burn out, at the start of a turn.
+  let daylight = state.daylight;
+  if (daylight && newTurn && nightOn(daylight, turn) !== daylight.night) {
+    daylight = { ...daylight, night: !daylight.night };
+    events.push({ type: "daylight", night: daylight.night });
+  }
+  let fire = state.fire;
+  if (fire && newTurn) {
+    const spread = spreadFire(data, { ...state, map, units });
+    map = spread.state.map;
+    fire = spread.state.fire;
+    events.push(...spread.events);
+  }
+
   // Survive / Defend: the chapter is won once the last required turn is over.
   if ((state.objective.type === "survive" || state.objective.type === "defend") && turn > state.objective.turns) {
     return done({ ...state, units, outcome: "victory" }, [{ type: "battle-ended", outcome: "victory" }]);
   }
-  return done({ ...state, units, phase, turn, reinforcements, map, ...(tide ? { tide } : {}), ...(storm ? { storm } : {}) }, [
-    { type: "phase-started", phase, turn },
-    ...events,
-  ]);
+  return done(
+    { ...state, units, phase, turn, reinforcements, map, ...(tide ? { tide } : {}), ...(storm ? { storm } : {}), ...(fire ? { fire } : {}), ...(daylight ? { daylight } : {}) },
+    [{ type: "phase-started", phase, turn }, ...events],
+  );
 }
 
 /** True when every unit of the current phase's faction has acted. */

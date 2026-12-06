@@ -124,7 +124,7 @@ const EN = {
   "help.turn.title": "Your turn",
   "help.turn.text":
     "Select a unit, pick where it moves (blue), then an action: Attack, Staff, Item, Trade, Talk, Rescue, " +
-    "Visit, Seize, Escape or Wait. Red tiles (orange and striped with colour-blind colours) show what it could attack. When everyone has acted the enemy moves; " +
+    "Visit, Break, Seize, Escape or Wait. Red tiles (orange and striped with colour-blind colours) show what it could attack. When everyone has acted the enemy moves; " +
     "end your turn early from the Start menu.",
   "help.combat.title": "Combat",
   "help.combat.text":
@@ -421,6 +421,9 @@ const EN = {
   "battle.tideOut": "tide out on turn {turn}",
   "battle.stormOn": "storm on turn {turn}",
   "battle.calmOn": "calm on turn {turn}",
+  "battle.nightOn": "night on turn {turn}",
+  "battle.dayOn": "day on turn {turn}",
+  "battle.fireNote": "fire spreads",
   "battle.startOfTurn": "Start of turn {turn}",
   "battle.turn": "Turn {turn}",
   "battle.victoryHint": "Press A to continue",
@@ -459,6 +462,12 @@ const EN = {
   "log.tideOut": "The tide went out",
   "log.stormOn": "A sandstorm blew in",
   "log.stormOff": "The sandstorm died down",
+  "log.nightFalls": "Night fell",
+  "log.dayBreaks": "Day broke",
+  "log.fireStarted": "A fire started",
+  "log.fireSpread": "The fire spread",
+  "log.breakTile": "{a} broke the {t}",
+  "log.burned": "{a} was burned for {n}",
   "battle.turnPar": "Turn {turn}  ·  par {par}",
   "battle.turnShort": "Turn {turn}",
   "battle.turnShortPar": "Turn {turn}/{par}",
@@ -520,6 +529,7 @@ const EN = {
   "action.visit": "Visit",
   "action.shop": "Shop",
   "action.open": "Open",
+  "action.break": "Break",
   "action.drop": "Drop",
   "action.rescue": "Rescue",
   "action.item": "Item",
@@ -561,6 +571,8 @@ const EN = {
   "toast.stole": "{name} stole the {item}!",
   "toast.stormIn": "A sandstorm blows in!",
   "toast.stormOut": "The sandstorm dies down.",
+  "toast.nightFalls": "Night falls.",
+  "toast.dayBreaks": "Day breaks.",
   "toast.tideIn": "The tide is coming in!",
   "toast.tideOut": "The tide is going out.",
   "toast.levelUp": "Level Up!  {name}  Lv {level}",

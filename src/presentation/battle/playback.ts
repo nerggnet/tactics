@@ -230,6 +230,30 @@ export function eventAnimations(ctx: PlaybackContext, events: readonly GameEvent
       case "storm":
         anims.push(...toastAnims(ctx, t(ev.blowing ? "toast.stormIn" : "toast.stormOut")));
         break;
+      case "daylight":
+        anims.push(...toastAnims(ctx, t(ev.night ? "toast.nightFalls" : "toast.dayBreaks")));
+        break;
+      case "ignited":
+        // One crackle for every fire lit at once (a spreading fire lights several).
+        if (events.find((e) => e.type === "ignited") === ev) anims.push(sound("spell"));
+        break;
+      case "broke":
+        anims.push(sound("crit"), new Delay(200));
+        break;
+      case "burned": {
+        const sprite = sprites.get(ev.unitId);
+        const unit = getUnit(state, ev.unitId);
+        if (!sprite || !unit) break;
+        anims.push(
+          new Delay(150),
+          new Call(() => {
+            sprite.setHp(ev.hpAfter, unit.stats.hp);
+            audio.play("hit");
+          }),
+          new Popup(fxLayer, `-${ev.amount}`, PALETTE.crit, unit.pos),
+        );
+        break;
+      }
       case "tide": {
         // The water washes in from the open sea (and drains back toward it), a row of tiles at a time.
         const changes = events.flatMap((e) => (e.type === "terrain-changed" ? [e] : []));

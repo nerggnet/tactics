@@ -23,7 +23,8 @@
       "horse": 3,
       "flier": 1,
       "pirate": 2
-    }
+    },
+    "ignitesTo": "fire"
   },
   {
     "id": "mountain",
@@ -331,5 +332,60 @@
       "flier": 1,
       "pirate": 2
     }
+  },
+  {
+    "id": "fire",
+    "name": "Fire",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": null,
+      "pirate": null
+    },
+    "burnsOutTo": "ash"
+  },
+  {
+    "id": "ash",
+    "name": "Ashes",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1,
+      "pirate": 1
+    }
+  },
+  {
+    "id": "old_bridge",
+    "name": "Old Bridge",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": 1,
+      "armor": 1,
+      "horse": 1,
+      "flier": 1,
+      "pirate": 1
+    },
+    "breaksTo": "water"
+  },
+  {
+    "id": "cracked_wall",
+    "name": "Cracked Wall",
+    "avoid": 0,
+    "def": 0,
+    "moveCost": {
+      "foot": null,
+      "armor": null,
+      "horse": null,
+      "flier": null,
+      "pirate": null
+    },
+    "breaksTo": "ruins"
   }
 ]

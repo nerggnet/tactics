@@ -59,6 +59,12 @@ export type TerrainDef = {
   readonly cracksTo?: string;
   /** A fixed siege weapon (item id) that units able to use it can fire from this tile. */
   readonly siege?: string;
+  /** Burns (4.2): the terrain it becomes when it catches fire (forest → fire). */
+  readonly ignitesTo?: string;
+  /** Fire (4.2): the terrain left once it burns out (ash). Units standing in it get burned. */
+  readonly burnsOutTo?: string;
+  /** Breakable (4.2): what a unit with an axe can break it into (an old bridge → the river). */
+  readonly breaksTo?: string;
 };
 
 export type ClassDef = {
@@ -115,6 +121,8 @@ export type WeaponDef = {
   readonly effective?: readonly MoveType[];
   /** Brave weapons strike twice in a row whenever the wielder initiates combat. */
   readonly brave?: boolean;
+  /** Sets the struck unit's tile alight on a hit (4.2; on maps where fire is on). */
+  readonly ignites?: boolean;
 };
 
 export type StaffDef = {
@@ -401,7 +409,23 @@ export type GameState = {
   readonly tide?: Tide;
   /** Sandstorms that come and go (absent on maps without them). */
   readonly storm?: Storm;
+  /** Fire (4.2): present on maps where things can burn; the tiles burning now. */
+  readonly fire?: Fire;
+  /** Day and night (4.2), absent on maps without them. */
+  readonly daylight?: Daylight;
 };
+
+/**
+ * Fire (4.2): the burning tiles. `age` 0 means lit this turn (it spreads at the start of the
+ * next); older fires burn out then.
+ */
+export type Fire = { readonly burning: readonly { readonly at: Pos; readonly age: number }[] };
+
+/**
+ * Day and night (4.2): `every` turns of one, then as many of the other, starting with `from`.
+ * At night the map is fogged and dark magic is stronger.
+ */
+export type Daylight = { readonly every: number; readonly from: "day" | "night"; readonly night: boolean };
 
 /**
  * A sandstorm: calm for `every` turns, then blowing for as many, and so on. While it blows the

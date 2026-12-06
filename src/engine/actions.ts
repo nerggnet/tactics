@@ -73,6 +73,8 @@ export type Action =
   | { readonly type: "rescue"; readonly unitId: string; readonly path: readonly Pos[]; readonly targetId: string }
   /** Move and put the carried ally down on `at`. Ends the turn. */
   | { readonly type: "drop"; readonly unitId: string; readonly path: readonly Pos[]; readonly at: Pos }
+  /** Move and break the old bridge or cracked wall at `at`, next to the unit, with an axe (4.2). Ends the turn. */
+  | { readonly type: "break"; readonly unitId: string; readonly path: readonly Pos[]; readonly at: Pos }
   /** Move onto the seize point and seize it (lords only). */
   | { readonly type: "seize"; readonly unitId: string; readonly path: readonly Pos[] }
   /** Move onto an exit tile and leave the map (escape chapters; thieves). */
@@ -139,6 +141,14 @@ export type GameEvent =
   | { readonly type: "unit-escaped"; readonly unitId: string; readonly stolen: readonly string[] }
   /** The tide comes in (`rising`) or goes out. */
   | { readonly type: "tide"; readonly rising: boolean }
+  /** A unit broke the tile at `at` (4.2); a terrain-changed event follows. */
+  | { readonly type: "broke"; readonly unitId: string; readonly at: Pos }
+  /** The tile at `at` caught fire (4.2); a terrain-changed event follows. */
+  | { readonly type: "ignited"; readonly at: Pos }
+  /** A unit standing in fire lost `amount` HP (4.2). */
+  | { readonly type: "burned"; readonly unitId: string; readonly amount: number; readonly hpAfter: number }
+  /** Night falls, or day breaks (4.2). */
+  | { readonly type: "daylight"; readonly night: boolean }
   /** A sandstorm blows in, or dies down. */
   | { readonly type: "storm"; readonly blowing: boolean }
   /** A thief took `itemId` from a chest. */

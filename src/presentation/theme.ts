@@ -96,4 +96,8 @@ export const TERRAIN_COLORS: Readonly<Record<string, readonly [number, number]>>
   ballista: [0xb8a07a, 0x5a3a10],
   sand: [0xe0c888, 0xc8a860],
   oasis: [0xe0c888, 0x3a8ad0],
+  fire: [0x6e6a64, 0xff8a24],
+  ash: [0x7c7870, 0x5a5650],
+  old_bridge: [0x9a8a6e, 0x5a4a3a],
+  cracked_wall: [0x5c5c68, 0x24242e],
 };

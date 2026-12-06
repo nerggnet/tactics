@@ -253,6 +253,8 @@ const SCENERY: Readonly<Record<string, Scenery>> = {
   water: "sea",
   lake: "sea",
   bridge: "sea",
+  old_bridge: "sea",
+  fire: "forest",
 };
 function sceneryOf(left: string, right: string): Scenery {
   if (INDOOR.has(left) && INDOOR.has(right)) return "indoor";

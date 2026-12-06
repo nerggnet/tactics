@@ -3,7 +3,7 @@
 // the latest of them.
 
 import type { GameEvent } from "../../engine/actions";
-import { getClass } from "../../engine/grid";
+import { getClass, getTerrain, terrainIdAt } from "../../engine/grid";
 import { getItem } from "../../engine/items";
 import type { GameData, GameState } from "../../engine/types";
 import { t } from "../strings";
@@ -23,6 +23,7 @@ export function logLines(data: GameData, before: GameState, after: GameState, ev
   const item = (id: string) => getItem(data, id).name;
   const lines: string[] = [];
   let spawned = 0;
+  let lit = 0;
   let phaseLine = -1;
   for (const e of events) {
     switch (e.type) {
@@ -86,12 +87,26 @@ export function logLines(data: GameData, before: GameState, after: GameState, ev
       case "storm":
         lines.push(t(e.blowing ? "log.stormOn" : "log.stormOff"));
         break;
+      case "daylight":
+        lines.push(t(e.night ? "log.nightFalls" : "log.dayBreaks"));
+        break;
+      case "ignited":
+        lit++;
+        break;
+      case "broke":
+        lines.push(t("log.breakTile", { a: name(e.unitId), t: getTerrain(data, terrainIdAt(before.map, e.at)).name.toLowerCase() }));
+        break;
+      case "burned":
+        lines.push(t("log.burned", { a: name(e.unitId), n: e.amount }));
+        break;
       default:
         break;
     }
   }
   // Arrivals are announced once, right after the phase they came with.
   if (spawned > 0) lines.splice(phaseLine + 1, 0, t("log.arrived", { n: spawned }));
+  // Fire lit by a fight starts; at the start of a turn it spreads.
+  if (lit > 0) lines.push(t(phaseLine >= 0 ? "log.fireSpread" : "log.fireStarted"));
   return lines;
 }
 

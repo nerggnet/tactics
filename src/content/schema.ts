@@ -33,6 +33,10 @@ export const terrainFileSchema = z.array(
     razesTo: idSchema.optional(),
     /** Thin ice: the terrain it breaks into once a unit moves off it. */
     cracksTo: idSchema.optional(),
+    /** Living terrain (4.2): catches fire (forest → fire), burns out (fire → ash), breaks (old bridge → river). */
+    ignitesTo: idSchema.optional(),
+    burnsOutTo: idSchema.optional(),
+    breaksTo: idSchema.optional(),
     /** A fixed siege weapon (item id) units able to use it can fire from this tile. */
     siege: idSchema.optional(),
     /** Units standing here regain this % of max HP at the start of their phase. */
@@ -117,6 +121,7 @@ export const itemFileSchema = z.array(
         effective: z.array(z.enum(MOVE_TYPES)).optional(),
         /** Strikes twice in a row when the wielder initiates combat. */
         brave: z.boolean().optional(),
+        ignites: z.boolean().optional(),
       })
       .refine((i) => i.range[0] <= i.range[1], { message: "range must be [min, max]", path: ["range"] }),
     z
@@ -324,6 +329,10 @@ export const chapterFileSchema = z.strictObject({
   tide: z.strictObject({ at: z.string().min(1), every: z.int().min(1).max(9) }).optional(),
   /** Sandstorms: calm for `every` turns, then blowing (the player sees one tile around their units) for as many. */
   storm: z.strictObject({ every: z.int().min(1).max(9) }).optional(),
+  /** Fire (4.2): forests can burn (Fire sets them alight); `start` names map objects already burning. */
+  fire: z.strictObject({ start: z.array(z.string().min(1)).default([]) }).optional(),
+  /** Day and night (4.2): `every` turns of one, then as many of the other, starting with `from`. */
+  daylight: z.strictObject({ every: z.int().min(1).max(9), from: z.enum(["day", "night"]).default("day") }).optional(),
   /** Hard mode: generic enemies here are this many levels higher instead of the usual (HARD_LEVELS). */
   hardLevels: z.int().min(0).max(3).optional(),
   /** The painted scene behind the intro and outro (2.7): assets/backdrops/<id>.png. */

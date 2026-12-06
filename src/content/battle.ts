@@ -1,6 +1,7 @@
 // Builds the initial GameState for a chapter from validated content.
 
 import { getItem, isConsumable } from "../engine/items";
+import { ignite } from "../engine/terrainFx";
 import { MAX_LEVEL } from "../engine/progression";
 import { escortees } from "../engine/objectives";
 import { RANK_THRESHOLDS, type ClassDef, type GameData, type GameState, type Objective, type Pos, type RankType, type Rect, type Stats, type UnitState } from "../engine/types";
@@ -63,7 +64,7 @@ export function createBattle(
   const objectPos = (name: string) => parsed.objects.get(name)!.pos;
 
   const bonds = battleBonds(content, campaign, party.map((u) => u.id));
-  return {
+  const state: GameState = {
     ...(bonds.length > 0 ? { bonds } : {}),
     ...(campaign.gold ? { gold: campaign.gold } : {}),
     map: parsed.map,
@@ -84,6 +85,7 @@ export function createBattle(
     ...(chapter.mapShops.length > 0 && !campaign.rules?.frugal ? { shops: chapter.mapShops.map((m) => ({ at: objectPos(m.at), items: m.items })) } : {}),
     ...(chapter.fog ? { fog: true } : {}),
     ...(chapter.storm ? { storm: { every: chapter.storm.every, blowing: false } } : {}),
+    ...(chapter.daylight ? { daylight: { every: chapter.daylight.every, from: chapter.daylight.from, night: chapter.daylight.from === "night" } } : {}),
     ...(campaign.mode === "casual" ? { casual: true } : {}),
     ...(campaign.instantLevel ? { instantLevel: true } : {}),
     talks: talks.map((t) => {
@@ -97,6 +99,10 @@ export function createBattle(
       };
     }),
   };
+  // Fire (4.2): forests can burn here; some are burning from the start.
+  if (!chapter.fire) return state;
+  const burning = chapter.fire.start.flatMap((name) => rectTiles(parsed.objects.get(name)!.rect));
+  return ignite(content.data, { ...state, fire: { burning: [] } }, burning).state;
 }
 
 /**
@@ -178,6 +184,8 @@ function groundBattle(content: GameContent, prepared: CampaignState, recipe: Gro
     ...(bonds.length > 0 ? { bonds } : {}),
     ...(prepared.gold ? { gold: prepared.gold } : {}),
     map: ground.map,
+    ...(ground.fire ? { fire: { burning: [] } } : {}),
+    ...(ground.daylight ? { daylight: ground.daylight } : {}),
     units: [...party, ...enemies],
     turn: 1,
     phase: "player",

@@ -4,11 +4,12 @@
 // the console UI lives in devConsole.ts.
 
 import { chapterNumber, chapterOrder } from "../content/campaign";
+import { ignite } from "../engine/terrainFx";
 import type { GameContent } from "../content/load";
 import { getItem, MAX_INVENTORY, stackName } from "../engine/items";
 import { evaluateOutcome, describeObjective } from "../engine/objectives";
 import { EXP_PER_LEVEL, gainExp, MAX_LEVEL, STAT_KEYS } from "../engine/progression";
-import type { Faction, GameState, ItemDef, Stats, UnitState } from "../engine/types";
+import type { Faction, GameState, ItemDef, Pos, Stats, UnitState } from "../engine/types";
 import { ANIMATION_SPEEDS, type AnimationSpeed } from "./settings";
 
 /** The battle in progress, as the console sees it. */
@@ -16,6 +17,8 @@ export type BattleHandle = {
   readonly state: GameState;
   /** The unit under the map cursor, if any (the default target of unit commands). */
   readonly cursorUnitId: string | null;
+  /** The map cursor's tile. */
+  readonly cursor: Pos;
   /** Null when the battle can't be changed right now (e.g. during the enemy phase). */
   readonly busy: string | null;
   /** Replaces the battle state (sprites, fog and the win/loss check follow). */
@@ -322,6 +325,32 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       const on = v === undefined ? !b!.state.fog : v.toLowerCase() === "on";
       commit(b!, { ...b!.state, fog: on });
       return [`Fog of war ${on ? "on" : "off"}`];
+    },
+  },
+  fire: {
+    usage: "fire [x y]",
+    help: "Set a forest alight (under the cursor, or at x y)",
+    battle: true,
+    run: (h, args, b) => {
+      const s = b!.state;
+      const [x, y] = args.length >= 2 ? args.slice(-2).map(Number) : [b!.cursor.x, b!.cursor.y];
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x! < 0 || y! < 0 || x! >= s.map.width || y! >= s.map.height) return ["Usage: fire [x y] (on the map)"];
+      const lit = ignite(h.content.data, { ...s, fire: s.fire ?? { burning: [] } }, [{ x: x!, y: y! }]);
+      if (lit.events.length === 0) return [`Nothing to burn at (${x},${y}): only forests catch fire`];
+      commit(b!, lit.state);
+      return [`Fire at (${x},${y}); it spreads through the forest each turn`];
+    },
+  },
+  night: {
+    usage: "night [on|off]",
+    help: "Make it night (fog, stronger dark magic) or day, until the cycle turns",
+    battle: true,
+    run: (_h, [v], b) => {
+      const s = b!.state;
+      const on = v === undefined ? !(s.daylight?.night ?? false) : v.toLowerCase() === "on";
+      const daylight = s.daylight ?? { every: 3, from: on ? ("night" as const) : ("day" as const), night: on };
+      commit(b!, { ...s, daylight: { ...daylight, night: on } });
+      return [on ? "Night" : "Day"];
     },
   },
   instantlevel: {

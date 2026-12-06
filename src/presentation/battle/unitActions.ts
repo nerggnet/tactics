@@ -5,6 +5,7 @@
 import type { Action } from "../../engine/actions";
 import { dropTiles, rescueTargets } from "../../engine/carry";
 import { keySlots, openableFrom, picksLocks, talksFrom } from "../../engine/field";
+import { breakableFrom } from "../../engine/terrainFx";
 import { getItem, stackName } from "../../engine/items";
 import { getUnit, samePos, terrainAt } from "../../engine/grid";
 import { SIEGE_SLOT } from "../../engine/siege";
@@ -119,6 +120,8 @@ export class UnitActions {
           const keySlot = picksLocks(data, unit) ? null : keySlots(data, unit, lock)[0]!;
           act({ type: "open", unitId: unit.id, path, keySlot, at: p });
         });
+      case "Break":
+        return this.pickTile(move, breakableFrom(data, state, unit, dest), (at) => act({ type: "break", unitId: unit.id, path, at }));
       case "Rescue": {
         const targets = rescueTargets(data, state, unit, dest);
         return this.pickTile(move, targets.map((t) => t.pos), (p) => {

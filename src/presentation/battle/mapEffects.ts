@@ -1,6 +1,6 @@
 // Living maps (2.6): what moves on the battle map besides the units. Snow falls in the
 // mountains (a chapter's `weather`), sand blows across the map while a sandstorm rages, and
-// smoke rises from burned villages. Drawn over the units, in map pixels; purely decoration.
+// smoke rises from burned villages and burning forests. Drawn over the units, in map pixels; purely decoration.
 // Also the order a rising or falling tide reaches its tiles (tideWaves), for the playback.
 
 import { Container, Graphics } from "pixi.js";
@@ -55,7 +55,8 @@ export class MapEffects extends Container {
   /** Follows the state: whether the sandstorm blows, which villages burned. */
   sync(state: GameState): void {
     this.blowing = state.storm?.blowing === true;
-    this.smokeFrom = state.villages.filter((v) => v.razed).map((v) => v.at);
+    // Smoke rises from burned villages and from fires (4.2).
+    this.smokeFrom = [...state.villages.filter((v) => v.razed).map((v) => v.at), ...(state.fire?.burning ?? []).map((f) => f.at)];
   }
 
   private grainCount(): number {

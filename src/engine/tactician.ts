@@ -15,6 +15,7 @@ import { canWield, getItem, isConsumable, weaponReaches } from "./items";
 import { computeMoveRange, shortestPath } from "./movement";
 import { escortees } from "./objectives";
 import { armedAt, weaponChoices } from "./siege";
+import { fireFront } from "./terrainFx";
 import type { Action } from "./actions";
 import type { GameData, GameState, Pos, UnitState } from "./types";
 
@@ -190,13 +191,17 @@ function carefulAdvice(
   const reserved =
     (!unit.isLord && (obj.type === "seize" || obj.type === "arrive")) || (obj.type === "defend" && !hold) ? posKey(obj.at) : null;
   const holding = hold !== null && range.stoppable.has(posKey(hold));
-  const tiles = [...range.stoppable]
+  const reachable = [...range.stoppable]
     .filter((k) => k !== reserved && (!holding || k === posKey(hold!)))
     .map((k) => {
       const [x, y] = k.split(",").map(Number) as [number, number];
       return { x, y };
     })
     .filter((t) => !leash || manhattan(t, leash.at) <= leash.radius || samePos(t, unit.pos));
+  // Keep out of fire (4.2): tiles burning now, or catching fire next turn.
+  const hot = new Set([...fireFront(data, state), ...(state.fire?.burning ?? []).map((f) => f.at)].map(posKey));
+  const cool = reachable.filter((t) => !hot.has(posKey(t)));
+  const tiles = cool.length > 0 ? cool : reachable;
   const threats = threatMap(data, state, unit);
   const pathTo = (p: Pos) => shortestPath(range, p) ?? [unit.pos];
   const wait = (p: Pos, reason: AdviceReason): Advice => ({ action: { type: "wait", unitId: unit.id, path: pathTo(p) }, reason });

@@ -5,7 +5,7 @@
 // next seed is tried. Same recipe and seed, same map.
 
 import { nextFloat } from "../engine/rng";
-import type { MapState, Pos } from "../engine/types";
+import type { Daylight, MapState, Pos } from "../engine/types";
 
 export const GROUND_RECIPES = ["river", "forest", "ruins", "pass", "desert"] as const;
 export type GroundRecipe = (typeof GROUND_RECIPES)[number];
@@ -30,6 +30,7 @@ const MAX_WALK = 44;
 /** Foot movement cost of each terrain the generator uses (null: impassable). */
 const FOOT: Readonly<Record<string, number | null>> = {
   plains: 1, forest: 2, mountain: 4, peak: null, water: null, bridge: 1, wall: null, fort: 2, floor: 1, pillar: 2, ruins: 1, sand: 2, oasis: 1,
+  old_bridge: 1, cracked_wall: null,
 };
 
 export type GeneratedMap = {
@@ -39,6 +40,10 @@ export type GeneratedMap = {
   readonly deploySlots: readonly Pos[];
   /** Where enemies may stand. */
   readonly spawns: readonly Pos[];
+  /** Living terrain (4.2): whether the forests can burn. */
+  readonly fire: boolean;
+  /** Day and night (4.2), on some maps. */
+  readonly daylight: Daylight | null;
 };
 
 /** A seeded random source over the engine's PRNG. */
@@ -60,7 +65,8 @@ export function generateGround(recipe: GroundRecipe, seed: number): GeneratedMap
     const g = draw(recipe, (seed + attempt * 7919) >>> 0);
     const out = place(g);
     if (out && fair(g, out.deploySlots, out.spawns)) {
-      return { recipe, map: { width: GROUND_W, height: GROUND_H, terrain: g.flat() }, ...out };
+      const live = living(recipe, g, (seed + attempt * 7919) >>> 0);
+      return { recipe, map: { width: GROUND_W, height: GROUND_H, terrain: g.flat() }, ...out, ...live };
     }
   }
   throw new Error(`No fair ${recipe} map from seed ${seed}`);
@@ -136,6 +142,31 @@ function draw(recipe: GroundRecipe, seed: number): Grid {
     }
   }
   return g;
+}
+
+/**
+ * Living terrain (4.2), on a map already drawn and found fair (it doesn't change who can walk
+ * where): one of a river's bridges is old enough to break, a ruined fort has cracked walls,
+ * forests can burn, and some maps have day and night. Its own random source, so the terrain
+ * itself is the same as before.
+ */
+function living(recipe: GroundRecipe, g: Grid, seed: number): { fire: boolean; daylight: Daylight | null } {
+  const r = random((seed ^ 0x5eed4a2) >>> 0);
+  if (recipe === "river") {
+    const rows = g.map((row, y) => ({ y, xs: row.flatMap((t, x) => (t === "bridge" ? [x] : [])) })).filter((row) => row.xs.length > 0);
+    const old = rows[r.int(0, rows.length - 1)];
+    for (const x of old?.xs ?? []) g[old!.y]![x] = "old_bridge";
+  }
+  if (recipe === "ruins") {
+    const walls = g.flatMap((row, y) => row.flatMap((t, x) => (t === "wall" ? [{ x, y }] : [])));
+    for (let i = 0; i < 2 && walls.length > 0; i++) {
+      const [p] = walls.splice(r.int(0, walls.length - 1), 1);
+      g[p!.y]![p!.x] = "cracked_wall";
+    }
+  }
+  const fire = recipe === "forest" || recipe === "river";
+  const daylight: Daylight | null = r.chance(0.3) ? { every: 3, from: r.chance(0.5) ? "night" : "day", night: false } : null;
+  return { fire, daylight: daylight && { ...daylight, night: daylight.from === "night" } };
 }
 
 /** Deploy slots (left columns, middle rows first) and enemy spawns (right columns). */

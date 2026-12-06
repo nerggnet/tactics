@@ -5,12 +5,12 @@
   "name": "terrain",
   "tilewidth": 16,
   "tileheight": 16,
-  "tilecount": 25,
-  "columns": 25,
+  "tilecount": 29,
+  "columns": 29,
   "margin": 0,
   "spacing": 0,
   "image": "terrain.png",
-  "imagewidth": 400,
+  "imagewidth": 464,
   "imageheight": 16,
   "tiles": [
     {
@@ -260,6 +260,46 @@
           "name": "terrain",
           "type": "string",
           "value": "lake"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "fire"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "ash"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "old_bridge"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "properties": [
+        {
+          "name": "terrain",
+          "type": "string",
+          "value": "cracked_wall"
         }
       ]
     }

@@ -44,6 +44,7 @@ import { UnitActions } from "./battle/unitActions";
 import { tickEnemyTurn, type EnemyTurnHost } from "./battle/enemyTurn";
 import { adviceFor, adviceText } from "./battle/advice";
 import { newTacticianMemory } from "../engine/tactician";
+import { daylightTurn } from "../engine/terrainFx";
 
 /** The map menu's options by name in the strings table. */
 const MAP_MENU_NAMES: Readonly<Record<MapMenuChoice, StringKey>> = {
@@ -222,11 +223,15 @@ export class BattleScene implements Scene {
     if (mode.kind === "objective") {
       const tide = tideTurn(this.state);
       const storm = stormTurn(this.state);
-      const note = tide
-        ? t(tide.rising ? "battle.tideIn" : "battle.tideOut", { turn: tide.turn })
-        : storm
-          ? t(storm.blowing ? "battle.stormOn" : "battle.calmOn", { turn: storm.turn })
-          : "";
+      const daylight = daylightTurn(this.state);
+      const note = [
+        tide ? t(tide.rising ? "battle.tideIn" : "battle.tideOut", { turn: tide.turn }) : "",
+        storm ? t(storm.blowing ? "battle.stormOn" : "battle.calmOn", { turn: storm.turn }) : "",
+        daylight ? t(daylight.night ? "battle.nightOn" : "battle.dayOn", { turn: daylight.turn }) : "",
+        this.state.fire ? t("battle.fireNote") : "",
+      ]
+        .filter(Boolean)
+        .join(", ");
       const title = this.callbacks.heading ? `${this.callbacks.heading.over}: ${this.callbacks.heading.title}` : this.skirmish ? t("battle.skirmishTitle", { title: this.chapter.title }) : this.chapter.title;
       hud.objectivePanel.show(title, describeObjective(this.state), this.state.turn, note, this.par);
     }
@@ -794,6 +799,8 @@ export class BattleScene implements Scene {
       log: [...this.log],
       ambience: audio.currentAmbience,
       marked: [...this.marked],
+      fire: (this.state.fire?.burning ?? []).map((f) => ({ ...f.at })),
+      night: this.state.daylight?.night === true,
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },
       units: this.state.units.map((u) => ({ id: u.id, name: u.name, classId: u.classId, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed, items: u.inventory.map((s) => s.itemId) })),
@@ -806,8 +813,14 @@ export class BattleScene implements Scene {
     return {
       state: this.state,
       cursorUnitId: unitAt(this.state, this.cursor.tile)?.id ?? null,
+      cursor: { ...this.cursor.tile },
       busy: idle ? null : this.state.phase !== "player" ? "Not now: wait for the player phase" : "Not now: finish the current action first",
       update: (state) => {
+        // Changed terrain (a fire lit from the console) is redrawn tile by tile.
+        const { width, terrain } = state.map;
+        terrain.forEach((id, i) => {
+          if (id !== this.state.map.terrain[i]) this.map.setTile(state, { x: i % width, y: Math.floor(i / width) }, id);
+        });
         this.state = state;
         this.map.syncUnits(this.state);
         this.redrawOverlay();

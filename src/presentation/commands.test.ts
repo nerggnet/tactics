@@ -10,6 +10,7 @@ function setup(chapter = "ch1") {
   const battle = (): BattleHandle => ({
     state,
     cursorUnitId: "aren",
+    cursor: state.units.find((u) => u.id === "aren")!.pos,
     busy: null,
     update: (s) => {
       state = s;
@@ -103,6 +104,22 @@ describe("console commands", () => {
     expect(t.state.units.find((u) => u.id === "aren")!.pos).toEqual({ x: 0, y: 0 });
     t.run("fog on");
     expect(t.state.fog).toBe(true);
+  });
+
+  it("lights a forest and makes it night", () => {
+    const t = setup();
+    const i = t.state.map.terrain.indexOf("forest");
+    const x = i % t.state.map.width;
+    const y = Math.floor(i / t.state.map.width);
+    expect(t.run(`fire ${x} ${y}`)[0]).toContain("Fire at");
+    expect(t.state.map.terrain[i]).toBe("fire");
+    expect(t.state.fire?.burning).toEqual([{ at: { x, y }, age: 0 }]);
+    expect(t.run("fire 0 0")[0]).toMatch(/Nothing to burn|Fire at/);
+    t.run("night on");
+    expect(t.state.daylight?.night).toBe(true);
+    t.run("night");
+    expect(t.state.daylight?.night).toBe(false);
+    expect(t.state.cheated).toBe(true);
   });
 
   it("toggles instant level-ups", () => {

@@ -148,6 +148,7 @@ and default to the unit under the cursor.
 | `level [unit] [n]`, `set [unit] <stat> <n>`, `give [unit] <item>` | Level up (rolling growths), set a stat (or `sleep` turns), give an item |
 | `items [kind\|text]` | List the items `give` takes, with their ids: all, one kind (`items swords`, `items staves`, `items weapons`) or matching text (`items silver`) |
 | `move [unit] <x> <y>`, `kill <unit\|enemies\|boss>`, `win`, `fog [on\|off]` | Teleport, remove units, win now, toggle fog of war |
+| `fire [x y]`, `night [on\|off]` | Set a forest alight (under the cursor), make it night or day |
 | `instantlevel [on\|off]` | Every action that gives EXP (fighting, healing, staffs) gives at least a full level, from now on in the campaign (until switched off) |
 | `restart` | Back to the chapter's preparations |
 | `chapter [id\|n]`, `epilogue [fallen…]`, `speed <normal\|fast\|instant>` | Jump to a chapter or the ending (not saved); animation speed |
@@ -289,6 +290,15 @@ There are 20 pairs, some of them only on one road.
 forest clearing, a ruined fort, a mountain pass or an oasis, against ordinary enemies from the
 chapters already won. Each one is new; the generator only keeps fair maps (every deploy tile
 can walk to every enemy tile).
+
+**Living terrain (4.2):** on generated maps (Proving Grounds and the Trials) the land itself
+takes part. In forests and by rivers, a hit with **Fire** sets a forest alight: each turn the
+fire spreads to the forest beside it and then burns out to ash, and anyone standing in it
+loses 5 HP at the start of their turn (never the last one). A river may have an **old
+bridge** and a ruined fort **cracked walls**: a unit with an axe can **Break** one beside it
+(for one use of the axe), to cut a way off or open one. Some maps have **day and night**: at
+night the map is fogged and dark magic hits 2 harder. The objective window (Start →
+Objective) says when night falls and whether fire spreads.
 
 **Challenge rules:** New Game also offers two rules, toggled under the modes: **Ironman** (a
 chapter lost is the campaign lost, and there's no Rewind; skirmishes can still be lost) and

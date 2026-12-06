@@ -93,6 +93,7 @@ export function animatedTiles() {
     sea_anim: strip((f) => water(211, "#2a5aa8", "#7aa8e0", "#204a90", f)),
     shallows_anim: strip((f) => shallows(f)),
     lake_anim: strip((f) => water(229, "#2c6aa8", "#b4d8f0", "#1e4e86", f)),
+    fire_anim: strip((f) => fire(f)),
   };
 }
 
@@ -426,6 +427,69 @@ function oasis() {
   return c;
 }
 
+// Living terrain (4.2) --------------------------------------------------------
+
+/** Charred ground: grey ash with a few black stumps and embers going cold. */
+function ash(seed = 241) {
+  const c = speckle(new Canvas(T, T), seed, ["#6e6a64", "#7c7870", "#5a5650", "#8a857c"], [8, 5, 3, 2]);
+  for (const [x, y] of [[4, 4], [11, 9], [3, 12]]) c.set(x, y, "#2a2624").set(x + 1, y, "#2a2624").set(x, y - 1, "#2a2624").set(x, y - 2, "#3a3430");
+  c.set(12, 3, "#c0582a").set(7, 13, "#a0482a");
+  return c;
+}
+
+/** A burning forest: charred trunks in flames that flicker (frame 0–3). */
+function fire(frame = 0) {
+  const c = ash(243);
+  const r = rng(250 + frame);
+  // A tongue of flame: red outside, orange within, a yellow heart low down.
+  const flame = (x0, base, h, wide = 3) => {
+    for (let y = 0; y <= h; y++) {
+      const w = Math.round(wide * (1 - y / (h + 1)) ** 0.8);
+      for (let dx = -w; dx <= w; dx++) {
+        const edge = Math.abs(dx) === w;
+        const core = Math.abs(dx) <= w - 2 && y < h * 0.6;
+        c.set(x0 + dx, base - y, core ? "#ffe07a" : edge ? "#d8401a" : "#ff8a24");
+      }
+    }
+  };
+  // Glowing ground and charred trunks, then flames whose heights change from frame to frame.
+  for (let x = 0; x < T; x++) if (x % 3 !== 1) c.set(x, 15, "#8a3a1e");
+  for (const [x, y] of [[4, 15], [11, 15], [8, 9]]) for (let k = 0; k < 4; k++) c.set(x, y - k, "#2a1e18");
+  const sway = [0, 1, 0, -1][frame];
+  flame(4 + sway, 14, 8 + Math.floor(r() * 3), 3);
+  flame(11 - sway, 14, 7 + Math.floor(r() * 3), 3);
+  flame(8, 7, 5 + Math.floor(r() * 2), 2);
+  flame(1, 6, 3 + Math.floor(r() * 2), 1);
+  flame(14, 5, 3 + Math.floor(r() * 2), 1);
+  // Sparks.
+  for (let k = 0; k < 3; k++) c.set(Math.floor(r() * T), Math.floor(r() * 6), "#ffd060");
+  return c;
+}
+
+/** An old bridge: grey, rotten planks with gaps where the river shows through. */
+function oldBridge() {
+  const c = water(53, "#3a78d0", "#9cc4f0", "#2e62b0");
+  for (let y = 3; y < 13; y++) for (let x = 0; x < T; x++) {
+    if ((x === 6 || x === 7) && y > 5 && y < 11) continue; // a missing plank
+    c.set(x, y, x % 4 === 3 ? "#5a4a3a" : y % 5 === 0 ? "#8a7a62" : "#9a8a6e");
+  }
+  for (let x = 0; x < T; x++) {
+    if (x === 12) continue; // a broken rail
+    c.set(x, 2, "#6a5a44").set(x, 13, "#6a5a44");
+  }
+  for (const [x, y] of [[2, 5], [3, 6], [13, 9], [12, 10], [10, 4]]) c.set(x, y, "#4a3c2e");
+  return c;
+}
+
+/** A cracked wall: stone that has given way once already. */
+function crackedWall() {
+  const c = wall();
+  const crack = "#24242e";
+  for (const [x, y] of [[8, 0], [8, 1], [7, 2], [7, 3], [8, 4], [9, 5], [9, 6], [8, 7], [7, 8], [6, 9], [7, 10], [8, 11], [8, 12], [9, 13], [10, 14], [10, 15], [6, 10], [5, 11], [9, 6], [10, 7]]) c.set(x, y, crack);
+  for (const [x, y] of [[5, 14], [6, 15], [11, 13], [12, 15], [4, 15]]) c.set(x, y, "#5a5a6c");
+  return c;
+}
+
 export function tiles() {
   return {
     plains: grass(1),
@@ -453,5 +517,9 @@ export function tiles() {
     shop: shop(),
     ice: ice(),
     lake: water(229, "#2c6aa8", "#b4d8f0", "#1e4e86"),
+    fire: fire(0),
+    ash: ash(),
+    old_bridge: oldBridge(),
+    cracked_wall: crackedWall(),
   };
 }

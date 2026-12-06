@@ -191,12 +191,15 @@ export class MapView extends Container {
   private drawFog(state: GameState): void {
     const g = this.fogLayer.clear();
     if (!this.seen) return;
-    // Night is dark blue; a sandstorm is a haze of sand.
+    // Night is dark blue; a sandstorm is a haze of sand. On a map with day and night (4.2),
+    // even what the army sees is a little dimmer at night.
     const fog = state.storm?.blowing ? { color: 0x8a6a3a, alpha: 0.7 } : { color: 0x050a1a, alpha: 0.55 };
+    const dusk = state.daylight?.night ? { color: 0x050a1a, alpha: 0.2 } : null;
     const { width, height } = state.map;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         if (!this.seen.has(`${x},${y}`)) g.rect(x * TILE, y * TILE, TILE, TILE).fill(fog);
+        else if (dusk) g.rect(x * TILE, y * TILE, TILE, TILE).fill(dusk);
       }
     }
   }

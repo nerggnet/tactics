@@ -1,5 +1,6 @@
-// Fog of war. The player sees the tiles within vision range of their own and allied
-// units; enemies (and the AI) always see everything, as in the classic games.
+// Fog of war (a fog map, a sandstorm, or night on a map with day and night). The player sees
+// the tiles within vision range of their own and allied units; enemies (and the AI) always
+// see everything, as in the classic games.
 
 import { getClass, inBounds, posKey } from "./grid";
 import type { GameData, GameState, Pos, UnitState } from "./types";
@@ -13,7 +14,7 @@ export const visionOf = (data: GameData, unit: UnitState): number => getClass(da
 /** Keys of every tile the player side can see; null when the map has no fog (everything is visible). */
 export function visibleTiles(data: GameData, state: GameState): ReadonlySet<string> | null {
   const storm = state.storm?.blowing === true;
-  if (!state.fog && !storm) return null;
+  if (!state.fog && !storm && state.daylight?.night !== true) return null;
   const seen = new Set<string>();
   for (const u of state.units) {
     if (u.faction === "enemy") continue;

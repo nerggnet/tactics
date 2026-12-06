@@ -163,7 +163,8 @@
     ],
     "uses": 40,
     "price": 560,
-    "rank": "E"
+    "rank": "E",
+    "ignites": true
   },
   {
     "id": "steel_sword",

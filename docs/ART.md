@@ -25,7 +25,8 @@ file to a new folder.
 
 `plains`, `forest`, `mountain`, `peak`, `water`, `bridge`, `wall`, `fort`, `village`,
 `throne`, `floor`, `pillar`, `gate`, `door`, `chest`, `chest_empty`, `sea`, `ruins`,
-`ballista`, `sand`, `oasis`, `shallows`, `shop`, `ice`, `lake`
+`ballista`, `sand`, `oasis`, `shallows`, `shop`, `ice`, `lake`, `fire`, `ash`, `old_bridge`,
+`cracked_wall`
 
 (the list in `content/terrain.json` is authoritative). Terrain that moves has a strip of
 frames as well, `assets/tiles/<terrainId>_anim.png` (4 frames of 16×16, each shown for 0.32 s;
@@ -34,6 +35,9 @@ breaks into `lake` when a unit moves off it, so draw them as a pair too. The sti
 Tiled and the previews use. `chest` / `chest_empty` and `door`
 / `floor` are swapped when opened, so draw them as matching pairs. A rising tide turns flats
 into `sea`, or `shallows` (sandbars showing through the water) where someone stands.
+Living terrain (4.2) comes in sets too: `forest` catches fire into `fire` (animated: its
+flames flicker) and burns out to `ash`; an `old_bridge` breaks into `water` and a
+`cracked_wall` into `ruins`.
 
 **Tiled:** maps are edited with the tileset `maps/terrain.png` (one 16×16 tile per terrain,
 in the order of `maps/terrain-tileset.json`). That image is only used by the editor; you can

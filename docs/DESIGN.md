@@ -306,6 +306,24 @@ The forecast is computed by the same engine function as the resolution, so it ne
 - **Thin ice** (3.6, a terrain with `cracksTo`, the Ice Road): any unit can cross it, but
   the tile it moves off breaks into `cracksTo` (lake water) right after the move, so every
   step leaves a hole behind (`crackIce` in the reducer). Tiles crossed in passing hold.
+- **Living terrain** (4.2, `engine/terrainFx.ts`), all of it shown on the map, none of it
+  random:
+  - *Fire*, on maps where it is on (`state.fire`: a chapter's `fire`, with `start` objects
+    already burning; generated forest and river maps). A hit with an `ignites` weapon (the
+    Fire tome) sets the struck unit's tile alight if its terrain has `ignitesTo` (forest →
+    `fire`). At the start of each turn every fire lit the turn before spreads to the
+    burnable tiles beside it, and older fires burn out (`burnsOutTo`: ash). Fire can't be
+    entered; a unit standing in it at the start of its phase loses 5 HP, never its last.
+    The objective window says "fire spreads"; smoke rises from it. The tactician keeps
+    units off burning tiles and the ones about to catch.
+  - *Break*: a unit with an axe it can wield breaks a tile beside it whose terrain has
+    `breaksTo` (an `old_bridge` into the river, a `cracked_wall` into ruins), for one use of
+    the axe. Ends its turn. The AI doesn't break things.
+  - *Day and night* (a chapter's `daylight`: `every` turns of one, then of the other,
+    starting with `from`; a third of generated maps): at night the map is fogged as on a
+    fog map, slightly dimmed even where the army sees, and dark magic has +2 Mt (named
+    "Night" in the forecast). The objective window says when it changes.
+  - Console: `fire [x y]` lights a forest, `night [on|off]` changes the time of day.
 - **Class terrain costs** (`terrainCosts` on a class) override the move type's cost for
   specific terrain: nomads ride over sand at plains cost while other horses wade (3).
 - **Fog of war** (`"fog": true` on a chapter, a night map): the player only sees tiles
@@ -934,8 +952,8 @@ Each milestone ends with something runnable.
 - Planned as releases 4.1 to 5.0:
   - **4.1 The Tactician** ✅: Advice in the map menu, from the simulation's careful player,
     with its reason in words.
-  - **4.2 Living terrain:** fire that spreads through forests, bridges that can be broken,
-    walls that can be breached, and day and night.
+  - **4.2 Living terrain** ✅: fire that spreads through forests, old bridges and cracked
+    walls an axe can break, and day and night; on generated maps for now.
   - **4.3 Puzzles:** short battles with no luck, where every enemy shows its next move;
     each one checked to be solvable by a solver.
   - **5.0 The other side:** a campaign played from the other side of the war.

@@ -13,7 +13,7 @@ export type Info = {
   dialogue?: { index: number; speaker: string | null; face: string | null; backdrop: string | null };
   extras?: { view: string; index: number; heading: string; rows: string[]; hint: string };
   finished?: { view: string; index: number; heading: string; rows: string[] };
-  battle?: { mode: string; menu: string[] | null; battleScreen: boolean; phase: string; turn: number; outcome: string; gold: number; hint: string | null; log: string[]; marked: string[]; ambience: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
+  battle?: { mode: string; menu: string[] | null; battleScreen: boolean; phase: string; turn: number; outcome: string; gold: number; hint: string | null; log: string[]; marked: string[]; fire: { x: number; y: number }[]; night: boolean; ambience: string | null; cursor: { x: number; y: number }; camera: { x: number; y: number }; units: Unit[] };
 };
 
 /** Opens the game with the test hook, failing the test on any page error. */
