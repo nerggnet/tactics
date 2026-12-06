@@ -7,7 +7,7 @@ import type { CampaignState } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import type { GameState } from "../engine/types";
 import { mergeUnlocked, unlockedIn, type Unlocked } from "../content/extras";
-import { EXTRAS_KEY, loadExtras, noteExtras } from "./extras";
+import { EXTRAS_KEY, loadExtras, noteExtras, notePuzzle } from "./extras";
 import {
   makeCampaignSave,
   makeSuspendSave,
@@ -111,6 +111,11 @@ export class Saves {
     await this.store.save(slot, makeCampaignSave(campaign));
     // The Extras keep what every campaign has unlocked; failing to note it never stops a save.
     await noteExtras(this.store, campaign).catch((e: unknown) => console.warn("Could not update the extras", e));
+  }
+
+  /** Notes a puzzle solved (4.3) in the Extras record. */
+  async solvedPuzzle(id: string): Promise<void> {
+    await notePuzzle(this.store, id);
   }
 
   /** What the Extras show: the record, plus whatever the campaigns in the slots have unlocked. */

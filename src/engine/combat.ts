@@ -139,8 +139,9 @@ export function forecast(data: GameData, state: GameState, attackerUnit: UnitSta
       weapon,
       canStrike: can,
       damage: can ? Math.max(0, atk - defense) : 0,
-      hit: can ? clampRate(hitRate - avoid) : 0,
-      crit: can && !theirs.noCrit ? clampRate(critRate - opp.stats.lck) : 0,
+      // No luck (puzzles): every strike lands, none is critical.
+      hit: can ? (state.sure ? 100 : clampRate(hitRate - avoid)) : 0,
+      crit: can && !theirs.noCrit && !state.sure ? clampRate(critRate - opp.stats.lck) : 0,
       strikes: can ? (doubles ? 2 : 1) * (brave ? 2 : 1) : 0,
       doubles,
       brave: can && brave,

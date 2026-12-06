@@ -13,6 +13,7 @@
     "sim:trials": "vitest run --config vitest.sim.config.ts --silent=false src/sim/trials.sim.ts",
     "balance": "vitest run --config vitest.sim.config.ts --silent=false src/sim/balance.sim.ts src/sim/determinism.sim.ts",
     "fixtures": "WRITE_FIXTURES=1 vitest run --config vitest.sim.config.ts src/sim/fixtures.sim.ts",
+    "puzzles": "WRITE_PUZZLES=1 vitest run --config vitest.sim.config.ts src/sim/puzzles.sim.ts",
     "e2e": "playwright test",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -19,7 +19,7 @@ test("Credits (in Extras) shows the version and returns to the title", async ({ 
   await waitFor(page, "credits");
   if (process.env.SHOT) await page.locator("canvas").first().screenshot({ path: process.env.SHOT });
   await press(page, "z");
-  expect((await waitFor(page, "extras")).extras!.index).toBe(3);
+  expect((await waitFor(page, "extras")).extras!.index).toBe(4);
   await press(page, "z");
   await waitFor(page, "title");
 });

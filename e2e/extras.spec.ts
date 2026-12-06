@@ -15,10 +15,10 @@ test("Extras replays support conversations seen in a campaign, plays music and s
   await page.waitForFunction(() => "__tactics" in window);
   await waitFor(page, "title");
   await press(page, "ArrowUp", "ArrowUp", "x"); // Extras
-  expect((await waitFor(page, "extras")).extras!.rows).toEqual(["Supports", "Sound Room", "Gallery", "Credits"]);
+  expect((await waitFor(page, "extras")).extras!.rows).toEqual(["Puzzles", "Supports", "Sound Room", "Gallery", "Credits"]);
 
   // Supports: the pair at B has seen C and B; pairs never met stay hidden.
-  await press(page, "x");
+  await press(page, "ArrowDown", "x");
   const supports = (await info(page)).extras!;
   expect(supports.rows[0]).toMatch(/^Aren & Bryn\s+C B -$/);
   expect(supports.rows.some((r) => r.includes("???"))).toBe(true);
@@ -41,5 +41,40 @@ test("Extras replays support conversations seen in a campaign, plays music and s
   expect(gallery.view).toBe("gallery");
   expect(gallery.rows[0]).toBe("Aren");
   expect(gallery.heading).toMatch(/Gallery \(\d+\/\d+ met\)/);
+  expect(errors).toEqual([]);
+});
+
+test("Puzzles: today's and a numbered list; a puzzle shows what the enemy will do, and Restart starts it again", async ({ page }) => {
+  const errors = await openGame(page);
+  await press(page, "ArrowUp", "ArrowUp", "x"); // Extras
+  await waitFor(page, "extras");
+  await press(page, "x"); // Puzzles
+  const list = (await info(page)).extras!;
+  expect(list.view).toBe("puzzles");
+  expect(list.heading).toMatch(/Puzzles \(0\/\d+ won\)/);
+  expect(list.rows[0]).toMatch(/^Today: Win (this turn|in two turns)$/);
+  expect(list.rows[1]).toMatch(/^ ?1\. Win this turn$/);
+
+  // A two-turn puzzle, from the end of the list.
+  await press(page, "ArrowUp", "x");
+  const battle = (await waitFor(page, "battle", "browse")).battle!;
+  expect(battle.units.filter((u) => u.faction === "player")).toHaveLength(3);
+  expect(battle.foresight.length).toBeGreaterThan(0);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-puzzle.png` });
+
+  // Planning a move changes what the enemy will do.
+  await press(page, "x");
+  await waitFor(page, "battle", "move-select");
+  await press(page, "ArrowRight", "ArrowRight", "ArrowRight");
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-move.png` });
+  await press(page, "z");
+  await waitFor(page, "battle", "browse");
+
+  // No Advice in a puzzle; Restart instead.
+  await press(page, "Enter");
+  const menu = (await waitFor(page, "battle", "map-menu")).battle!.menu!;
+  expect(menu).not.toContain("Advice");
+  await press(page, ...Array<string>(menu.indexOf("Restart")).fill("ArrowDown"), "x");
+  expect((await waitFor(page, "battle", "browse")).battle!.units).toEqual(battle.units);
   expect(errors).toEqual([]);
 });

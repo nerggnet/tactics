@@ -609,6 +609,33 @@ Behaviour on top of the profiles:
 - Danger estimates (src/engine/danger.ts) are shared with the campaign simulation's
   careful player.
 
+### 5.9c Puzzles (4.3)
+
+**Extras → Puzzles** offers small battles with no luck: *Today* (one of 60 daily puzzles in
+turn, by the player's own date) and a numbered list of 16, half "Win this turn", half "Win in
+two turns". A puzzle (`content/puzzles.ts`, `puzzleBattle(seed, turns, ease)`) is a 12×8 map
+with three of the army's characters (level 8, fixed weapons) against as many enemies (or one
+more), many already hurt. Its state has `sure` (every strike that can land does, nothing is
+critical: the forecast is exact) and `limit` (lost once the last turn is over, or as soon as
+anyone of the army falls). Puzzle units have no growths, so nothing levels up by chance.
+
+- **Foresight** (`engine/foresight.ts`): with sure hits and a deterministic AI, playing the
+  enemy phase out on a copy of the state shows exactly what it will do. The map shows it
+  (dashed lines to where each enemy will stop, arrows to whom it will strike with the damage,
+  a cross on whoever falls) for the move being planned or the attack being aimed, not just
+  for the battle as it stands.
+- **Solver** (`engine/solver.ts`): `solveThisTurn` searches every order of attacks (fights
+  from alike tiles tried once or twice, positions already seen skipped); `playLine` replays a
+  line of player actions with the AI playing the phases between.
+- **Picking** (`npm run puzzles`, `src/sim/puzzles.sim.ts`): for each seed, one-turn puzzles
+  are tuned from tougher enemies toward weaker (`ease`) until the solver finds a win, then
+  kept only if random attacks seldom win; two-turn puzzles are kept if they can't be won in
+  one turn and some of 160 random first turns lead to a second turn the solver wins. The way
+  found is stored in `content/puzzles.json`, and `puzzles.test.ts` replays every one, so a
+  rule or AI change can't quietly make a puzzle impossible (rerun `npm run puzzles` then).
+- In a puzzle Advice is off and the map menu has **Restart**; puzzles can't be suspended.
+  Solved puzzles are kept in the Extras record (`puzzles`).
+
 ### 5.9b The tactician (4.1)
 
 The careful player the campaign simulation plays with lives in `src/engine/tactician.ts`:
@@ -954,8 +981,8 @@ Each milestone ends with something runnable.
     with its reason in words.
   - **4.2 Living terrain** ✅: fire that spreads through forests, old bridges and cracked
     walls an axe can break, and day and night; on generated maps for now.
-  - **4.3 Puzzles:** short battles with no luck, where every enemy shows its next move;
-    each one checked to be solvable by a solver.
+  - **4.3 Puzzles** ✅: short battles with no luck, where every enemy shows its next move;
+    each one solved by the solver before it is offered.
   - **5.0 The other side:** a campaign played from the other side of the war.
 
 ## 11. Open decisions

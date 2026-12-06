@@ -7,8 +7,11 @@ import type { CampaignState } from "./campaign";
 import type { GameContent } from "./load";
 import { BOND_RANKS, type BondRank } from "./supports";
 
-/** What has been unlocked: support conversations as "<pair key>:<rank>", characters by unit id. */
-export type Unlocked = { readonly supports: ReadonlySet<string>; readonly met: ReadonlySet<string> };
+/**
+ * What has been unlocked: support conversations as "<pair key>:<rank>", characters by unit
+ * id, and (4.3) the puzzles solved, by puzzle id.
+ */
+export type Unlocked = { readonly supports: ReadonlySet<string>; readonly met: ReadonlySet<string>; readonly puzzles?: ReadonlySet<string> };
 
 export const conversationKey = (pairKey: string, rank: BondRank): string => `${pairKey}:${rank}`;
 
@@ -27,7 +30,8 @@ export function mergeUnlocked(content: GameContent, sources: readonly Unlocked[]
   const pairs = new Set(content.supports.map((s) => s.key));
   const supports = new Set(sources.flatMap((s) => [...s.supports]).filter((k) => pairs.has(k.split(":")[0]!)));
   const met = new Set(sources.flatMap((s) => [...s.met]).filter((id) => content.units[id]));
-  return { supports, met };
+  const puzzles = new Set(sources.flatMap((s) => [...(s.puzzles ?? [])]));
+  return { supports, met, puzzles };
 }
 
 /** The playable characters in the order they can join (the first route, then any others), for the gallery. */

@@ -1,9 +1,10 @@
-// Extras, from the title screen: the support conversations seen in any campaign (to watch
-// again), a sound room, a gallery of the characters met, the credits, and (once the first
-// campaign has been finished) Before the Throne, the prequel.
+// Extras, from the title screen: puzzles (4.3), the support conversations seen in any campaign
+// (to watch again), a sound room, a gallery of the characters met, the credits, and (once the
+// first campaign has been finished) Before the Throne, the prequel.
 
 import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { conversationKey, galleryOrder, type Unlocked } from "../content/extras";
+import { dailyPuzzle, type PuzzleDef, type PuzzleFile } from "../content/puzzles";
 import { chapterTag } from "../content/campaign";
 import type { GameContent } from "../content/load";
 import { BOND_RANKS, type BondRank } from "../content/supports";
@@ -21,7 +22,7 @@ const ROW_H = 11;
 const LIST_TOP = 22;
 const VISIBLE = 11;
 /** The menu, in order: each option's name, and the line about it under the list. */
-const MENU = ["supports", "sound", "gallery", "credits", "prequel"] as const;
+const MENU = ["puzzles", "supports", "sound", "gallery", "credits", "prequel"] as const;
 
 /** The sound room's name for a track, and where it plays. */
 const trackName = (track: Track): string => t(`extras.track.${track}`);
@@ -29,6 +30,8 @@ const trackWhere = (track: Track): string => t(`extras.track.${track}.where`);
 
 export type ExtrasView =
   | { readonly kind: "menu"; readonly index: number }
+  /** Puzzles: today's first, then the numbered list. */
+  | { readonly kind: "puzzles"; readonly index: number }
   | { readonly kind: "supports"; readonly index: number }
   | { readonly kind: "ranks"; readonly pair: number; readonly index: number }
   | { readonly kind: "sound"; readonly index: number }
@@ -41,6 +44,8 @@ export type ExtrasActions = {
   readonly back: () => void;
   /** Before the Throne (4.0): start the prequel in a save slot; null while it is still locked. */
   readonly prequel: (() => void) | null;
+  /** Puzzles (4.3): the ones on offer, and playing one (its title), coming back to `view`. */
+  readonly puzzles: { readonly file: PuzzleFile; readonly today: Date; readonly play: (def: PuzzleDef, title: string, view: ExtrasView) => void };
 };
 
 export class ExtrasScene implements Scene {
@@ -101,6 +106,8 @@ export class ExtrasScene implements Scene {
     switch (v.kind) {
       case "menu":
         return this.menu.length;
+      case "puzzles":
+        return this.puzzleRows().length;
       case "supports":
         return this.content.supports.length;
       case "ranks":
@@ -123,6 +130,14 @@ export class ExtrasScene implements Scene {
       case "menu": {
         lines = this.menu.map((m) => t(`extras.menu.${m}`));
         hint = t(`extras.about.${this.menu[v.index]!}`);
+        break;
+      }
+      case "puzzles": {
+        const rows = this.puzzleRows();
+        const solved = this.actions.puzzles.file.list.filter((p) => this.unlocked.puzzles?.has(p.id)).length;
+        title = t("puzzles.title", { solved, total: this.actions.puzzles.file.list.length });
+        lines = rows.map((r) => `${r.title}${this.unlocked.puzzles?.has(r.def.id) ? `  ${t("puzzles.won")}` : ""}`);
+        hint = t(rows[v.index]!.def.turns === 1 ? "puzzles.aboutOne" : "puzzles.aboutTwo");
         break;
       }
       case "supports": {
@@ -179,6 +194,17 @@ export class ExtrasScene implements Scene {
     });
   }
 
+  /** The puzzles, as listed: today's, then the numbered ones. */
+  private puzzleRows(): { readonly def: PuzzleDef; readonly title: string }[] {
+    const { file, today } = this.actions.puzzles;
+    const kind = (d: PuzzleDef) => t(d.turns === 1 ? "puzzles.oneTurn" : "puzzles.twoTurns");
+    const daily = dailyPuzzle(file, today);
+    return [
+      { def: daily, title: `${t("puzzles.today")}: ${kind(daily)}` },
+      ...file.list.map((def, i) => ({ def, title: `${String(i + 1).padStart(2)}. ${kind(def)}` })),
+    ];
+  }
+
   /** The chapter (tag) where a character first joins, on any route. */
   private joinsIn(id: string): string | null {
     for (const ch of Object.values(this.content.chapters)) {
@@ -191,13 +217,20 @@ export class ExtrasScene implements Scene {
   private choose(): void {
     const v = this.view;
     switch (v.kind) {
-      case "menu":
-        if (v.index === 0) this.view = { kind: "supports", index: 0 };
-        else if (v.index === 1) this.view = { kind: "sound", index: 0 };
-        else if (v.index === 2) this.view = { kind: "gallery", index: 0 };
-        else if (this.menu[v.index] === "prequel") return this.actions.prequel?.();
+      case "menu": {
+        const entry = this.menu[v.index]!;
+        if (entry === "puzzles") this.view = { kind: "puzzles", index: 0 };
+        else if (entry === "supports") this.view = { kind: "supports", index: 0 };
+        else if (entry === "sound") this.view = { kind: "sound", index: 0 };
+        else if (entry === "gallery") this.view = { kind: "gallery", index: 0 };
+        else if (entry === "prequel") return this.actions.prequel?.();
         else return this.actions.credits();
         break;
+      }
+      case "puzzles": {
+        const row = this.puzzleRows()[v.index]!;
+        return this.actions.puzzles.play(row.def, row.title.replace(/^\s+/, ""), v);
+      }
       case "supports":
         if (!BOND_RANKS.some((r) => this.seen(v.index, r))) return;
         this.view = { kind: "ranks", pair: v.index, index: 0 };
@@ -226,10 +259,7 @@ export class ExtrasScene implements Scene {
     if (v.kind === "menu") return this.actions.back();
     if (v.kind === "sound" && this.playing) audio.music("title");
     this.playing = null;
-    this.view =
-      v.kind === "ranks"
-        ? { kind: "supports", index: v.pair }
-        : { kind: "menu", index: v.kind === "supports" ? 0 : v.kind === "sound" ? 1 : 2 };
+    this.view = v.kind === "ranks" ? { kind: "supports", index: v.pair } : { kind: "menu", index: this.menu.indexOf(v.kind) };
     this.render();
   }
 

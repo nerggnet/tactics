@@ -36,6 +36,8 @@ import { prepareSkirmish, skirmishReward, type Skirmish } from "../content/skirm
 import { endTrials, floorReward, prepareTrials, startTrials, today, trialsFloor, trialsFloorWon, TRIALS_SQUAD } from "../content/trials";
 import { WorldMapScene } from "./worldMapScene";
 import { ExtrasScene, type ExtrasView } from "./extrasScene";
+import puzzleFile from "../../content/puzzles.json";
+import { puzzleBattle, type PuzzleDef, type PuzzleFile } from "../content/puzzles";
 import { FinishedScene, type FinishedView } from "./finishedScene";
 import type { GameState } from "../engine/types";
 import { SaveError, type SlotId } from "../platform/saveFormat";
@@ -70,6 +72,9 @@ export type GameOptions = {
   /** Jump to the final outro and epilogue with these characters fallen (development). */
   readonly epilogue?: readonly string[];
 };
+
+/** The puzzles on offer (4.3), picked by `npm run puzzles`. */
+const PUZZLES = puzzleFile as unknown as PuzzleFile;
 
 export class Game {
   private scene: Scene | null = null;
@@ -361,13 +366,49 @@ export class Game {
         unlocked,
         {
           watch: (heading, lines, allies, v) => this.show(new DialogueScene(heading, lines, allies, () => again(v))),
-          credits: () => this.show(new CreditsScene(() => again({ kind: "menu", index: 3 })), "keep"),
+          credits: () => this.show(new CreditsScene(() => again({ kind: "menu", index: 4 })), "keep"),
           back: () => void this.showTitle(),
           prequel: prequelOpen ? () => void this.pickSlot("new", true) : null,
+          puzzles: { file: PUZZLES, today: new Date(), play: (def, title, v) => this.playPuzzle(def, title, v) },
         },
         view,
       ),
     );
+  }
+
+  /**
+   * A puzzle (4.3), from Extras: won, it is noted and the list comes back; lost or restarted,
+   * it starts again. Nothing of a campaign is touched, and it can't be suspended.
+   */
+  private playPuzzle(def: PuzzleDef, title: string, back: ExtrasView): void {
+    // After the frame: the battle scene asking for it is still in the middle of its update.
+    const again = () =>
+      void this.run(async () => {
+        await Promise.resolve();
+        this.playPuzzle(def, title, back);
+      });
+    const scene = new BattleScene(
+      this.content,
+      // The battle scene wants a chapter (for music and tips); a puzzle has neither.
+      this.content.routes[0]![0]!,
+      puzzleBattle(this.content, def.seed, def.turns, def.ease),
+      {
+        speed: () => this.settings.animationSpeed,
+        battleScenes: () => this.settings.battleScenes,
+        onOptions: () => this.openOptions(),
+        onVictory: () =>
+          this.run(async () => {
+            await this.saves.solvedPuzzle(def.id);
+            this.show(new MessageScene(t("puzzles.solved"), t("puzzles.solvedBody", { title }), () => void this.run(() => this.showExtras(back))));
+          }),
+        onDefeat: again,
+        onSuspend: null,
+        heading: { title, over: t("puzzles.over") },
+        puzzle: { onRestart: again },
+      },
+      true,
+    );
+    this.show(scene);
   }
 
   /** Installs an update from the title screen (the game restarts when it's done). */

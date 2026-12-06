@@ -17,6 +17,7 @@ npm run balance        # simulated campaigns: every road, the Shadow, Hard, the 
 npm run sim            # full-campaign simulation report (SIM_MODE=hard for Hard)
 npm run sim:trials     # the simulation climbs ten floors of the Trials (Classic and Hard)
 npm run fixtures       # write this version's saves to src/platform/fixtures/ (releases)
+npm run puzzles        # pick the puzzles again (content/puzzles.json) if puzzles.test.ts fails
 npm run e2e            # Playwright against the production build (about 1.5 min)
 npx playwright test e2e/fight.spec.ts   # a single e2e file
 npm run art            # regenerate assets/ from tools/pixelart
@@ -40,7 +41,8 @@ Rust/Tauri: put the toolchain on PATH first:
 - `src/content/` holds the Zod schemas and loaders for `content/*.json` and `maps/*.json`
   (Tiled), plus battle setup and the campaign (`campaign.ts`: Classic, Casual and Hard; the
   first campaign, The Regent's Shadow and the prequel), skirmishes and generated maps
-  (`skirmish.ts`, `mapgen.ts`), the Forge (`forge.ts`) and the Trials (`trials.ts`).
+  (`skirmish.ts`, `mapgen.ts`), the Forge (`forge.ts`), the Trials (`trials.ts`) and puzzles
+  (`puzzles.ts`; the ones on offer are `content/puzzles.json`, picked by `npm run puzzles`).
 - Chapters belong to a campaign by `act`: none for the first, `2` for The Regent's Shadow,
   `0` for Before the Throne. A final chapter has `gold: 0`, and par must fit the turn limit.
 - `src/platform/` holds saves (versioned and validated), updates and storage. When the

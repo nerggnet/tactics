@@ -27,6 +27,7 @@ the title screen offers *Update the game* when one is ready.
 ```sh
 npm install
 npm run dev        # start dev server at http://localhost:5173
+npm run puzzles    # pick the puzzles again (content/puzzles.json), after rule or AI changes
 npm test           # run engine tests
 npm run typecheck
 npm run build
@@ -342,6 +343,15 @@ characters already in the army aren't on the map. **New Game+** starts the campa
 from chapter 1 in that slot: support ranks carry over, the purse starts twice as full, and
 ordinary enemies are two levels higher for each round of New Game+ (named ones a little
 stronger), on top of the mode. The units themselves start fresh.
+
+**Puzzles (4.3):** *Extras → Puzzles* has small battles with no luck: every strike lands and
+nothing is critical, so the forecast is exactly what happens. Win this turn, or in two
+turns, with three of the army, and nobody may fall. In a two-turn puzzle the map shows what
+the enemy will do on its phase: dashed lines to where each enemy will stop, arrows to whom it
+will strike (and for how much), and a cross on anyone who would fall. It follows your plan as
+you pick a move or aim an attack. *Today* is a new puzzle each day; the numbered list keeps
+track of the ones you have won. Every puzzle has been solved by the game before it is offered.
+Start → Restart tries it again.
 
 **Extras** (title screen): replay any support conversation seen in any campaign, listen to
 the soundtrack in the sound room, and browse a gallery of the characters you have met; the

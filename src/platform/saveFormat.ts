@@ -177,6 +177,8 @@ const gameState = z.strictObject({
   storm: z.strictObject({ every: int.min(1), blowing: z.boolean() }).optional(),
   fire: z.strictObject({ burning: z.array(z.strictObject({ at: pos, age: int.min(0) })) }).optional(),
   daylight: z.strictObject({ every: int.min(1), from: z.enum(["day", "night"]), night: z.boolean() }).optional(),
+  sure: z.boolean().optional(),
+  limit: z.strictObject({ turns: int.min(1), noneFall: z.boolean() }).optional(),
   reinforcements: z.array(z.strictObject({ turn: int, unit: unitState })),
   villages: z.array(
     z.strictObject({ at: pos, item: z.string().nullable(), gold: int.min(1).optional(), lines: z.array(dialogueLine), visited: z.boolean(), razed: z.boolean().optional() }),

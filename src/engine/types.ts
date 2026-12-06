@@ -413,6 +413,13 @@ export type GameState = {
   readonly fire?: Fire;
   /** Day and night (4.2), absent on maps without them. */
   readonly daylight?: Daylight;
+  /** No luck (puzzles, 4.3): every strike that can land does, and nothing is critical. */
+  readonly sure?: boolean;
+  /**
+   * A puzzle's terms (4.3): the battle is lost once turn `turns` is over without a win, or
+   * (with `noneFall`) as soon as one of the player's units falls.
+   */
+  readonly limit?: { readonly turns: number; readonly noneFall: boolean };
 };
 
 /**

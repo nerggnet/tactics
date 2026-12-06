@@ -9,6 +9,8 @@ export function evaluateOutcome(state: GameState, died: readonly UnitState[]): O
   const lordDied = died.some((u) => u.faction === "player" && u.isLord);
   const playersLeft = state.units.some((u) => u.faction === "player");
   if (lordDied) return "defeat";
+  // A puzzle (4.3) where nobody may fall.
+  if (state.limit?.noneFall && died.some((u) => u.faction === "player")) return "defeat";
   // Escape: won once nobody is left on the map, as long as the lord got out.
   if (state.objective.type === "escape") return playersLeft ? "ongoing" : state.escaped?.some((u) => u.isLord) ? "victory" : "defeat";
   if (!playersLeft) return "defeat";

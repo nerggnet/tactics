@@ -534,6 +534,10 @@ function applyEndPhase(data: GameData, stateBefore: GameState): ApplyResult {
     events.push(...spread.events);
   }
 
+  // A puzzle (4.3) is lost once its last turn is over without a win.
+  if (state.limit && turn > state.limit.turns) {
+    return done({ ...state, units, outcome: "defeat" }, [{ type: "battle-ended", outcome: "defeat" }]);
+  }
   // Survive / Defend: the chapter is won once the last required turn is over.
   if ((state.objective.type === "survive" || state.objective.type === "defend") && turn > state.objective.turns) {
     return done({ ...state, units, outcome: "victory" }, [{ type: "battle-ended", outcome: "victory" }]);

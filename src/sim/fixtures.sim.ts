@@ -13,6 +13,7 @@
 //   raiders burning them), one round in, with a unit fallen (its items kept for later), and
 //   since 4.2 a forest burning and night fallen (living terrain, as the console leaves them)
 // - settings: none of them the default
+// - extras: since 4.3 with two puzzles solved
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -141,6 +142,9 @@ it.skipIf(!process.env.WRITE_FIXTURES)(`writes the saves of v${version}`, async 
   expect(battle.outcome).toBe("ongoing");
   expect(battle.villages.some((v) => v.lines.some((l) => l.face))).toBe(true);
   await saves.suspend("slot2", replayed, coast, battle);
+  // Puzzles solved (4.3), in the extras record.
+  await saves.solvedPuzzle("1-3");
+  await saves.solvedPuzzle("2-2");
   await saveSettings(store, { ...DEFAULT_SETTINGS, animationSpeed: "fast", musicVolume: 3, largeText: true, battleScenes: "player", touchControls: "on", colorBlind: true });
 
   mkdirSync(out, { recursive: true });

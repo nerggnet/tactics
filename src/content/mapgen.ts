@@ -47,7 +47,7 @@ export type GeneratedMap = {
 };
 
 /** A seeded random source over the engine's PRNG. */
-function random(seed: number) {
+export function random(seed: number) {
   let state = seed >>> 0;
   const next = (): number => {
     const [f, s] = nextFloat(state);

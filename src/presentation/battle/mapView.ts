@@ -10,6 +10,8 @@ import type { GameData, GameState, Pos, UnitState } from "../../engine/types";
 import { art } from "../art";
 import { drawTerrainTile, UnitSprite } from "../sprites";
 import { MapEffects, type Weather } from "./mapEffects";
+import type { Foresight } from "../../engine/foresight";
+import { label } from "../ui";
 import { isColorBlind, PALETTE, TILE } from "../theme";
 
 /** What to highlight on the map. */
@@ -74,6 +76,8 @@ export class MapView extends Container {
   private readonly overlay = new Graphics();
   private readonly pathLayer = new Graphics();
   private readonly unitLayer = new Container();
+  /** Foresight (4.3, puzzles): where the enemies will go and whom they will strike. */
+  private readonly foresightLayer = new Container();
   /** Snow, blowing sand and smoke (2.6), over the units. */
   readonly mapFx = new MapEffects();
   /** Each tile's artwork sprite (by index), if it has art. */
@@ -98,7 +102,7 @@ export class MapView extends Container {
     cursor: Container,
   ) {
     super();
-    this.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.fogLayer, this.overlay, this.pathLayer, this.unitLayer, this.mapFx, cursor, this.fxLayer);
+    this.addChild(this.terrainLayer, this.terrainArt, this.markerLayer, this.fogLayer, this.overlay, this.pathLayer, this.unitLayer, this.foresightLayer, this.mapFx, cursor, this.fxLayer);
   }
 
   /** Redraws everything for a new battle (`weather`: the chapter's, if any). */
@@ -179,6 +183,58 @@ export class MapView extends Container {
     for (const key of exits) {
       const [x, y] = key.split(",").map(Number);
       frame({ x: x!, y: y! }, PALETTE.enemy);
+    }
+  }
+
+  /**
+   * Foresight (4.3): for each enemy that moves, a dashed line to where it will stop; for each
+   * attack, an arrow to its target with the damage it will take, and a cross on whoever falls.
+   * Null clears it.
+   */
+  showForesight(f: Foresight | null, state: GameState): void {
+    for (const child of this.foresightLayer.removeChildren()) child.destroy();
+    if (!f) return;
+    const g = new Graphics();
+    this.foresightLayer.addChild(g);
+    const c = (p: Pos) => ({ x: p.x * TILE + TILE / 2, y: p.y * TILE + TILE / 2 });
+    const dashed = (a: Pos, b: Pos, color: number) => {
+      const [p, q] = [c(a), c(b)];
+      const len = Math.hypot(q.x - p.x, q.y - p.y);
+      for (let d = 0; d < len; d += 4) {
+        const t0 = d / len;
+        const t1 = Math.min(1, (d + 2) / len);
+        g.moveTo(p.x + (q.x - p.x) * t0, p.y + (q.y - p.y) * t0).lineTo(p.x + (q.x - p.x) * t1, p.y + (q.y - p.y) * t1);
+      }
+      g.stroke({ width: 1, color, alpha: 0.9 });
+    };
+    const damage = new Map<string, number>();
+    for (const m of f.moves) {
+      if (m.from.x !== m.to.x || m.from.y !== m.to.y) {
+        dashed(m.from, m.to, PALETTE.enemy);
+        g.rect(m.to.x * TILE + 3, m.to.y * TILE + 3, TILE - 6, TILE - 6).stroke({ width: 1, color: PALETTE.enemy, alpha: 0.9 });
+      }
+      if (!m.targetId) continue;
+      const target = state.units.find((u) => u.id === m.targetId);
+      if (!target) continue;
+      const [p, q] = [c(m.to), c(target.pos)];
+      g.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 2, color: PALETTE.crit, alpha: 0.95 });
+      const ang = Math.atan2(q.y - p.y, q.x - p.x);
+      const tip = { x: q.x - Math.cos(ang) * 4, y: q.y - Math.sin(ang) * 4 };
+      g.poly([tip.x + Math.cos(ang) * 3, tip.y + Math.sin(ang) * 3, tip.x + Math.cos(ang + 2.3) * 4, tip.y + Math.sin(ang + 2.3) * 4, tip.x + Math.cos(ang - 2.3) * 4, tip.y + Math.sin(ang - 2.3) * 4]).fill(PALETTE.crit);
+      damage.set(target.id, (damage.get(target.id) ?? 0) + (m.damage ?? 0));
+    }
+    for (const [id, amount] of damage) {
+      const u = state.units.find((x) => x.id === id)!;
+      const falls = f.fallen.includes(id);
+      if (falls) {
+        const [x, y] = [u.pos.x * TILE, u.pos.y * TILE];
+        g.moveTo(x + 2, y + 2).lineTo(x + TILE - 2, y + TILE - 2).moveTo(x + TILE - 2, y + 2).lineTo(x + 2, y + TILE - 2).stroke({ width: 2, color: PALETTE.enemy });
+      }
+      const text = label(`-${amount}`, { size: 7, bold: true, color: falls ? PALETTE.enemy : PALETTE.crit });
+      text.anchor.set(0.5, 1);
+      text.position.set(u.pos.x * TILE + TILE / 2, u.pos.y * TILE + 1);
+      const bg = new Graphics().rect(text.x - text.width / 2 - 1, text.y - text.height, text.width + 2, text.height).fill({ color: 0x000000, alpha: 0.6 });
+      this.foresightLayer.addChild(bg, text);
     }
   }
 

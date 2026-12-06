@@ -162,7 +162,7 @@ test("Before the Throne opens in Extras once a campaign is finished, and starts 
   await page.waitForFunction(() => "__tactics" in window);
   await waitFor(page, "title");
   await press(page, "ArrowUp", "ArrowUp", "x"); // Extras
-  expect((await waitFor(page, "extras")).extras!.rows).toEqual(["Supports", "Sound Room", "Gallery", "Credits", "Before the Throne"]);
+  expect((await waitFor(page, "extras")).extras!.rows).toEqual(["Puzzles", "Supports", "Sound Room", "Gallery", "Credits", "Before the Throne"]);
   await press(page, "ArrowUp", "x"); // Before the Throne, the last of the extras
   await waitFor(page, "slots");
   await press(page, "ArrowDown", "x"); // slot 2 (empty)

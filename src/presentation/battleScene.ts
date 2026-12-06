@@ -45,12 +45,14 @@ import { tickEnemyTurn, type EnemyTurnHost } from "./battle/enemyTurn";
 import { adviceFor, adviceText } from "./battle/advice";
 import { newTacticianMemory } from "../engine/tactician";
 import { daylightTurn } from "../engine/terrainFx";
+import { foresee, type Foresight } from "../engine/foresight";
 
 /** The map menu's options by name in the strings table. */
 const MAP_MENU_NAMES: Readonly<Record<MapMenuChoice, StringKey>> = {
   objective: "mapMenu.objective",
   log: "mapMenu.log",
   advice: "mapMenu.advice",
+  restart: "mapMenu.restart",
   rewind: "mapMenu.rewind",
   suspend: "mapMenu.suspend",
   options: "mapMenu.options",
@@ -78,6 +80,11 @@ export type BattleCallbacks = {
   readonly ambience?: Ambience | null;
   /** The battle's name, in place of the chapter's (the Trials: "Floor 3", over "The Trials"). */
   readonly heading?: { readonly title: string; readonly over: string };
+  /**
+   * A puzzle (4.3): the enemies' coming moves are shown (foresight), Advice is off, and the
+   * map menu offers Restart.
+   */
+  readonly puzzle?: { readonly onRestart: () => void };
 };
 
 export class BattleScene implements Scene {
@@ -108,6 +115,11 @@ export class BattleScene implements Scene {
   private marked: string[] = [];
   /** What happened in this battle, latest last (map menu → Log). */
   private log: string[] = [];
+  /** Foresight (puzzles): the last one worked out, for which situation, and on what state. */
+  private foresight: Foresight | null = null;
+  private foresightKey = "";
+  private foresightBase: GameState | null = null;
+  private foresightState: GameState | null = null;
   /** What the tactician remembers in this battle (map menu → Advice). */
   private readonly tactician = newTacticianMemory();
 
@@ -434,6 +446,7 @@ export class BattleScene implements Scene {
           else if (choice === "objective") this.enterMode({ kind: "objective" });
           else if (choice === "log") this.enterMode({ kind: "log", scroll: 0 });
           else if (choice === "advice") this.openAdvice(null);
+          else if (choice === "restart") this.callbacks.puzzle?.onRestart();
           else if (choice === "suspend") this.callbacks.onSuspend?.(this.state);
           else if (choice === "options") this.callbacks.onOptions();
           else if (choice === "rewind") this.openRewindMenu();
@@ -560,8 +573,9 @@ export class BattleScene implements Scene {
   private openMapMenu(): void {
     const rewind: MapMenuChoice[] = this.rewindTargets().length > 0 ? ["rewind"] : [];
     const suspend: MapMenuChoice[] = this.callbacks.onSuspend ? ["suspend"] : [];
-    const advice: MapMenuChoice[] = this.readyUnits().length > 0 ? ["advice"] : [];
-    const choices: MapMenuChoice[] = ["objective", "log", ...advice, ...rewind, ...suspend, "options", "end-turn"];
+    const advice: MapMenuChoice[] = this.readyUnits().length > 0 && !this.callbacks.puzzle ? ["advice"] : [];
+    const restart: MapMenuChoice[] = this.callbacks.puzzle ? ["restart"] : [];
+    const choices: MapMenuChoice[] = ["objective", "log", ...advice, ...restart, ...rewind, ...suspend, "options", "end-turn"];
     this.enterMode({ kind: "map-menu", menu: new Menu(choices.map((c) => t(MAP_MENU_NAMES[c]))), choices });
   }
 
@@ -628,6 +642,7 @@ export class BattleScene implements Scene {
   }
 
   private endHint(outcome: "victory" | "defeat"): string {
+    if (this.callbacks.puzzle) return t(outcome === "victory" ? "battle.victoryHint" : "battle.puzzleLostHint");
     if (outcome === "victory") return t("battle.victoryHint");
     return t(this.skirmish ? "battle.skirmishLostHint" : this.callbacks.ironman ? "battle.ironmanLostHint" : "battle.retryHint");
   }
@@ -762,6 +777,7 @@ export class BattleScene implements Scene {
       h.tiles = { at: tilesInRange(this.state.map, destination(mode.move), item.range), color: PALETTE.attackRange };
     }
     if (mode.kind === "pick") h.tiles = { at: mode.tiles, color: PALETTE.crit };
+    this.updateForesight();
     if (mode.kind === "advice") {
       const a = mode.advice.action;
       if ("path" in a) h.path = [...a.path];
@@ -773,6 +789,35 @@ export class BattleScene implements Scene {
       h.tiles = { at: tilesInRange(this.state.map, destination(mode.move), staff.range), color: PALETTE.staffRange };
     }
     this.map.highlight(h);
+  }
+
+  /**
+   * Foresight (puzzles): what the enemy phase will bring after what the player is about to do
+   * (the move being planned, or the attack being aimed), or as things stand.
+   */
+  private updateForesight(): void {
+    if (!this.callbacks.puzzle) return;
+    const mode = this.mode;
+    const shown = this.state.phase === "player" && this.state.outcome === "ongoing" && !WATCHING.has(mode.kind) && mode.kind !== "ended";
+    if (!shown) return this.map.showForesight(null, this.state);
+    let action: Action | null = null;
+    if (mode.kind === "move-select" || mode.kind === "action-menu" || mode.kind === "weapon-menu") {
+      action = { type: "wait", unitId: mode.move.unit.id, path: [...mode.move.path] };
+    } else if (mode.kind === "target-select") {
+      const target = mode.option.targets[mode.index];
+      if (target) action = { type: "attack", unitId: mode.move.unit.id, path: [...mode.move.path], weaponSlot: mode.option.slot, targetId: target.id };
+    }
+    const tried = action ? apply(this.data, this.state, action) : null;
+    const state = tried?.ok ? tried.state : this.state;
+    // Worked out again only when the battle or the planned action changes.
+    const key = JSON.stringify(action);
+    if (key !== this.foresightKey || this.foresightBase !== this.state) {
+      this.foresightKey = key;
+      this.foresightBase = this.state;
+      this.foresightState = state;
+      this.foresight = state.outcome === "ongoing" ? foresee(this.data, state) : null;
+    }
+    this.map.showForesight(this.foresight, this.foresightState ?? this.state);
   }
 
   // -------------------------------------------------------------------------
@@ -801,6 +846,7 @@ export class BattleScene implements Scene {
       marked: [...this.marked],
       fire: (this.state.fire?.burning ?? []).map((f) => ({ ...f.at })),
       night: this.state.daylight?.night === true,
+      foresight: this.callbacks.puzzle ? (this.foresight?.moves ?? []).map((m) => ({ ...m })) : [],
       cursor: { ...this.cursor.tile },
       camera: { x: Math.round(this.camera.pos.x), y: Math.round(this.camera.pos.y) },
       units: this.state.units.map((u) => ({ id: u.id, name: u.name, classId: u.classId, faction: u.faction, pos: { ...u.pos }, hp: u.hp, hasActed: u.hasActed, items: u.inventory.map((s) => s.itemId) })),

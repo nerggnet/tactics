@@ -1,0 +1,8964 @@
+{
+ "list": [
+  {
+   "id": "1-3",
+   "seed": 3,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-4",
+   "seed": 4,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-6",
+   "seed": 6,
+   "turns": 1,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-14",
+   "seed": 14,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-16",
+   "seed": 16,
+   "turns": 1,
+   "ease": -2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-21",
+   "seed": 21,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 3,
+       "y": 7
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-24",
+   "seed": 24,
+   "turns": 1,
+   "ease": -2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-26",
+   "seed": 26,
+   "turns": 1,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "2-2",
+   "seed": 2,
+   "turns": 2,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 3,
+       "y": 7
+      },
+      {
+       "x": 4,
+       "y": 7
+      },
+      {
+       "x": 5,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 5,
+       "y": 7
+      },
+      {
+       "x": 5,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "2-4",
+   "seed": 4,
+   "turns": 2,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe3"
+    },
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 5,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 6,
+       "y": 0
+      },
+      {
+       "x": 7,
+       "y": 0
+      },
+      {
+       "x": 7,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "2-5",
+   "seed": 5,
+   "turns": 2,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 7,
+       "y": 4
+      },
+      {
+       "x": 8,
+       "y": 4
+      },
+      {
+       "x": 9,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 9,
+       "y": 4
+      },
+      {
+       "x": 10,
+       "y": 4
+      },
+      {
+       "x": 11,
+       "y": 4
+      },
+      {
+       "x": 11,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-6",
+   "seed": 6,
+   "turns": 2,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 4
+      },
+      {
+       "x": 8,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "2-7",
+   "seed": 7,
+   "turns": 2,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 4,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    }
+   ]
+  },
+  {
+   "id": "2-8",
+   "seed": 8,
+   "turns": 2,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      },
+      {
+       "x": 8,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-9",
+   "seed": 9,
+   "turns": 2,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 0,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-13",
+   "seed": 13,
+   "turns": 2,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 6,
+       "y": 0
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  }
+ ],
+ "daily": [
+  {
+   "id": "1-10001",
+   "seed": 10001,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-11001",
+   "seed": 11001,
+   "turns": 1,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 3,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-12001",
+   "seed": 12001,
+   "turns": 2,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      },
+      {
+       "x": 8,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-13003",
+   "seed": 13003,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 7
+      },
+      {
+       "x": 0,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-14000",
+   "seed": 14000,
+   "turns": 1,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-15000",
+   "seed": 15000,
+   "turns": 2,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 2
+      },
+      {
+       "x": 8,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 8,
+       "y": 2
+      },
+      {
+       "x": 9,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-16004",
+   "seed": 16004,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-17000",
+   "seed": 17000,
+   "turns": 1,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-18000",
+   "seed": 18000,
+   "turns": 2,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 6
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 5,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-19005",
+   "seed": 19005,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-20000",
+   "seed": 20000,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-21000",
+   "seed": 21000,
+   "turns": 2,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "wait",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 6
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 5,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      },
+      {
+       "x": 8,
+       "y": 1
+      },
+      {
+       "x": 9,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-22008",
+   "seed": 22008,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-23003",
+   "seed": 23003,
+   "turns": 1,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "2-24001",
+   "seed": 24001,
+   "turns": 2,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 3,
+       "y": 7
+      },
+      {
+       "x": 4,
+       "y": 7
+      },
+      {
+       "x": 5,
+       "y": 7
+      },
+      {
+       "x": 6,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 7,
+       "y": 1
+      },
+      {
+       "x": 8,
+       "y": 1
+      },
+      {
+       "x": 8,
+       "y": 2
+      },
+      {
+       "x": 8,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 6,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    }
+   ]
+  },
+  {
+   "id": "1-25001",
+   "seed": 25001,
+   "turns": 1,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-26000",
+   "seed": 26000,
+   "turns": 1,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-27000",
+   "seed": 27000,
+   "turns": 2,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 6,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 7,
+       "y": 4
+      },
+      {
+       "x": 8,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-28000",
+   "seed": 28000,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-29001",
+   "seed": 29001,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "2-30000",
+   "seed": 30000,
+   "turns": 2,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 0,
+       "y": 7
+      },
+      {
+       "x": 0,
+       "y": 6
+      },
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-31001",
+   "seed": 31001,
+   "turns": 1,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-32002",
+   "seed": 32002,
+   "turns": 1,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "2-33002",
+   "seed": 33002,
+   "turns": 2,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "wait",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 7,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      },
+      {
+       "x": 8,
+       "y": 1
+      },
+      {
+       "x": 9,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 2
+      },
+      {
+       "x": 8,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-34000",
+   "seed": 34000,
+   "turns": 1,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-35002",
+   "seed": 35002,
+   "turns": 1,
+   "ease": -3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-36000",
+   "seed": 36000,
+   "turns": 2,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 7,
+       "y": 3
+      },
+      {
+       "x": 8,
+       "y": 3
+      },
+      {
+       "x": 9,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-37000",
+   "seed": 37000,
+   "turns": 1,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-38007",
+   "seed": 38007,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 0,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-39001",
+   "seed": 39001,
+   "turns": 2,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 7,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    }
+   ]
+  },
+  {
+   "id": "1-40000",
+   "seed": 40000,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 6
+      },
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-41004",
+   "seed": 41004,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-42000",
+   "seed": 42000,
+   "turns": 2,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "wait",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 4,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-43004",
+   "seed": 43004,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-44003",
+   "seed": 44003,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-45000",
+   "seed": 45000,
+   "turns": 2,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 7,
+       "y": 6
+      },
+      {
+       "x": 8,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 6,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-46001",
+   "seed": 46001,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-47011",
+   "seed": 47011,
+   "turns": 1,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "2-48003",
+   "seed": 48003,
+   "turns": 2,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 7,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 6,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 7,
+       "y": 4
+      },
+      {
+       "x": 8,
+       "y": 4
+      },
+      {
+       "x": 8,
+       "y": 3
+      },
+      {
+       "x": 8,
+       "y": 2
+      },
+      {
+       "x": 8,
+       "y": 1
+      },
+      {
+       "x": 9,
+       "y": 1
+      },
+      {
+       "x": 10,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 6,
+       "y": 0
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 7,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-49002",
+   "seed": 49002,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 6
+      },
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-50011",
+   "seed": 50011,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-51000",
+   "seed": 51000,
+   "turns": 2,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 6,
+       "y": 0
+      },
+      {
+       "x": 7,
+       "y": 0
+      },
+      {
+       "x": 8,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "wait",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 0
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      },
+      {
+       "x": 8,
+       "y": 1
+      },
+      {
+       "x": 9,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 8,
+       "y": 0
+      },
+      {
+       "x": 9,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    }
+   ]
+  },
+  {
+   "id": "1-52000",
+   "seed": 52000,
+   "turns": 1,
+   "ease": 6,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-53003",
+   "seed": 53003,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 0,
+       "y": 7
+      },
+      {
+       "x": 0,
+       "y": 6
+      },
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 0,
+       "y": 4
+      },
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "2-54001",
+   "seed": 54001,
+   "turns": 2,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "1-55002",
+   "seed": 55002,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-56003",
+   "seed": 56003,
+   "turns": 1,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "2-57000",
+   "seed": 57000,
+   "turns": 2,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 7
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 3,
+       "y": 7
+      },
+      {
+       "x": 4,
+       "y": 7
+      },
+      {
+       "x": 5,
+       "y": 7
+      },
+      {
+       "x": 6,
+       "y": 7
+      },
+      {
+       "x": 7,
+       "y": 7
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 3,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 6,
+       "y": 6
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-58004",
+   "seed": 58004,
+   "turns": 1,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-59003",
+   "seed": 59003,
+   "turns": 1,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 0,
+       "y": 3
+      },
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "2-60001",
+   "seed": 60001,
+   "turns": 2,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 1,
+       "y": 6
+      },
+      {
+       "x": 2,
+       "y": 6
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 6
+      },
+      {
+       "x": 6,
+       "y": 6
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "tove",
+     "path": [
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-61002",
+   "seed": 61002,
+   "turns": 1,
+   "ease": 0,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 7
+      },
+      {
+       "x": 2,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-62001",
+   "seed": 62001,
+   "turns": 1,
+   "ease": 5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 6
+      },
+      {
+       "x": 4,
+       "y": 6
+      },
+      {
+       "x": 5,
+       "y": 6
+      },
+      {
+       "x": 6,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    }
+   ]
+  },
+  {
+   "id": "2-63001",
+   "seed": 63001,
+   "turns": 2,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 0,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 0,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "aren",
+     "path": [
+      {
+       "x": 4,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-64006",
+   "seed": 64006,
+   "turns": 1,
+   "ease": 2,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 6
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  },
+  {
+   "id": "1-65002",
+   "seed": 65002,
+   "turns": 1,
+   "ease": -5,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 0,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-66000",
+   "seed": 66000,
+   "turns": 2,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 0,
+       "y": 1
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 4,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 3
+      },
+      {
+       "x": 5,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe3"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 6,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 7,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-67000",
+   "seed": 67000,
+   "turns": 1,
+   "ease": 3,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "rook",
+     "path": [
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 0
+      },
+      {
+       "x": 4,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "1-68002",
+   "seed": 68002,
+   "turns": 1,
+   "ease": 1,
+   "solution": [
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 1,
+       "y": 5
+      },
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 1,
+       "y": 3
+      },
+      {
+       "x": 1,
+       "y": 2
+      },
+      {
+       "x": 1,
+       "y": 1
+      },
+      {
+       "x": 2,
+       "y": 1
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "bryn",
+     "path": [
+      {
+       "x": 1,
+       "y": 0
+      },
+      {
+       "x": 2,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 0
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 3
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    },
+    {
+     "type": "attack",
+     "unitId": "dagny",
+     "path": [
+      {
+       "x": 1,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 3,
+       "y": 4
+      },
+      {
+       "x": 4,
+       "y": 4
+      },
+      {
+       "x": 5,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 1,
+     "targetId": "foe2"
+    }
+   ]
+  },
+  {
+   "id": "2-69003",
+   "seed": 69003,
+   "turns": 2,
+   "ease": 4,
+   "solution": [
+    {
+     "type": "wait",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 3,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 2
+      },
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 2,
+       "y": 5
+      },
+      {
+       "x": 3,
+       "y": 5
+      },
+      {
+       "x": 4,
+       "y": 5
+      },
+      {
+       "x": 5,
+       "y": 5
+      },
+      {
+       "x": 6,
+       "y": 5
+      }
+     ]
+    },
+    {
+     "type": "wait",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 2,
+       "y": 4
+      },
+      {
+       "x": 2,
+       "y": 3
+      },
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2,
+       "y": 1
+      },
+      {
+       "x": 3,
+       "y": 1
+      },
+      {
+       "x": 4,
+       "y": 1
+      }
+     ]
+    },
+    {
+     "type": "end-phase"
+    },
+    {
+     "type": "attack",
+     "unitId": "ilse",
+     "path": [
+      {
+       "x": 4,
+       "y": 1
+      },
+      {
+       "x": 5,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 1
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe0"
+    },
+    {
+     "type": "attack",
+     "unitId": "liv",
+     "path": [
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 5
+      },
+      {
+       "x": 8,
+       "y": 5
+      },
+      {
+       "x": 8,
+       "y": 4
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe2"
+    },
+    {
+     "type": "attack",
+     "unitId": "wren",
+     "path": [
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 3
+      },
+      {
+       "x": 6,
+       "y": 4
+      },
+      {
+       "x": 6,
+       "y": 5
+      },
+      {
+       "x": 7,
+       "y": 5
+      },
+      {
+       "x": 8,
+       "y": 5
+      }
+     ],
+     "weaponSlot": 0,
+     "targetId": "foe1"
+    }
+   ]
+  }
+ ]
+}
