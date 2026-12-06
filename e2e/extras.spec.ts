@@ -44,7 +44,7 @@ test("Extras replays support conversations seen in a campaign, plays music and s
   expect(errors).toEqual([]);
 });
 
-test("Puzzles: today's and a numbered list; a puzzle shows what the enemy will do, and Restart starts it again", async ({ page }) => {
+test("Puzzles: today's and a numbered list; a puzzle shows what the enemy will do, Restart starts it again, Quit and B on Game Over go back to the list", async ({ page }) => {
   const errors = await openGame(page);
   await press(page, "ArrowUp", "ArrowUp", "x"); // Extras
   await waitFor(page, "extras");
@@ -56,7 +56,9 @@ test("Puzzles: today's and a numbered list; a puzzle shows what the enemy will d
   expect(list.rows[1]).toMatch(/^ ?1\. Win this turn$/);
 
   // A two-turn puzzle, from the end of the list.
-  await press(page, "ArrowUp", "x");
+  await press(page, "ArrowUp");
+  const last = (await info(page)).extras!.index;
+  await press(page, "x");
   const battle = (await waitFor(page, "battle", "browse")).battle!;
   expect(battle.units.filter((u) => u.faction === "player")).toHaveLength(3);
   expect(battle.foresight.length).toBeGreaterThan(0);
@@ -76,5 +78,21 @@ test("Puzzles: today's and a numbered list; a puzzle shows what the enemy will d
   expect(menu).not.toContain("Advice");
   await press(page, ...Array<string>(menu.indexOf("Restart")).fill("ArrowDown"), "x");
   expect((await waitFor(page, "battle", "browse")).battle!.units).toEqual(battle.units);
+
+  // Quit goes back to the list, where the puzzle was.
+  await press(page, "Enter");
+  await waitFor(page, "battle", "map-menu");
+  await press(page, ...Array<string>(menu.indexOf("Quit")).fill("ArrowDown"), "x");
+  const back = (await waitFor(page, "extras")).extras!;
+  expect(back).toMatchObject({ view: "puzzles", index: last });
+
+  // Lost (a one-turn puzzle with the turn ended): A tries again, B goes back to the list.
+  await press(page, "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp"); // the last one-turn puzzle
+  await press(page, "x");
+  await waitFor(page, "battle", "browse");
+  await press(page, "Enter", "ArrowUp", "x"); // End Turn
+  expect((await waitFor(page, "battle", "ended")).battle!.outcome).toBe("defeat");
+  await press(page, "z");
+  expect((await waitFor(page, "extras")).extras!.view).toBe("puzzles");
   expect(errors).toEqual([]);
 });

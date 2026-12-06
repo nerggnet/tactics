@@ -61,7 +61,7 @@ export type Mode =
 export type ItemActionId = "use" | "equip" | "discard";
 
 /** The map menu's options (Start), in the order they can appear. */
-export type MapMenuChoice = "objective" | "log" | "advice" | "restart" | "rewind" | "suspend" | "options" | "end-turn";
+export type MapMenuChoice = "objective" | "log" | "advice" | "restart" | "quit" | "rewind" | "suspend" | "options" | "end-turn";
 
 export const BANNER_MS = 1100;
 /** Casual mode: how many player-phase starts Rewind can go back to. */

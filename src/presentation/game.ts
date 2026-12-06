@@ -408,7 +408,7 @@ export class Game {
         onDefeat: again,
         onSuspend: null,
         heading: { title, over: t("puzzles.over") },
-        puzzle: { onRestart: again },
+        puzzle: { onRestart: again, onQuit: () => void this.run(() => this.showExtras(back)) },
       },
       true,
     );

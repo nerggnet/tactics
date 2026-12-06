@@ -53,6 +53,7 @@ const MAP_MENU_NAMES: Readonly<Record<MapMenuChoice, StringKey>> = {
   log: "mapMenu.log",
   advice: "mapMenu.advice",
   restart: "mapMenu.restart",
+  quit: "mapMenu.quit",
   rewind: "mapMenu.rewind",
   suspend: "mapMenu.suspend",
   options: "mapMenu.options",
@@ -82,9 +83,9 @@ export type BattleCallbacks = {
   readonly heading?: { readonly title: string; readonly over: string };
   /**
    * A puzzle (4.3): the enemies' coming moves are shown (foresight), Advice is off, and the
-   * map menu offers Restart.
+   * map menu offers Restart and Quit (back to the list; B does the same on Game Over).
    */
-  readonly puzzle?: { readonly onRestart: () => void };
+  readonly puzzle?: { readonly onRestart: () => void; readonly onQuit: () => void };
 };
 
 export class BattleScene implements Scene {
@@ -447,6 +448,7 @@ export class BattleScene implements Scene {
           else if (choice === "log") this.enterMode({ kind: "log", scroll: 0 });
           else if (choice === "advice") this.openAdvice(null);
           else if (choice === "restart") this.callbacks.puzzle?.onRestart();
+          else if (choice === "quit") this.callbacks.puzzle?.onQuit();
           else if (choice === "suspend") this.callbacks.onSuspend?.(this.state);
           else if (choice === "options") this.callbacks.onOptions();
           else if (choice === "rewind") this.openRewindMenu();
@@ -487,7 +489,7 @@ export class BattleScene implements Scene {
         if (button === "a") {
           if (mode.outcome === "victory") this.callbacks.onVictory(this.state);
           else this.callbacks.onDefeat();
-        }
+        } else if (button === "b" && mode.outcome === "defeat") this.callbacks.puzzle?.onQuit();
         return;
 
       case "playback":
@@ -574,7 +576,7 @@ export class BattleScene implements Scene {
     const rewind: MapMenuChoice[] = this.rewindTargets().length > 0 ? ["rewind"] : [];
     const suspend: MapMenuChoice[] = this.callbacks.onSuspend ? ["suspend"] : [];
     const advice: MapMenuChoice[] = this.readyUnits().length > 0 && !this.callbacks.puzzle ? ["advice"] : [];
-    const restart: MapMenuChoice[] = this.callbacks.puzzle ? ["restart"] : [];
+    const restart: MapMenuChoice[] = this.callbacks.puzzle ? ["restart", "quit"] : [];
     const choices: MapMenuChoice[] = ["objective", "log", ...advice, ...restart, ...rewind, ...suspend, "options", "end-turn"];
     this.enterMode({ kind: "map-menu", menu: new Menu(choices.map((c) => t(MAP_MENU_NAMES[c]))), choices });
   }

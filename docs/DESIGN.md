@@ -635,7 +635,8 @@ anyone of the army falls). Puzzle units have no growths, so nothing levels up by
   one turn and some of 160 random first turns lead to a second turn the solver wins. The way
   found is stored in `content/puzzles.json`, and `puzzles.test.ts` replays every one, so a
   rule or AI change can't quietly make a puzzle impossible (rerun `npm run puzzles` then).
-- In a puzzle Advice is off and the map menu has **Restart**; puzzles can't be suspended.
+- In a puzzle Advice is off and the map menu has **Restart** and **Quit** (back to the list);
+  on Game Over, A tries again and B goes back to the list. Puzzles can't be suspended.
   Solved puzzles are kept in the Extras record (`puzzles`).
 
 ### 5.9b The tactician (4.1)

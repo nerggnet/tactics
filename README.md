@@ -364,7 +364,8 @@ the enemy will do on its phase: dashed lines to where each enemy will stop, arro
 will strike (and for how much), and a cross on anyone who would fall. It follows your plan as
 you pick a move or aim an attack. *Today* is a new puzzle each day; the numbered list keeps
 track of the ones you have won. Every puzzle has been solved by the game before it is offered.
-Start → Restart tries it again.
+Start → Restart tries it again, and Start → Quit goes back to the list (so does B on the
+Game Over screen; A tries again).
 
 **Extras** (title screen): replay any support conversation seen in any campaign, listen to
 the soundtrack in the sound room, and browse a gallery of the characters you have met; the
