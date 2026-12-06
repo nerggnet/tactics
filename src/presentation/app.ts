@@ -103,7 +103,7 @@ export async function startApp(mount: HTMLElement): Promise<void> {
   window.addEventListener("pagehide", () => game.autoSuspend());
   document.querySelector("#loading")?.remove();
   // `?e2e`: a read-only hook for the end-to-end tests (e2e/).
-  if (params.has("e2e")) (window as unknown as { __tactics: unknown }).__tactics = { info: () => game.debugInfo() };
+  if (params.has("e2e")) (window as unknown as { __tactics: unknown }).__tactics = { info: () => game.debugInfo(), overflow: () => game.overflow() };
   performance.mark("tactics:ready");
   new DevConsole(game.consoleHost(), () => game.consoleEnabled);
 

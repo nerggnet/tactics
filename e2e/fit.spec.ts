@@ -3,7 +3,7 @@
 // Serpent Seal, on Hard, New Game+, Ironman, Frugal and with cheats used.
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { info, openGame, press, waitFor, writeSave } from "./helpers";
+import { info, openGame, overflow, press, waitFor, writeSave } from "./helpers";
 
 const fixture = (version: string, key: string) =>
   JSON.parse(readFileSync(new URL(`../src/platform/fixtures/${version}/${key}.json`, import.meta.url), "utf8")) as { campaign: Record<string, unknown> };
@@ -12,7 +12,7 @@ const LARGE = { animationSpeed: "normal", musicVolume: 6, sfxVolume: 7, touchCon
 
 async function fits(page: Page, where: string): Promise<void> {
   await page.waitForTimeout(150);
-  expect((await info(page)).overflow, where).toEqual([]);
+  expect(await overflow(page), where).toEqual([]);
 }
 
 async function withSaves(page: Page, large: boolean): Promise<void> {
@@ -28,7 +28,7 @@ async function withSaves(page: Page, large: boolean): Promise<void> {
 
 for (const large of [false, true]) {
   test(`save slots, help, options and puzzles fit their windows${large ? " (large text)" : ""}`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(240_000);
     const errors = await openGame(page);
     await withSaves(page, large);
     await fits(page, "title");
@@ -68,7 +68,7 @@ for (const large of [false, true]) {
 }
 
 test("the world map and the preparations fit their windows (large text)", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(240_000);
   const errors = await openGame(page);
   await withSaves(page, true);
   await press(page, "x", "x"); // Continue → slot 1

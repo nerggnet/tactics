@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openGame, press, waitFor } from "./helpers";
+import { info, openGame, press, waitFor } from "./helpers";
 
 type Effects = { weather: string | null; flakes: number; sand: number; smoke: number; movingTiles: number };
 
@@ -34,7 +34,9 @@ test("chapter intros play over a backdrop of the place, and portraits change exp
   const first = await waitFor(page, "dialogue");
   expect(first.dialogue).toMatchObject({ index: 0, speaker: "Bryn", face: "worried", backdrop: "bridge" });
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/intro.png` });
-  await press(page, "x", "x"); // finish the line, then the next
+  // A finishes the line (if it is still being written), then goes on to the next.
+  await press(page, "x");
+  if ((await info(page)).dialogue?.index === 0) await press(page, "x");
   expect((await waitFor(page, "dialogue")).dialogue).toMatchObject({ index: 1, speaker: "Aren", face: "neutral" });
   expect(errors).toEqual([]);
 });

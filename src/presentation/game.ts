@@ -182,11 +182,15 @@ export class Game {
   }
 
   /** What is on screen, for end-to-end tests (?e2e). */
+  /** Texts that stick out of their window or the screen (?e2e; presentation/overflow.ts). */
+  overflow(): ReturnType<typeof overflowingTexts> {
+    return overflowingTexts(this.stage);
+  }
+
   debugInfo(): Record<string, unknown> {
     const s = this.scene;
     return {
       scene: sceneName(s),
-      overflow: overflowingTexts(this.stage),
       ...(s instanceof MessageScene ? { title: s.title, body: s.body } : {}),
       ...(s instanceof BattleScene ? { battle: s.debugInfo() } : {}),
       ...(s instanceof PrepScene ? { prep: s.debugInfo() } : {}),
