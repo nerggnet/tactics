@@ -150,6 +150,12 @@ export class SlotScene implements Scene {
         t.position.set(8, 3 + j * 11);
         panel.addChild(t);
       });
+      // What kind of campaign it is and how it is played, beside "Slot N".
+      const tags = label("", { size: 7, color: PALETTE.textDim });
+      tags.anchor.set(1, 0);
+      tags.position.set(SCREEN_W - 16 - 6, 5);
+      panel.addChild(tags);
+      lines.push(tags);
       const outline = new Graphics().rect(0, 0, SCREEN_W - 16, 38).stroke({ width: 2, color: PALETTE.cursor, alignment: 1 });
       panel.addChild(outline);
       this.panels.push({ panel, lines, outline });
@@ -167,14 +173,15 @@ export class SlotScene implements Scene {
   private render(): void {
     this.slots.forEach((s, i) => {
       const { panel, lines, outline } = this.panels[i]!;
-      const [a, b, c] = lines as [Text, Text, Text];
+      const [a, b, c, d] = lines as [Text, Text, Text, Text];
       a.text = t("slots.slot", { n: i + 1 });
+      d.text = "";
       if (s.state === "empty") {
         b.text = t("slots.empty");
         c.text = "";
       } else if (s.state === "error") {
         b.text = t("slots.unreadable");
-        c.text = s.message.slice(0, 60);
+        c.text = s.message;
       } else {
         const camp = s.save.campaign;
         const alive = camp.roster.filter((u) => u.status === "alive");
@@ -184,17 +191,27 @@ export class SlotScene implements Scene {
           : camp.lost
             ? t("slots.lost", { tag: chapterTag(this.content, camp.lost) })
             : t("slots.complete");
-        if (camp.prequel) b.text += `  · ${t("slots.prequel")}`;
-        if (camp.seal) b.text += `  · ${t("slots.seal")}`;
-        if (camp.mode) b.text += `  · ${t(camp.mode === "casual" ? "slots.casual" : "slots.hard")}`;
-        if (camp.plus) b.text += `  · ${t("slots.plus", { n: camp.plus > 1 ? camp.plus : "" })}`;
-        if (camp.rules?.ironman) b.text += `  · ${t("slots.ironman")}`;
-        if (camp.rules?.frugal) b.text += `  · ${t("slots.frugal")}`;
-        if (camp.cheated) b.text += `  · ${t("slots.cheated")}`;
+        // The campaign's kind and rules go up beside "Slot N"; the chapter has its line to itself.
+        const tags = [
+          ...(camp.prequel ? [t("slots.prequel")] : []),
+          ...(camp.seal ? [t("slots.seal")] : []),
+          ...(camp.mode ? [t(camp.mode === "casual" ? "slots.casual" : "slots.hard")] : []),
+          ...(camp.plus ? [t("slots.plus", { n: camp.plus > 1 ? camp.plus : "" })] : []),
+          ...(camp.rules?.ironman ? [t("slots.ironman")] : []),
+          ...(camp.rules?.frugal ? [t("slots.frugal")] : []),
+          ...(camp.cheated ? [t("slots.cheated")] : []),
+        ];
+        d.text = tags.join(" · ");
         const units = t("slots.units", { n: alive.length });
         const army = camp.roster.length === 0 ? t("slots.newCampaign") : `${lord ? `${t("slots.lord", { name: lord.name, level: lord.level })}  ·  ` : ""}${units}`;
-        c.text = `${army}  ·  ${new Date(s.save.savedAt).toLocaleString()}`;
+        const saved = new Date(s.save.savedAt).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
+        c.text = `${army}  ·  ${saved}`;
       }
+      // Everything fits its window: the tags in what "Slot N" leaves, the rest on their own lines.
+      const inner = SCREEN_W - 16 - 14;
+      fitText(b, inner, 8, 6);
+      fitText(c, inner, 7, 6);
+      fitText(d, inner - a.width - 8, 7, 5);
       panel.alpha = this.selectable(i) ? 1 : 0.5;
       outline.visible = i === this.index;
     });

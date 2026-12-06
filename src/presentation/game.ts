@@ -2,6 +2,7 @@
 // Owns the campaign, the save slot in use and the current scene.
 
 import type { Container } from "pixi.js";
+import { overflowingTexts } from "./overflow";
 import { createBattle, skirmishBattle } from "../content/battle";
 import {
   battleSlots,
@@ -185,6 +186,7 @@ export class Game {
     const s = this.scene;
     return {
       scene: sceneName(s),
+      overflow: overflowingTexts(this.stage),
       ...(s instanceof MessageScene ? { title: s.title, body: s.body } : {}),
       ...(s instanceof BattleScene ? { battle: s.debugInfo() } : {}),
       ...(s instanceof PrepScene ? { prep: s.debugInfo() } : {}),

@@ -28,11 +28,16 @@ export function label(text: string, opts: LabelOptions = {}): Text {
 /**
  * Shrinks `text`'s font, a point at a time down to `minSize`, until it is at most `maxWidth`
  * wide: for one-line titles that come from content, such as chapter names. Starts again from
- * `size`, so a shorter text set later gets its full size back.
+ * `size`, so a shorter text set later gets its full size back. If even `minSize` is too wide,
+ * the text is cut short with "…", so it never spills out of its window.
  */
 export function fitText(text: Text, maxWidth: number, size: number, minSize = 7): void {
   text.style.fontSize = size;
   while (text.width > maxWidth && (text.style.fontSize as number) > minSize) text.style.fontSize = (text.style.fontSize as number) - 1;
+  if (text.width <= maxWidth) return;
+  const full = text.text;
+  let n = full.length;
+  while (n > 1 && text.width > maxWidth) text.text = `${full.slice(0, --n).trimEnd()}…`;
 }
 
 /** A GBA-style framed window. Add content as children after construction. */

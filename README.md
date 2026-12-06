@@ -159,7 +159,7 @@ and default to the unit under the cursor.
 
 Cheats change the battle in progress. Any command that changes it (not `units`, `stats`
 or `objective`) marks the battle, and when the chapter is won the campaign is marked for
-good: the save slot shows "· cheats used", and so do the chapter summary and the ending.
+good: the save slot shows "cheats", and the chapter summary and the ending say so too.
 
 ## Playing
 

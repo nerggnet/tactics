@@ -4,6 +4,8 @@ import { expect, type Page } from "@playwright/test";
 export type Unit = { id: string; name: string; classId: string; faction: string; pos: { x: number; y: number }; hp: number; hasActed: boolean; items: string[] };
 export type Info = {
   scene: string;
+  /** Texts that stick out of their window or the screen (presentation/overflow.ts). */
+  overflow: { text: string; by: number; inside: string }[];
   title?: string;
   body?: string;
   chapterId: string | null;
@@ -31,7 +33,7 @@ export async function openGame(page: Page, query = ""): Promise<string[]> {
 
 /** What the game shows right now ("loading" until the game has started). */
 export const info = (page: Page): Promise<Info> =>
-  page.evaluate(() => (window as unknown as { __tactics?: { info(): Info } }).__tactics?.info() ?? { scene: "loading", chapterId: null });
+  page.evaluate(() => (window as unknown as { __tactics?: { info(): Info } }).__tactics?.info() ?? { scene: "loading", chapterId: null, overflow: [] });
 
 /** Waits until the game shows `scene` (and optionally a battle mode). */
 export async function waitFor(page: Page, scene: string, mode?: string, timeout = 20_000): Promise<Info> {
